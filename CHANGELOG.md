@@ -2,6 +2,10 @@
 
 Releases of the Frontier Envisioning plugin. Engineering changes to the repository are recorded in the pull requests.
 
+## 1.11.1 — unreleased
+
+- Unreleased compatibility work for #87; verification and host acceptance pending.
+
 ## 1.11.0 — unreleased
 
 - **Envisioning Agent Factory Preview (#72, #75, #76, #77, #78, #79).** Implement

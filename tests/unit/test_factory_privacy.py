@@ -441,7 +441,7 @@ class Privacy(unittest.TestCase):
         fake = mock.Mock()
         with mock.patch.dict(sys.modules, {"canon": fake, "build_blueprint": fake}):
             with self.p.sibling("frontier-blueprint", "build_blueprint") as module:
-                self.assertEqual(module.PLUGIN_VERSION, "1.11.0")
+                self.assertEqual(module.PLUGIN_VERSION, "1.11.1")
                 self.assertIsNot(module, fake)
             self.assertIs(sys.modules["canon"], fake)
         self.assertEqual(sys.path, prior)

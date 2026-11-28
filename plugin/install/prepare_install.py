@@ -43,6 +43,12 @@ RELEASE_SKILLS_1110 = frozenset("skills/" + name for name in (
     "frontier-agent-factory",
 ))
 RETAINED_SOURCE_1110 = frozenset({"skills/frontier-finops"})
+RELEASE_SKILLS_1111 = RELEASE_SKILLS_1110
+RETAINED_SOURCE_1111 = RETAINED_SOURCE_1110
+FINITE_SKILLS = {
+    "1.11.0": (RELEASE_SKILLS_1110, RETAINED_SOURCE_1110),
+    "1.11.1": (RELEASE_SKILLS_1111, RETAINED_SOURCE_1111),
+}
 
 
 def sha256(p: Path) -> str:
@@ -89,13 +95,13 @@ def skill_inventory_errors(
     if not all(isinstance(value, str) for value in [*registered, *disk]):
         return ["skill inventory folders must be strings"]
     listed, present = set(registered), set(disk)
-    if version != "1.11.0":
+    if version not in FINITE_SKILLS:
         if not source_tree:
             return []
         expected, expected_disk = present, present
     else:
-        expected = RELEASE_SKILLS_1110
-        expected_disk = expected | RETAINED_SOURCE_1110 if source_tree else expected
+        expected, retained = FINITE_SKILLS[version]
+        expected_disk = expected | retained if source_tree else expected
     problems = []
     if len(registered) != len(listed):
         problems.append("duplicate registered skill folder")

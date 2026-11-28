@@ -14,7 +14,7 @@ license: MIT
 metadata:
   category: writing
   icon: BranchFork
-  version: "1.11.0"
+  version: "1.11.1"
   plugin: frontier-envisioning
   maturity: ga
   optional: false

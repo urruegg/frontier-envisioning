@@ -37,7 +37,7 @@ def build_candidate(root):
             code = package.main(["--dist", str(root / folder)])
         if code:
             raise AssertionError(output.getvalue())
-        candidates.append((root / folder / "frontier-envisioning-plugin-1.11.0.zip").read_bytes())
+        candidates.append((root / folder / "frontier-envisioning-plugin-1.11.1.zip").read_bytes())
     if candidates[0] != candidates[1]:
         raise AssertionError("Independent candidate builds differ")
     installed = root / "installed"
@@ -165,7 +165,7 @@ class FactoryPackage(unittest.TestCase):
             with contextlib.redirect_stdout(output):
                 code = package.main(["--dist", str(root / "dist")])
             self.assertEqual(code, 0, output.getvalue())
-            with zipfile.ZipFile(root / "dist/frontier-envisioning-plugin-1.11.0.zip") as archive:
+            with zipfile.ZipFile(root / "dist/frontier-envisioning-plugin-1.11.1.zip") as archive:
                 manifest = json.loads(archive.read("manifest.json"))
                 self.assertEqual(len(manifest["agentSkills"]), 8)
                 names = archive.namelist()

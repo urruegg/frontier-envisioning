@@ -1,6 +1,6 @@
 # Frontier Envisioning — plugin for Copilot Cowork
 
-**Version 1.11.0 · Unreleased development candidate · Microsoft Innovation Hub Switzerland · 27 November 2026**
+**Version 1.11.1 · Unreleased development candidate · Microsoft Innovation Hub Switzerland · 27 November 2026**
 
 *Guide maintenance: Copilot AI-assisted ([#82](https://github.com/urruegg/frontier-envisioning/issues/82)); original authorship retained.*
 
@@ -106,7 +106,7 @@ candidate only after its exact package and installer results are recorded.
 Earlier ZIP hashes do not verify it. Actual Cowork is unavailable to this
 assistant; discovery, installation, acquisition and export are not performed.
 
-1. **Obtain the plugin ZIP** `frontier-envisioning-plugin-1.11.0.zip`. **The 1.11.0 download is not yet published**; the [release listing](https://github.com/urruegg/frontier-envisioning/releases) may offer an older classic build with FinOps. Until human publication, use a maintainer-provided candidate, the source-build route below, or the plugin ZIP inside a matching successful CI run's `build-<commit>` artefact if retained. Extract the outer CI artefact if needed, but keep the plugin ZIP zipped. Do not upload the complete bundle or outer CI artefact to Cowork. After publication, select the exact 1.11.0 release and verify its checksums.
+1. **Obtain the plugin ZIP** `frontier-envisioning-plugin-1.11.1.zip`. **The 1.11.0 download is not yet published**; the [release listing](https://github.com/urruegg/frontier-envisioning/releases) may offer an older classic build with FinOps. Until human publication, use a maintainer-provided candidate, the source-build route below, or the plugin ZIP inside a matching successful CI run's `build-<commit>` artefact if retained. Extract the outer CI artefact if needed, but keep the plugin ZIP zipped. Do not upload the complete bundle or outer CI artefact to Cowork. After publication, select the exact 1.11.0 release and verify its checksums.
 2. **Open Copilot Cowork** and start a new chat.
 3. **Attach the zip** to the chat and type:
 
@@ -128,7 +128,7 @@ For a source build, use the existing
 [workstation setup](https://github.com/urruegg/frontier-envisioning/blob/main/docs/engineering/workstation-setup.md)
 on a checkout of the 1.11.0 candidate, then run `python tools/dev.py package`
 from the repository root. The output is
-`dist/frontier-envisioning-plugin-1.11.0.zip`; package generation alone is not
+`dist/frontier-envisioning-plugin-1.11.1.zip`; package generation alone is not
 full gate validation or real-host health acceptance.
 
 | To… | Do this |
@@ -527,7 +527,7 @@ provider imports, FinOps Agent factories and operating loops are not included.
 ## What is in the package
 
 ```
-frontier-envisioning-plugin-1.11.0.zip
+frontier-envisioning-plugin-1.11.1.zip
 ├── README.md                         this guide
 ├── MIT.md                            the licence (MIT)
 ├── THIRD-PARTY-NOTICES.md            Microsoft product icons and other material not covered by MIT

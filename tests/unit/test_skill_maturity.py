@@ -14,6 +14,26 @@ from tests.unit._util import ROOT, load
 
 
 class SkillMaturity(unittest.TestCase):
+    def test_1111_inventory_is_finite_and_retains_only_source_finops(self):
+        installer = load("plugin/install/prepare_install.py")
+        lib = load("tools/fe_lib.py")
+        shipped = sorted(installer.RELEASE_SKILLS_1110)
+        source = shipped + ["skills/frontier-finops"]
+        for check in (installer.skill_inventory_errors, lib.skill_inventory_errors):
+            self.assertEqual(check("1.11.1", shipped, source, source_tree=True), [])
+            self.assertEqual(check("1.11.1", shipped, shipped, source_tree=False), [])
+            for listed, disk, source_tree in (
+                (shipped[:-1], source, True),
+                (shipped + [shipped[0]], shipped, False),
+                (shipped, shipped[:-1], False),
+                (source, source, False),
+                (shipped, source + ["skills/frontier-unexpected"], True),
+            ):
+                with self.subTest(listed=listed, disk=disk, source_tree=source_tree):
+                    self.assertTrue(check("1.11.1", listed, disk, source_tree=source_tree))
+            self.assertTrue(check("1.12.0", shipped, source, source_tree=True))
+            self.assertEqual(check("1.11.0", shipped, source, source_tree=True), [])
+
     def test_111_distribution_keeps_value_case_without_finops(self):
         package = load("tools/build_package.py")
         with tempfile.TemporaryDirectory() as directory:
@@ -32,7 +52,7 @@ class SkillMaturity(unittest.TestCase):
                 code = package.main(["--dist", str(root / "dist")])
             self.assertEqual(code, 0, output.getvalue())
             self.assertTrue((plugin / "skills/frontier-finops/SKILL.md").is_file())
-            with zipfile.ZipFile(root / "dist/frontier-envisioning-plugin-1.11.0.zip") as archive:
+            with zipfile.ZipFile(root / "dist/frontier-envisioning-plugin-1.11.1.zip") as archive:
                 names = archive.namelist()
                 self.assertFalse(any(name.startswith("skills/frontier-finops/") for name in names))
                 self.assertIn("skills/frontier-value-case/SKILL.md", names)
