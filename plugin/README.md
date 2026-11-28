@@ -1,8 +1,8 @@
 # Frontier Envisioning — plugin for Copilot Cowork
 
-**Version 1.11.1 · Unreleased development candidate · Microsoft Innovation Hub Switzerland · 27 November 2026**
+**Version 1.11.1 · Unreleased development candidate · Microsoft Innovation Hub Switzerland · 28 November 2026**
 
-*Guide maintenance: Copilot AI-assisted ([#82](https://github.com/urruegg/frontier-envisioning/issues/82)); original authorship retained.*
+*Guide maintenance: Copilot AI-assisted ([#82](https://github.com/urruegg/frontier-envisioning/issues/82)); AI assistant, AI-assisted compatibility maintenance ([#95](https://github.com/urruegg/frontier-envisioning/issues/95)); original authorship retained.*
 
 Prepare a Frontier envisioning workshop from scoped business evidence.
 The plugin helps turn authorised context into an interactive **Frontier Company
@@ -13,18 +13,21 @@ architecture decisions and IT readiness handover; earlier documents are drafts.
 Identity branding is not Entra identity provisioning.
 
 Check [GitHub Releases](https://github.com/urruegg/frontier-envisioning/releases)
-for actual publication and downloads. **1.11.0 is not published** at the
-reported preflight; historical release build **1.10.0** and its evidence are
-unchanged. Build metadata alone is not evidence of publication.
+for actual publication and downloads. The supplied publication record confirms
+**1.11.0 was published on 27 November 2026 at 08:02:22 UTC** through
+[release run 45961324773](https://github.com/urruegg/frontier-envisioning/actions/runs/45961324773).
+Its assets and earlier 1.10.0 evidence remain immutable. **1.11.1 is implemented
+but not published.** Build metadata alone is not evidence of publication.
 The installation procedure below is not evidence of actual Cowork installation,
 organisation catalogue publication or tenant deployment.
 
 The candidate registers **eight skills in this same plugin: seven existing GA
 wrappers, including Business Value Case, and optional Preview Envisioning Agent Factory**.
 The offline Factory producer, skill procedure and maturity/installer metadata
-are implemented. Local package, extracted-skill and required reference-receiver
-checks completed, and reviewed `7ad10f1` CI passed. Fresh real-host health and
-official publication remain pending; see the
+are implemented. Current 1.11.1 focused code and reference-receiver checks
+passed; full L1/L2, current-head CI, the final rebuilt ZIP and fresh real-host
+acceptance remain outstanding. Reviewed `7ad10f1` CI is historical 1.11.0
+evidence, not 1.11.1 validation; see the
 [recorded evidence and remaining checks](#engineering-evidence-and-remaining-checks).
 This guide does not certify Cowork installation.
 Process/ontology is optional when requested. Core engagement, value, identity,
@@ -47,12 +50,16 @@ manifest `devPreview` is a separate, unchanged development packaging protocol.
 
 ## FinOps not included in 1.11.0
 
+**Current scope, 28 November 2026:** this retained notice also applies to the
+finite **1.11.1** distribution. Its historical heading and installed anchor
+are unchanged.
+
 This Cowork ZIP contains eight skills: the seven existing GA wrappers,
 including Business Value Case, plus optional Preview Envisioning Agent Factory.
 The FinOps skill is not registered, copied or installed by this candidate.
 Its source and regression tests remain in the repository for later work.
 This exclusion does not remove an older FinOps copy from a user's configuration;
-the 1.11.0 installer performs no automatic deinstallation.
+the installer performs no automatic deinstallation in either 1.11.0 or 1.11.1.
 
 Ordinary business value and sourced cost assumptions remain supported.
 FinOps cost modelling, Copilot Credits and FinOps-derived financial validation
@@ -99,21 +106,37 @@ product-icon terms. Confirm content/IP clearance before sharing externally.
 
 ## Install it in Copilot Cowork
 
-**Engineering verification is recorded; real-host validation is pending.**
+**1.11.1 is unreleased; focused engineering evidence is not full acceptance.**
 The steps below describe the installation procedure, not an actual Cowork
 installation. This guide maintenance changes package bytes: obtain the rebuilt
 candidate only after its exact package and installer results are recorded.
 Earlier ZIP hashes do not verify it. Actual Cowork is unavailable to this
 assistant; discovery, installation, acquisition and export are not performed.
 
-1. **Obtain the plugin ZIP** `frontier-envisioning-plugin-1.11.1.zip`. **The 1.11.0 download is not yet published**; the [release listing](https://github.com/urruegg/frontier-envisioning/releases) may offer an older classic build with FinOps. Until human publication, use a maintainer-provided candidate, the source-build route below, or the plugin ZIP inside a matching successful CI run's `build-<commit>` artefact if retained. Extract the outer CI artefact if needed, but keep the plugin ZIP zipped. Do not upload the complete bundle or outer CI artefact to Cowork. After publication, select the exact 1.11.0 release and verify its checksums.
-2. **Open Copilot Cowork** and start a new chat.
-3. **Attach the zip** to the chat and type:
+1. **Obtain the exact candidate ZIP** `frontier-envisioning-plugin-1.11.1.zip`
+   only after the maintainer records its rebuilt-package checks. It is not yet
+   a release download. Published 1.11.0 is a different, immutable package.
+   A retained matching successful CI artefact may contain the plugin ZIP;
+   extract the outer artefact if needed, but attach only the plugin ZIP.
+   Do not attach the complete engineering bundle.
+2. **Start a new Copilot Cowork chat**, attach that ZIP and type:
 
    > **Install the Frontier PlugIn**
 
-4. **Review and approve** the skill-copy prompts for your OneDrive (`Documents/Cowork/skills`). Check every copy count against the verified plan. The registered 1.11.0 plan contains eight skills: seven GA and optional Preview Factory, without FinOps. Factory does not require financial acknowledgement merely to load or perform non-financial handover. Registration is not proof of Cowork installation. If the required tool is unavailable or the copy fails, report it rather than claiming success. Installation acknowledges neither Factory transfer nor financial use and runs no cost work. Do not copy retained-source FinOps separately as part of this procedure.
-5. **After successful copying and sync, start a new chat** and try one of these:
+3. **Check the quarantined package read-only.** Require package verification
+   before any staging. Package checks alone authorise no skill-save call.
+4. **Authorise clean whole-draft staging** through the actual available
+   host/workspace capability, then require read-only verification of all eight
+   drafts at `working/<name>`. Never save from nested package paths.
+5. **Review and approve the actual whole-skill saves** to OneDrive
+   `Documents/Cowork/skills`. Keep all eight real receipts. Copied totals include
+   root `SKILL.md`; skipped counts are not additive. Missing capability or a
+   failed save is a reported limitation, not installation success.
+6. **Verify installed bytes**, including each complete inventory, version and
+   hash, against the verified drafts. A count or receipt alone is insufficient;
+   all eight successful receipts and installed equality are required.
+7. **Confirm actual OneDrive sync separately**, then start a fresh chat and
+   collect health/routing evidence for this exact ZIP. Try:
 
    > Build the Frontier blueprint demo for Caldova
    >
@@ -121,12 +144,15 @@ assistant; discovery, installation, acquisition and export are not performed.
    >
    > Prepare the Frontier envisioning for *your customer*, workshop on *date*
 
-New chats pick up the skills after OneDrive sync. Installation approval does
-not make the [unavailable FinOps operations](skills/frontier-envisioning/references/method.md#finops-not-included-in-1110) available.
+The [detailed host procedure](#for-copilot-cowork-how-to-install-this-plugin)
+defines the checks and failure handling. Installation grants neither source
+transfer/sharing consent nor financial acknowledgement, and runs no cost work.
+It does not make the [unavailable FinOps operations](skills/frontier-envisioning/references/method.md#finops-not-included-in-1110)
+available or automatically remove an older FinOps copy.
 
 For a source build, use the existing
 [workstation setup](https://github.com/urruegg/frontier-envisioning/blob/main/docs/engineering/workstation-setup.md)
-on a checkout of the 1.11.0 candidate, then run `python tools/dev.py package`
+on the approved 1.11.1 candidate checkout, then run `python tools/dev.py package`
 from the repository root. The output is
 `dist/frontier-envisioning-plugin-1.11.1.zip`; package generation alone is not
 full gate validation or real-host health acceptance.
@@ -134,7 +160,7 @@ full gate validation or real-host health acceptance.
 | To… | Do this |
 |---|---|
 | Update to a newer version | Same steps with the newer zip: attach it and say **Install the Frontier PlugIn** |
-| Remove the plugin | Say **Delete the frontier skills**, or remove the `frontier-…` folders listed in the actual installed plan from OneDrive `Documents/Cowork/skills` |
+| Remove the plugin | A person explicitly removes only the intended installed skill folders from OneDrive `Documents/Cowork/skills`; removal is separate from this installer, including any older FinOps copy |
 | Request organisation roll-out | Ask your Microsoft 365 admin to validate the package and obtain catalogue publication approval; package structure alone does not authorise roll-out (see below) |
 
 ---
@@ -173,14 +199,14 @@ OneDrive previews do not execute it. The view set follows requested optional dat
 
 - **Part 1 Vision:** Overview with the **digital feedback loop** through Microsoft IQ (Work IQ, Fabric IQ, Foundry IQ, Web IQ) · Org model · Blueprint · Journeys, including the **Agent Factory** · Use cases (problem, business value, feasibility) · **PRD**
 - **Part 2 Design:** Agents (canvas, workflow, seven declarations, role profile) · Agent identity · Target architecture (landing zone, layers, flows, ADRs) · **IT readiness** · optional **Ontology**
-- **Part 3 Build:** Roadmap · **Plan** (journey lanes, seven factory stages, four phases, WIP limits, owner/readiness/next step); the retained FinOps view is source-compatibility reference, not a 1.11.0 operation
+- **Part 3 Build:** Roadmap · **Plan** (journey lanes, seven factory stages, four phases, WIP limits, owner/readiness/next step); the retained FinOps view is source-compatibility reference, not a 1.11.0/1.11.1 operation
 - **Part 4 Workshops:** **Attendees** (sessions, focus and source-backed contributions with transcript times) · Discovery · **Risks** · Evidence
 
 Agent identity icons and Microsoft product icons make each part easy to read. Notes and verdicts stay in your browser until you export them from Discovery; give the exported file back to Cowork to merge.
 
 The core example with explicitly requested Ontology has seventeen route
 identities and no FinOps; the retained legacy Preview source profile has
-eighteen, not a runnable 1.11.0 ZIP example.
+eighteen, not a runnable 1.11.0/1.11.1 ZIP example.
 The process canon retains its overall source check dated 11 November 2026;
 the governance/SAP correction adds sources checked by the parent on
 17 November 2026, not a fresh 24 November fetch, independent tenant availability
@@ -244,24 +270,37 @@ still work without optional Preview FinOps or Factory.
 
 **Envisioning Agent Factory**, registered name `frontier-agent-factory`, is
 the optional eighth shipped skill, not the existing Blueprint's Agent Factory journey.
-Use it only for an explicit starter-repository, ZIP or handover request.
+Use it only for an explicitly requested full starter-repository ZIP from reviewed
+artefacts and a pinned compatible template. PRD, architecture and ADR work goes
+to Solution Design. A vague repository request needs clarification, not live
+creation. Frontier engagement Work IQ goes to Context Discovery; a generic
+organisation-wide request is not captured by a keyword or customer name.
 It is not the next automatic step after a PRD and does not invoke FinOps.
 It adds no business-agent runtime, SDK, application or tenant loader.
 The offline producer, skill procedure and registration are implemented;
-local extracted-package and required reference-receiver proof completed.
-Fresh real-host health remains pending. See the
+current focused extracted-package and required reference-receiver proof completed.
+Full current gates and fresh real-host health remain pending. Factory's
+consolidated [exclusions and guardrails](skills/frontier-agent-factory/SKILL.md#guardrails)
+retain the existing controls. See the
 [request and intake contract](skills/frontier-agent-factory/references/handover-contract.md).
 
 ### Acquire once, then freeze
 
 For each new handover, an actually available authorised host discovers the
-latest published stable release of
-[the Agent Factory foundation](https://github.com/urruegg/frontier-agent-factory).
+uniquely latest published stable release of
+[the Agent Factory foundation](https://github.com/urruegg/frontier-agent-factory),
+then checks that selected release against fixed profile **0.1**. An incompatible
+latest release blocks the handover; do not select an older compatible release.
 Only a healthy, complete, fully paginated lookup with no stable release permits
 an explicitly approved immutable commit labelled **unreleased bootstrap**.
 Authentication, network, incomplete/unknown metadata or incompatible source
 fails; never fall back to main or an older release. A local ZIP is not proof
 that it is latest.
+
+The last supplied complete source lookup found no published stable foundation.
+That is dated engineering context, not a fresh discovery result for a new
+handover. Genuine first stable publication and full Node 24 customer-stack
+verification remain separate human work; neither graduates Factory from Preview.
 
 Retain only the actual five release fields `id`, `tag_name`, `published_at`,
 `draft`, `prerelease` for every enumerated release, not raw API bodies,
@@ -295,7 +334,7 @@ The unchanged receiver intake 1.0 declares eight roles per selected solution:
 `value`, `finops`. PRD/design cannot be N/A. A genuine short, specific N/A is
 allowed elsewhere, not a false substitute for missing evidence.
 The retained `finops` role is receiver source-compatibility metadata, not an
-installed skill or runnable 1.11.0 operation; absence is not false N/A.
+installed skill or runnable 1.11.0/1.11.1 operation; absence is not false N/A.
 The default is valid `needs-clarification` review-starter intake with actual
 required scope, owners, acquisition and transfer fields and explicit engineering
 gaps. An explicit accepted request fails if conditions are missing; it never
@@ -339,7 +378,7 @@ DLP certification. Foundation MIT/third-party notices do not relicense
 customer files or provide IP/transfer clearance. M365 read access or public
 repository visibility grants neither transfer nor tenant permission.
 
-FinOps is not bundled in 1.11.0. No automatic figures, zero budgets or false N/A fills
+FinOps is not bundled in 1.11.0 or 1.11.1. No automatic figures, zero budgets or false N/A fills
 the role. Current/history financial schemas, roles and nested result markers
 are detected even under changed/missing schemas or wrappers. Actual financial
 content needs current-invocation acknowledgement, matching owner review and
@@ -367,7 +406,7 @@ python <installed-skill>\scripts\export_factory.py --request request.json --temp
 ```
 
 The retained optional flag `--acknowledge-finops-preview` is source-compatibility
-reference, not a way to enable unavailable 1.11.0 FinOps validation.
+reference, not a way to enable unavailable 1.11.0/1.11.1 FinOps validation.
 Ordinary non-financial export needs no cost acknowledgement.
 There is no execute, network, force-accept, skip-profile, drop, unsafe or
 arbitrary-profile flag.
@@ -404,6 +443,27 @@ links use stable main paths and retain commit-qualified evidence.
 
 ### Engineering evidence and remaining checks
 
+**Current 1.11.1 checkpoint, 28 November 2026.** The parent supplied reviewed
+code evidence through `8b9de8cfb0306fc62020121aa8c812989c4bf711`:
+179 focused unit/regression tests ran, **177 passed and two existing skips**;
+self-test **87 PASS / 0 FAIL / ALL PASSED**. The required actual retained
+reference receiver passed **six tests, zero skips**, using pinned Python
+3.14.10/jsonschema 4.25.1 and the 149-blob/726,850-byte foundation at
+`0bb2b1ba13cff77ee0bc3f271baddd3f89f9165d`. This is developer reference
+compatibility, not actual customer acquisition/review, export-run receiver
+validation or Node 24/full receiving-stack certification.
+
+The [compatibility sprint](https://github.com/urruegg/frontier-envisioning/blob/main/docs/sprints/SPRINT-014-cowork-install-compatibility.md#current-1111-implementation-checkpoint-28-november-2026)
+records Tasks 1–6 and their source-qualified component proof.
+**Full 1.11.1 L1/L2, current-head CI, final rebuilt-package verification and
+fresh Cowork all-eight saves/equality/sync/health/routing have not been performed
+yet.** Guide changes invalidate the pre-prose code-only package digest; it is
+not a final package hash. The parent will freeze/review, rebuild and run the
+full gates before human host acceptance.
+
+**Historical 1.11.0 engineering evidence follows.** These counts and receipts
+remain tied to their original sources, not the current 1.11.1 candidate.
+
 Recorded local evidence at implementation `c416f5e` and generated outputs
 `0d03344` includes full L1 **1,095 passed, 14 documented skips, 3,640 subtests**,
 84 self-tests and 201 DOM tests passed; full L2 **76 passed, zero skips/retries**.
@@ -425,7 +485,8 @@ or formal independent approval. Earlier nine-skill `52d6c0e`, `4aa1ddb` and
 
 These are prior engineering results, not checks run for this prose revision.
 The parent must regenerate and verify the changed ZIP and run its full gates;
-previous package hashes are not new proof. **1.11.0 remains unpublished.**
+previous package hashes are not new proof. The later 1.11.0 publication is
+recorded above; **1.11.1 remains unreleased**.
 [#81](https://github.com/urruegg/frontier-envisioning/issues/81) remains open
 for fresh health evidence from the actual published/installed/tested package.
 The original 26 November 12:36 UTC report covered eight classic skills,
@@ -435,6 +496,9 @@ That report is not a fresh eight-skill candidate health pass; the original
 host checker is unavailable to this assistant.
 
 ## Source-compatibility reference — not runnable in 1.11.0
+
+This retained boundary also applies to 1.11.1; the heading preserves the
+historical reference.
 
 The following retained financial protocol records source compatibility and
 historical safeguards only. It is not an installation, loading or execution
@@ -478,7 +542,8 @@ consent and the warning persists. Flat/nested results and linked assumptions
 are gated, while ordinary own non-FinOps value stays available. Private
 components/rankings/outcomes are withheld, not zero; never recover
 `internal_notes`. Viewer acknowledgement is not encryption or access control.
-See the [1.11.0 distribution boundary](skills/frontier-envisioning/references/method.md#finops-not-included-in-1110);
+See the [retained distribution boundary](skills/frontier-envisioning/references/method.md#finops-not-included-in-1110),
+which also applies to 1.11.1;
 the source CLI is not bundled.
 
 ### Versioned offline baselines
@@ -534,7 +599,7 @@ frontier-envisioning-plugin-1.11.1.zip
 ├── manifest.json, color.png, outline.png    Microsoft 365 app package (organisation roll-out)
 ├── install/
 │   ├── plugin-install.json           release file list with checksums
-│   └── prepare_install.py            package check and install plan (used by Cowork)
+│   └── prepare_install.py            read-only package and whole-draft preflight
 └── skills/
     ├── frontier-envisioning/         runs the engagement end to end
     ├── frontier-context-discovery/   Work IQ and transcripts → cited context pack
@@ -550,32 +615,104 @@ frontier-envisioning-plugin-1.11.1.zip
 
 ## For Copilot Cowork: how to install this plugin
 
-Follow these steps when a user uploads this zip and asks to install it ("Install the Frontier PlugIn", "install the frontier plugin", "set up this plugin"). Do not score, rewrite or rename the skills. Verify the actual package below; build metadata is not proof of release validation.
+Follow this procedure only for an actual installation request. Do not score,
+rewrite or rename skills. The unreleased 1.11.1 package ships eight skills:
+seven GA wrappers and optional Preview Factory. FinOps remains the ninth,
+source-only folder; no automatic uninstall or financial/sharing consent follows.
 
-1. **Extract** the uploaded zip from `input/` into `working/frontier-plugin/`, keeping the folder structure (Python `zipfile`; do not repack it).
-2. **Check** the package and get the plan:
-   `python working/frontier-plugin/install/prepare_install.py --root working/frontier-plugin`
-   It verifies every file against `install/plugin-install.json` and prints JSON with `verified`, `problems` and, per skill, `source`, `destination`, `files`, `status` (new, update or reinstall) and owned `maturity`, `optional`, `requires_preview_ack` metadata. The registered 1.11.0 candidate has exactly eight entries: seven GA and optional Preview Factory without blanket financial acknowledgement. FinOps must not appear in the registration, file list or copy plan. Registration alone is not final integration proof. These are repository install fields, not invented Microsoft manifest fields. If `verified` is false, stop and request the original zip again.
-3. **Install** each skill in the plan into the user's skills folder, one call per skill:
-   `CopyArtifact(surface="user", source="working/frontier-plugin/skills/<name>", destination="skills/<name>", recursive=true, overwrite=true)`
-   The first call shows the user an approval card. If the user declines, stop and say that nothing was installed.
-   If this tool is unavailable in the harness, stop and report that limitation;
-   provide a manual handoff without claiming installation or inventing a tool call.
-4. **Confirm the copy**: each result's `copied` count must equal the plan's `files` for that skill. "source folder not visible yet" means the extracted files are still uploading: wait a few seconds and repeat the same call. A short count means the publish is incomplete: repeat the same call (it is idempotent with `overwrite=true`).
-5. **Report** the actual plugin/version and each planned skill's new/update/reinstall
-   status. Only actual successful copying of the verified 1.11.0 plan can
-   report eight installed skills, seven GA/one optional Preview.
-   Installation is not sharing clearance,
-   FinOps acknowledgement or cost execution. New chats pick them up after
-   OneDrive sync. Offer the three core prompts above; FinOps is not automatic.
+1. **Quarantine the package.** Keep the uploaded ZIP and extract its normal
+   tree into an approved local directory, for example `quarantine/frontier-plugin`.
+   Treat extracted package bytes as read-only. Do not repack, execute downloaded
+   repack scripts or run acquired template code.
+2. **Run read-only package preflight:**
+
+   ```text
+   python quarantine/frontier-plugin/install/prepare_install.py --root quarantine/frontier-plugin
+   ```
+
+   `--root` is mandatory and must identify that actual package; an invalid
+   root never falls back to the script's own package. Require exit 0 and
+   `package_verified=true`. Package-only output has `staged_verified=false`,
+   `copy_calls=[]`, `skills[].source=null` and actual read-only `package_source`
+   paths. This verifies self-consistency, not installed state, authenticated
+   ownership, sharing consent or permission to save.
+3. **Stage clean whole drafts** using only the actual authorised host/workspace
+   filesystem capability. Copy every complete selected skill to `working/<name>`;
+   no stale files may remain in those drafts. The shared root must be named
+   exactly `working`, with all eight selected names case-exact direct children.
+   Preserve unrelated siblings, including a quarantined package at
+   `working/install1111/pkg` if that is the actual root. No selected draft may
+   overlap the package. Unavailable staging means stop; Python neither stages
+   nor provides a network fallback. Never delete user configuration.
+4. **Run global read-only staged preflight before any save:**
+
+   ```text
+   python quarantine/frontier-plugin/install/prepare_install.py --root quarantine/frontier-plugin --staged-root working
+   ```
+
+   Use the actual package path in both commands. Require exit 0 and both
+   verification booleans true. Every selected draft path, recursive inventory
+   and hash must match. Malformed/noncanonical versions, invalid input types,
+   missing finite-profile schema, bad hashes, extra/cache files, wrong names,
+   symlink/reparse paths or budget excess block all save guidance.
+   Each shipped skill has at most **20 recursive files besides only root
+   `SKILL.md`**; nested `SKILL.md` and caches count. Unexpected/cache files fail
+   even below the cap. Identity has **21 total / 20 extras**, with three notes
+   consolidated into one and the complete brand example embedded. Its literal
+   fixture is repository-only; scripts, kit and the other two examples are unchanged.
+   If running Python in these trees, set `PYTHONDONTWRITEBYTECODE=1`; never
+   silently filter caches or delete arbitrary files. Reverify changed drafts.
+5. **Perform actual authorised whole-skill saves**, one verified
+   `working/<name>` to `skills/<same name>` per skill. `copy_calls` contains
+   guidance strings, not executed calls or receipts:
+
+   ```text
+   CopyArtifact(surface="user", source="working/<name>", destination="skills/<same name>", recursive=true, overwrite=true)
+   ```
+
+   Use this only if the real host exposes that capability. Obtain actual
+   approval and keep every real receipt. No tool means no installation.
+   On decline, stop further saves and report any completed individual outcomes.
+   Whole-skill replacement may remove obsolete files only inside that selected
+   target; unrelated skills and older FinOps are not automatically removed.
+6. **Read and compare the installed state.** Reconcile each receipt with actual
+   installed paths, complete inventory, version and every hash. Optional
+   `--installed <actual-skills-root>` supplies a read-only comparison in either
+   preflight phase. `files` and host `copied` are totals including root `SKILL.md`;
+   `skipped` is not additive. `status` (`new`, `update`, `reinstall`, `unknown`)
+   and `installed_version` are advisory observations, not save outcomes.
+   `installed_equal` is a native boolean or null, with explicit
+   `installed_problems`. On a refused/failed save, retain the old observed
+   version, report the failure and verify retention through actual reads;
+   absent reads leave installed state unverified. Do not report a partial
+   installation as full success.
+7. **Separate installation, sync and health.** Full installation needs all eight
+   actual successful save receipts plus exact installed inventory/version/hash
+   equality. Record actual OneDrive sync separately. Only after sync start a
+   fresh chat and collect host health, structural/publish-bar scores and the
+   explicit/vague routing matrix against the exact rebuilt ZIP.
+
+Report schema is `frontier-cowork-preflight/1.0`; generated installer inventory
+remains `frontier-plugin-install/1.0` with native booleans. `verified` means
+only the requested preflight passed. Python always reports `installation` and
+`onedrive_sync` as `"not-verified"`, even when installed bytes compare equal.
+Exit 0 means requested preflight pass; 1 means invalid bytes/schema/tree/staging;
+2 means usage or missing explicit-root inventory. Python reads only: no saves,
+installation, networking, template execution, dependency setup or user-config deletion.
+
+All eight shipped skills quote `optional` and `requires_preview_ack` as
+`"true"`/`"false"` without changing native meaning or maturity: Process is
+optional GA, Factory optional Preview with no cost-acknowledgement gate, and
+the other six core skills are false/false. Factory remains Preview; metadata
+does not waive source ancestry, human owner review or sharing controls.
 
 ---
 
 ## Organisation roll-out
 
 The ZIP uses the Microsoft 365 app-package structure with colour and outline
-icons. Current registration is eight, without FinOps; local package/receiver
-checks and reviewed CI are recorded, while fresh real-host health and
+icons. Current registration is eight, without FinOps; focused 1.11.1 component
+and receiver checks are recorded, while full current gates, real-host health and
 organisation catalogue acceptance remain pending.
 MOS3 `devPreview` remains unchanged.
 Organisation catalogue publication is an admin operation requiring tenant
@@ -628,7 +765,7 @@ python tools/dev.py package
 Default `python tools/dev.py demo` uses core value/identity and the curated
 process example without FinOps.
 
-**Source-compatibility reference — not runnable from the 1.11.0 ZIP.**
+**Source-compatibility reference — not runnable from the 1.11.0 or 1.11.1 ZIP.**
 The retained repository-only developer Preview test command is:
 
 ```text

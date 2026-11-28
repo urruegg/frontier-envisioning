@@ -4,7 +4,32 @@ Releases of the Frontier Envisioning plugin. Engineering changes to the reposito
 
 ## 1.11.1 — unreleased
 
-- Unreleased compatibility work for #87; verification and host acceptance pending.
+- **Whole-draft Cowork installation (#87, #91, #95).** Read-only package
+  verification emits no saves. An authorised host stages clean complete skills
+  at `working/<name>`; global read-only staged inventory/hash checks must pass
+  before whole-skill save guidance. Invalid explicit roots never select another
+  package. Actual all-eight receipts and installed byte equality are required;
+  installation, OneDrive sync and fresh host health remain separate.
+- **Strict file budget and lossless Identity (#92, #94).** Enforce at most
+  20 recursive files besides only root `SKILL.md`; unexpected files and caches
+  fail even below the cap. Identity is 21 total files after consolidating three
+  notes into one with the complete brand example embedded. The literal brand
+  fixture remains outside the package; scripts, kit, two other examples and
+  generated kit contents are unchanged.
+- **Metadata and scoped routing (#93).** Quote all eight skills' optional and
+  Preview-acknowledgement values without changing native booleans or maturity.
+  Explicit reviewed full starter ZIPs route to optional Preview Factory;
+  PRD/architecture/ADRs to Solution Design; vague repository requests need
+  clarification. Frontier engagement Work IQ remains scoped Context Discovery,
+  not generic organisation-wide keyword capture. Existing Factory guardrails,
+  financial ancestry, owner review and sharing gates remain.
+- **Finite scope, not publication (#90, #95).** Seven GA wrappers plus optional
+  Preview Factory ship; FinOps stays source-only and older installed copies are
+  not automatically removed. Missing financial validation is an explicit error,
+  not zero costs. Focused code/reference compatibility passed; full current
+  L1/L2/CI, the final rebuilt ZIP and actual host acceptance remain outstanding.
+  **1.11.1 is unreleased.** Published 1.11.0 and the candidate checkpoints below
+  remain immutable history, not validation or publication of this patch.
 
 ## 1.11.0 — unreleased
 

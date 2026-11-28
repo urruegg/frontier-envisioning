@@ -2,14 +2,106 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.13 |
-| Date | 2026-11-26 |
-| Author | Urs Rüegg (original product document); Copilot (AI-assisted split, accessibility maintenance, selective intake, 1.9.1 prose and 1.9.2 candidate notes); AI assistant (1.10.0 candidate prose preparation); Copilot SDK (verification evidence); Copilot (AI-assisted #61 process correction prose); AI assistant (AI-assisted #70 release evidence guidance); Copilot (AI-assisted #78 Factory candidate prose); Copilot (AI-assisted #81 distribution/routing prose) |
-| Status | Local handoff: amended eight-skill package/receiver/L1/L2 verified at `c416f5e` with outputs `0d03344`; live CI/host-health status is on #80/#81; prior evidence retained; no release approval implied |
-| Scope | 1.11.0 Factory and approved Cowork distribution/routing flow, with historical architecture, engineering evidence and inventory preserved |
+| Version | 1.14 |
+| Date | 2026-11-28 |
+| Author | Urs Rüegg (original product document); Copilot (AI-assisted split, accessibility maintenance, selective intake, 1.9.1 prose and 1.9.2 candidate notes); AI assistant (1.10.0 candidate prose preparation); Copilot SDK (verification evidence); Copilot (AI-assisted #61 process correction prose); AI assistant (AI-assisted #70 release evidence guidance); Copilot (AI-assisted #78 Factory candidate prose); Copilot (AI-assisted #81 distribution/routing prose); AI assistant (AI-assisted #95 compatibility checkpoint) |
+| Status | 1.11.1 implemented but unreleased; focused code proof supplied, final package/full gates/CI/human host acceptance outstanding; historical 1.11.0 evidence retained; no release approval implied |
+| Scope | Bounded 1.11.1 read-only Cowork preflight, current Identity knowledge links and B.9 checkpoint; historical architecture, engineering evidence and inventory preserved |
 | References | [Product requirements](prd.md), [Product context](prd.md#product-context-and-provenance), [Docs](README.md), [D2 plan](plans/2026-11-09-documentation-foundation-plan.md), [Layout amendment](specs/2026-11-10-documentation-layout-design.md), [1.7 intake plan](plans/2026-11-10-handover-1.7-intake-plan.md), [SPRINT-004](sprints/SPRINT-004-handover-1.9-preview-finops.md), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [SPRINT-006](sprints/SPRINT-006-version-1.9.2.md), [Baseline spec](specs/2026-11-12-agent-finops-baseline-design.md), [SPRINT-007](sprints/SPRINT-007-agent-finops-baseline.md), [Correction spec](specs/2026-11-17-process-governance-sap-grounding-design.md), [Correction plan](plans/2026-11-17-process-governance-sap-grounding-plan.md), [SPRINT-011](sprints/SPRINT-011-process-grounding-and-optional-systems.md), [Prose #61](https://github.com/urruegg/frontier-envisioning/issues/61), [Release evidence spec](specs/2026-11-24-release-evidence-simplification-design.md), [Human adoption handover](engineering/release-evidence-adoption.md) |
 
+## 1.11.1 read-only Cowork preflight
+
+**Current checkpoint, 28 November 2026: implemented, unreleased.** The
+[CWI-01–CWI-07 requirements](prd.md#next-1111-cowork-compatibility),
+[approved #87 specification](specs/2026-11-27-cowork-install-compatibility-design.md),
+[approved full plan](plans/2026-11-27-cowork-install-compatibility-plan.md)
+and [SPRINT-014](sprints/SPRINT-014-cowork-install-compatibility.md#current-1111-implementation-checkpoint-28-november-2026)
+govern this bounded change. `@urruegg` is accountable. Historical blocked-plan
+and 1.11.0 candidate records below retain their original scope; they do not
+describe current 1.11.1 acceptance.
+
+The existing [standalone installer](../plugin/install/prepare_install.py)
+performs read-only checks, not staging, saving or installation:
+
+```text
+python <package>/install/prepare_install.py --root <package>
+python <package>/install/prepare_install.py --root <package> --staged-root working
+```
+
+`<package>` must be the actual quarantined extracted package. `--root` is
+mandatory; invalid input never substitutes the script's own package. Optional
+`--installed <actual-skills-root>` reads observed installed state in either phase.
+
+| Phase | Required evidence / boundary |
+|---|---|
+| Quarantine and package preflight | Keep package bytes read-only; validate finite inventory/schema, canonical version/input types, exact names, metadata, recursive inventory/budget and every hash. A package-only pass emits no save guidance. This is self-consistency, not authenticated ownership, installed success or sharing consent. |
+| Authorised staging | Actual host/workspace capability copies all eight complete clean drafts to case-exact `working/<name>` direct children. The basename is exactly `working`. Preserve unrelated siblings, including a package at `working/install1111/pkg`; reject overlap only with selected drafts. Python makes no staging writes or network fallback. |
+| Global staged preflight | Recheck package and all selected paths/inventories/hashes before any save guidance. Missing, changed, extra/cache, wrong-case, symlink/reparse or over-budget content blocks every call. Changed drafts need reverification. |
+| Actual host saves | Only available authorised host `CopyArtifact` saves verified whole `working/<name>` drafts to `skills/<same name>`, with actual consent and one real receipt per skill. Guidance strings are not calls or receipts. Replacement removes obsolete files only within the selected target, not unrelated skills or older FinOps. |
+| Installed comparison | Read actual complete inventory, version and hashes; reconcile each receipt. Copied totals include root `SKILL.md`; skipped is not additive. Failed saves retain the old observed version; verify retention by reads or report installed state unverified. Partial success is not full installation. |
+| Sync and fresh host proof | All eight actual successful receipts plus exact installed equality are required for full installation. OneDrive sync, fresh-chat health/structural/publish-bar scores and routing against the exact rebuilt ZIP need separate actual evidence. Python certifies none of these. |
+
+Report schema is **`frontier-cowork-preflight/1.0`**; generated inventory
+remains **`frontier-plugin-install/1.0`** with native booleans.
+
+| Output | Meaning |
+|---|---|
+| `phase`, `verified` | `package` or `staged`; native boolean for the requested preflight only. |
+| `package_verified`, `staged_verified` | Native booleans. Package-only success is true/false; staged success requires both true globally. |
+| `copy_calls`, `skills[].source` | Package-only: `[]` and null. After global staged success: eight guidance strings and exact `working/<name>` sources. `package_source` remains the actual read-only package path; destination is `skills/<same name>`. |
+| `skills[].files` | Total recursive file count, including root `SKILL.md`, not extras or copied-plus-skipped arithmetic. |
+| `status`, `installed_version`, `installed_equal`, `installed_problems` per skill | Advisory new/update/reinstall/unknown, observed version or null, native boolean/null exact comparison and explicit read/equality problems. Not save outcomes or authenticated receipts. |
+| `installation`, `onedrive_sync` | Always `"not-verified"` in Python, even if installed reads compare equal. |
+
+Exit 0 means requested preflight pass; 1 means invalid bytes/schema/tree/staging;
+2 means usage or missing explicit-root install inventory. Malformed/noncanonical
+versions, input types, missing finite-profile schema, bad hashes, extra/cache
+files, wrong names, symlink/reparse paths and more than 20 extras block guidance.
+There is no installed-success fallback, template-code execution, networking,
+dependency execution or user-config deletion.
+
+All eight shipped skills have at most **20 recursive files besides only root
+`SKILL.md`**. Nested `SKILL.md` and caches count; unexpected/cache files are
+refused even below the cap. Use `PYTHONDONTWRITEBYTECODE=1` when running Python
+there; do not silently filter caches or delete arbitrary files.
+Identity is **21 total / 20 extras**. Its canonical current reference is
+[identity-method.md](../plugin/skills/frontier-agent-identity/references/identity-method.md),
+including [brand discovery](../plugin/skills/frontier-agent-identity/references/identity-method.md#brand-discovery),
+[kit reference](../plugin/skills/frontier-agent-identity/references/identity-method.md#kit-reference)
+and the [complete Caldova brand example](../plugin/skills/frontier-agent-identity/references/identity-method.md#caldova-brand-example).
+The literal brand fixture is repository-only; scripts, kit and two other
+examples remain unchanged. Historical inventories still describe their dated trees.
+The B.2.2 script, B.2.3 knowledge and B.8 packaging tables below retain their
+original architecture snapshot. Use this current 1.11.1 contract and its Identity
+links, not those historical path/count/install descriptions, for the new package.
+
+Finite 1.11.1 ships seven GA wrappers and optional Preview Factory; FinOps is
+the ninth retained source folder, not registered/shipped/installed. Quoted
+metadata preserves native semantics: Process optional true/ack false, Factory
+optional true/ack false, other six core skills false/false. Missing financial
+validation fails explicitly, not with zero costs; financial ancestry, human
+owners, source/IP and sharing controls remain unchanged.
+
+Factory's consolidated exclusions/guardrails keep reviewed full starter ZIPs
+with Factory, PRD/architecture/ADRs with Solution Design and vague repository
+requests at clarification, never live creation. Context Discovery requires an
+actual Frontier engagement for Work IQ, not a generic keyword/customer name;
+external `work-iq-sphere` is unchanged. Fixed template profile 0.1 still pins
+`urruegg/frontier-agent-factory`. The last supplied lookup found no stable
+release; each new handover still needs actual healthy complete discovery and
+explicit immutable-bootstrap consent when no stable exists. Access/incomplete/
+ambiguous/incompatible errors block with no main/older fallback. Stable
+foundation publication and full receiving Python 3.12+/Node 24 LTS customer-stack
+verification remain separate human work, not producer Python 3.11+ stdlib
+compatibility or Factory graduation.
+
+See [current B.9 evidence and outstanding checks](#cowork-1111-verification-checkpoint-28-november-2026)
+and the [package guide](../plugin/README.md#for-copilot-cowork-how-to-install-this-plugin).
+
 ## 1.11.0 Agent Factory offline Preview
+
+The following is the historical 26 November candidate checkpoint; later
+publication and next-patch status are qualified in [PRD A.12](prd.md#a12-release-plan).
 
 **26 November 2026: unreleased development candidate.** The offline producer
 is implemented and reviewed through `52d6c0e31c48ea3955d4b5f346da396474215222`.
@@ -1288,6 +1380,46 @@ Availability snapshot (22 October 2026, per sources): Microsoft 365 E7 and Agent
 Versioning follows semantic versioning; `manifest.json` and `plugin.json` must carry the same version (checked by the package builder). Builder metadata (`packageMetadata.json` with builder name, environment id, creator id and owners) is environment-specific and added by the publisher when the target catalogue requires it (TD-04).
 
 ## B.9 Quality and testing
+
+### Cowork 1.11.1 verification checkpoint (28 November 2026)
+
+The parent supplied the following actual code/component evidence for
+[#95](https://github.com/urruegg/frontier-envisioning/issues/95) / #87.
+The prose worker did not run these tests. Runs are separate, not additive totals.
+The [sprint checkpoint](sprints/SPRINT-014-cowork-install-compatibility.md#current-1111-implementation-checkpoint-28-november-2026)
+links each task/commit and approval history; the
+[CWI matrix](specs/2026-11-27-cowork-install-compatibility-design.md#7-acceptance-and-verification-matrix)
+still governs full acceptance.
+
+| Component / source | Returned evidence and limit |
+|---|---|
+| Task 1 #90 `66d70c0` | Standard first bump and finite 1.11.1 eight-skill policy implemented; historical rules preserved. Not release publication. |
+| Task 2 #91 `9c0b87`, parent correction `e1c71fb` | Actual review RED: nine assertions; corrected read-only whole-draft contract: 21 tests passed. Package-only/staged shapes, root/path/hash/budget rejection and advisory installed states are local proof, not actual host receipts. |
+| Task 3 #92 `35111b6` | Five tests passed; literal 2,657-byte brand data preserved and 19 script/kit/other-example digests unchanged. Original/current configured kits each have 429 regular files and exact ZIP member contents; 12 generated-kit tests passed twice. Identity has 21 total / 20 extras. Historical sources/snapshots/pins unchanged. |
+| Task 4 #93 `1dcfe0e` | 19 focused tests passed, zero skips. Descriptions measured 610/722/590 UTF-16 units against 900; quoted/native boolean semantics preserved, five guardrail groups retained verbatim. No actual host routing/score pass. |
+| Task 5 #94 `027641f` | 92 tests passed, zero skips: 54 raster and 38 source/distribution/notice. Actual normal `--no-png` measurement verified 205 non-raster inputs/223 old PNGs and only two approved override paths. Finite new profile pin `0358079f432f25932d308542a796faf26363a378f0b0cf7a9d3b4dea001bf1d9`; old records unchanged. Not fresh raster conversion or complete release proof. |
+| Task 6 #95 `8b9de8cfb0306fc62020121aa8c812989c4bf711` | Actual required caller RED: two failures before repair. Focused unit/regression run: 179 run, 177 passed, two existing skips; self-test 87 PASS / 0 FAIL / ALL PASSED. Exact extracted-package/no-repository-fallback, global staged guidance, installed-read errors, full-kit seed parity and retained financial/core controls covered. Pre-prose code-only package bytes are not final after README edits. |
+| Actual retained reference receiver | Six passed, zero skips; 149 blobs/726,850 bytes at `0bb2b1ba13cff77ee0bc3f271baddd3f89f9165d`, pinned Python 3.14.10/jsonschema 4.25.1. Developer reference compatibility only: no actual customer acquisition/review, export-run receiver validation or Node 24/full customer-stack certification. |
+| Historical prerequisite | Parent reports PR #88/#8/#89 merged at `5056`, with prior full `ALL GATES PASSED` and published-1.11.0 reproduction. Historical engineering prerequisite only, not 1.11.1 QA or protected-action authority. |
+
+Required current checks remain **outstanding**:
+
+- Parent freeze/review and post-prose `python tools/dev.py docs --strict`,
+  then regenerated installer/package, independently repeated bytes and
+  exact extracted-package verification of the final ZIP.
+- Full current L1/L2 and automatic reviewed-head CI; old 1.11.0 gates and focused
+  tests are not substitutes. Document validation has no terminal tool here and
+  is **not run**, not passed.
+- Human all-eight real approvals/save receipts, installed full inventory/version/
+  hash equality and failed-save retained-version evidence where applicable;
+  separate OneDrive sync and fresh-chat host health/structural/publish-bar scores.
+- Real explicit/vague Factory/Design and both Work IQ scope routing cases against
+  that same rebuilt ZIP; description grep is not host routing proof.
+- Maintainer head-qualified review/sign-off and merge; later new human
+  publication on matching 1.11.1 main. No agent workflow dispatch, self-approval,
+  Proposed ADR/policy promotion or new public/customer clearance.
+
+The previous release/candidate tables below remain historical and source-qualified.
 
 **Current qualification, 24 November 2026.** The table below retains the original
 release results/counts. Unreleased 1.10.1 uses the separate

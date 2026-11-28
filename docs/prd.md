@@ -2,14 +2,52 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.13 |
-| Date | 2026-11-26 |
-| Author | Urs Rüegg (original product document); Copilot (AI-assisted split, accessibility maintenance, selective intake, 1.9.1 prose and 1.9.2 candidate notes); AI assistant (1.10.0 candidate prose preparation); Copilot SDK (verification evidence); Copilot (AI-assisted #61 process correction prose); AI assistant (AI-assisted #70 release evidence guidance); Copilot (AI-assisted #78 Factory candidate prose); Copilot (AI-assisted #81 distribution/routing prose) |
-| Status | Local handoff: amended eight-skill package/receiver/L1/L2 verified at `c416f5e` with outputs `0d03344`; live CI/host-health status is on #80/#81; prior evidence retained; no release approval implied |
-| Scope | 1.11.0 Factory and approved Cowork distribution/routing amendment, with earlier engineering/product requirements and history preserved |
+| Version | 1.14 |
+| Date | 2026-11-28 |
+| Author | Urs Rüegg (original product document); Copilot (AI-assisted split, accessibility maintenance, selective intake, 1.9.1 prose and 1.9.2 candidate notes); AI assistant (1.10.0 candidate prose preparation); Copilot SDK (verification evidence); Copilot (AI-assisted #61 process correction prose); AI assistant (AI-assisted #70 release evidence guidance); Copilot (AI-assisted #78 Factory candidate prose); Copilot (AI-assisted #81 distribution/routing prose); AI assistant (AI-assisted #95 compatibility checkpoint) |
+| Status | 1.11.1 implemented but unreleased; focused code proof supplied, final package/full gates/CI/human host acceptance outstanding; historical 1.11.0 evidence retained; no release approval implied |
+| Scope | Bounded 1.11.1 Cowork compatibility requirements and current release/decision checkpoint; earlier Factory, engineering/product requirements and history preserved |
 | References | [Solution design](solution-design.md), [Docs](README.md), [D2 plan](plans/2026-11-09-documentation-foundation-plan.md), [Layout amendment](specs/2026-11-10-documentation-layout-design.md), [1.7 intake plan](plans/2026-11-10-handover-1.7-intake-plan.md), [SPRINT-004](sprints/SPRINT-004-handover-1.9-preview-finops.md), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [SPRINT-006](sprints/SPRINT-006-version-1.9.2.md), [Baseline spec](specs/2026-11-12-agent-finops-baseline-design.md), [SPRINT-007](sprints/SPRINT-007-agent-finops-baseline.md), [Correction spec](specs/2026-11-17-process-governance-sap-grounding-design.md), [Correction plan](plans/2026-11-17-process-governance-sap-grounding-plan.md), [SPRINT-011](sprints/SPRINT-011-process-grounding-and-optional-systems.md), [Prose #61](https://github.com/urruegg/frontier-envisioning/issues/61), [Release evidence spec](specs/2026-11-24-release-evidence-simplification-design.md), [Human adoption handover](engineering/release-evidence-adoption.md) |
 
+## NEXT 1.11.1 Cowork compatibility
+
+**Current checkpoint, 28 November 2026: implemented, unreleased, not accepted
+for release.** [#87](https://github.com/urruegg/frontier-envisioning/issues/87)
+is governed by the [approved written specification](specs/2026-11-27-cowork-install-compatibility-design.md)
+at `b9647ea` and the [approved full plan](plans/2026-11-27-cowork-install-compatibility-plan.md)
+at `7c522ca`, with the actual
+[execution approval](https://github.com/urruegg/frontier-envisioning/issues/87#issuecomment-7224405112).
+`@urruegg` is accountable; authorship is not ownership or approval.
+The parent reports the human #8/#89 prerequisites merged at `5056` and reviewed
+Tasks 1–6 code through `8b9de8cfb0306fc62020121aa8c812989c4bf711`.
+[SPRINT-014](sprints/SPRINT-014-cowork-install-compatibility.md#current-1111-implementation-checkpoint-28-november-2026)
+records component evidence and outstanding handoff, not a protected Ready label.
+Earlier blocked/planning and 1.11.0 candidate statements remain dated history.
+
+The stable [CWI-01–CWI-07 acceptance matrix](specs/2026-11-27-cowork-install-compatibility-design.md#7-acceptance-and-verification-matrix)
+is unchanged. This checkpoint introduces no new requirement IDs or broader #9 scope.
+
+| ID | Current 1.11.1 compatibility requirement |
+|---|---|
+| CWI-01 | Mandatory actual package root, read-only package checks, authorised clean flat `working/<name>` staging and global read-only staged checks before any save guidance. Advisory installed observations are not save outcomes; failures retain the old observed version or report installed state unverified. |
+| CWI-02 | At most 20 recursive files besides only root `SKILL.md` in every shipped skill; nested `SKILL.md`, caches and subfolder files count. Unexpected/cache files fail even below the cap. Identity is 21 total / 20 extras. |
+| CWI-03 | Lossless consolidation of three Identity notes into one with the complete brand example embedded; literal brand fixture outside the package. Scripts, kit, two other examples and complete generated kit contents remain unchanged. |
+| CWI-04 | All eight shipped skills quote `optional`/`requires_preview_ack`; parsers and installer JSON retain native booleans and unchanged semantics. Seven GA wrappers include optional GA Process; Factory remains optional Preview with no cost-acknowledgement gate. |
+| CWI-05 | Explicit reviewed full starter ZIP → Factory; PRD/architecture/ADRs → Solution Design; vague repository request → clarification, no live creation. Frontier engagement Work IQ → scoped Context Discovery; generic organisation-wide requests are not captured by keyword/customer name. Existing guardrails remain. |
+| CWI-06 | Finite 1.11.1 release-eight/source-nine inventory; FinOps is retained source-only, not registered, shipped or installed. No automatic older-FinOps uninstall or arbitrary future-version exclusion. Historical release/source/raster/financial contracts remain. |
+| CWI-07 | Fresh exact rebuilt-ZIP engineering/full-gate proof, actual all-eight save receipts and installed inventory/version/hash equality, separate OneDrive sync and fresh-chat health/structural/routing evidence. Prior 1.11.0, workaround or focused tests do not satisfy fresh acceptance. |
+
+The [read-only design and output contract](solution-design.md#1111-read-only-cowork-preflight)
+and [B.9 checkpoint](solution-design.md#cowork-1111-verification-checkpoint-28-november-2026)
+separate implemented behaviour from pending full gates and actual host proof.
+Core/ordinary value work needs neither Factory nor FinOps. Missing financial
+validation is an explicit error, not zero costs; source ancestry, human owner
+review, sharing controls and Factory Preview remain unchanged.
+
 ## 1.11.0 Agent Factory offline Preview
+
+The following is the historical 26 November candidate checkpoint. The current
+publication and next-patch state are qualified in [A.12](#a12-release-plan).
 
 **26 November 2026: unreleased development candidate, not product acceptance.**
 Add **Envisioning Agent Factory**, registered name `frontier-agent-factory`,
@@ -1014,6 +1052,19 @@ remain evidence, not current promises. The #74 lookup at `5dbfc8a` returned
 published release/conflicting tag; it was not published-1.10.1 reproduction
 or a statement of latest publication now. No publication work is resumed.
 
+**Current release checkpoint, 28 November 2026.** The supplied
+[owner-run publication record](https://github.com/urruegg/frontier-envisioning/actions/runs/45961324773)
+confirms **1.11.0 published on 27 November at 08:02:22 UTC**. Its assets/tag
+are immutable. Main at supplied `5056` still carries 1.11.0; the implemented
+**NEXT 1.11.1** compatibility patch is unreleased. The attempted 1.11.1 release
+against that 1.11.0 main metadata failed as expected, not as new patch acceptance.
+After review/merge and actual new-package checks, any 1.11.1 publication needs
+a new human owner run on matching 1.11.1 main, not a rerun against `5056`.
+Agents do not dispatch publication. Full current L1/L2/CI and
+[human host acceptance](sprints/SPRINT-014-cowork-install-compatibility.md#current-1111-implementation-checkpoint-28-november-2026)
+remain outstanding. The roadmap below and older qualifications retain their
+original dates/scope; systems/D365 #58 and broad #9 remain separate.
+
 | Release | Content |
 |---|---|
 | 1.0 | Four skills, template, scripts, canon, examples, self-test, packages |
@@ -1066,6 +1117,26 @@ These decisions do not apply native GitHub approval/labels, accept Proposed
 ADRs or grant merge, publication, transfer, financial or tenant permission.
 Actual Cowork, final candidate gates, human #8 legacy routing and actual
 ownership/settings/secrets remain distinct pending matters.
+
+**Current compatibility decisions, 28 November 2026.** Actual written-spec,
+full-plan and delegated-execution approval for #87 are already recorded above;
+the parent reports human #8/#89 prerequisites merged at `5056`. Earlier
+#8/planning blockers remain history, not a request to repeat approval.
+Current full gates/CI, exact rebuilt-package checks, maintainer head-qualified
+review/sign-off, merge and fresh all-eight human host evidence are not complete.
+Zero formal approving reviews does not mean GitHub self-approval or bypass.
+
+Fixed template profile **0.1** still uses `urruegg/frontier-agent-factory`.
+The last supplied healthy complete enumeration found no published stable
+foundation; this checkpoint is not a new latest-release lookup. Each new
+handover needs actual discovery. Only healthy complete no-stable discovery
+permits an explicitly consented immutable unreleased bootstrap; access,
+incomplete, ambiguous or incompatible results block without main/older fallback.
+Genuine first stable foundation publication and full Python 3.12+/Node 24 LTS
+receiving/customer-stack verification remain separate human work. Offline
+Python 3.11+ producer compatibility is not that certification and does not
+graduate Factory from Preview. Proposed policy/ADR status, source/IP boundaries
+and scope-specific sharing/financial controls are unchanged; broader #9 is separate.
 
 | ID | Decision | Owner |
 |---|---|---|
