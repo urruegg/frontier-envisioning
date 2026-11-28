@@ -171,6 +171,18 @@ def frontmatter(md: str) -> dict:
     return out
 
 
+def quoted_metadata_errors(text: str) -> list[str]:
+    block = re.match(r"^---\r?\n(.*?)\r?\n---", text, re.S)
+    if not block:
+        return ["SKILL.md frontmatter missing"]
+    errors = []
+    for key in ("optional", "requires_preview_ack"):
+        values = re.findall(rf"(?m)^  {key}:[ \t]*([^\r\n]*)\r?$", block[1])
+        if len(values) != 1 or values[0] not in {'"true"', '"false"'}:
+            errors.append(f"{key} must use one quoted true/false in shipped SKILL metadata")
+    return errors
+
+
 def maturity_fields(fields: dict) -> dict:
     result = {}
     for key in ("maturity", "optional", "requires_preview_ack"):

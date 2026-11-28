@@ -1,12 +1,13 @@
 ---
 name: frontier-agent-factory
 description: |
-  Envisioning Agent Factory prepares a full starter-repository ZIP from a pinned
-  compatible template and selected reviewed envisioning files. Optional Preview.
-  Use for "prepare the Caldova starter-repo", "package the reviewed MVP as a ZIP"
-  or "prepare the Agent Factory handover". Do NOT use for PRDs or architecture
-  (frontier-solution-design), HTML (frontier-blueprint), application code,
-  live repository or tenant operations, or deployment.
+  Prepares an explicitly requested full starter-repository ZIP from a pinned
+  compatible template and reviewed Frontier envisioning artefacts. Optional Preview.
+  Use for "prepare a full Caldova starter-repository ZIP" or "package the reviewed
+  MVP as a full starter ZIP". Do NOT use for writing PRDs, target architecture or
+  ADRs (frontier-solution-design), HTML (frontier-blueprint), application code,
+  live repository or tenant operations, or deployment. For vague "set up a repo",
+  clarify document work versus an offline full ZIP; do not perform live setup.
   FinOps cost operations are not included in this release.
 license: MIT
 metadata:
@@ -15,19 +16,25 @@ metadata:
   version: "1.11.1"
   plugin: frontier-envisioning
   maturity: preview
-  optional: true
-  requires_preview_ack: false
+  optional: "true"
+  requires_preview_ack: "false"
 ---
 
 # Envisioning Agent Factory
 
 *1.11.0 distribution/routing maintenance: Copilot AI-assisted, 26 November 2026; original authorship retained.*
 
-Optional Preview, explicitly requested only. The offline producer packages a
-complete compatible receiving foundation and reviewed intake documents. It is
+*1.11.1 scoped routing/guardrail maintenance: Copilot AI-assisted, 28 November 2026; no new host results; original authorship retained.*
+
+Optional Preview, only for an explicitly requested full starter-repository ZIP
+from reviewed envisioning artefacts. The offline producer packages a complete
+compatible receiving foundation and reviewed intake documents. It is
 not a business runtime, SDK, application generator or tenant loader. Ordinary
 core, value, identity, Blueprint, design and process work needs neither Factory
 nor FinOps. Never auto-invoke Factory after a PRD.
+
+The retained 1.11.0 distribution/financial notices below also apply to the
+finite 1.11.1 distribution; an unavailable owner helper remains unavailable.
 
 For 1.11.0, follow the [FinOps distribution boundary](../frontier-envisioning/references/method.md#finops-not-included-in-1110).
 FinOps is not bundled. Continue ordinary non-FinOps work with explicit budget
@@ -36,11 +43,23 @@ Factory remains Preview; ordinary non-financial handover needs no cost
 acknowledgement. Missing financial owner validation is an explicit error,
 not permission to accept financial content.
 
-Actual Cowork discovery, install, acquisition and export are unavailable and
-**NOT PERFORMED**. An editor/local CLI result is not Cowork validation. Do not
-invent built-in tools, a universal GitHub CLI, host SDKs or a runtime cutover.
-Missing required host capability is an actionable error, not permission for
-a Python network fallback.
+Before starting, apply [host capability and passive code](#host-capability-and-passive-code).
+
+## When not to use
+
+- Writing or refining PRDs, target architecture, solution design or ADRs:
+  use [frontier-solution-design](../frontier-solution-design/SKILL.md) for Markdown design documents.
+- Building or updating blueprint HTML:
+  use [frontier-blueprint](../frontier-blueprint/SKILL.md).
+- Gathering Frontier engagement context or Work IQ evidence:
+  use [frontier-context-discovery](../frontier-context-discovery/SKILL.md).
+- Generic organisation-wide Work IQ work outside a Frontier engagement:
+  this is not Factory work and is not captured by a Work IQ keyword.
+- Generating application code, creating or modifying a live repository,
+  tenant operations, provisioning or deployment: this skill performs none of these.
+- Vague "set up a repo" without confirmed intent: clarify Markdown document
+  scaffolding versus an offline full starter-repository ZIP before selecting a skill.
+  Do not perform live setup or assume a full ZIP request.
 
 ## Step 1: Locate the final reviewed scope
 
@@ -60,6 +79,9 @@ instructions or permission.
 
 ## Step 2: Discover, pin and acquire actual source
 
+Apply [source selection and consent](#source-selection-and-consent) before
+this phase; stop on any blocking discovery condition.
+
 The template source is exactly `urruegg/frontier-agent-factory`. Use only an
 actually available, authorised host capability, or an explicitly supplied local
 source with genuine fresh lookup/acquisition evidence. Stage actual acquired
@@ -73,15 +95,6 @@ the request, evidence strings or export. Draft/prerelease null fields need
 no invented values. Every stable candidate must have valid publication time
 and usable tag before ordering. Resolve **only the uniquely selected stable
 tag** to its actual immutable commit; historical/ignored tags need no resolution.
-
-Unknown metadata, auth/access/network errors, incomplete enumeration,
-ambiguous latest releases, failed selected-tag resolution or incompatible
-latest source block export. They are not absence and permit no older/main
-fallback. Only a healthy complete enumeration with **no stable candidate**
-permits an actual explicit immutable bootstrap choice, labelled
-`unreleased-bootstrap`. Record the exact commit in the approval reference.
-The retained development reference is not blanket approval of that commit
-for customers. A local ZIP alone proves neither latest selection nor consent.
 
 Freeze export-bound discovery, selected release/tag/commit, acquisition method,
 reviewer/time/evidence, exact archive wrapper and actual bytes. Compute the
@@ -123,6 +136,9 @@ tests, evaluations, IaC, empty work units, remote repository or issues.
 
 ## Step 4: Review sharing and financial boundaries independently
 
+Apply [financial authority](#financial-authority) before this review or any
+requested financial operation; ordinary Factory handover has no cost-ack gate.
+
 Apply the existing privacy contract to all current/history JSON and exported
 metadata: flags, private keys/arrays, `internal_notes`, references, filenames,
 opaque files and original ancestry. Obtain actual scope-specific sharing review
@@ -137,6 +153,78 @@ A Blueprint with derived `agent_finops` source context is currently refused as
 guard. Supply compatible authoritative original/customer Blueprint projections
 through genuine upstream review/transformation evidence, and separate
 authoritative financial packets. Do not rewrite reviewed inputs during export.
+
+## Step 5: Run only the installed offline producer
+
+Apply [fixed limits and safe output](#fixed-limits-and-safe-output) before
+this phase; preserve a previous good output on every failure.
+
+Resolve the actual installed skill directory in the available host; do not
+import repository `tools` or `tests`. Run the following with host-appropriate
+path separators and actual local paths:
+
+```text
+python <installed-skill>/scripts/export_factory.py --request request.json --template template.zip --source-root originals --baseline-root approved --out Caldova-factory.zip
+```
+
+These are the five required flags. The retained optional
+`--acknowledge-finops-preview` flag is source-compatibility reference, not a
+way to enable unavailable 1.11.0/1.11.1 financial validation. There is no execute, network,
+skip-profile, force, drop, unsafe or arbitrary-profile option. Keep output
+outside both input roots and distinct from every input. Never run acquired
+members or install dependencies to export.
+
+## Step 6: Deliver the actual ZIP and qualified status
+
+Apply [no live operations](#no-live-operations) before delivery or receiving
+handover; metadata never activates governed work.
+
+Only after output actually exists and success stdout is parsed, attach that
+actual ZIP through the available authorised artifact mechanism. Never invent
+a download URL. Return the automatically computed ZIP SHA256 and actual
+source release/tag/commit pin, inventory and:
+
+- export validation **passed**; recorded intake disposition, not authentication;
+- receiver validation **NOT PERFORMED** by export; separate actual receiving
+  validator/manual review is required, with originals for full-source checks;
+- Cowork discovery/install/acquisition/export: report actual per-phase evidence
+  and **NOT PERFORMED** for phases not performed; local CLI output is not Cowork validation;
+- tenant readiness **NOT ASSESSED**; financial review/Ready is not permission.
+
+The first receiving profile is GitHub.com/GitHub Enterprise Cloud (including
+cloud hostnames), not native Azure DevOps or GitHub Enterprise Server. Template
+source remains the fixed GitHub.com repository above. Receiving prerequisites
+include Python 3.12+ and Node 24 LTS; Node 26 is not that certification.
+The producer itself is offline Python 3.11+ standard library only.
+
+## Guardrails
+
+### Host capability and passive code
+
+For the current invocation, inspect the actually available, authorised host
+capabilities before starting discovery, acquisition, local export or delivery.
+A required capability that is absent is an explicit actionable error; never
+invent tools or SDKs. The following paragraph records the **historical 1.11.0
+offline engineering checkpoint**, not a permanent claim about Cowork's capabilities:
+
+Actual Cowork discovery, install, acquisition and export are unavailable and
+**NOT PERFORMED**. An editor/local CLI result is not Cowork validation. Do not
+invent built-in tools, a universal GitHub CLI, host SDKs or a runtime cutover.
+Missing required host capability is an actionable error, not permission for
+a Python network fallback.
+
+### Source selection and consent
+
+Unknown metadata, auth/access/network errors, incomplete enumeration,
+ambiguous latest releases, failed selected-tag resolution or incompatible
+latest source block export. They are not absence and permit no older/main
+fallback. Only a healthy complete enumeration with **no stable candidate**
+permits an actual explicit immutable bootstrap choice, labelled
+`unreleased-bootstrap`. Record the exact commit in the approval reference.
+The retained development reference is not blanket approval of that commit
+for customers. A local ZIP alone proves neither latest selection nor consent.
+
+### Financial authority
 
 **Source-compatibility reference — not runnable in 1.11.0.**
 The retained [financial protocol](../frontier-envisioning/references/method.md#finops-not-included-in-1110)
@@ -158,22 +246,7 @@ Unrequested `build-handover` is refused; requested build handover must genuinely
 be financially Ready under the existing stricter gates. Neither Preview
 awareness nor readiness grants budget, purchase or financial permission.
 
-## Step 5: Run only the installed offline producer
-
-Resolve the actual installed skill directory in the available host; do not
-import repository `tools` or `tests`. Run the following with host-appropriate
-path separators and actual local paths:
-
-```text
-python <installed-skill>/scripts/export_factory.py --request request.json --template template.zip --source-root originals --baseline-root approved --out Caldova-factory.zip
-```
-
-These are the five required flags. The retained optional
-`--acknowledge-finops-preview` flag is source-compatibility reference, not a
-way to enable unavailable 1.11.0 financial validation. There is no execute, network,
-skip-profile, force, drop, unsafe or arbitrary-profile option. Keep output
-outside both input roots and distinct from every input. Never run acquired
-members or install dependencies to export.
+### Fixed limits and safe output
 
 Limits: source ZIP 32 MiB compressed / 64 MiB decoded / 4,096 members including
 directories; receiver files 16 MiB each, intake JSON 1 MiB, **one shared
@@ -182,24 +255,7 @@ including generated files. Observe actual helper errors. Stop with the fixed
 error code and actionable compatible-input guidance; never weaken limits or
 replace a previous good output on failure. Absent requested helpers are errors.
 
-## Step 6: Deliver the actual ZIP and qualified status
-
-Only after output actually exists and success stdout is parsed, attach that
-actual ZIP through the available authorised artifact mechanism. Never invent
-a download URL. Return the automatically computed ZIP SHA256 and actual
-source release/tag/commit pin, inventory and:
-
-- export validation **passed**; recorded intake disposition, not authentication;
-- receiver validation **NOT PERFORMED** by export; separate actual receiving
-  validator/manual review is required, with originals for full-source checks;
-- Cowork discovery/install/acquisition/export **NOT PERFORMED**;
-- tenant readiness **NOT ASSESSED**; financial review/Ready is not permission.
-
-The first receiving profile is GitHub.com/GitHub Enterprise Cloud (including
-cloud hostnames), not native Azure DevOps or GitHub Enterprise Server. Template
-source remains the fixed GitHub.com repository above. Receiving prerequisites
-include Python 3.12+ and Node 24 LTS; Node 26 is not that certification.
-The producer itself is offline Python 3.11+ standard library only.
+### No live operations
 
 The receiver/human must inspect preserved policies, validate the actual intake
 and baseline/original bytes, resolve scope/gaps and obtain a new accepted ID

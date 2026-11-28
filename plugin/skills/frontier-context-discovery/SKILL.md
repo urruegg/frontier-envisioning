@@ -1,14 +1,14 @@
 ---
 name: frontier-context-discovery
 description: |
-  Gathers a customer's business context for Frontier solution envisioning from Work IQ
-  (meetings, transcripts, emails, Teams chats, files) and public sources into a cited
-  context pack and evidence log: strategy, journeys, pains, KPIs, systems, stakeholders,
-  constraints, ideas and open questions. Use when asked to "gather the customer context
-  for <customer>", "what do we know about <customer> for the workshop", "analyse the
-  workshop transcript for <customer>" or "build the evidence log".
-  Do NOT use to draw the blueprint (use frontier-blueprint), to write the PRD or
-  architecture (use frontier-solution-design), or for a plain meeting recap (use meeting-intel).
+  Gathers scoped business context and Work IQ evidence for an explicit Frontier
+  engagement or workshop: cited strategy, journeys, pains, KPIs, systems,
+  stakeholders, constraints and open questions. Use for "gather the Caldova
+  context for the Frontier workshop" or "analyse the Frontier engagement transcript".
+  Generic organisation-wide Work IQ requests outside a Frontier engagement are
+  not captured by this skill merely because Work IQ is mentioned.
+  Do NOT use for blueprint HTML (frontier-blueprint), PRD or architecture
+  (frontier-solution-design), or a plain meeting recap (meeting-intel).
 license: MIT
 metadata:
   category: research
@@ -16,13 +16,18 @@ metadata:
   version: "1.11.1"
   plugin: frontier-envisioning
   maturity: ga
-  optional: false
-  requires_preview_ack: false
+  optional: "false"
+  requires_preview_ack: "false"
 ---
 
 # Frontier context discovery
 
 *1.11.0 distribution/routing maintenance: Copilot AI-assisted, 26 November 2026; original authorship retained.*
+
+*1.11.1 scoped routing maintenance: Copilot AI-assisted, 28 November 2026; no new host results; original authorship retained.*
+
+The retained 1.11.0 distribution/financial notices also apply to the finite
+1.11.1 distribution; unavailable financial operations remain unavailable.
 
 Turns everything the account team and the Innovation Hub already know about a customer into one **context pack** (`customer-context.json`) and a readable **evidence log**. Every fact carries a citation to a source (meeting transcript with timestamp, email, chat, document or public page) and a visibility flag, so the blueprint built from it can separate the customer's own words from Microsoft hypotheses and from Microsoft-internal material.
 
@@ -57,6 +62,8 @@ User: "Gather the customer context for Caldova, workshop on 12 November"
 
 ## When NOT to Use
 
+- Generic organisation-wide Work IQ requests without an explicit Frontier
+  engagement or workshop scope; a Work IQ keyword or customer name does not establish that scope.
 - FinOps cost modelling: unavailable in this release (this skill only collects ordinary sourced cost facts); report the error and budget gap.
 - Calculating the value case: use frontier-value-case instead (this skill only collects the value inputs).
 - Building or updating the blueprint HTML: use **frontier-blueprint** (it reads this context pack)
@@ -82,6 +89,13 @@ Outputs, built under `working/frontier/<customer-slug>/` and published to the ou
 ## Workflow
 
 ### Step 1: Frame the scope
+Establish explicit Frontier engagement or workshop scope from the user's request
+or actual engagement evidence before retrieving anything. If that scope is
+absent or ambiguous, clarify it; do not capture generic Work IQ work by keyword
+or customer name. Keep engagements separate. Record scope, source classification
+and sharing evidence independently; engagement scope and read access do not
+establish privacy, classification or sharing consent.
+
 1. Confirm the customer, the scope (whole company or one function) and the workshop date from the request; resolve the user with `GetMyDetails`.
 2. Compute the window with code: default start = 90 days before today, end = workshop date (or today + 30 days).
 3. Create `working/frontier/<customer-slug>/` (lowercase, hyphens).

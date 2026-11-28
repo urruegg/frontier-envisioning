@@ -29,7 +29,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fe_lib import (  # noqa: E402
     PLUGIN, ROOT, SKILLS, frontmatter, maturity_errors, maturity_fields,
-    skill_inventory_errors, tracked_files, utf16_units,
+    quoted_metadata_errors, skill_inventory_errors, tracked_files, utf16_units,
 )
 
 HOOK_EVENTS = {"sessionStart", "sessionEnd", "userPromptSubmitted", "preToolUse", "postToolUse", "postToolUseFailure",
@@ -99,6 +99,9 @@ def check_skills(r: Report):
         fields = frontmatter((d / "SKILL.md").read_text(encoding="utf-8"))
         for error in maturity_errors(d.name, maturity_fields(fields)):
             r.err("skills", error)
+        if manifest.get("version") == "1.11.1" and "skills/" + d.name in listed:
+            for error in quoted_metadata_errors((d / "SKILL.md").read_text(encoding="utf-8")):
+                r.err("skills", f"{d.name}: {error}")
     if (SKILLS / "frontier-finops/scripts/fv_expr.py").read_bytes() != (SKILLS / "frontier-value-case/scripts/fv_expr.py").read_bytes():
         r.err("skills", "fv_expr.py differs between frontier-finops and frontier-value-case (keep one shared copy)")
     if (ROOT / "tools/zip_stream.py").read_bytes() != (
