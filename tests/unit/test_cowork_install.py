@@ -104,6 +104,8 @@ class CoworkInstall(unittest.TestCase):
         self.assertEqual(result["installation"], "not-verified")
         self.assertEqual(result["onedrive_sync"], "not-verified")
         self.assertNotIn("Installed", result["after_install"])
+        self.assertIn("staging", result["after_install"].lower())
+        self.assertIn("before any save", result["after_install"].lower())
         self.assertEqual(len(result["skills"]), 8)
         for skill in result["skills"]:
             self.assertIsNone(skill["source"])
@@ -298,6 +300,28 @@ class CoworkInstall(unittest.TestCase):
                 self.assert_rejected(code, result, reason)
                 self.assertFalse(result["package_verified"])
 
+    def test_canonical_versions_explicit_finite_schema_and_skill_root_are_required(self):
+        for label, version in (
+            ("leading-zero", "01.11.1"),
+            ("suffix", "1.11.1beta"),
+            ("extra-component", "1.11.1.0"),
+            ("missing-schema", "1.11.1"),
+            ("stray-root-file", "1.11.1"),
+        ):
+            with self.subTest(label=label):
+                package = self.base / label / "pkg"
+                spec = self.make_package(package, version=version)
+                if label == "missing-schema":
+                    del spec["schema"]
+                elif label == "stray-root-file":
+                    (package / "skills/unselected.txt").write_bytes(b"not a skill folder")
+                self.write_json(package / "install/plugin-install.json", spec)
+                before = self.snapshot()
+                code, result = self.invoke(root=package)
+                self.assert_rejected(code, result, "package")
+                self.assertFalse(result["package_verified"])
+                self.assertEqual(self.snapshot(), before)
+
     def test_recursive_budget_counts_nested_skill_and_rejects_old_overbudget_package(self):
         for version, extras, expected in (("1.11.1", 19, 0), ("1.11.1", 20, 1),
                                           ("1.11.0", 21, 1)):
@@ -332,6 +356,7 @@ class CoworkInstall(unittest.TestCase):
         for index, relative in enumerate((
             "__pycache__/sample.pyc", "references/.pytest_cache/state",
             "references/sample.tmp", "references/.RUFF_CACHE/state", "references/sample.TMP",
+            "references/.DS_Store", "dist/intermediate.txt", "references/atomic.new",
         )):
             with self.subTest(relative=relative):
                 package = self.base / f"cache-{index}" / "pkg"

@@ -59,7 +59,7 @@ FINITE_SKILLS = {
     "1.11.0": (RELEASE_SKILLS_1110, RETAINED_SOURCE_1110),
     "1.11.1": (RELEASE_SKILLS_1111, RETAINED_SOURCE_1111),
 }
-VERSION_PATTERN = re.compile(r"[0-9]+(?:\.[0-9]+){2}(?:[-\w.]*)?")
+VERSION_PATTERN = re.compile(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}")
 NAME_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
@@ -163,8 +163,8 @@ def cache_or_temporary(relative: str) -> bool:
     parts = relative.casefold().split("/")
     return (
         any(part in {"__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache",
-                     ".cache", ".git", ".venv"} for part in parts)
-        or parts[-1].endswith(("~", ".pyc", ".pyo", ".tmp", ".temp", ".swp", ".swo", ".bak"))
+                     ".cache", ".git", ".venv", ".ds_store", "build", "dist"} for part in parts)
+        or parts[-1].endswith(("~", ".pyc", ".pyo", ".tmp", ".temp", ".swp", ".swo", ".bak", ".new"))
     )
 
 
@@ -314,10 +314,12 @@ def main(argv=None) -> int:
     if spec.get("plugin") != PLUGIN:
         problems.append(f"package {plan_file}: this installer is for {PLUGIN}, not {spec.get('plugin')!r}")
     if not isinstance(version, str) or not VERSION_PATTERN.fullmatch(version):
-        problems.append(f"package {plan_file}: version must be a version string")
+        problems.append(f"package {plan_file}: version must be canonical X.Y.Z")
     if not isinstance(rows, list) or not rows or not all(isinstance(row, dict) for row in rows):
         problems.append(f"package {plan_file}: installer skills must be a nonempty list of objects")
-    if spec.get("schema", "frontier-plugin-install/1.0") != "frontier-plugin-install/1.0":
+    if ("schema" in spec or isinstance(version, str) and version in FINITE_SKILLS) and (
+        spec.get("schema") != "frontier-plugin-install/1.0"
+    ):
         problems.append(f"package {plan_file}: unsupported installer inventory schema")
     prompts = spec.get("start_prompts", [])
     if not isinstance(prompts, list) or not all(isinstance(prompt, str) for prompt in prompts):
@@ -329,8 +331,12 @@ def main(argv=None) -> int:
     if version in FINITE_SKILLS:
         try:
             skill_root = checked_directory(root / "skills")
-            disk = ["skills/" + path.name for path in sorted(skill_root.iterdir())
-                    if stat.S_ISDIR(checked_stat(path).st_mode)]
+            disk = []
+            for path in sorted(skill_root.iterdir()):
+                if stat.S_ISDIR(checked_stat(path).st_mode):
+                    disk.append("skills/" + path.name)
+                else:
+                    problems.append(f"package {path}: unexpected file outside a skill folder")
             problems.extend(skill_inventory_errors(
                 version, [row.get("folder") for row in rows], disk, source_tree=False
             ))
@@ -456,8 +462,13 @@ def main(argv=None) -> int:
         )
     result["preview_notice"] = " ".join(notices)
     if result["verified"]:
+        next_step = (
+            "Package verified; authorised whole-draft staging and staged verification are required before any save. "
+            if a.staged_root is None else
+            "Package and staged whole drafts verified; use only actual authorised host saves. "
+        )
         result["after_install"] = (
-            f'{result["phase"].capitalize()} preflight only; installation and OneDrive sync are not verified. '
+            next_step + "Installation and OneDrive sync are not verified. "
             "After actual host saves and verified sync, start a new Cowork chat and try: "
             + " | ".join(prompts)
         )
