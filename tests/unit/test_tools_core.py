@@ -215,6 +215,28 @@ class DevGateWiring(unittest.TestCase):
     gate_commands = ("cmd_template_check", "cmd_lint", "cmd_docs", "cmd_scan", "cmd_test", "cmd_selftest",
                      "cmd_package", "cmd_demo", "cmd_docs_demo_check", "cmd_dom")
 
+    def test_validation_children_do_not_create_source_bytecode(self):
+        for command, target in (("test", "cmd_test"), ("selftest", "cmd_selftest")):
+            with self.subTest(command=command), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                source = root / "fixture_module.py"
+                source.write_bytes(b"VALUE = 7\n")
+                dev = load("tools/dev.py")
+
+                def child_import():
+                    result = subprocess.run(
+                        [sys.executable, "-c", "import fixture_module; print(fixture_module.VALUE)"],
+                        cwd=root, capture_output=True, text=True, check=True,
+                    )
+                    self.assertEqual(result.stdout.strip(), "7")
+
+                with mock.patch.dict(os.environ, {"PYTHONDONTWRITEBYTECODE": "0"}), \
+                        mock.patch.object(dev, target, side_effect=child_import), \
+                        contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(dev.main([command]), 0)
+                self.assertEqual(source.read_bytes(), b"VALUE = 7\n")
+                self.assertFalse((root / "__pycache__").exists())
+
     def outcome(self, status):
         return {
             "status": status, "version": "1.10.0", "source_commit": "a" * 40 if status == "verified" else None,
