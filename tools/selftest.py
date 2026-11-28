@@ -777,18 +777,50 @@ def main() -> int:
             (t / "empty").mkdir()
             code, out = run(inst, ["--root", str(t / "pkg"), "--installed", str(t / "empty")])
             plan = json.loads(out) if code == 0 else {}
+            check("package preflight does not claim installation",
+                  code == 0 and plan.get("package_verified") is True
+                  and plan.get("staged_verified") is False and plan.get("copy_calls") == []
+                  and plan.get("installation") == "not-verified"
+                  and plan.get("onedrive_sync") == "not-verified"
+                  and all(row["source"] is None for row in plan.get("skills", [])), out[-300:])
+            if code == 0:
+                # Local test staging only; Python preflight itself writes nothing.
+                for row in plan["skills"]:
+                    shutil.copytree(Path(row["package_source"]), t / "working" / row["name"])
+                code, out = run(inst, [
+                    "--root", str(t / "pkg"), "--staged-root", str(t / "working"),
+                    "--installed", str(t / "empty"),
+                ])
+                plan = json.loads(out) if code == 0 else {}
             expected = json.loads((ROOT / "plugin/package/manifest.json").read_text(encoding="utf-8"))["agentSkills"]
             installed = plan.get("skills", [])
             factory = next((x for x in installed if x.get("name") == "frontier-agent-factory"), {})
             check("install check passes on the packaged candidate",
-                  code == 0 and plan.get("verified") and len(plan.get("copy_calls", [])) == len(expected) == 8
+                  code == 0 and plan.get("verified")
+                  and plan.get("package_verified") is True and plan.get("staged_verified") is True
+                  and len(plan.get("copy_calls", [])) == len(expected) == 8
                   and all(x["status"] == "new" for x in installed)
                   and sum(x.get("maturity") == "ga" for x in installed) == 7
                   and not any(x.get("name") == "frontier-finops" for x in installed)
+                  and all(type(x.get("optional")) is bool for x in installed)
                   and all(x.get("requires_preview_ack") is False for x in installed)
                   and factory.get("maturity") == "preview" and factory.get("optional") is True
                   and factory.get("requires_preview_ack") is False
                   and "preview_acknowledged" not in plan, out[-300:] if code else "")
+            check("whole draft sources and exact Identity total",
+                  code == 0 and len(installed) == 8
+                  and all(row["source"] == "working/" + row["name"] for row in installed)
+                  and all(row["destination"] == "skills/" + row["name"] for row in installed)
+                  and next((row["files"] for row in installed
+                            if row["name"] == "frontier-agent-identity"), None) == 21
+                  and plan.get("copy_calls") == [
+                      f'CopyArtifact(surface="user", source="{row["source"]}", '
+                      f'destination="{row["destination"]}", recursive=true, overwrite=true)'
+                      f'  # expect copied={row["files"]}' for row in installed
+                  ], out[-300:])
+            check("staged verification leaves post-save installation and sync unknown",
+                  code == 0 and plan.get("installation") == "not-verified"
+                  and plan.get("onedrive_sync") == "not-verified", out[-300:])
             check("eight installer plans are read-only",
                   not list((t / "empty").iterdir()) and len(installed) == 8)
             installed_work = t / "installed-cli"
