@@ -74,6 +74,16 @@ def skill_inventory_errors(
     return installer.skill_inventory_errors(version, registered, disk, source_tree=source_tree)
 
 
+def tree_hashes(base: Path) -> dict[str, str]:
+    installer = load_module(PLUGIN / "install" / "prepare_install.py", "fe_install_files")
+    return installer.tree_hashes(base)
+
+
+def skill_file_errors(base: Path, files: object, label: str, *, budget: bool = True) -> list[str]:
+    installer = load_module(PLUGIN / "install" / "prepare_install.py", "fe_install_files")
+    return installer.skill_file_errors(base, files, label, budget=budget)
+
+
 def call_main(mod, argv) -> tuple[int, str]:
     """Call mod.main(argv) and capture what it prints."""
     buf = io.StringIO()

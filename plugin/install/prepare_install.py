@@ -1,32 +1,42 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Urs Rüegg
 # SPDX-License-Identifier: MIT
-"""Check an extracted Frontier Envisioning package and print the Copilot Cowork install plan.
-
-Copilot Cowork runs this when a user uploads the plugin zip and says
-"Install the Frontier PlugIn" (see README.md, section "For Copilot Cowork").
+"""Read-only Frontier Envisioning package and whole-draft Cowork preflight.
 
 Usage:
-  python install/prepare_install.py --root working/frontier-plugin
-         [--installed /mnt/user-config/skills]
+  python install/prepare_install.py --root <actual extracted root>
+         --installed <read-only installed skills root>
+  python install/prepare_install.py --root <actual extracted root>
+         --staged-root <actual working directory> --installed <read-only installed root>
 
-Checks, without changing anything:
-  * install/plugin-install.json is present and names this plugin;
-  * every file it lists exists under the package root with the recorded SHA-256;
-  * every skill folder holds a SKILL.md whose frontmatter name equals the folder name;
-  * no file outside the list sits in a skill folder (a repacked or altered package).
-Then compares with the skills already installed for the user (read-only) and prints JSON:
-  {"plugin", "version", "verified", "problems", "skills": [{"name", "source", "destination",
-   "files", "status": "new|update|reinstall", "installed_version"}], "copy_calls", "after_install"}
-Exit code 0 = ready to install, 1 = the package is damaged or incomplete, 2 = usage error.
-Standard library only; reads files, writes nothing, no network access.
+The explicit --root is mandatory and never substituted. Package mode checks
+typed inventories, finite release profiles, names, versions, maturity, every
+recursive file/hash and the 20-files-besides-root-SKILL.md budget. It emits no
+save calls. Staged mode rechecks the package and all selected direct children
+working/<name> against those recorded hashes before emitting any flat save
+guidance. Unrelated working siblings and quarantined packages are not drafts.
+Symlink/reparse paths, caches, temporary files and tree escapes are rejected.
+
+stdout schema frontier-cowork-preflight/1.0 distinguishes package/staged
+verification from advisory installed metadata and full inventory equality.
+Neither phase verifies installation or OneDrive sync; actual staging, host
+saves/receipts and sync are outside Python. Equal installed versions mean
+reinstall advice, not save success or Preview acknowledgement.
+
+Exit 0 = requested preflight passed; 1 = invalid bytes/schema/tree/staging;
+2 = CLI usage or the explicit root's install inventory is absent. Expected
+filesystem/JSON/validation errors are reported with phase/path reasons;
+unexpected programming errors propagate. Standard library, offline, reads
+only: no writes, environment/credential reads, network or host calls.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import os
 import re
+import stat
 import sys
 from pathlib import Path
 
@@ -49,6 +59,8 @@ FINITE_SKILLS = {
     "1.11.0": (RELEASE_SKILLS_1110, RETAINED_SOURCE_1110),
     "1.11.1": (RELEASE_SKILLS_1111, RETAINED_SOURCE_1111),
 }
+VERSION_PATTERN = re.compile(r"[0-9]+(?:\.[0-9]+){2}(?:[-\w.]*)?")
+NAME_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
 def sha256(p: Path) -> str:
@@ -56,7 +68,7 @@ def sha256(p: Path) -> str:
 
 
 def frontmatter(p: Path) -> dict:
-    text = p.read_text(encoding="utf-8", errors="replace")
+    text = p.read_text(encoding="utf-8")
     m = re.match(r"^---\r?\n(.*?)\r?\n---", text, re.S)
     out: dict = {}
     if not m:
@@ -80,13 +92,156 @@ def frontmatter(p: Path) -> dict:
     return out
 
 
-def workspace_relative(root: Path, given: str) -> str:
-    """CopyArtifact takes workspace-relative paths such as working/frontier-plugin/..."""
-    g = given.replace("\\", "/").rstrip("/")
-    if not g.startswith("/"):
-        return g[2:] if g.startswith("./") else g
-    idx = g.find("/working/")
-    return g[idx + 1:] if idx >= 0 else g
+def valid_relative(relative: object) -> bool:
+    return (
+        isinstance(relative, str) and bool(relative)
+        and "\\" not in relative and ":" not in relative
+        and all(part not in {"", ".", ".."} for part in relative.split("/"))
+    )
+
+
+def checked_stat(path: Path) -> os.stat_result:
+    value = path.lstat()
+    if stat.S_ISLNK(value.st_mode) or getattr(value, "st_file_attributes", 0) & 0x400:
+        raise ValueError(f"{path}: symlink/reparse paths are not allowed")
+    return value
+
+
+def checked_directory(path: Path) -> Path:
+    """Check the actual directory and every ancestor before resolving it."""
+    path = path.absolute()
+    if ".." in path.parts:
+        raise ValueError(f"{path}: parent traversal is not allowed")
+    for parent in (*reversed(path.parents), path):
+        if not stat.S_ISDIR(checked_stat(parent).st_mode):
+            raise ValueError(f"{parent}: expected a directory")
+    return path.resolve()
+
+
+def checked_child(root: Path, relative: str) -> Path:
+    """Return an exact-named regular file; never follow a link or reparse point."""
+    if not valid_relative(relative):
+        raise ValueError(f"{relative!r}: invalid relative forward-slash path")
+    current = checked_directory(root)
+    parts = relative.split("/")
+    for index, part in enumerate(parts):
+        names = {child.name for child in current.iterdir()}
+        if part not in names:
+            if any(name.casefold() == part.casefold() for name in names):
+                raise ValueError(f"{current / part}: wrong-case name; exact spelling required")
+            raise FileNotFoundError(f"{current / part}: missing")
+        current = current / part
+        mode = checked_stat(current).st_mode
+        if not (stat.S_ISREG(mode) if index == len(parts) - 1 else stat.S_ISDIR(mode)):
+            raise ValueError(f"{current}: expected a regular file or parent directory")
+    return current
+
+
+def tree_hashes(base: Path) -> dict[str, str]:
+    """Hash every actual recursive regular file, including caches; skip nothing."""
+    base = checked_directory(base)
+    hashes: dict[str, str] = {}
+
+    def visit(directory: Path) -> None:
+        for path in sorted(directory.iterdir()):
+            relative = path.relative_to(base).as_posix()
+            if not valid_relative(relative):
+                raise ValueError(f"{path}: invalid relative forward-slash path")
+            mode = checked_stat(path).st_mode
+            if stat.S_ISDIR(mode):
+                visit(path)
+            elif stat.S_ISREG(mode):
+                hashes[relative] = sha256(path)
+            else:
+                raise ValueError(f"{path}: expected a regular file or directory")
+
+    visit(base)
+    return hashes
+
+
+def cache_or_temporary(relative: str) -> bool:
+    parts = relative.casefold().split("/")
+    return (
+        any(part in {"__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache",
+                     ".cache", ".git", ".venv"} for part in parts)
+        or parts[-1].endswith(("~", ".pyc", ".pyo", ".tmp", ".temp", ".swp", ".swo", ".bak"))
+    )
+
+
+def inventory_differences(actual: dict[str, str], expected: dict[str, str], label: str) -> list[str]:
+    problems = []
+    for relative in sorted(expected.keys() - actual.keys()):
+        problems.append(f"{label}/{relative}: missing recorded file")
+    for relative in sorted(actual.keys() - expected.keys()):
+        problems.append(f"{label}/{relative}: extra file not part of the release")
+    for relative in sorted(actual.keys() & expected.keys()):
+        if actual[relative] != expected[relative]:
+            problems.append(f"{label}/{relative}: differs from the released file (checksum)")
+    return problems
+
+
+def skill_file_errors(base: Path, files: object, label: str, *, budget: bool = True) -> list[str]:
+    """Validate all expected entries before any tree reads, then check actual bytes."""
+    if not isinstance(files, dict):
+        return [f"{label}: files inventory must be an object"]
+    problems = []
+    expected: dict[str, str] = {}
+    if "SKILL.md" not in files:
+        problems.append(f"{label}: files inventory must include root SKILL.md")
+    for relative, digest in files.items():
+        if not valid_relative(relative):
+            problems.append(f"{label}: invalid relative forward-slash path {relative!r}")
+        elif not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+            problems.append(f"{label}/{relative}: expected canonical lowercase SHA-256")
+        else:
+            expected[relative] = digest
+    if problems:
+        return problems
+    try:
+        actual = tree_hashes(base)
+    except (OSError, ValueError) as error:
+        return [f"{label}: cannot read regular file tree: {error}"]
+    extras = len(actual) - int("SKILL.md" in actual)
+    if budget and extras > 20:
+        problems.append(f"{label}: {extras} files besides root SKILL.md exceed the limit of 20 "
+                        f"({len(actual)} total files)")
+    for relative in sorted(actual.keys() | expected.keys()):
+        if cache_or_temporary(relative):
+            problems.append(f"{label}/{relative}: cache/temporary file is not a shipped input")
+    problems.extend(inventory_differences(actual, expected, label))
+    return problems
+
+
+def compare_installed(
+    installed_root: Path, name: str, version: str, files: dict[str, str]
+) -> tuple[str, str | None, bool | None, list[str]]:
+    """Read metadata and every file; absent, different and unknown are distinct."""
+    base = installed_root / name
+    installed_version = None
+    try:
+        try:
+            installed_root = checked_directory(installed_root)
+        except FileNotFoundError:
+            return "new", None, False, [f"{base}: installed skill is absent"]
+        names = {path.name for path in installed_root.iterdir()}
+        if name not in names:
+            if any(other.casefold() == name.casefold() for other in names):
+                raise ValueError(f"{base}: installed skill has wrong-case name")
+            return "new", None, False, [f"{base}: installed skill is absent"]
+        base = installed_root / name
+        fields = frontmatter(checked_child(base, "SKILL.md"))
+        candidate = fields.get("version")
+        if fields.get("name") != name or not isinstance(candidate, str) or not VERSION_PATTERN.fullmatch(candidate):
+            raise ValueError(f"{base}/SKILL.md: invalid installed name/version metadata")
+        installed_version = candidate
+        actual = tree_hashes(base)
+        problems = inventory_differences(actual, files, str(base))
+        if installed_version != version:
+            problems.insert(0, f"{base}: installed version {installed_version} differs from package {version}")
+        return ("reinstall" if installed_version == version else "update",
+                installed_version, not problems, problems)
+    except (OSError, ValueError) as error:
+        return "unknown", installed_version, None, [f"{base}: installed state unreadable/invalid: {error}"]
 
 
 def skill_inventory_errors(
@@ -120,125 +275,174 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", required=True, help="folder the package was extracted to, e.g. working/frontier-plugin")
     ap.add_argument("--installed", default=DEFAULT_INSTALLED, help="the user's installed skills folder (read-only)")
+    ap.add_argument("--staged-root", help="actual directory named working holding whole selected skill drafts")
     a = ap.parse_args(argv)
-    root = Path(a.root)
-    plan_file = root / "install" / "plugin-install.json"
-    given = a.root
-    if not plan_file.is_file():
-        # Run from another working directory: fall back to the package this script sits in.
-        here = Path(__file__).resolve().parent.parent
-        if (here / "install" / "plugin-install.json").is_file():
-            root, given = here, str(here)
-            plan_file = root / "install" / "plugin-install.json"
-    if not plan_file.is_file():
-        print(json.dumps({"verified": False, "problems": [f"{plan_file} not found: extract the whole zip, keeping its folders"]}, indent=1))
+    result = {
+        "schema": "frontier-cowork-preflight/1.0",
+        "phase": "staged" if a.staged_root is not None else "package",
+        "plugin": PLUGIN, "display_name": None, "version": None,
+        "verified": False, "package_verified": False, "staged_verified": False,
+        "installation": "not-verified", "onedrive_sync": "not-verified",
+        "problems": [], "skills": [], "copy_calls": [], "preview_notice": "",
+        "after_install": "Do not install: resolve the reported preflight problems using the original release ZIP.",
+    }
+    problems: list[str] = result["problems"]
+    try:
+        root = checked_directory(Path(a.root))
+        plan_file = checked_child(root, "install/plugin-install.json")
+    except FileNotFoundError as error:
+        problems.append(f"package {a.root}/install/plugin-install.json: not found; extract the whole ZIP: {error}")
+        print(json.dumps(result, ensure_ascii=False, indent=1))
         return 2
+    except (OSError, ValueError) as error:
+        problems.append(f"package {a.root}: invalid/unreadable root or inventory: {error}")
+        print(json.dumps(result, ensure_ascii=False, indent=1))
+        return 1
     try:
         spec = json.loads(plan_file.read_text(encoding="utf-8"))
-    except ValueError as e:
-        print(json.dumps({"verified": False, "problems": [f"plugin-install.json is not valid JSON: {e}"]}, indent=1))
+    except (OSError, ValueError) as error:
+        problems.append(f"package {plan_file}: unreadable or invalid JSON: {error}")
+        print(json.dumps(result, ensure_ascii=False, indent=1))
+        return 1
+    if not isinstance(spec, dict):
+        problems.append(f"package {plan_file}: installer inventory must be an object")
+        print(json.dumps(result, ensure_ascii=False, indent=1))
+        return 1
+    result.update({key: spec.get(key) for key in ("plugin", "display_name", "version")})
+    version = spec.get("version")
+    rows = spec.get("skills")
+    if spec.get("plugin") != PLUGIN:
+        problems.append(f"package {plan_file}: this installer is for {PLUGIN}, not {spec.get('plugin')!r}")
+    if not isinstance(version, str) or not VERSION_PATTERN.fullmatch(version):
+        problems.append(f"package {plan_file}: version must be a version string")
+    if not isinstance(rows, list) or not rows or not all(isinstance(row, dict) for row in rows):
+        problems.append(f"package {plan_file}: installer skills must be a nonempty list of objects")
+    if spec.get("schema", "frontier-plugin-install/1.0") != "frontier-plugin-install/1.0":
+        problems.append(f"package {plan_file}: unsupported installer inventory schema")
+    prompts = spec.get("start_prompts", [])
+    if not isinstance(prompts, list) or not all(isinstance(prompt, str) for prompt in prompts):
+        problems.append(f"package {plan_file}: start_prompts must be a list of strings")
+    if problems:
+        print(json.dumps(result, ensure_ascii=False, indent=1))
         return 1
 
-    problems: list[str] = []
-    if spec.get("plugin") != PLUGIN:
-        problems.append(f"this installer is for {PLUGIN}, the package says {spec.get('plugin')!r}")
-    if spec.get("version") == "1.11.0":
-        skill_root = root / "skills"
-        disk = [
-            "skills/" + path.name for path in skill_root.iterdir() if path.is_dir()
-        ] if skill_root.is_dir() else []
-        rows = spec.get("skills")
-        if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
-            problems.append("installer skills must be a list of objects")
-        else:
-            problems.extend(skill_inventory_errors(
-                "1.11.0", [row.get("folder") for row in rows], disk, source_tree=False
-            ))
+    if version in FINITE_SKILLS:
         try:
-            manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            problems.append("release manifest is missing or invalid JSON")
-        else:
-            if not isinstance(manifest, dict) or manifest.get("version") != spec["version"]:
-                problems.append("release manifest version differs from the installer")
+            skill_root = checked_directory(root / "skills")
+            disk = ["skills/" + path.name for path in sorted(skill_root.iterdir())
+                    if stat.S_ISDIR(checked_stat(path).st_mode)]
+            problems.extend(skill_inventory_errors(
+                version, [row.get("folder") for row in rows], disk, source_tree=False
+            ))
+            manifest_file = checked_child(root, "manifest.json")
+            manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+            if not isinstance(manifest, dict) or manifest.get("version") != version:
+                problems.append("package manifest.json: release manifest version differs from the installer")
             else:
                 entries = manifest.get("agentSkills")
                 if not isinstance(entries, list) or not all(isinstance(row, dict) for row in entries):
-                    problems.append("manifest agentSkills must be a list of objects")
+                    problems.append("package manifest.json: agentSkills must be a list of objects")
                 else:
                     problems.extend(skill_inventory_errors(
-                        "1.11.0", [row.get("folder") for row in entries], disk, source_tree=False
+                        version, [row.get("folder") for row in entries], disk, source_tree=False
                     ))
-        if problems:
-            print(json.dumps({
-                "plugin": spec.get("plugin"), "version": spec.get("version"),
-                "verified": False, "problems": problems, "skills": [], "copy_calls": [],
-                "preview_notice": "", "after_install": "Do not install: use the original release ZIP.",
-            }, indent=1))
-            return 1
-    rel_root = workspace_relative(root, given)
+        except (OSError, ValueError) as error:
+            problems.append(f"package {root}: release manifest/skill tree missing or invalid: {error}")
+        problems[:] = [reason if reason.startswith("package ") else f"package {root}: {reason}"
+                       for reason in problems]
+
     installed_dir = Path(a.installed)
-    skills_out = []
-    for sk in spec.get("skills", []):
-        name, folder, files = sk.get("name"), sk.get("folder"), sk.get("files") or {}
-        base = root / folder
-        if not base.is_dir():
-            problems.append(f"{folder} is missing")
+    skills_out: list[dict] = result["skills"]
+    for sk in rows:
+        name, folder, files = sk.get("name"), sk.get("folder"), sk.get("files")
+        if not isinstance(name, str) or not NAME_PATTERN.fullmatch(name) or folder != f"skills/{name}":
+            problems.append(f"package {root}: invalid skill name/folder {name!r}/{folder!r}")
             continue
-        for rel, digest in files.items():
-            f = base / rel
-            if not f.is_file():
-                problems.append(f"{folder}/{rel} is missing")
-            elif sha256(f) != digest:
-                problems.append(f"{folder}/{rel} differs from the released file (checksum)")
-        listed = set(files)
-        extra = sorted(p.relative_to(base).as_posix() for p in base.rglob("*")
-                       if p.is_file() and "__pycache__" not in p.parts and p.relative_to(base).as_posix() not in listed)
-        if extra:
-            problems.append(f"{folder} holds files that are not part of the release: {', '.join(extra[:5])}")
-        fm = frontmatter(base / "SKILL.md") if (base / "SKILL.md").is_file() else {}
+        base = root / folder
+        file_problems = skill_file_errors(base, files, f"package {base}")
+        if file_problems:
+            problems.extend(file_problems)
+            continue
+        try:
+            fm = frontmatter(checked_child(root, f"{folder}/SKILL.md"))
+        except (OSError, ValueError) as error:
+            problems.append(f"package {base}/SKILL.md: unreadable/invalid: {error}")
+            fm = {}
         if fm.get("name") != name:
-            problems.append(f"{folder}/SKILL.md name {fm.get('name')!r} does not match {name!r}")
+            problems.append(f"package {base}/SKILL.md name {fm.get('name')!r} does not match {name!r}")
+        if fm.get("version") != version:
+            problems.append(f"package {base}/SKILL.md: version differs from package {version}")
         maturity = {}
         for key in ("maturity", "optional", "requires_preview_ack"):
             if key in sk:
                 maturity[key] = sk[key]
                 if key == "maturity" and sk[key] not in ("ga", "preview"):
-                    problems.append(f"{folder}: unknown product maturity")
+                    problems.append(f"package {base}: unknown product maturity")
                 elif key != "maturity" and type(sk[key]) is not bool:
-                    problems.append(f"{folder}: {key} must be a boolean")
+                    problems.append(f"package {base}: {key} must be a boolean")
                 if sk[key] != fm.get(key):
-                    problems.append(f"{folder}: {key} metadata differs from SKILL.md")
+                    problems.append(f"package {base}: {key} metadata differs from SKILL.md")
         if name == "frontier-finops" and maturity != {
             "maturity": "preview", "optional": True, "requires_preview_ack": True,
         }:
-            problems.append(f"{folder}: current FinOps must be optional Preview with acknowledgement required")
+            problems.append(f"package {base}: current FinOps must be optional Preview with acknowledgement required")
         if name == "frontier-agent-factory" and (
             maturity.get("maturity") != "preview"
             or maturity.get("optional") is not True
             or maturity.get("requires_preview_ack") is not False
         ):
-            problems.append(f"{folder}: current Factory must be optional Preview without a cost acknowledgement gate")
+            problems.append(f"package {base}: current Factory must be optional Preview without a cost acknowledgement gate")
         if name not in {"frontier-finops", "frontier-agent-factory"} and (
             maturity.get("maturity") != "ga"
             or type(maturity.get("optional")) is not bool
             or maturity.get("requires_preview_ack") is not False
         ):
-            problems.append(f"{folder}: GA core must have explicit maturity and no Preview acknowledgement gate")
-        status, inst_ver = "new", None
-        inst = installed_dir / name / "SKILL.md"
-        try:
-            if inst.is_file():
-                inst_ver = frontmatter(inst).get("version")
-                status = "reinstall" if inst_ver == spec.get("version") else "update"
-        except OSError:
-            status = "unknown"
-        skills_out.append({"name": name, "source": f"{rel_root}/{folder}", "destination": f"skills/{name}",
-                           "files": len(files), "status": status, "installed_version": inst_ver, **maturity})
+            problems.append(f"package {base}: GA core must have explicit maturity and no Preview acknowledgement gate")
+        if version in FINITE_SKILLS and name not in {"frontier-finops", "frontier-agent-factory"}:
+            if maturity.get("optional") is not (name == "frontier-process"):
+                problems.append(f"package {base}: optional must be {name == 'frontier-process'}")
+        status, inst_ver, equal, installed_problems = compare_installed(installed_dir, name, version, files)
+        skills_out.append({"name": name, "source": None, "package_source": str(base),
+                           "destination": f"skills/{name}", "files": len(files), "status": status,
+                           "installed_version": inst_ver, "installed_equal": equal,
+                           "installed_problems": installed_problems,
+                           **maturity})
 
-    verified = not problems and bool(skills_out)
-    calls = [f'CopyArtifact(surface="user", source="{s["source"]}", destination="{s["destination"]}", recursive=true, overwrite=true)  # expect copied={s["files"]}'
-             for s in skills_out]
+    result["package_verified"] = not problems and bool(skills_out)
+    if a.staged_root is not None and result["package_verified"]:
+        try:
+            given = Path(a.staged_root)
+            if given.name != "working":
+                raise ValueError(f"{given}: staged root must be named exactly working")
+            working = checked_directory(given)
+            if "working" not in {path.name for path in working.parent.iterdir()}:
+                raise ValueError(f"{working}: staged root must be named exactly working")
+            names = {path.name for path in working.iterdir()}
+            for sk in rows:
+                name = sk["name"]
+                draft = working / name
+                if name not in names:
+                    problems.append(f"staged {draft}: missing exact direct child {name} (case-sensitive)")
+                    continue
+                draft = checked_directory(draft)
+                if draft == root or draft in root.parents or root in draft.parents:
+                    problems.append(f"staged {draft}: selected draft/package root overlap")
+                    continue
+                problems.extend(skill_file_errors(draft, sk["files"], f"staged {draft}"))
+        except (OSError, ValueError) as error:
+            problems.append(f"staged {a.staged_root}: invalid/unavailable draft directory: {error}")
+        result["staged_verified"] = not problems
+        if result["staged_verified"]:
+            for sk in skills_out:
+                sk["source"] = f'working/{sk["name"]}'
+            result["copy_calls"] = [
+                f'CopyArtifact(surface="user", source="{sk["source"]}", destination="{sk["destination"]}", '
+                f'recursive=true, overwrite=true)  # expect copied={sk["files"]}'
+                for sk in skills_out
+            ]
+    result["verified"] = result["package_verified"] and (
+        a.staged_root is None or result["staged_verified"]
+    )
     notices = []
     if any(s.get("requires_preview_ack") is True for s in skills_out):
         notices.append(
@@ -250,17 +454,15 @@ def main(argv=None) -> int:
             "Envisioning Agent Factory is optional Preview, not GA. Installation grants no source-transfer, "
             "review, repository, tenant or deployment permission. Actual Cowork validation is not performed."
         )
-    result = {
-        "plugin": spec.get("plugin"), "display_name": spec.get("display_name"), "version": spec.get("version"),
-        "verified": verified, "problems": problems, "skills": skills_out,
-        "copy_calls": calls if verified else [],
-        "preview_notice": " ".join(notices),
-        "after_install": ("Installed. Start a new Cowork chat (after OneDrive has synced) and try: "
-                          + " | ".join(spec.get("start_prompts", []))) if verified else
-                         "Do not install: re-download the original zip and upload it again without unpacking or repacking it.",
-    }
+    result["preview_notice"] = " ".join(notices)
+    if result["verified"]:
+        result["after_install"] = (
+            f'{result["phase"].capitalize()} preflight only; installation and OneDrive sync are not verified. '
+            "After actual host saves and verified sync, start a new Cowork chat and try: "
+            + " | ".join(prompts)
+        )
     print(json.dumps(result, ensure_ascii=False, indent=1))
-    return 0 if verified else 1
+    return 0 if result["verified"] else 1
 
 
 if __name__ == "__main__":
