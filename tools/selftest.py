@@ -653,7 +653,7 @@ def main() -> int:
         check("Office theme read into a brand file", code == 0 and th.get("accent1") == "#0F6CBD" and th.get("dk1") == "#111111"
               and th.get("fonts", {}).get("body") == "Aptos", out[-300:] if code else "")
         si = load(ai / "scripts/seed_identity.py")
-        code, out = run(si, ["--blueprint", str(sample), "--brand", str(ai / "examples/caldova-brand.json"), "--prefix", "cal",
+        code, out = run(si, ["--blueprint", str(sample), "--brand", str(ROOT / "tests/fixtures/caldova-brand.json"), "--prefix", "cal",
                              "--out-dir", str(t / "idseed"), "--date", "2026-10-30"])
         seeded = json.loads((t / "idseed/agent-identity.json").read_text(encoding="utf-8")) if code == 0 else {"agents": []}
         names_ok = all(len(f"{x['po']} {x['domain']}") <= 25 for x in seeded["agents"])
