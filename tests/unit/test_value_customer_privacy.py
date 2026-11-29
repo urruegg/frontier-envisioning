@@ -256,6 +256,10 @@ class CustomerPublication(unittest.TestCase):
         self.bp = json.loads((BLUE / "examples/caldova-blueprint.json").read_text(encoding="utf-8"))
         self.bp["meta"]["audience"] = "internal"
         self.bp["meta"]["internal_terms"] = ["VCP_PRIVATE_SENTINEL"]
+        # This canonical plan names excluded D1-A02. Classify the known-private
+        # block in the TEMPORARY positive input, not in the canonical example.
+        # A separate test requires refusal of the unmarked canonical input.
+        self.bp["domains"][0]["horizon_plan"]["internal"] = True
         self.bp["evidence"].append({
             "id": "E-VCP-PRIVATE", "visibility": "internal", "type": "note",
             "title": "VCP_PRIVATE_SENTINEL",
@@ -740,3 +744,222 @@ class CustomerPublication(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.wrapper.customer_identity_input(lib, self.bp, document)
                 self.assertEqual(document, before)
+
+    def test_restricted_actor_prose_is_refused_without_internal_term_masking(self):
+        private = next(a for a in self.bp["domains"][0]["agents"] if a["id"] == "D1-A02")
+        private["name"] = "Caldova Restricted Adviser"
+        public_case = {
+            "id": "UC-VCP-PUBLIC", "name": "Caldova public case", "horizon": "H1",
+            "value": 3, "feasibility": 5, "agents": ["D1-A01"],
+            "problem": "Synthetic customer case", "src": ["E01"],
+        }
+        self.bp["domains"][0]["use_cases"].append(public_case)
+        for index, prose in enumerate(("Discuss CALDOVA RESTRICTED ADVISER", "Discuss d1-a02")):
+            with self.subTest(prose=prose):
+                public_case["name"] = prose
+                write(self.source, self.bp)
+                self.before = self.source.read_bytes()
+                out = self.root / f"restricted-prose-{index}"
+                self.assert_refused(out, call(self.wrapper, self.args(out, "--no-identity")))
+        # An exact retained-name collision and unrelated/prefix-extended IDs
+        # are not proof of a restricted reference.
+        self.bp["domains"][0]["agents"][0]["name"] = private["name"]
+        public_case["name"] = (
+            "Discuss Caldova Restricted Adviser with A-UNKNOWN and D1-A02-EXT"
+        )
+        write(self.source, self.bp)
+        self.before = self.source.read_bytes()
+        out = self.root / "safe-reference-collision"
+        code, stdout, stderr = call(self.wrapper, self.args(out, "--no-identity"))
+        self.assertEqual(code, 0, (stdout, stderr))
+        self.assert_safe(out, identity=False)
+
+    def test_unmarked_canonical_restricted_plan_prose_is_refused(self):
+        canonical = json.loads((BLUE / "examples/caldova-blueprint.json").read_text(encoding="utf-8"))
+        self.assertIn("Account Research Agent", canonical["domains"][0]["horizon_plan"]["H1"])
+        write(self.source, canonical)
+        self.before = self.source.read_bytes()
+        out = self.root / "unmarked-canonical"
+        self.assert_refused(out, call(self.wrapper, self.args(out, "--no-identity")))
+
+    def test_private_staging_path_spellings_refuse_before_first_public_mkdir(self):
+        real_run, real_mkdir = self.wrapper.run, Path.mkdir
+        for spelling in ("native", "json", "opposite-case", "unicode-json"):
+            with self.subTest(spelling=spelling):
+                out = self.root / ("path-" + spelling)
+                public_mkdirs = []
+                observed = []
+
+                def contaminate(child, *args):
+                    result = real_run(child, *args)
+                    if child.name == "build_blueprint.py" and "--out" in args:
+                        seed = Path(args[args.index("--data") + 1])
+                        self.assertEqual(seed.name, "identity-seed.json")
+                        self.assertTrue(seed.is_file())
+                        observed.append(seed)
+                        text = str(seed)
+                        if spelling == "json":
+                            text = json.dumps(text)
+                        elif spelling == "opposite-case":
+                            text = text.replace("\\", "/").swapcase()
+                        elif spelling == "unicode-json":
+                            text = '"' + "".join(f"\\u{ord(char):04x}" for char in text) + '"'
+                        html = Path(args[args.index("--out") + 1])
+                        with html.open("a", encoding="utf-8", newline="\n") as stream:
+                            stream.write("\n<!-- diagnostic " + text + " -->\n")
+                    return result
+
+                def mkdir(path, *args, **kwargs):
+                    if path == out:
+                        public_mkdirs.append(path)
+                    return real_mkdir(path, *args, **kwargs)
+
+                with mock.patch.object(self.wrapper, "run", side_effect=contaminate), \
+                        mock.patch.object(Path, "mkdir", mkdir):
+                    result = call(self.wrapper, self.args(out, "--no-identity"))
+                self.assertTrue(observed, "the real builder must produce the contaminated candidate")
+                self.assertEqual(public_mkdirs, [], "private paths must fail before destination creation")
+                self.assert_refused(out, result)
+
+    def test_private_staging_paths_in_real_zip_and_receipt_refuse(self):
+        real_identity, real_mkdir = self.wrapper.build_identity, Path.mkdir
+        for location in ("zip", "receipt"):
+            with self.subTest(location=location):
+                out = self.root / ("private-path-" + location)
+                public_mkdirs = []
+
+                def contaminate(*args, **kwargs):
+                    result = real_identity(*args, **kwargs)
+                    seed = kwargs["seed_data"]
+                    self.assertTrue(seed.is_file())
+                    identity = args[4]["identity"]
+                    if location == "receipt":
+                        identity["tests"] = json.dumps(str(seed).replace("\\", "/").swapcase())
+                    else:
+                        readme = Path(identity["kit"]) / "README.md"
+                        with readme.open("a", encoding="utf-8", newline="\n") as stream:
+                            stream.write("\nDiagnostic " + json.dumps(str(seed)) + "\n")
+                        content = readme.read_bytes()
+                        with zipfile.ZipFile(identity["zip"]) as archive:
+                            members = [(info, archive.read(info)) for info in archive.infolist()]
+                        with zipfile.ZipFile(identity["zip"], "w") as archive:
+                            for info, data in members:
+                                archive.writestr(info, content if info.filename == (
+                                    Path(identity["kit"]).name + "/README.md") else data)
+                    return result
+
+                def mkdir(path, *args, **kwargs):
+                    if path == out:
+                        public_mkdirs.append(path)
+                    return real_mkdir(path, *args, **kwargs)
+
+                with mock.patch.object(self.wrapper, "build_identity", side_effect=contaminate), \
+                        mock.patch.object(Path, "mkdir", mkdir):
+                    result = call(self.wrapper, self.args(out))
+                self.assertEqual(public_mkdirs, [], "ZIP/receipt path leaks must fail before publishing")
+                self.assert_refused(out, result)
+
+    def directory_link(self, link, target):
+        import os
+        import subprocess
+
+        if sys.platform == "win32":
+            def quote(path):
+                return "'" + str(path).replace("'", "''") + "'"
+
+            result = subprocess.run(
+                ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                 "New-Item -ItemType Junction -Path " + quote(link) + " -Target " + quote(target)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertTrue(link.lstat().st_file_attributes & 0x400)
+            self.addCleanup(lambda: os.rmdir(link) if os.path.lexists(link) else None)
+        else:
+            os.symlink(target, link, target_is_directory=True)
+            self.addCleanup(lambda: link.unlink() if link.is_symlink() else None)
+
+    def external_state(self, root):
+        return {path.relative_to(root).as_posix(): path.read_bytes() if path.is_file() else None
+                for path in root.rglob("*")}
+
+    def test_linked_destination_ancestors_refuse_before_generation(self):
+        for location in ("out", "normalized"):
+            with self.subTest(location=location):
+                external = self.root / ("external-initial-" + location)
+                external.mkdir()
+                (external / "foreign.txt").write_bytes(b"unrelated external bytes")
+                before = self.external_state(external)
+                link = self.root / ("initial-link-" + location)
+                self.directory_link(link, external)
+                out = link / "published" if location == "out" else self.root / "linked-normalized-out"
+                args = self.args(out, "--no-identity")
+                if location == "normalized":
+                    args[args.index("--save-normalized") + 1] = link / "normalized.json"
+                result = call(self.wrapper, args)
+                self.assertEqual(self.external_state(external), before, "no writes through a link ancestor")
+                self.assert_refused(out, result)
+
+    def test_substituted_destination_ancestors_refuse_at_publication_boundaries(self):
+        real_publish, real_mkdir = self.wrapper.publish_customer, Path.mkdir
+        for boundary in ("before-mkdir", "before-open"):
+            with self.subTest(boundary=boundary):
+                external = self.root / ("external-swap-" + boundary)
+                external.mkdir()
+                (external / "foreign.txt").write_bytes(b"unrelated replacement target")
+                before = self.external_state(external)
+                parent = self.root / ("public-parent-" + boundary)
+                parent.mkdir()
+                backup = self.root / ("owned-parent-" + boundary)
+                out = parent / ("published-" + boundary)
+                replaced = []
+
+                def replace():
+                    if not replaced:
+                        parent.rename(backup)  # Simulated other writer; never publisher cleanup.
+                        self.directory_link(parent, external)
+                        replaced.append(True)
+
+                def publish(*args, **kwargs):
+                    lib = args[1]
+                    real_paths = lib.agent_finops_output_paths
+
+                    def paths(*path_args, **path_kwargs):
+                        result = real_paths(*path_args, **path_kwargs)
+                        if boundary == "before-mkdir":
+                            replace()
+                        return result
+
+                    with mock.patch.object(lib, "agent_finops_output_paths", side_effect=paths):
+                        return real_publish(*args, **kwargs)
+
+                def mkdir(path, *args, **kwargs):
+                    result = real_mkdir(path, *args, **kwargs)
+                    if path == out and boundary == "before-open":
+                        replace()
+                    return result
+
+                with mock.patch.object(self.wrapper, "publish_customer", side_effect=publish), \
+                        mock.patch.object(Path, "mkdir", mkdir):
+                    code, stdout, stderr = call(self.wrapper, self.args(out, "--no-identity"))
+                self.assertTrue(replaced, "inject the actual publication-boundary substitution")
+                self.assertEqual(self.external_state(external), before, "no external side effects")
+                self.assertEqual(code, 2, (stdout, stderr))
+                self.assertEqual(stdout, "")
+                self.assert_no_tokens(stderr)
+                if boundary == "before-open":
+                    self.assertTrue((backup / out.name).is_dir())
+                    self.assertIn("publication incomplete; cleanup incomplete", stderr.lower())
+                self.assertEqual(self.source.read_bytes(), self.before)
+
+    def test_malformed_customer_blueprint_metadata_is_a_safe_cli_refusal(self):
+        bad = copy.deepcopy(self.bp)
+        bad["meta"] = ["VCP_PRIVATE_SENTINEL"]
+        write(self.source, bad)
+        self.before = self.source.read_bytes()
+        out = self.root / "malformed-bp-meta"
+        try:
+            result = call(self.wrapper, self.args(out, "--no-identity"))
+        except Exception as error:
+            self.fail("Malformed customer blueprint metadata must refuse, not " + type(error).__name__)
+        self.assert_refused(out, result)

@@ -127,6 +127,13 @@ def blueprint_library():
     return module
 
 
+def blueprint_metadata(bp):
+    meta = bp.get("meta", {})
+    if not isinstance(meta, dict):
+        raise ValueError("Blueprint metadata must be an object")
+    return meta
+
+
 def agent_finops_flags(a):
     """Forward only explicit current-invocation source/date/scope arguments."""
     if not (getattr(a, "agent_finops", None) or getattr(a, "agent_finops_review", None)):
@@ -148,6 +155,7 @@ def agent_finops_flags(a):
 def agent_finops_preflight(a, data, *, acknowledge_finops_preview=False):
     lib = blueprint_library()
     bp = lib.read_document(data)
+    blueprint_metadata(bp)
     lib.validate_ontology_routes(bp)
     ontology = None
     if getattr(a, "ontology", None):
@@ -360,12 +368,32 @@ def blueprint_agent_ids(bp):
     return ids
 
 
-def customer_identity_history(lib, bp, document):
-    """Withhold whole restricted entries; never redact or invent history.
+def customer_actor_references(lib, bp, projected):
+    """Ask the shared actor policy which exact IDs/names are restricted."""
+    before, after = copy.deepcopy(bp), copy.deepcopy(projected)
+    for document in (before, after):
+        for domain in lib.as_list(document.get("domains")):
+            data = domain.get("data_agent")
+            if isinstance(data, dict) and data.get("name") and not data.get("id"):
+                # The identity APIs use this existing implicit data-agent ID.
+                data["id"] = f"{domain['id']}-DATA"
+    refs = set()
+    for domain in lib.as_list(before.get("domains")):
+        team = [domain.get("orchestrator"), domain.get("data_agent"), *lib.as_list(domain.get("agents"))]
+        for actor in team:
+            if isinstance(actor, dict) and isinstance(actor.get("id"), str):
+                refs.update(ref for ref in (actor["id"], actor.get("name")) if isinstance(ref, str) and ref)
+    # A supported reference container lets the shared policy determine which
+    # exact IDs/names are restricted; this is not a second actor policy.
+    probe = after
+    probe["use_cases"] = [{"agents": sorted(refs)}]
+    lib.project_agent_references(before, probe, lib.Report())
+    kept = {ref.casefold() for ref in probe["use_cases"][0]["agents"]}
+    return {ref.casefold() for ref in refs if ref.casefold() not in kept}
 
-    Resolve actor references with the shared Blueprint policy, including its
-    retained-name collision rule. Only private copies reach this helper.
-    """
+
+def customer_identity_history(lib, bp, document):
+    """Withhold whole restricted entries; never redact or invent history."""
     if "changelog" not in document:
         return
     history = document["changelog"]
@@ -382,19 +410,7 @@ def customer_identity_history(lib, bp, document):
     projected = lib.customer_version(bp, rep)
     if rep.errors:
         raise ValueError("Customer history source projection refused")
-    refs = set()
-    for domain in lib.as_list(bp.get("domains")):
-        team = [domain.get("orchestrator"), domain.get("data_agent"), *lib.as_list(domain.get("agents"))]
-        for actor in team:
-            if isinstance(actor, dict) and isinstance(actor.get("id"), str):
-                refs.update(ref for ref in (actor["id"], actor.get("name")) if isinstance(ref, str) and ref)
-    # A supported reference container lets the shared policy determine which
-    # exact IDs/names are restricted; this is not a second actor policy.
-    probe = copy.deepcopy(projected)
-    probe["use_cases"] = [{"agents": sorted(refs)}]
-    lib.project_agent_references(bp, probe, lib.Report())
-    kept = {ref.casefold() for ref in probe["use_cases"][0]["agents"]}
-    restricted = {ref.casefold() for ref in refs if ref.casefold() not in kept}
+    restricted = customer_actor_references(lib, bp, projected)
     for entry in history:
         text = "\n".join(entry["items"]).casefold()
         if any(re.search(r"(?<![\w-])" + re.escape(ref) + r"(?![\w-])", text) for ref in restricted):
@@ -557,22 +573,42 @@ class CustomerPublicationIncomplete(ValueError):
     pass
 
 
+def customer_destination_links(path):
+    """Reject observable links/reparse points without resolving through them.
+
+    Path checks are not atomic no-follow directory handles: another writer can
+    still race the check and the OS call. Recheck each publication boundary and
+    never infer ownership for automatic cleanup.
+    """
+    path = Path(path).absolute()
+    for candidate in (path, *path.parents):
+        try:
+            info = candidate.lstat()
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
+            raise ValueError("Customer destination links or reparse ancestors are not allowed")
+
+
 def customer_output_preflight(a, inputs, html_name):
     out = Path(a.out_dir)
+    targets = [out / html_name, a.save_normalized, a.report]
+    for path in targets:
+        if path:
+            customer_destination_links(path)
     if out.exists() or out.is_symlink():
         raise ValueError("Customer output must be a new unused directory")
     identity_component(html_name)
     for source in (Path(p) for p in inputs if p):
         if source.resolve().is_relative_to(out.resolve()):
             raise ValueError("Customer output cannot contain an input")
-    targets = [out / html_name, a.save_normalized, a.report]
     blueprint_library().agent_finops_output_paths(inputs, targets)
     if any(Path(p).exists() or Path(p).is_symlink() for p in targets if p):
         raise ValueError("Customer output destination already exists")
 
 
-def customer_forbidden(bp, projected):
-    ids = blueprint_agent_ids(bp) - blueprint_agent_ids(projected)
+def customer_forbidden(bp, projected, *, lib=None):
+    ids = customer_actor_references(lib or blueprint_library(), bp, projected)
     ids |= {e["id"] for e in bp.get("evidence", [])} - {e["id"] for e in projected.get("evidence", [])}
 
     def questions(document):
@@ -584,16 +620,32 @@ def customer_forbidden(bp, projected):
 
     ids |= questions(bp) - questions(projected)
     terms = [str(term) for term in bp.get("meta", {}).get("internal_terms", []) if str(term)]
-    return sorted(ids), terms
+    return sorted(ref.casefold() for ref in ids), terms
 
 
-def check_customer_bytes(name, content, ids, terms):
+def check_customer_bytes(name, content, ids, terms, private_roots=()):
     """Secondary sentinel/reference check, not DLP or permission to share."""
     text = name + "\n" + content.decode("utf-8", errors="ignore")
-    if any(term.casefold() in text.casefold() for term in terms):
+    views = [text.casefold()]
+    # Candidate HTML/JSON can contain JSON string literals, including escaped
+    # separators and Unicode escapes. Decode for checking only; never rewrite.
+    # HTML/JS quotes need not form a JSON document. Try every quoted start so
+    # an unrelated earlier quote cannot consume an embedded JSON path literal.
+    for match in re.finditer(r'(?=("(?:[^"\\]|\\.)*"))', text):
+        try:
+            views.append(json.loads(match.group(1)).casefold())
+        except ValueError:
+            continue
+    if any(term.casefold() in view for view in views for term in terms):
         raise ValueError("Restricted customer content detected")
-    if any(re.search(r"(?<![\w-])" + re.escape(aid) + r"(?![\w-])", text) for aid in ids):
+    if any(re.search(r"(?<![\w-])" + re.escape(ref.casefold()) + r"(?![\w-])", view)
+           for view in views for ref in ids):
         raise ValueError("Restricted customer reference detected")
+    roots = {re.sub(r"[\\/]+", "/", str(root).casefold()).rstrip("/") for root in private_roots}
+    for view in views:
+        canonical = re.sub(r"[\\/]+", "/", view)
+        if any(re.search(re.escape(root) + r"(?![\w.-])", canonical) for root in roots):
+            raise ValueError("Private staging path detected in customer artefact")
 
 
 def customer_kit_paths(config):
@@ -634,7 +686,8 @@ def publish_customer(a, lib, private_work, summary, original, inputs):
     if rep.errors:
         raise ValueError("Customer projection refused")
     allowed = blueprint_agent_ids(projected)
-    ids, terms = customer_forbidden(original, projected)
+    ids, terms = customer_forbidden(original, projected, lib=lib)
+    private_roots = (private_work.absolute(), private_work.resolve())
     html_name = summary["html_name"]
     customer_output_preflight(a, inputs, html_name)
     files = {}
@@ -643,7 +696,7 @@ def publish_customer(a, lib, private_work, summary, original, inputs):
         if path.is_symlink() or getattr(info, "st_file_attributes", 0) & 0x400:
             raise ValueError("Customer candidate links are not allowed")
         name = path.relative_to(stage).as_posix()
-        check_customer_bytes(name, b"", ids, terms)
+        check_customer_bytes(name, b"", ids, terms, private_roots)
         if stat.S_ISREG(info.st_mode):
             files[name] = path.read_bytes()
         elif not stat.S_ISDIR(info.st_mode):
@@ -658,7 +711,7 @@ def publish_customer(a, lib, private_work, summary, original, inputs):
         document = json.loads(content)
         if not isinstance(document, dict) or document.get("schema") != "frontier-blueprint/1.0":
             raise ValueError("Unsupported customer Blueprint artefact")
-        if already_customer and document.get("meta", {}).get("audience") != "customer":
+        if already_customer and blueprint_metadata(document).get("audience") != "customer":
             raise ValueError("Customer Blueprint metadata is inconsistent")
         # The derivative DTO was produced AFTER authoritative source checks.
         # customer_version deliberately refuses to treat it as a new source.
@@ -738,7 +791,7 @@ def publish_customer(a, lib, private_work, summary, original, inputs):
                 if not name.startswith(prefix) or relative not in kit_files:
                     raise ValueError("Customer identity ZIP layout is inconsistent")
                 content = archive.read(member)
-                check_customer_bytes(name, content, ids, terms)
+                check_customer_bytes(name, content, ids, terms, private_roots)
                 if content != kit_files[relative]:
                     raise ValueError("Customer identity ZIP differs from the certified kit")
             if names != {(Path(kit).name + "/" + name).casefold() for name in kit_files}:
@@ -802,21 +855,40 @@ def publish_customer(a, lib, private_work, summary, original, inputs):
         public["value_finops"] = {"folder": "value-finops", "value": None, "finops": None}
         public["value"] = {"status": "ok"}
     receipt = json.dumps(public, indent=1, ensure_ascii=False, allow_nan=False)
-    check_customer_bytes("receipt", receipt.encode("utf-8"), ids, terms)
+    check_customer_bytes("receipt", receipt.encode("utf-8"), ids, terms, private_roots)
     lib.agent_finops_output_paths(inputs, [path for path, _ in plan])
     for path, content in plan:
-        check_customer_bytes(str(path), content, ids, terms)
+        check_customer_bytes(str(path), content, ids, terms, private_roots)
+        customer_destination_links(path)
         if path.exists() or path.is_symlink():
             raise ValueError("Customer publication destination already exists")
     touched_public_output = False
+
+    def make_directory(path, *, new=False):
+        nonlocal touched_public_output
+        customer_destination_links(path)
+        missing = []
+        parent = path
+        while not parent.exists():
+            missing.append(parent)
+            parent = parent.parent
+        if new and not missing:
+            raise ValueError("Customer output directory was replaced or created")
+        for directory in reversed(missing):
+            customer_destination_links(directory)
+            # A failed mkdir may have effects; conservatively retain/inspect.
+            touched_public_output = True
+            directory.mkdir()
+            customer_destination_links(directory)
+
     try:
-        out.mkdir(parents=True, exist_ok=False)
-        touched_public_output = True
+        make_directory(out, new=True)
         for path, content in plan:
-            path.parent.mkdir(parents=True, exist_ok=True)
+            make_directory(path.parent)
+            customer_destination_links(path)
             with path.open("xb") as stream:
                 stream.write(content)
-    except OSError:
+    except (OSError, ValueError):
         if touched_public_output:
             raise CustomerPublicationIncomplete("Customer publication incomplete; cleanup incomplete") from None
         raise ValueError("Customer publication refused before output writes") from None
@@ -1038,7 +1110,7 @@ def main(argv=None) -> int:
     try:
         lib, bp, successor = agent_finops_preflight(
             a, Path(a.data), acknowledge_finops_preview=a.acknowledge_finops_preview)
-        meta = bp.get("meta") or {}
+        meta = blueprint_metadata(bp)
         audience = a.audience or str(meta.get("audience", "internal")).lower()
         customer = audience == "customer"
         if a.value or a.finops:
@@ -1096,7 +1168,7 @@ def main(argv=None) -> int:
 
 
 def build(a, bp, successor, lib, private_work):
-    meta = bp.get("meta") or {}
+    meta = blueprint_metadata(bp)
     customer = (a.audience or str(meta.get("audience", "internal")).lower()) == "customer"
     staged = bool(successor) or customer
     out = private_work / "artifacts" if staged else Path(a.out_dir)
