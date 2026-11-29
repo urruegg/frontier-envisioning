@@ -219,6 +219,30 @@ def src_ids(src) -> list[str]:
     return [s for s in re.split(r"[,\s]+", str(src)) if s]
 
 
+def question_error(q):
+    """Validate question data without rejecting supported citation shorthand."""
+    if not isinstance(q, dict) or not isinstance(q.get("q"), str) or not q["q"].strip():
+        return "open question must be an object with nonempty q text"
+    if "visibility" in q and q["visibility"] not in ("internal", "customer"):
+        return "open question visibility must be internal or customer"
+    if "internal" in q and not isinstance(q["internal"], bool):
+        return "open question internal flag must be boolean"
+    for key in ("src", "content_src"):
+        if key not in q or q[key] is None or isinstance(q[key], str):
+            continue
+        if not isinstance(q[key], list) or any(not isinstance(s, str) or not s.strip() for s in q[key]):
+            return "open question citations must be source ids"
+    if "evidence" in q:
+        if q["evidence"] is not None and not isinstance(q["evidence"], (list, dict, str)):
+            return "open question evidence must contain source ids"
+        for e in as_list(q["evidence"]):
+            if isinstance(e, str) and e.strip():
+                continue
+            if not isinstance(e, dict) or not isinstance(e.get("source"), str) or not e["source"].strip():
+                return "open question evidence needs a source id"
+    return None
+
+
 def walk(obj, fn, path="$"):
     """Call fn(container, key, value, path) for every dict entry, recursively."""
     if isinstance(obj, dict):
@@ -446,6 +470,13 @@ def normalise(bp: dict, rep: Report) -> dict:
         return bp
     if "agent_finops" in bp:
         raise ValueError("agent_finops is derivative; run explicit authoritative source preflight before normalisation")
+    if "open_questions" in bp:
+        if not isinstance(bp["open_questions"], list):
+            raise ValueError("open_questions must be a list")
+        for q in bp["open_questions"]:
+            error = question_error(q)
+            if error:
+                raise ValueError(error)
     meta = bp.setdefault("meta", {})
     if not str(meta.get("customer", "")).strip():
         rep.err("meta.customer is required")
@@ -538,6 +569,9 @@ def normalise(bp: dict, rep: Report) -> dict:
                 n += 1
                 if isinstance(q, str):
                     q = {"q": q}
+                error = question_error(q)
+                if error:
+                    raise ValueError(error)
                 q.setdefault("id", f"{d['id']}-Q{n:02d}")
                 while q["id"] in seen_q:
                     n += 1
@@ -700,11 +734,49 @@ def prepare_ontology_privacy(bp: dict, rep: Report | None = None) -> None:
                     rep.warn(message)
 
 
+def project_questions(obj, evidence, rep):
+    """Project only authored question containers before generic content scrubbing."""
+    safe_ids = {e["id"] for e in evidence if e.get("visibility") == "customer"}
+    withheld = False
+
+    def questions(values, *, shorthand=False):
+        nonlocal withheld
+        if not shorthand and not isinstance(values, list):
+            raise ValueError("open_questions must be a list")
+        kept = []
+        for q in as_list(values):
+            if shorthand and isinstance(q, str):
+                q = {"q": q}
+            error = question_error(q)
+            if error:
+                raise ValueError(error)
+            refs = set(src_ids(q.get("src"))) | set(src_ids(q.get("content_src")))
+            refs |= {e["source"] if isinstance(e, dict) else e for e in as_list(q.get("evidence"))}
+            if q.get("visibility") != "customer" or q.get("internal") is True or not refs <= safe_ids:
+                withheld = True
+                continue
+            kept.append(q)
+        return kept
+
+    if "open_questions" in obj:
+        obj["open_questions"] = questions(obj["open_questions"])
+    for d in as_list(obj.get("domains")):
+        if not isinstance(d, dict) or "discovery" not in d:
+            continue
+        disc = d["discovery"]
+        if not isinstance(disc, dict):
+            raise ValueError("discovery must be an object of category -> questions")
+        d["discovery"] = {category: questions(values, shorthand=True) for category, values in disc.items()}
+    if withheld:
+        rep.warn("Open questions need author sharing review before customer export")
+    return obj
+
+
 def customer_version(bp: dict, rep: Report, *, _consumed_inputs=None) -> dict:
     validate_ontology_routes(bp)
     if "agent_finops" in bp:
         raise ValueError("agent_finops is derivative; project authoritative sources before customer serialisation")
-    out = copy.deepcopy(bp)
+    out = project_questions(copy.deepcopy(bp), as_list(bp.get("evidence")), rep)
     prepare_ontology_privacy(out, rep)
     # The process schema owns its projection. Run it against the original
     # evidence/ancestry, then keep it outside the generic Blueprint scrub:
@@ -716,7 +788,7 @@ def customer_version(bp: dict, rep: Report, *, _consumed_inputs=None) -> dict:
     internal_ids = {e["id"] for e in as_list(out.get("evidence")) if str(e.get("visibility", "")).lower() == "internal"}
     out["evidence"] = [e for e in as_list(out.get("evidence")) if e["id"] not in internal_ids]
     if internal_ids:
-        rep.removed.append(f"internal evidence: {', '.join(sorted(internal_ids))}")
+        rep.removed.append("Restricted evidence withheld")
 
     def hidden(obj):
         if not isinstance(obj, dict):
@@ -731,7 +803,7 @@ def customer_version(bp: dict, rep: Report, *, _consumed_inputs=None) -> dict:
             for k in list(obj.keys()):
                 if k == "internal_notes":
                     del obj[k]
-                    rep.removed.append(f"{path}.internal_notes")
+                    rep.removed.append("Restricted content withheld")
                     continue
                 if k in ("src", "content_src"):
                     kept = [s for s in src_ids(obj[k]) if s not in internal_ids]
@@ -742,14 +814,14 @@ def customer_version(bp: dict, rep: Report, *, _consumed_inputs=None) -> dict:
                     continue
                 if hidden(obj[k]):
                     del obj[k]
-                    rep.removed.append(f"{path}.{k} (internal-only content)")
+                    rep.removed.append("Restricted content withheld")
                     continue
                 scrub(obj[k], f"{path}.{k}")
         elif isinstance(obj, list):
             keep = []
             for i, v in enumerate(obj):
                 if hidden(v):
-                    rep.removed.append(f"{path}[{i}] (internal-only content)")
+                    rep.removed.append("Restricted content withheld")
                     continue
                 scrub(v, f"{path}[{i}]")
                 keep.append(v)
@@ -774,7 +846,7 @@ def customer_version(bp: dict, rep: Report, *, _consumed_inputs=None) -> dict:
     blob = json.dumps(out, ensure_ascii=False).lower()
     for t in terms:
         if str(t).lower() in blob:
-            rep.err(f"customer version still contains the internal term {t!r}; rewrite or flag the item internal")
+            rep.err("customer version still contains restricted content; rewrite or flag item internal")
     return out
 
 

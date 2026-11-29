@@ -59,6 +59,7 @@ def abbrev(role: str) -> str:
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from canon import add_canon  # noqa: E402
+from build_blueprint import question_error  # noqa: E402
 
 
 def main(argv=None) -> int:
@@ -74,6 +75,16 @@ def main(argv=None) -> int:
     except (OSError, ValueError) as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
+
+    questions = ctx.get("open_questions", [])
+    if not isinstance(questions, list):
+        print("ERROR: open_questions must be a list", file=sys.stderr)
+        return 2
+    for q in questions:
+        error = question_error(q)
+        if error:
+            print(f"ERROR: {error}", file=sys.stderr)
+            return 2
 
     cust = ctx.get("customer") or {}
     eng = ctx.get("engagement") or {}
@@ -155,10 +166,12 @@ def main(argv=None) -> int:
             "use_cases": [],
         }
         disc = {c: [] for c in CATS}
-        for q in as_list(ctx.get("open_questions")):
+        for q in questions:
             if mine(q) or not q.get("journey"):
                 cat = q.get("category") if q.get("category") in CATS else "Business & process"
-                disc[cat].append({"q": q.get("q"), "why": q.get("why", ""), "status": "open"})
+                item = {"q": q["q"], "why": q.get("why", ""), "status": "open"}
+                item.update({k: q[k] for k in ("id", "visibility", "internal", "src", "evidence", "content_src") if k in q})
+                disc[cat].append(item)
         for cat in CATS:
             if not disc[cat]:
                 disc[cat] = [{"q": x, "status": "open"} for x in as_list(bank.get(cat))[:2]]
