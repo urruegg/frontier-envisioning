@@ -772,6 +772,58 @@ def project_questions(obj, evidence, rep):
     return obj
 
 
+def project_agent_references(original, projected, rep):
+    """Remove bindings to excluded Blueprint actors, not unknown or typed IDs."""
+    def definitions(document):
+        actors = {}
+        for d in as_list(document.get("domains")):
+            if not isinstance(d, dict):
+                continue
+            team = [d.get("orchestrator"), d.get("data_agent"), *as_list(d.get("agents"))]
+            for a in team:
+                if isinstance(a, dict) and isinstance(a.get("id"), str):
+                    actors[a["id"]] = a
+        return actors
+
+    before, after = definitions(original), definitions(projected)
+    excluded = before.keys() - after.keys()
+    if not excluded:
+        return projected
+    # References support exact IDs or names, case-insensitively. A name also
+    # belonging to a retained actor is not proof of a restricted binding.
+    def references(actors):
+        return {ref.casefold() for aid, actor in actors.items() for ref in (aid, actor.get("name"))
+                if isinstance(ref, str) and ref}
+
+    restricted = references({aid: before[aid] for aid in excluded}) - references(after)
+    rows = [*as_list(projected.get("use_cases")), *as_list(projected.get("mvp_options"))]
+    for d in as_list(projected.get("domains")):
+        if isinstance(d, dict):
+            rows.extend(as_list(d.get("use_cases")))
+    loop = projected.get("feedback_loop")
+    if isinstance(loop, dict):
+        for quadrant in as_list(loop.get("quadrants")):
+            if isinstance(quadrant, dict):
+                for field in ("actions", "outcomes"):
+                    rows.extend(as_list(quadrant.get(field)))
+    risks = projected.get("risks")
+    if isinstance(risks, dict):
+        rows.extend(as_list(risks.get("items")))
+    changed = False
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("agents"), list):
+            continue
+        kept = [ref for ref in row["agents"] if not isinstance(ref, str) or ref.casefold() not in restricted]
+        if kept != row["agents"]:
+            # Empty is an unbound list, not an implicit replacement actor.
+            row["agents"] = kept
+            changed = True
+    if changed:
+        rep.removed.append("Restricted agent references withheld")
+        rep.warn("Agent references need author sharing review after customer projection")
+    return projected
+
+
 def customer_version(bp: dict, rep: Report, *, _consumed_inputs=None) -> dict:
     validate_ontology_routes(bp)
     if "agent_finops" in bp:
@@ -840,6 +892,7 @@ def customer_version(bp: dict, rep: Report, *, _consumed_inputs=None) -> dict:
     # cached PRD copies afterwards; derive them again from scrubbed sources.
     if isinstance(out.get("prd"), dict):
         out["prd"] = {k: v for k, v in out["prd"].items() if k in PRD_AUTHORED}
+    out = project_agent_references(bp, out, rep)
     meta = out.setdefault("meta", {})
     terms = [t for t in as_list(meta.pop("internal_terms", None)) if str(t).strip()]
     meta["audience"] = "customer"
