@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.2 |
+| Version | 0.3 |
 | Date | 2026-11-29 |
 | Author | AI assistant using Copilot SDK in VS Code; AI-assisted drafting from the human design decisions |
 | Status | Written spec at 8f40313 and final plan fingerprint approved in conversation; local implementation authorised; public sharing and release not authorised |
@@ -295,3 +295,20 @@ fails explicitly.
 
 This clarifies D2's supplied-input projection, not a new history engine,
 input schema, blanket sharing clearance or publication approval.
+
+### Required dependent generator correction
+
+Real testing found that the existing history producer invents a
+first-version event when the projected history is empty. The necessary D2
+correction therefore includes the customer-only history branch in
+[identity_docs.py](../../plugin/skills/frontier-agent-identity/kit/scripts/identity_docs.py).
+Customer empty history must render a projection notice and no synthetic
+version/date event. Internal and legacy no-audience fallback behaviour remains
+unchanged; safe supplied customer entries retain their original text and dates.
+No other kit generator or template change is implied.
+
+This source change may alter a copied script hash in the current unreleased
+1.11.1 input profile. Measure any actual difference and obtain the bounded
+profile disposition before replay; never ignore a whole file, overwrite the
+original preservation fixture, loosen a published profile or claim unchanged
+bytes when they changed.
