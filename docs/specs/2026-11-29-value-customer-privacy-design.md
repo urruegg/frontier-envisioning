@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.3 |
+| Version | 0.4 |
 | Date | 2026-11-29 |
 | Author | AI assistant using Copilot SDK in VS Code; AI-assisted drafting from the human design decisions |
 | Status | Written spec at 8f40313 and final plan fingerprint approved in conversation; local implementation authorised; public sharing and release not authorised |
@@ -312,3 +312,42 @@ This source change may alter a copied script hash in the current unreleased
 profile disposition before replay; never ignore a whole file, overwrite the
 original preservation fixture, loosen a published profile or claim unchanged
 bytes when they changed.
+
+## 11. Approved measured preservation dependency
+
+On 29 November 2026, paired real internal-kit generation at `14ebe49`
+confirmed the same 205 non-raster paths. Exactly 204 inputs were byte-identical;
+only the copied history script changed. The original script passed the
+historical 1.11.0 replay (205 inputs, 223 restored rasters). The unchanged
+1.11.1 profile correctly refused the new script before changing any raster.
+This measurement does not yet certify complete 429-file kit parity.
+
+The human explicitly approved the bounded dependency update in the current
+conversation (`approve_measured_preservation_update=true`):
+
+- Change only the history-script digest in the unreleased
+  [1.11.1 profile](../../tests/fixtures/caldova-raster-1.11.1-inputs.json)
+  and its exact checker/test pin. The measured script digest is
+  `0a1bbd6db47b537d182357463200a753bed8fc51881bd0790f76ad1072ab9429`;
+  the proposed canonical profile digest is
+  `a473e02b8cabd2241629d566837fd224dc9f2c4bce57f79b070931d530a9f443`.
+- Keep every historical profile and the
+  [original 19-file snapshot](../../tests/fixtures/cowork-identity-originals.json)
+  unchanged. Its original history-script digest remains
+  `0add18be32170798c79f2b982c9073bb21ae4b4e1a38562a9cd5d576d62ae959`.
+- Preservation tests reconstruct and verify that exact original script by
+  reversing only the approved eight-line customer-history correction. Compare
+  all 429 generated kit paths, require the other 428 files to be byte-identical,
+  and verify both exact copied-script digests. Mutations outside the approved
+  correction must fail, rather than disappear under whole-file exclusion.
+- Preserve the existing two override paths, all 205 input checks, 223 raster
+  checks, named-version refusals and finished-archive authority. No golden ZIP
+  substitution, skipped hash, historical pin change or broader replay
+  permission is approved.
+
+The local measurement log has SHA256
+`fc79a4ef78ad299d56c9201e829525880dc575ce2ff084295e95d2debf28e575`.
+The approved implementation plan remains byte-identical at
+`1b81b141ecf1f0070e3ca275c507e81d93bb9f2246cb3526ba293556aae1f5ab`;
+this explicit measured amendment supersedes only its no-generator-change
+assumption. Public sharing, host acceptance and release remain separate.
