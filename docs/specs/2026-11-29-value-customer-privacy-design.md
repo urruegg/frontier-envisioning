@@ -276,3 +276,22 @@ protected by Active ruleset `28252822`, without bypass actors and with strict
 required Actions checks. Exact 1.11.1 release/tag lookups returned HTTP 404.
 Refresh publication state before product edits; those checks do not grant
 new publication permission.
+
+## 10. Customer history clarification
+
+During real explicit-configuration testing, the customer certificate refused
+an unstructured history entry referencing an excluded actor. The human chose
+`withhold-restricted-entries` in the current conversation.
+
+For customer identity copies only, withhold the whole changelog entry when it
+references a known restricted actor. Preserve safe entries verbatim and leave
+the original configuration and history unchanged. Match known actor IDs or
+names using the existing reference semantics; do not replace substrings in
+prose, edit dates/versions, invent replacement events or weaken certification.
+Clearly identify the customer history as a projection with a generic notice
+that does not expose restricted identifiers or working paths. Existing
+internal visibility/source restrictions still apply. Malformed history data
+fails explicitly.
+
+This clarifies D2's supplied-input projection, not a new history engine,
+input schema, blanket sharing clearance or publication approval.
