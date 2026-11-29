@@ -1618,6 +1618,126 @@ class ValueAvailability(unittest.TestCase):
         }
         self.assert_unknown(self.row(model), "incomplete")
 
+    def unpriced_cached_value(self, *, extra_use_case=False, zero_agents=False):
+        doc = {
+            "schema": "frontier-value/1.0", "horizon_years": 1, "discount_rate": 0,
+            "assumptions": [],
+            "use_cases": [{"id": "UC-PROBE", "agents": ["A-PROBE"],
+                           "levers": [{"formula": "100", "category": "cash"}]}],
+        }
+        if zero_agents:
+            doc["use_cases"][0]["agents"] = []
+        if extra_use_case:
+            doc["use_cases"].insert(0, dict(doc["use_cases"][0], id="UC-SAFE"))
+        return dict(doc, results=self.vc.run(doc, None))
+
+    def legacy_unpriced_claims(self, *, zero_agents=False):
+        doc = self.unpriced_cached_value(zero_agents=zero_agents)
+        res = doc["results"]
+        for scope in [res, *res["use_cases"], res["totals"], *res["scenarios"].values()]:
+            for key in ("cost_basis", "sensitivity_metric", "pv_benefits", "pv_budget_benefits"):
+                scope.pop(key, None)
+        row = res["use_cases"][0]
+        row.update(build=0, cost_month_full=0, pv_cost=0, npv=1200, npv_budget=1200, payback_months=0)
+        row["pv"]["cost"] = 0
+        row["years"][0]["cost"] = 0
+        for scope in [res["totals"], *res["scenarios"].values()]:
+            scope.update(build=0, cost_year=0, pv_cost=0, npv=1200, npv_budget=1200)
+        res["npv_base"] = 1200
+        return doc
+
+    def assert_cached_application_refused(self, doc):
+        bp = {"domains": [{"id": "D1", "use_cases": [
+            {"id": r["id"], "business_value": {"previous": "retained"}} for r in doc["results"]["use_cases"]
+        ]}], "value_case": {"previous": "retained"}}
+        before_bp, before_doc = copy.deepcopy(bp), copy.deepcopy(doc)
+        with self.assertRaisesRegex(ValueError, "cost|recalculat"):
+            self.av.apply(bp, doc)
+        self.assertEqual(bp, before_bp)
+        self.assertEqual(doc, before_doc)
+
+    def test_apply_refuses_legacy_unpriced_claims_before_mutation(self):
+        for zero_agents in (False, True):
+            with self.subTest(zero_agents=zero_agents):
+                self.assert_cached_application_refused(self.legacy_unpriced_claims(zero_agents=zero_agents))
+
+    def test_blueprint_preview_ancestry_cannot_validate_unpriced_legacy_value(self):
+        helper = script(FIN, "finops_preview")
+        doc = self.legacy_unpriced_claims(zero_agents=True)
+        bp = {"finops_preview": helper.preview_metadata(True, operation="describe-blueprint"),
+              "domains": [{"id": "D1", "use_cases": [{"id": "UC-PROBE"}]}]}
+        before_bp, before_doc = copy.deepcopy(bp), copy.deepcopy(doc)
+        with self.assertRaisesRegex(ValueError, "cost|recalculat"):
+            self.av.apply(bp, doc, acknowledge_finops_preview=True)
+        self.assertEqual(bp, before_bp)
+        self.assertEqual(doc, before_doc)
+
+    def test_apply_refuses_nonnull_claims_in_each_unpriced_scope_before_mutation(self):
+        row_fields = ("build", "cost_month_full", "pv_cost", "npv", "npv_budget", "roi", "payback_months", "break_even")
+        total_fields = ("build", "cost_year", "pv_cost", "npv", "npv_budget", "roi")
+        cases = [("row", key) for key in row_fields]
+        cases += [(scope, key) for scope in ("totals", "weak", "base", "strong") for key in total_fields]
+        cases += [("pv", "cost"), ("year", "cost"), ("result", "npv_base")]
+        for status in ("unavailable", "incomplete"):
+            for scope, key in cases:
+                with self.subTest(status=status, scope=scope, field=key):
+                    doc = self.unpriced_cached_value(extra_use_case=True)
+                    # A valid first row must not be applied before the later contradiction is found.
+                    res = doc["results"]
+                    for item in [res, *res["use_cases"], res["totals"], *res["scenarios"].values()]:
+                        item["cost_basis"]["status"] = status
+                    row = res["use_cases"][-1]
+                    target = {"row": row, "pv": row["pv"], "year": row["years"][0],
+                              "totals": res["totals"], "result": res, **res["scenarios"]}[scope]
+                    target[key] = {"assumption": "ASS-PROBE", "value": 0} if key == "break_even" else 0
+                    self.assert_cached_application_refused(doc)
+
+    def test_apply_cli_refuses_stale_claims_without_overwriting_source_or_output(self):
+        current = self.unpriced_cached_value()
+        current["results"]["use_cases"][0].update(
+            build=0, cost_month_full=0, pv_cost=0, npv=1200, npv_budget=1200, payback_months=0)
+        current["results"]["totals"].update(build=0, cost_year=0, pv_cost=0, npv=1200)
+        for label, doc in (("legacy", self.legacy_unpriced_claims()), ("current", current)):
+            with self.subTest(cache=label), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                source = write(root / "value.json", doc)
+                blueprint = write(root / "blueprint.json", {"domains": [{"id": "D1", "use_cases": [{"id": "UC-PROBE"}]}]})
+                target = write(root / "out.json", {"previous": "retained"})
+                before = {path: path.read_bytes() for path in (source, blueprint, target)}
+                out, err = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    code = self.av.main(["--value", str(source), "--blueprint", str(blueprint), "--out", str(target)])
+                self.assertEqual(code, 2, (out.getvalue(), err.getvalue()))
+                self.assertEqual(out.getvalue(), "")
+                self.assertRegex(err.getvalue(), "cost|recalculat")
+                for path, content in before.items():
+                    self.assertEqual(path.read_bytes(), content, str(path))
+
+    def test_apply_retains_owner_validated_complete_legacy_preview(self):
+        value = read(VAL / "examples/reference-hr-assistant.value.json")
+        fin = read(FIN / "examples/reference-hr-assistant.finops.json")
+        fc, helper = script(FIN, "finops_calc"), script(FIN, "finops_preview")
+        fin["results"] = fc.run(fin, value, read(FIN / "rates/rates-2026-11.json"), acknowledge_finops_preview=True)
+        res = self.vc.run(value, fin, acknowledge_finops_preview=True)
+        # Reconstruct only the old output shape; retain and bind the real cost/source lineage.
+        for scope in [res, *res["use_cases"], res["totals"], *res["scenarios"].values()]:
+            for key in ("cost_basis", "sensitivity_metric", "pv_benefits", "pv_budget_benefits"):
+                scope.pop(key, None)
+        helper.bind_calculation(res, "value", value, acknowledge_finops_preview=True)
+        doc = dict(value, results=res)
+        bp = {"domains": [{"id": "D1", "use_cases": [{"id": "UC-HR"}]}]}
+        before_doc = copy.deepcopy(doc)
+        self.av.apply(bp, doc, acknowledge_finops_preview=True)
+        row = bp["domains"][0]["use_cases"][0]["business_value"]
+        self.assertIn("cost_basis", row)
+        self.assertEqual(row["cost_basis"], {"status": "complete", "missing": []})
+        self.assertEqual(bp["value_case"]["cost_basis"], row["cost_basis"])
+        self.assertEqual(bp["value_case"]["totals"]["cost_basis"], row["cost_basis"])
+        self.assertTrue(all(t["cost_basis"] == row["cost_basis"] for t in bp["value_case"]["scenarios"].values()))
+        self.assertAlmostEqual(row["npv"], 540413, delta=1.0)
+        self.assertEqual(row["finops_preview"]["maturity"], "preview")
+        self.assertEqual(doc, before_doc)
+
 
 if __name__ == "__main__":
     unittest.main()

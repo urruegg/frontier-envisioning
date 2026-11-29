@@ -15,10 +15,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
-from value_calc import preview_for, preview_helper
+from value_calc import has_finops_dependency, preview_for, preview_helper, totals_of
 
 KEEP = ("id", "statement", "unit", "low", "base", "high", "source_type", "confidence", "src", "owner", "question", "status", "note")
 NULL_FIELDS = frozenset({
@@ -55,6 +56,99 @@ def clean(o):
     return r2(o)
 
 
+def validated_cost_results(doc: dict, res: dict, *, preview: dict | None) -> dict:
+    """Preflight every financial scope; never repair an unpriced claim into success."""
+    def invalid(detail):
+        raise ValueError(f"value results have invalid cost availability: {detail}; recalculate with value_calc.py")
+
+    rows, totals, scenarios = res.get("use_cases"), res.get("totals"), res.get("scenarios")
+    if (not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows)
+            or not isinstance(totals, dict) or not isinstance(scenarios, dict)
+            or not {"weak", "base", "strong"} <= scenarios.keys()
+            or any(not isinstance(scope, dict) for scope in scenarios.values())):
+        invalid("use cases, totals and scenarios are required")
+    requested = {u["id"]: u.get("agents", []) for u in doc.get("use_cases", [])}
+    scopes = [res, *rows, totals, *scenarios.values()]
+    legacy = all("cost_basis" not in scope for scope in scopes)
+    if legacy:
+        # preview_for has already validated the existing owner's calculation lineage.
+        # Only covered legacy costs can acquire the output-only completeness label.
+        if (preview is None or not has_finops_dependency(doc) or not rows or res.get("inputs_needed")
+                or {r["id"] for r in rows} != requested.keys()):
+            invalid("legacy costs require supported calculation coverage")
+        for row in rows:
+            required, costed = requested[row["id"]], row.get("agents_costed")
+            if (not isinstance(required, list) or not isinstance(costed, list)
+                    or row.get("agents_missing_cost") or set(required) != set(costed)):
+                invalid("legacy agent costs are unresolved")
+
+    def basis_of(scope):
+        if legacy:
+            return {"status": "complete", "missing": []}
+        basis = scope.get("cost_basis")
+        if (not isinstance(basis, dict) or basis.get("status") not in ("complete", "incomplete", "unavailable")
+                or not isinstance(basis.get("missing"), list)
+                or any(not isinstance(gap, dict) for gap in basis["missing"])):
+            invalid("each scope requires a structured cost_basis")
+        if (basis["status"] == "complete") == bool(basis["missing"]):
+            invalid("status contradicts the missing-cost report")
+        return basis
+
+    def check_fields(scope, fields, basis):
+        for key in fields:
+            if key not in scope:
+                invalid(f"{key} must be explicit")
+            value = scope[key]
+            if basis["status"] != "complete":
+                if value is not None:
+                    invalid(f"{key} must be null without complete costs")
+            elif value is None and key in ("roi", "payback_months"):
+                continue
+            elif isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+                invalid(f"{key} must be a finite number")
+
+    financial = ("build", "pv_cost", "npv", "npv_budget", "roi")
+    checked_rows = []
+    for row in rows:
+        basis = basis_of(row)
+        check_fields(row, (*financial, "cost_month_full", "payback_months"), basis)
+        if basis["status"] != "complete" and row.get("break_even") is not None:
+            invalid("break_even must be null without complete costs")
+        if basis["status"] == "complete" and row.get("agents_missing_cost"):
+            invalid("complete use case has unresolved agent costs")
+        if not isinstance(row.get("pv"), dict) or not isinstance(row.get("years"), list):
+            invalid("use case present values and years are required")
+        check_fields(row["pv"], ("cost",), basis)
+        for year in row["years"]:
+            if not isinstance(year, dict):
+                invalid("year must be an object")
+            check_fields(year, ("cost",), basis)
+        checked_rows.append({**row, "cost_basis": basis,
+                             "pv_benefits": row["pv"]["economic"], "pv_budget_benefits": row["pv"]["budget"]})
+    expected = totals_of(checked_rows, expected_ids=requested)["cost_basis"]["status"]
+    def checked_total(scope):
+        basis = basis_of(scope)
+        check_fields(scope, (*financial, "cost_year"), basis)
+        if basis["status"] != expected:
+            invalid("portfolio or scenario omits unresolved use cases")
+        return {**scope, "cost_basis": basis}
+    checked_totals = checked_total(totals)
+    checked_scenarios = {name: checked_total(scope) for name, scope in scenarios.items()}
+    basis = basis_of(res)
+    check_fields(res, ("npv_base",), basis)
+    if basis["status"] != expected:
+        invalid("result contradicts portfolio availability")
+    metric = "npv" if expected == "complete" else "pv_benefits"
+    if not legacy and res.get("sensitivity_metric") != metric:
+        invalid("sensitivity metric contradicts cost availability")
+    for effect in res.get("sensitivity", []):
+        if not legacy and effect.get("metric") != metric:
+            invalid("assumption sensitivity contradicts cost availability")
+        check_fields(effect, ("npv_low", "npv_high"), basis)
+    return {**res, "use_cases": checked_rows, "totals": checked_totals, "scenarios": checked_scenarios,
+            "cost_basis": basis, "sensitivity_metric": metric}
+
+
 def apply(bp: dict, doc: dict, *, acknowledge_finops_preview: bool = False) -> dict:
     preview = preview_for(doc, acknowledge_finops_preview=acknowledge_finops_preview,
                           operation="apply-value", blueprint=bp)
@@ -63,6 +157,7 @@ def apply(bp: dict, doc: dict, *, acknowledge_finops_preview: bool = False) -> d
     res = doc.get("results") or {}
     if not res:
         raise ValueError("value.json has no results: run value_calc.py first")
+    res = validated_cost_results(doc, res, preview=preview)
     if res.get("internal") is True:
         restrictions["internal"] = True
     if str(res.get("visibility", "")).lower() == "internal":
@@ -141,7 +236,7 @@ def main(argv=None) -> int:
         bp = json.loads(Path(a.blueprint).read_text(encoding="utf-8"))
         doc = json.loads(Path(a.value).read_text(encoding="utf-8"))
         summary = apply(bp, doc, acknowledge_finops_preview=a.acknowledge_finops_preview)
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
     Path(a.out).write_text(json.dumps(bp, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
