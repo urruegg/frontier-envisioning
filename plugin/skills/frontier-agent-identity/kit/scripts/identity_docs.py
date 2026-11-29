@@ -458,7 +458,13 @@ def readme_md(cfg, palette, by_journey, have_png) -> str:
 
 def changelog_md(cfg) -> str:
     out = ["# Changelog\n"]
-    for entry in cfg.get("changelog") or [{"version": cfg["version"], "date": cfg["date"], "items": ["First version."]}]:
+    entries = cfg.get("changelog")
+    if cfg.get("audience") == "customer":
+        out.append("Customer history is projected; original retained internally\n")
+        entries = entries or []
+    else:
+        entries = entries or [{"version": cfg["version"], "date": cfg["date"], "items": ["First version."]}]
+    for entry in entries:
         out.append(f"## {entry['version']} - {entry['date']}\n")
         out += [f"- {i}" for i in entry["items"]]
         out.append("")

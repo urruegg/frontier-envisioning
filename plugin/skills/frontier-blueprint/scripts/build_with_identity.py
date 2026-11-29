@@ -21,8 +21,8 @@ Steps (the identity steps run the frontier-agent-identity skill installed next t
   5. Value and FinOps (when given): copied to <out-dir>/value-finops/, calculated (finops_calc.py, value_calc.py) and
      written into the blueprint (apply_finops.py, apply_value.py); the inputs are never changed.
   6. HTML: the blueprint with the Agent identity page below Agents, business value in Use cases and the FinOps page.
-Prints a JSON summary. If an identity step fails, the blueprint is still built, without identity, and the
-summary says why.
+Prints a JSON summary. Customer builds certify private staged products before publication.
+Requested customer components fail explicitly; the legacy internal identity fallback is retained.
 """
 from __future__ import annotations
 
@@ -33,10 +33,12 @@ import importlib.util
 import json
 import os
 import re
+import stat
 import subprocess  # nosec B404 - runs the plugin's own scripts with fixed arguments, never a shell
 import sys
 import tempfile
 import unicodedata
+import zipfile
 from pathlib import Path
 from contextlib import redirect_stdout
 
@@ -345,6 +347,482 @@ def publish_successor(a, lib, private_work, summary, inputs):
     print(json.dumps(summary, indent=1, ensure_ascii=False))
 
 
+def blueprint_agent_ids(bp):
+    ids = set()
+    for domain in bp.get("domains", []):
+        team = list(domain.get("agents", []))
+        if isinstance(domain.get("orchestrator"), dict):
+            team.append(domain["orchestrator"])
+        ids.update(agent["id"] for agent in team if agent.get("id"))
+        data = domain.get("data_agent")
+        if isinstance(data, dict) and data.get("name"):
+            ids.add(data.get("id") or f"{domain['id']}-DATA")
+    return ids
+
+
+def customer_identity_history(lib, bp, document):
+    """Withhold whole restricted entries; never redact or invent history.
+
+    Resolve actor references with the shared Blueprint policy, including its
+    retained-name collision rule. Only private copies reach this helper.
+    """
+    if "changelog" not in document:
+        return
+    history = document["changelog"]
+    if not isinstance(history, list):
+        raise ValueError("Identity history must be a list of entries")
+    for entry in history:
+        if (not isinstance(entry, dict)
+                or any(not isinstance(entry.get(key), str) or not entry[key].strip()
+                       for key in ("version", "date"))
+                or not isinstance(entry.get("items"), list)
+                or any(not isinstance(item, str) for item in entry["items"])):
+            raise ValueError("Identity history entry is malformed")
+    rep = lib.Report()
+    projected = lib.customer_version(bp, rep)
+    if rep.errors:
+        raise ValueError("Customer history source projection refused")
+    refs = set()
+    for domain in lib.as_list(bp.get("domains")):
+        team = [domain.get("orchestrator"), domain.get("data_agent"), *lib.as_list(domain.get("agents"))]
+        for actor in team:
+            if isinstance(actor, dict) and isinstance(actor.get("id"), str):
+                refs.update(ref for ref in (actor["id"], actor.get("name")) if isinstance(ref, str) and ref)
+    # A supported reference container lets the shared policy determine which
+    # exact IDs/names are restricted; this is not a second actor policy.
+    probe = copy.deepcopy(projected)
+    probe["use_cases"] = [{"agents": sorted(refs)}]
+    lib.project_agent_references(bp, probe, lib.Report())
+    kept = {ref.casefold() for ref in probe["use_cases"][0]["agents"]}
+    restricted = {ref.casefold() for ref in refs if ref.casefold() not in kept}
+    for entry in history:
+        text = "\n".join(entry["items"]).casefold()
+        if any(re.search(r"(?<![\w-])" + re.escape(ref) + r"(?![\w-])", text) for ref in restricted):
+            entry["internal"] = True
+    # Also honour existing visibility/citation restrictions before checking
+    # retained input citations. Restricted records are withheld as a whole.
+    wrapper = {"evidence": bp.get("evidence", []), "history_input": {"changelog": history}}
+    projected_history = lib.customer_version(wrapper, lib.Report())
+    document["changelog"] = projected_history["history_input"]["changelog"]
+
+
+def customer_identity_input(lib, bp, document):
+    """Check actual identity citations, then reuse the Blueprint projection.
+
+    Identity configuration has a root evidence REGISTER (id/title records);
+    agent evidence and src/content_src are citations. Agent audience is a
+    persona field, not the configuration's customer-sharing metadata.
+    """
+    if not isinstance(document, dict):
+        raise ValueError("Identity input must be an object")
+    safe = {e["id"] for e in bp.get("evidence", []) if e.get("visibility") == "customer"}
+    private = {e["id"] for e in bp.get("evidence", []) if e.get("visibility") == "internal"}
+    document = copy.deepcopy(document)
+    if document.get("schema") == "frontier-agent-identity/1.0":
+        if any(not isinstance(document.get(key, {}), dict) for key in ("customer", "source")):
+            raise ValueError("Identity customer and source metadata must be objects")
+        customer_identity_history(lib, bp, document)
+
+    def check(value, *, root=False):
+        if isinstance(value, dict):
+            if "visibility" in value and value["visibility"] not in ("internal", "customer"):
+                raise ValueError("Identity visibility is malformed")
+            if "internal" in value and not isinstance(value["internal"], bool):
+                raise ValueError("Identity internal flag is malformed")
+            if value.get("internal") is True or value.get("visibility") == "internal":
+                if root:
+                    raise ValueError("Identity input is internal-only")
+                return
+            citations = {key: value[key] for key in ("src", "content_src") if key in value}
+            register = []
+            if "evidence" in value:
+                for item in lib.as_list(value["evidence"]):
+                    if isinstance(item, dict) and "id" in item and root:
+                        if not isinstance(item["id"], str) or not item["id"].strip():
+                            raise ValueError("Identity evidence register is malformed")
+                        if item["id"] in private:
+                            item["internal"] = True
+                        register.append(item)
+                    else:
+                        citations.setdefault("evidence", []).append(item)
+            error = lib.question_error(dict(citations, q="Identity citation"))
+            if error:
+                raise ValueError("Identity citations are malformed")
+            refs = set(lib.src_ids(citations.get("src"))) | set(lib.src_ids(citations.get("content_src")))
+            refs |= {item["source"] if isinstance(item, dict) else item
+                     for item in citations.get("evidence", [])}
+            if not refs <= safe:
+                raise ValueError("Identity input needs customer-safe resolved citations")
+            for key, child in value.items():
+                if key == "internal_notes":
+                    continue
+                if key == "evidence" and register:
+                    for item in register:
+                        check(item)
+                else:
+                    check(child)
+        elif isinstance(value, list):
+            for child in value:
+                check(child)
+
+    check(document, root=True)
+    rep = lib.Report()
+    wrapper = {"meta": {"internal_terms": bp.get("meta", {}).get("internal_terms", [])},
+               "evidence": bp.get("evidence", []), "identity_input": document}
+    result = lib.customer_version(wrapper, rep).get("identity_input")
+    if rep.errors or result is None:
+        raise ValueError("Identity input cannot be projected")
+    result["audience"] = "customer"
+    return result
+
+
+def prepare_customer_identity(a, lib, bp, private_work):
+    rep = lib.Report()
+    projected = lib.customer_version(copy.deepcopy(bp), rep)
+    if rep.errors:
+        raise ValueError("Customer blueprint projection refused")
+    a._customer_history_blueprint = bp
+    seed = private_work / "identity-seed.json"
+    seed.write_text(json.dumps(projected, ensure_ascii=False, allow_nan=False), encoding="utf-8", newline="\n")
+    schemas = {"identity_config": "frontier-agent-identity/1.0",
+               "palette": "frontier-agent-palette/1.0", "brand": "frontier-brand/1.0"}
+    for attribute, schema in schemas.items():
+        source = getattr(a, attribute, None)
+        if not source:
+            continue
+        document = lib.read_document(source)
+        if document.get("schema") != schema:
+            raise ValueError("Unsupported identity input schema")
+        if attribute == "identity_config":
+            agents = document.get("agents")
+            if not isinstance(agents, list) or any(not isinstance(row, dict) for row in agents):
+                raise ValueError("Identity configuration needs agent objects")
+            allowed, original = blueprint_agent_ids(projected), blueprint_agent_ids(bp)
+            # Drop known withheld agents BEFORE checking their private citations.
+            # Flagged records are removed by customer_version itself.
+            document["agents"] = [row for row in agents if row.get("id") not in original - allowed]
+        document = customer_identity_input(lib, bp, document)
+        if attribute == "identity_config":
+            if any(row.get("id") not in original for row in document["agents"]):
+                raise ValueError("Identity configuration references an unknown blueprint agent")
+            if document.get("customer", {}).get("name") != projected["meta"].get("customer"):
+                raise ValueError("Identity customer does not match the projected blueprint")
+            source_metadata = document.setdefault("source", {})
+            if source_metadata.get("blueprint") not in (None, projected["meta"].get("id")):
+                raise ValueError("Identity blueprint reference does not match")
+            source_metadata.update(blueprint=projected["meta"].get("id"), audience="customer")
+        path = private_work / f"customer-{attribute}.json"
+        path.write_text(json.dumps(document, ensure_ascii=False, allow_nan=False), encoding="utf-8", newline="\n")
+        setattr(a, attribute, str(path))
+    if a.theme and not a.brand:
+        extracted = private_work / "theme-brand.json"
+        code, _, _ = run(ID_SCRIPTS / "read_office_theme.py", a.theme, "--out", extracted,
+                         "--customer", projected["meta"].get("customer", ""),
+                         "--short", projected["meta"].get("short", "Customer"))
+        if code:
+            raise ValueError("Requested customer theme extraction failed")
+        document = customer_identity_input(lib, bp, lib.read_document(extracted))
+        if document.get("schema") != "frontier-brand/1.0":
+            raise ValueError("Unsupported extracted brand schema")
+        extracted.write_text(json.dumps(document, ensure_ascii=False, allow_nan=False),
+                             encoding="utf-8", newline="\n")
+        a.brand, a.theme = str(extracted), None
+    return seed
+
+
+def financial_blueprint_with_identity(lib, original, identity_data, private_work):
+    """Copy ONLY projected identity onto original, authoritative financial ancestry."""
+    raw = copy.deepcopy(original)
+    projected = lib.read_document(identity_data)
+    if "identity" in projected:
+        raw["identity"] = copy.deepcopy(projected["identity"])
+    public = {domain["id"]: domain for domain in projected.get("domains", [])}
+    for domain in raw.get("domains", []):
+        safe = public.get(domain["id"], {})
+        team = {agent["id"]: agent for agent in safe.get("agents", [])}
+        if isinstance(safe.get("orchestrator"), dict):
+            team[safe["orchestrator"]["id"]] = safe["orchestrator"]
+        for agent in list(domain.get("agents", [])) + (
+                [domain["orchestrator"]] if isinstance(domain.get("orchestrator"), dict) else []):
+            if "identity" in team.get(agent.get("id"), {}):
+                agent["identity"] = copy.deepcopy(team[agent["id"]]["identity"])
+        if isinstance(domain.get("data_agent"), dict) and "identity" in safe.get("data_agent", {}):
+            domain["data_agent"]["identity"] = copy.deepcopy(safe["data_agent"]["identity"])
+    path = private_work / "financial-blueprint-with-identity.json"
+    path.write_text(json.dumps(raw, ensure_ascii=False, allow_nan=False), encoding="utf-8", newline="\n")
+    return path
+
+
+class CustomerPublicationIncomplete(ValueError):
+    pass
+
+
+def customer_output_preflight(a, inputs, html_name):
+    out = Path(a.out_dir)
+    if out.exists() or out.is_symlink():
+        raise ValueError("Customer output must be a new unused directory")
+    identity_component(html_name)
+    for source in (Path(p) for p in inputs if p):
+        if source.resolve().is_relative_to(out.resolve()):
+            raise ValueError("Customer output cannot contain an input")
+    targets = [out / html_name, a.save_normalized, a.report]
+    blueprint_library().agent_finops_output_paths(inputs, targets)
+    if any(Path(p).exists() or Path(p).is_symlink() for p in targets if p):
+        raise ValueError("Customer output destination already exists")
+
+
+def customer_forbidden(bp, projected):
+    ids = blueprint_agent_ids(bp) - blueprint_agent_ids(projected)
+    ids |= {e["id"] for e in bp.get("evidence", [])} - {e["id"] for e in projected.get("evidence", [])}
+
+    def questions(document):
+        rows = list(document.get("open_questions", []))
+        for domain in document.get("domains", []):
+            for values in domain.get("discovery", {}).values():
+                rows.extend(values if isinstance(values, list) else [values])
+        return {row["id"] for row in rows if isinstance(row, dict) and row.get("id")}
+
+    ids |= questions(bp) - questions(projected)
+    terms = [str(term) for term in bp.get("meta", {}).get("internal_terms", []) if str(term)]
+    return sorted(ids), terms
+
+
+def check_customer_bytes(name, content, ids, terms):
+    """Secondary sentinel/reference check, not DLP or permission to share."""
+    text = name + "\n" + content.decode("utf-8", errors="ignore")
+    if any(term.casefold() in text.casefold() for term in terms):
+        raise ValueError("Restricted customer content detected")
+    if any(re.search(r"(?<![\w-])" + re.escape(aid) + r"(?![\w-])", text) for aid in ids):
+        raise ValueError("Restricted customer reference detected")
+
+
+def customer_kit_paths(config):
+    """Only the current kit builder's supporting files and generated products."""
+    kit_source = ID_SCRIPTS.parent / "kit"
+    paths = {p.relative_to(kit_source).as_posix() for folder in ("scripts", "pipelines")
+             for p in (kit_source / folder).rglob("*")
+             if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"}
+    paths.update({
+        "config/agent-identity.schema.json", "config/agent-identity.json", "config/palette.json",
+        "brand/palette.css", "README.md", "CHANGELOG.md", "THIRD-PARTY-NOTICES.md", "catalog.html",
+        "github/instructions/agent-identity.instructions.md",
+        "docs/naming-convention.md", "docs/color-schema.md", "docs/icons-and-visuals.md",
+        "docs/harness-integration.md", "docs/evidence.md", "docs/agent-identity-catalog.md",
+    })
+    for name in ("agent-family", "mvp-identity-sheet", "colour-schema"):
+        paths.update(f"visuals/{name}.{extension}" for extension in ("svg", "png"))
+    suffixes = {""} | {"-" + identity_component(env["name"]).lower() for env in config["environments"]}
+    for agent in config["agents"]:
+        folder = "agents/" + identity_component(agent["derived"]["slug"]) + "/identity/"
+        paths.update(folder + name for name in ("identity.json", "outline.svg", "outline-32.png", "card.svg", "card.png"))
+        for suffix in suffixes:
+            paths.update(folder + name for name in (
+                f"icon{suffix}.svg", f"color-192{suffix}.png", f"color-32{suffix}.png"))
+    return paths
+
+
+def publish_customer(a, lib, private_work, summary, original, inputs):
+    """Certify ALL candidate bytes in private storage, then write exclusively.
+
+    The existing projection is the primary policy. ZIP/tree consistency and
+    restricted sentinel scans are secondary certification checks. No public
+    pathname ownership is inferred, and no automatic public cleanup is safe.
+    """
+    stage, out = private_work / "artifacts", Path(a.out_dir)
+    rep = lib.Report()
+    projected = lib.customer_version(copy.deepcopy(original), rep)
+    if rep.errors:
+        raise ValueError("Customer projection refused")
+    allowed = blueprint_agent_ids(projected)
+    ids, terms = customer_forbidden(original, projected)
+    html_name = summary["html_name"]
+    customer_output_preflight(a, inputs, html_name)
+    files = {}
+    for path in sorted(stage.rglob("*")):
+        info = path.lstat()
+        if path.is_symlink() or getattr(info, "st_file_attributes", 0) & 0x400:
+            raise ValueError("Customer candidate links are not allowed")
+        name = path.relative_to(stage).as_posix()
+        check_customer_bytes(name, b"", ids, terms)
+        if stat.S_ISREG(info.st_mode):
+            files[name] = path.read_bytes()
+        elif not stat.S_ISDIR(info.st_mode):
+            raise ValueError("Customer candidate must be a regular file")
+    if html_name not in files:
+        raise ValueError("Customer HTML is missing")
+
+    def json_bytes(document):
+        return (json.dumps(document, ensure_ascii=False, allow_nan=False, indent=1) + "\n").encode("utf-8")
+
+    def blueprint_bytes(content, *, already_customer=False):
+        document = json.loads(content)
+        if not isinstance(document, dict) or document.get("schema") != "frontier-blueprint/1.0":
+            raise ValueError("Unsupported customer Blueprint artefact")
+        if already_customer and document.get("meta", {}).get("audience") != "customer":
+            raise ValueError("Customer Blueprint metadata is inconsistent")
+        # The derivative DTO was produced AFTER authoritative source checks.
+        # customer_version deliberately refuses to treat it as a new source.
+        view = document.pop("agent_finops", None)
+        if view is not None and (not isinstance(view, dict) or view.get("audience") != "customer"):
+            raise ValueError("Customer financial projection metadata is inconsistent")
+        report = lib.Report()
+        document = lib.customer_version(document, report)
+        if report.errors:
+            raise ValueError("Customer intermediate projection refused")
+        if view is not None:
+            document["agent_finops"] = view
+        if not blueprint_agent_ids(document) <= allowed:
+            raise ValueError("Customer Blueprint references an unknown agent")
+        return json_bytes(document)
+
+    def config_check(content):
+        document = json.loads(content)
+        if customer_identity_input(lib, original, document) != document:
+            raise ValueError("Customer identity configuration is not fully projected")
+        if (document.get("schema") != "frontier-agent-identity/1.0"
+                or document.get("audience") != "customer"
+                or document.get("source", {}).get("audience") != "customer"
+                or document.get("source", {}).get("blueprint") != projected["meta"].get("id")
+                or document.get("customer", {}).get("name") != projected["meta"].get("customer")
+                or not {row["id"] for row in document["agents"]} <= allowed):
+            raise ValueError("Customer identity metadata or references are inconsistent")
+        return document
+
+    products = {html_name}
+    identity = summary.get("identity")
+    if identity:
+        kit = Path(identity["kit"]).relative_to(stage).as_posix()
+        archive_name = Path(identity["zip"]).relative_to(stage).as_posix()
+        bpi = Path(identity["blueprint_data"]).relative_to(stage).as_posix()
+        # Paths from the real current layout, not arbitrary auxiliary subtrees.
+        if (kit != f"identity/{slugify(projected['meta'].get('short') or projected['meta']['customer'].split()[0])}-agent-identity"
+                or Path(archive_name).parent.as_posix() != "identity"
+                or Path(bpi).parent.as_posix() != "identity"):
+            raise ValueError("Customer identity layout is inconsistent")
+        identity_component(Path(archive_name).name)
+        config_name = kit + "/config/agent-identity.json"
+        cfg = config_check(files[config_name])
+        expected = customer_kit_paths(cfg)
+        kit_files = {name[len(kit) + 1:]: content for name, content in files.items() if name.startswith(kit + "/")}
+        if not set(kit_files) <= expected:
+            raise ValueError("Unknown customer kit auxiliary file")
+        for name, content in kit_files.items():
+            if name.endswith("/identity/identity.json"):
+                record = json.loads(content)
+                checked = customer_identity_input(lib, original, record)
+                # In an agent record this field means personas, not clearance.
+                if "audience" in record:
+                    checked["audience"] = record["audience"]
+                else:
+                    checked.pop("audience", None)
+                if checked != record or record.get("id") not in allowed:
+                    raise ValueError("Customer identity record references an unknown agent")
+        palette = json.loads(kit_files["config/palette.json"])
+        if (customer_identity_input(lib, original, palette) != palette
+                or palette.get("schema") != "frontier-agent-palette/1.0" or palette.get("audience") != "customer"):
+            raise ValueError("Customer palette metadata is inconsistent")
+        with zipfile.ZipFile(io.BytesIO(files[archive_name])) as archive:
+            if archive.testzip() is not None:
+                raise ValueError("Customer identity ZIP is corrupt")
+            names = set()
+            for member in archive.infolist():
+                name = member.filename
+                if (member.is_dir() or "\\" in name or ":" in name
+                        or any(part in ("", ".", "..") for part in name.split("/"))
+                        or stat.S_ISLNK(member.external_attr >> 16)
+                        or name.casefold() in names):
+                    raise ValueError("Customer identity ZIP member is unsafe")
+                names.add(name.casefold())
+                prefix = Path(kit).name + "/"
+                relative = name.removeprefix(prefix)
+                if not name.startswith(prefix) or relative not in kit_files:
+                    raise ValueError("Customer identity ZIP layout is inconsistent")
+                content = archive.read(member)
+                check_customer_bytes(name, content, ids, terms)
+                if content != kit_files[relative]:
+                    raise ValueError("Customer identity ZIP differs from the certified kit")
+            if names != {(Path(kit).name + "/" + name).casefold() for name in kit_files}:
+                raise ValueError("Customer identity ZIP is incomplete")
+        files[bpi] = blueprint_bytes(files[bpi], already_customer=True)
+        if json.loads(files[bpi]).get("identity", {}).get("package") != Path(archive_name).name:
+            raise ValueError("Customer Blueprint identity package reference is inconsistent")
+        products.update(name for name in files if name.startswith(kit + "/"))
+        products.update((archive_name, bpi))
+        # Seed/config/brand working auxiliaries are known but never published.
+        auxiliaries = {"identity/config/agent-identity.json", "identity/config/palette.json",
+                       "identity/config/seed-report.md", "identity/brand.json"}
+    else:
+        auxiliaries = set()
+    value = summary.get("value_finops")
+    if value:
+        auxiliaries.update(Path(value[key]).relative_to(stage).as_posix()
+                           for key in ("value", "finops") if value.get(key))
+        name = "value-finops/blueprint-value-finops.json"
+        files[name] = blueprint_bytes(files[name])
+        products.add(name)
+    if summary.get("ontology"):
+        for name in ("ontology.normalized.json", "ontology.ttl", "ontology.md",
+                     "data-agents.md", "data-products.md", "blueprint-ontology.json"):
+            path = "ontology/" + name
+            if path in files:
+                if name == "blueprint-ontology.json":
+                    files[path] = blueprint_bytes(files[path], already_customer=True)
+                products.add(path)
+    if summary.get("agent_finops"):
+        for index in range(1, summary["agent_finops"]["records"] + 1):
+            products.update(f"agent-finops/report-{index:03}.{ext}" for ext in ("json", "md"))
+    if set(files) - products - auxiliaries:
+        raise ValueError("Unknown customer staging auxiliary file")
+    # Unknown empty directories also fail, rather than being silently ignored.
+    known_directories = {parent.as_posix() for name in products | auxiliaries
+                         for parent in Path(name).parents if parent.as_posix() != "."}
+    for path in stage.rglob("*"):
+        if path.is_dir() and path.relative_to(stage).as_posix() not in known_directories:
+            raise ValueError("Unknown customer staging directory")
+    plan = [(out / name, files[name]) for name in sorted(products)]
+    if a.save_normalized:
+        plan.append((Path(a.save_normalized), blueprint_bytes(
+            (private_work / "normalized.json").read_bytes(), already_customer=True)))
+    notice = ("Customer projection validated; sharing approval is separate. "
+              "Customer history is projected; original retained internally")
+    if a.report:
+        plan.append((Path(a.report), json_bytes({
+            "status": "ok", "audience": "customer", "out": str(out / html_name), "notice": notice,
+        })))
+    public = {"html": str(out / html_name), "audience": "customer", "identity": None,
+              "blueprint": {"status": "ok", "audience": "customer"}, "notes": [notice]}
+    if identity:
+        public["identity"] = {key: identity[key] for key in ("agents", "matched", "tests", "seeded")}
+        public["identity"]["validation"] = {
+            key: len(identity["validation"].get(key, [])) for key in ("errors", "warnings")}
+        public["identity"].update(kit=kit, zip=archive_name, catalogue=kit + "/catalog.html", blueprint_data=bpi)
+    if summary.get("agent_finops"):
+        public["agent_finops"] = summary["agent_finops"]
+    if value:
+        public["value_finops"] = {"folder": "value-finops", "value": None, "finops": None}
+        public["value"] = {"status": "ok"}
+    receipt = json.dumps(public, indent=1, ensure_ascii=False, allow_nan=False)
+    check_customer_bytes("receipt", receipt.encode("utf-8"), ids, terms)
+    lib.agent_finops_output_paths(inputs, [path for path, _ in plan])
+    for path, content in plan:
+        check_customer_bytes(str(path), content, ids, terms)
+        if path.exists() or path.is_symlink():
+            raise ValueError("Customer publication destination already exists")
+    touched_public_output = False
+    try:
+        out.mkdir(parents=True, exist_ok=False)
+        touched_public_output = True
+        for path, content in plan:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("xb") as stream:
+                stream.write(content)
+    except OSError:
+        if touched_public_output:
+            raise CustomerPublicationIncomplete("Customer publication incomplete; cleanup incomplete") from None
+        raise ValueError("Customer publication refused before output writes") from None
+    print(receipt)
+
+
 def build_identity(a, out: Path, short: str, slug: str, summary: dict, *, seed_data: Path | None = None) -> Path:
     if not (ID_SCRIPTS / "make_kit.py").is_file():
         raise IdentityError("the frontier-agent-identity skill is not installed next to frontier-blueprint")
@@ -376,6 +854,16 @@ def build_identity(a, out: Path, short: str, slug: str, summary: dict, *, seed_d
             summary["notes"].append("No brand file: journey colours come from the blueprint. Collect the customer's Office theme and build again.")
     if config is None:
         config = json.loads(cfg.read_text(encoding="utf-8"))
+    if seed_data is not None:
+        lib = blueprint_library()
+        history_source = getattr(a, "_customer_history_blueprint", None) or lib.read_document(seed_data)
+        config = customer_identity_input(lib, history_source, config)
+        config["audience"] = "customer"
+        config.setdefault("source", {})["audience"] = "customer"
+        cfg.write_text(json.dumps(config, ensure_ascii=False, allow_nan=False), encoding="utf-8", newline="\n")
+        palette = json.loads(pal.read_text(encoding="utf-8"))
+        palette["audience"] = "customer"
+        pal.write_text(json.dumps(palette, ensure_ascii=False, allow_nan=False), encoding="utf-8", newline="\n")
     # Recheck the actual seed output before invoking the next script.
     identity_component(config.get("version", "1.0.0"))
     args = ["--config", cfg, "--palette", pal, "--out", kit, "--zip", zipname] + (["--no-png"] if a.no_png else [])
@@ -383,7 +871,7 @@ def build_identity(a, out: Path, short: str, slug: str, summary: dict, *, seed_d
     res = summary_json(so) or {}
     if code or (res.get("validation") or {}).get("errors"):
         raise IdentityError("the identity kit did not validate: " + json.dumps(res.get("validation") or err.strip()[-300:])[:400])
-    code, so, err = run(ID_SCRIPTS / "apply_identity.py", "--blueprint", a.data, "--kit", kit, "--out", bpi,
+    code, so, err = run(ID_SCRIPTS / "apply_identity.py", "--blueprint", seed_data or a.data, "--kit", kit, "--out", bpi,
                         "--colours", "--package", zipname + ".zip")
     if code:
         raise IdentityError("writing the identity into the blueprint failed: " + err.strip()[-300:])
@@ -446,7 +934,7 @@ def build_value_finops(a, data: Path, out: Path, summary: dict,
         shutil.copyfile(a.finops, fin)
     if a.value:
         if not (VAL_SCRIPTS / "value_calc.py").is_file():
-            summary["notes"].append("Value case not built: the frontier-value-case skill is not installed next to frontier-blueprint")
+            raise ValueError("Requested value case requires frontier-value-case next to frontier-blueprint")
         else:
             val = work / Path(a.value).name
             shutil.copyfile(a.value, val)
@@ -459,10 +947,7 @@ def build_value_finops(a, data: Path, out: Path, summary: dict,
         code, so, err = run(VAL_SCRIPTS / "value_calc.py", "--value", val, *(["--finops", fin] if fin else []), *flags)
         summary["value"] = summary_json(so) or {"status": "failed", "detail": err.strip()[-400:]}
         if code:
-            if preview or getattr(a, "agent_finops", None):
-                raise ValueError("Preview-dependent value not calculated: " + (err.strip() or so.strip()))
-            summary["notes"].append("Value case not calculated: " + err.strip()[-300:])
-            val = None
+            raise ValueError("Requested value case not calculated: " + (err.strip() or so.strip()))
     current, target = data, work / "blueprint-value-finops.json"
     if fin:
         code, _, err = run(FIN_SCRIPTS / "apply_finops.py", "--blueprint", current, "--finops", fin, *(["--value", val] if val else []), "--out", target, *flags)
@@ -473,9 +958,7 @@ def build_value_finops(a, data: Path, out: Path, summary: dict,
     if val:
         code, _, err = run(VAL_SCRIPTS / "apply_value.py", "--blueprint", current, "--value", val, "--out", target, *flags)
         if code:
-            if preview or getattr(a, "agent_finops", None):
-                raise ValueError("Preview-dependent value not applied: " + err.strip())
-            summary["notes"].append("Business value left out: " + err.strip()[-300:])
+            raise ValueError("Requested value case not applied: " + err.strip())
         else:
             current = target
     summary["value_finops"] = {"folder": str(work), "value": str(val) if val else None, "finops": str(fin) if fin else None}
@@ -551,42 +1034,61 @@ def main(argv=None) -> int:
     ap.add_argument("--ontology", help="process ontology (frontier-ontology/1.0): local model, Turtle and design artifacts")
     blueprint_library().agent_finops_arguments(ap)
     a = ap.parse_args(argv)
+    customer = a.audience == "customer"
     try:
         lib, bp, successor = agent_finops_preflight(
             a, Path(a.data), acknowledge_finops_preview=a.acknowledge_finops_preview)
+        meta = bp.get("meta") or {}
+        audience = a.audience or str(meta.get("audience", "internal")).lower()
+        customer = audience == "customer"
         if a.value or a.finops:
             preview_preflight(a, Path(a.data), acknowledge_finops_preview=a.acknowledge_finops_preview)
-        if successor:
-            meta = bp.get("meta") or {}
-            short = str(meta.get("short") or str(meta.get("customer") or "Customer").split(" ")[0])
-            html_name = a.html or f"{short} - Frontier Company Blueprint.html"
+        short = str(meta.get("short") or str(meta.get("customer") or "Customer").split(" ")[0])
+        html_name = a.html or f"{short} - Frontier Company Blueprint.html"
+        inputs = successor_inputs(a) + [a.finops]
+        if customer:
+            customer_output_preflight(a, inputs, html_name)
+            a.audience = "customer"
+        elif successor:
             html = Path(a.out_dir) / html_name
-            audience = a.audience or str(meta.get("audience", "internal")).lower()
             destinations = agent_finops_destinations(Path(a.out_dir), successor, audience)
-            inputs = successor_inputs(a)
             successor_output_preflight(a, inputs, html_name)
             lib.agent_finops_output_paths(inputs,
                                          [html, a.save_normalized, a.report, *destinations])
             if any(path.exists() for path in destinations):
                 raise ValueError("Agent FinOps output exists; select a new output directory")
-    except (OSError, ValueError, KeyError, TypeError, UnicodeError) as exc:
-        print(f"ERROR: {exc}", file=sys.stderr)
+        publication = copy.copy(a)
+    except (OSError, ValueError, KeyError, TypeError, UnicodeError, IdentityError, OverflowError) as exc:
+        print("ERROR: Customer build failed; no success receipt; inspect target" if customer
+              else f"ERROR: {exc}", file=sys.stderr)
         return 2
     try:
         with tempfile.TemporaryDirectory() as directory:
             private_work = Path(directory)
-            if successor:
-                # Legacy/core-only paths keep their historical publication and
-                # fallback behaviour. The successor chain stages every component.
+            if successor or customer:
                 output = io.StringIO()
                 with redirect_stdout(output):
                     code = build(a, bp, successor, lib, private_work)
                 if code:
-                    return code
-                publish_successor(a, lib, private_work, summary_json(output.getvalue()), inputs)
+                    raise ValueError("Requested staged component failed")
+                summary = summary_json(output.getvalue())
+                if not isinstance(summary, dict):
+                    raise ValueError("Staged component summary is missing")
+                if customer:
+                    original = successor["blueprint"] if successor else bp
+                    publish_customer(publication, lib, private_work, summary, original, inputs)
+                else:
+                    publish_successor(publication, lib, private_work, summary, inputs)
                 return 0
             return build(a, bp, successor, lib, private_work)
-    except (OSError, ValueError, KeyError, TypeError, UnicodeError):
+    except CustomerPublicationIncomplete:
+        print("ERROR: Customer publication incomplete; cleanup incomplete; preserve target/select new directory",
+              file=sys.stderr)
+        return 2
+    except (OSError, ValueError, KeyError, TypeError, UnicodeError, IdentityError, zipfile.BadZipFile, OverflowError):
+        if customer:
+            print("ERROR: Customer build failed; no success receipt; inspect target", file=sys.stderr)
+            return 2
         if not successor:
             raise
         print("ERROR: Agent FinOps output operation refused; no financial permission", file=sys.stderr)
@@ -594,9 +1096,11 @@ def main(argv=None) -> int:
 
 
 def build(a, bp, successor, lib, private_work):
-    out = private_work / "artifacts" if successor else Path(a.out_dir)
-    out.mkdir(parents=True, exist_ok=True)
     meta = bp.get("meta") or {}
+    customer = (a.audience or str(meta.get("audience", "internal")).lower()) == "customer"
+    staged = bool(successor) or customer
+    out = private_work / "artifacts" if staged else Path(a.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
     short = str(meta.get("short") or str(meta.get("customer") or "Customer").split(" ")[0])
     html = out / (a.html or f"{short} - Frontier Company Blueprint.html")
     summary = {"html": str(html), "identity": None, "notes": []}
@@ -625,71 +1129,71 @@ def build(a, bp, successor, lib, private_work):
             path = private_work / "value-source.json"
             successor["library"]._write_exclusive(path, successor["value"])
             a.value = str(path)
-    customer = (a.audience or str(meta.get("audience", "internal")).lower()) == "customer"
+    original = successor["blueprint"] if successor else bp
+    seed_data = None
+    if customer:
+        seed_data = prepare_customer_identity(a, lib, original, private_work)
+        data = seed_data
+        a.data = str(data)
+        if not successor:
+            for attribute in ("value", "finops", "ontology"):
+                source = getattr(a, attribute, None)
+                if source:
+                    path = private_work / f"{attribute}-source.json"
+                    path.write_text(json.dumps(lib.read_document(source), ensure_ascii=False, allow_nan=False),
+                                    encoding="utf-8", newline="\n")
+                    setattr(a, attribute, str(path))
     if not a.no_identity:
         try:
-            seed_data = None
-            if successor and customer:
-                rep = lib.Report()
-                projected = lib.customer_version(copy.deepcopy(successor["blueprint"]), rep)
-                if rep.errors:
-                    raise ValueError("Customer identity seed projection refused")
-                seed_data = private_work / "identity-seed.json"
-                seed_data.write_text(json.dumps(projected, ensure_ascii=False), encoding="utf-8", newline="\n")
-                # Explicit identity configuration/palette must use that same
-                # ordinary customer policy; never rewrite the caller's files.
-                for attribute in ("identity_config", "palette"):
-                    source = getattr(a, attribute, None)
-                    if source:
-                        wrapper = {"evidence": successor["blueprint"].get("evidence", []),
-                                   "identity_input": lib.read_document(source)}
-                        projected_input = lib.customer_version(wrapper, lib.Report()).get("identity_input")
-                        if projected_input is None:
-                            raise ValueError("Customer identity input is internal-only")
-                        path = private_work / f"{attribute}.json"
-                        path.write_text(json.dumps(projected_input, ensure_ascii=False), encoding="utf-8", newline="\n")
-                        setattr(a, attribute, str(path))
-            data = build_identity(a, out, short, slugify(short), summary, seed_data=seed_data) if successor else (
-                build_identity(a, out, short, slugify(short), summary))
+            data = build_identity(a, out, short, slugify(short), summary, seed_data=seed_data)
         except IdentityError as exc:
-            if successor:
+            if staged:
                 raise ValueError("Requested identity component failed; no artifacts published") from None
             summary["notes"].append(f"Identity kit not built: {exc}. The blueprint was built without identity.")
+    if customer and (successor or a.value or a.finops):
+        # Identity was derived ONLY from public agents. Financial validation and
+        # receipts must still see original rates, privacy flags and ancestry.
+        data = financial_blueprint_with_identity(lib, original, data, private_work)
+        a.data = str(data)
     if a.value or a.finops:
         try:
             data = build_value_finops(a, Path(data), out, summary,
                                       acknowledge_finops_preview=a.acknowledge_finops_preview)
         except (OSError, ValueError, KeyError, TypeError) as exc:
+            if customer:
+                raise ValueError("Requested customer value/FinOps component failed") from None
             print(f"ERROR: {exc}", file=sys.stderr)
             return 2
     if a.ontology:
         data = build_ontology(a, Path(data), out, summary, preapplied=bool(successor))
         if summary["ontology"]["status"] == "failed":
+            if staged:
+                raise ValueError("Requested ontology component failed")
             print(json.dumps(summary, indent=1, ensure_ascii=False))
             return 1
     args = ["--data", data, "--out", html] + (["--audience", a.audience] if a.audience else [])
-    normalized = private_work / "normalized.json" if successor else a.save_normalized
-    report = private_work / "report.json" if successor else a.report
+    normalized = private_work / "normalized.json" if staged else a.save_normalized
+    report = private_work / "report.json" if staged else a.report
     for flag, value in (("--save-normalized", normalized), ("--report", report)):
         if value:
             args += [flag, value]
     args += agent_finops_flags(a)
     code, so, err = run(HERE / "build_blueprint.py", *args)
-    if successor and code:
-        print("ERROR: Agent FinOps final Blueprint source validation/build refused; no financial permission",
-              file=sys.stderr)
-        return 2
+    if staged and code:
+        raise ValueError("Staged final Blueprint source validation/build refused")
     if successor:
         try:
             final = lib.read_document(normalized)
             write_agent_finops(out, successor, final["agent_finops"], final["agent_finops"]["audience"])
         except (OSError, ValueError, KeyError, TypeError, UnicodeError):
-            print("ERROR: Agent FinOps projected reports not written; no financial permission", file=sys.stderr)
-            return 2
+            raise ValueError("Agent FinOps projected reports not written; no financial permission") from None
         summary["agent_finops"] = {"status": "partial", "maturity": "Preview",
                                   "records": len(final["agent_finops"]["records"]), "financial_permission": False,
                                   "audience": final["agent_finops"]["audience"]}
+    if staged:
         summary["html_name"] = html.name
+    if customer:
+        summary["audience"] = "customer"
     summary["blueprint"] = summary_json(so) or {"status": "failed", "detail": err.strip()[-600:]}
     print(json.dumps(summary, indent=1, ensure_ascii=False))
     return 0 if code == 0 else 1

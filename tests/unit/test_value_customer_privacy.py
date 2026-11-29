@@ -10,7 +10,7 @@ import sys
 import tempfile
 import unittest
 from unittest import mock
-import zipfile  # noqa: F401 -- shared module reserved for C2 identity tests
+import zipfile
 
 from tests.unit._util import ROOT, load
 
@@ -245,3 +245,498 @@ class CustomerQuestions(unittest.TestCase):
         for token in ("VCP_PRIVATE", "VCP_RESTRICTED_TERM", "E-PRIVATE", "Q-PRIVATE"):
             with self.subTest(report_token=token):
                 self.assertNotIn(token, json.dumps(vars(rep)))
+
+
+class CustomerPublication(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.wrapper = script(BLUE, "build_with_identity")
+        self.bp = json.loads((BLUE / "examples/caldova-blueprint.json").read_text(encoding="utf-8"))
+        self.bp["meta"]["audience"] = "internal"
+        self.bp["meta"]["internal_terms"] = ["VCP_PRIVATE_SENTINEL"]
+        self.bp["evidence"].append({
+            "id": "E-VCP-PRIVATE", "visibility": "internal", "type": "note",
+            "title": "VCP_PRIVATE_SENTINEL",
+        })
+        self.bp["domains"][0]["agents"].append({
+            "id": "A-VCP-PRIVATE", "name": "VCP_PRIVATE_SENTINEL", "internal": True,
+            "technology": "Copilot Studio", "src": ["E-VCP-PRIVATE"],
+        })
+        self.bp["domains"][0]["discovery"] = {"Data": [
+            {"id": "Q-VCP-PRIVATE", "q": "VCP_PRIVATE_SENTINEL", "visibility": "internal"},
+            {"id": "Q-VCP-PUBLIC", "q": "Confirm the Caldova baseline?", "visibility": "customer"},
+        ]}
+        self.source = write(self.root / "blueprint.json", self.bp)
+        self.before = self.source.read_bytes()
+        self.tokens = ("VCP_PRIVATE_SENTINEL", "E-VCP-PRIVATE", "A-VCP-PRIVATE", "Q-VCP-PRIVATE")
+
+    def args(self, out, *extra):
+        return [
+            "--data", self.source, "--out-dir", out, "--audience", "customer", "--no-png",
+            "--save-normalized", self.root / (out.name + "-normalized.json"),
+            "--report", self.root / (out.name + "-report.json"), *extra,
+        ]
+
+    def assert_no_tokens(self, text):
+        for token in self.tokens:
+            self.assertNotIn(token.casefold(), text.casefold())
+
+    def assert_safe(self, out, *, identity=True):
+        for path in out.rglob("*"):
+            self.assert_no_tokens(path.relative_to(out).as_posix())
+            if path.is_file():
+                self.assert_no_tokens(path.read_bytes().decode("utf-8", errors="ignore"))
+        normalized = self.root / (out.name + "-normalized.json")
+        report = self.root / (out.name + "-report.json")
+        for path in (normalized, report):
+            self.assert_no_tokens(path.read_text(encoding="utf-8"))
+        self.assertEqual(json.loads(normalized.read_text(encoding="utf-8"))["meta"]["audience"], "customer")
+        self.assertEqual(self.source.read_bytes(), self.before)
+        if not identity:
+            self.assertFalse((out / "identity").exists())
+            return
+        configs = list((out / "identity").glob("*/config/agent-identity.json"))
+        self.assertEqual(len(configs), 1)
+        cfg = json.loads(configs[0].read_text(encoding="utf-8"))
+        self.assertEqual(cfg["audience"], "customer")
+        self.assertEqual(cfg["customer"]["name"], self.bp["meta"]["customer"])
+        self.assertEqual(cfg["source"]["blueprint"], self.bp["meta"]["id"])
+        self.assertEqual(cfg["source"]["audience"], "customer")
+        self.assertNotIn("A-VCP-PRIVATE", {a["id"] for a in cfg["agents"]})
+        archives = list((out / "identity").glob("*.zip"))
+        self.assertEqual(len(archives), 1)
+        with zipfile.ZipFile(archives[0]) as archive:
+            self.assertIsNone(archive.testzip())
+            kit_configs = [n for n in archive.namelist() if n.endswith("/config/agent-identity.json")]
+            self.assertEqual(len(kit_configs), 1)
+            self.assertEqual(json.loads(archive.read(kit_configs[0])), cfg)
+            for name in archive.namelist():
+                self.assert_no_tokens(name + archive.read(name).decode("utf-8", errors="ignore"))
+        bpis = list((out / "identity").glob("*-blueprint-identity.json"))
+        self.assertEqual(len(bpis), 1)
+        bpi = json.loads(bpis[0].read_text(encoding="utf-8"))
+        self.assertEqual(bpi["meta"]["audience"], "customer")
+        self.assertEqual(bpi["identity"]["package"], archives[0].name)
+
+    def assert_refused(self, out, result):
+        code, stdout, stderr = result
+        self.assertEqual(code, 2, (stdout, stderr))
+        self.assertEqual(stdout, "", "failure must issue no success receipt")
+        self.assert_no_tokens(stderr)
+        self.assertFalse(out.exists())
+        for suffix in ("-normalized.json", "-report.json"):
+            self.assertFalse((self.root / (out.name + suffix)).exists())
+        self.assertEqual(self.source.read_bytes(), self.before)
+
+    def explicit_inputs(self):
+        cfg = json.loads((IDENTITY / "examples/caldova-agent-identity.json").read_text(encoding="utf-8"))
+        palette = json.loads((IDENTITY / "examples/caldova-palette.json").read_text(encoding="utf-8"))
+        return cfg, palette
+
+    def test_real_seed_and_apply_project_customer_before_derivation_and_repeat(self):
+        observed = []
+        real_run = self.wrapper.run
+
+        def observe(child, *args):
+            if child.name in ("seed_identity.py", "apply_identity.py"):
+                path = Path(args[args.index("--blueprint") + 1])
+                doc = json.loads(path.read_text(encoding="utf-8"))
+                observed.append((child.name, doc))
+            return real_run(child, *args)
+
+        archives = []
+        with mock.patch.object(self.wrapper, "run", side_effect=observe):
+            for name in ("first", "second"):
+                out = self.root / name
+                code, stdout, stderr = call(self.wrapper, self.args(out))
+                self.assertEqual(code, 0, (stdout, stderr))
+                for component, document in observed[-2:]:
+                    with self.subTest(component=component):
+                        self.assertEqual(document["meta"]["audience"], "customer")
+                        self.assert_no_tokens(json.dumps(document))
+                summary = json.loads(stdout)
+                self.assertEqual(summary.get("audience"), "customer")
+                self.assert_no_tokens(stdout)
+                self.assertNotIn(self.tmp.name, json.dumps(summary["identity"]))
+                self.assertNotIn("seed_report", summary)
+                self.assert_safe(out)
+                self.assertFalse((out / "value-finops").exists())
+                archives.append(next((out / "identity").glob("*.zip")).read_bytes())
+        self.assertEqual([name for name, _ in observed],
+                         ["seed_identity.py", "apply_identity.py"] * 2)
+        for name, document in observed:
+            with self.subTest(component=name):
+                self.assertEqual(document["meta"]["audience"], "customer")
+                self.assert_no_tokens(json.dumps(document))
+        self.assertEqual(archives[0], archives[1])
+
+    def test_explicit_actual_config_palette_brand_are_projected_without_source_mutation(self):
+        cfg, palette = self.explicit_inputs()
+        private = copy.deepcopy(cfg["agents"][0])
+        private.update(id="A-VCP-PRIVATE", internal=True, stem="VCP_PRIVATE_SENTINEL")
+        cfg["agents"].append(private)
+        cfg["internal_notes"] = palette["internal_notes"] = "VCP_PRIVATE_SENTINEL"
+        brand = {"schema": "frontier-brand/1.0", "customer": "Caldova Industrial AG",
+                 "short": "Caldova", "internal_notes": "VCP_PRIVATE_SENTINEL"}
+        sources = [write(self.root / name, doc) for name, doc in (
+            ("identity.json", cfg), ("palette.json", palette), ("brand.json", brand),
+        )]
+        before = {p: p.read_bytes() for p in sources}
+        out = self.root / "explicit"
+        result = call(self.wrapper, self.args(
+            out, "--identity-config", sources[0], "--palette", sources[1], "--brand", sources[2],
+        ))
+        self.assertEqual(result[0], 0, result[1:])
+        self.assert_safe(out)
+        for path, content in before.items():
+            self.assertEqual(path.read_bytes(), content)
+
+    def test_requested_identity_failure_is_not_no_identity_success(self):
+        out = self.root / "failed-identity"
+        with mock.patch.object(self.wrapper, "build_identity",
+                               side_effect=self.wrapper.IdentityError("VCP_PRIVATE_SENTINEL")):
+            self.assert_refused(out, call(self.wrapper, self.args(out)))
+        out = self.root / "explicit-no-identity"
+        code, stdout, stderr = call(self.wrapper, self.args(out, "--no-identity"))
+        self.assertEqual(code, 0, (stdout, stderr))
+        self.assertIsNone(json.loads(stdout)["identity"])
+        self.assert_safe(out, identity=False)
+
+    def test_conflicting_target_and_failed_projection_refuse_before_identity(self):
+        out = self.root / "occupied"
+        out.mkdir()
+        unrelated = out / "unrelated.txt"
+        unrelated.write_bytes(b"unrelated original bytes")
+        with mock.patch.object(self.wrapper, "build_identity") as identity:
+            code, stdout, stderr = call(self.wrapper, self.args(out))
+        self.assertEqual(code, 2, (stdout, stderr))
+        self.assertEqual(stdout, "")
+        identity.assert_not_called()
+        self.assertEqual(list(out.iterdir()), [unrelated])
+        self.assertEqual(unrelated.read_bytes(), b"unrelated original bytes")
+        bad = copy.deepcopy(self.bp)
+        bad["meta"]["subtitle"] = "VCP_PRIVATE_SENTINEL"
+        write(self.source, bad)
+        self.before = self.source.read_bytes()
+        out = self.root / "bad-projection"
+        with mock.patch.object(self.wrapper, "build_identity") as identity:
+            self.assert_refused(out, call(self.wrapper, self.args(out)))
+        identity.assert_not_called()
+
+    def test_root_restricted_unresolved_and_malformed_identity_inputs_and_theme_refuse(self):
+        cfg, palette = self.explicit_inputs()
+        for index, patch in enumerate((
+            {"src": ["E-VCP-PRIVATE"]}, {"src": ["E-UNKNOWN"]},
+            {"src": ["E01", "E-VCP-PRIVATE"]}, {"visibility": "internal"},
+            {"visibility": "public"}, {"src": [3]}, {"evidence": [{"source": True}]},
+        )):
+            for component in ("config", "palette"):
+                with self.subTest(component=component, patch=patch):
+                    doc, pal = copy.deepcopy(cfg), copy.deepcopy(palette)
+                    (doc if component == "config" else pal).update(patch)
+                    config = write(self.root / "explicit.json", doc)
+                    colors = write(self.root / "palette.json", pal)
+                    out = self.root / f"refused-{component}-{index}"
+                    self.assert_refused(out, call(self.wrapper, self.args(
+                        out, "--identity-config", config, "--palette", colors,
+                    )))
+        theme = self.root / "corrupt.thmx"
+        theme.write_bytes(b"not an Office ZIP")
+        out = self.root / "corrupt-theme"
+        self.assert_refused(out, call(self.wrapper, self.args(out, "--theme", theme)))
+
+    def test_real_customer_value_keeps_null_cost_basis_and_invalid_value_refuses(self):
+        value = {
+            "schema": "frontier-value/1.0", "currency": "CHF", "horizon_years": 1,
+            "discount_rate": 0, "assumptions": [],
+            "use_cases": [{
+                "id": self.bp["domains"][0]["use_cases"][0]["id"], "name": "Caldova benefit",
+                "agents": [], "levers": [{"id": "L1", "formula": "100", "category": "cash"}],
+            }],
+        }
+        source = write(self.root / "value.json", value)
+        before = source.read_bytes()
+        out = self.root / "value"
+        code, stdout, stderr = call(self.wrapper, self.args(out, "--value", source, "--no-identity"))
+        self.assertEqual(code, 0, (stdout, stderr))
+        self.assert_safe(out, identity=False)
+        self.assertEqual(source.read_bytes(), before)
+        normalized = json.loads((self.root / "value-normalized.json").read_text(encoding="utf-8"))
+        totals = normalized["value_case"]["totals"]
+        self.assertIsNone(totals["npv"])
+        self.assertEqual(totals["cost_basis"]["status"], "unavailable")
+        self.assertFalse((out / "value-finops/value.json").exists())
+        self.assertEqual(list((out / "value-finops").iterdir()),
+                         [out / "value-finops/blueprint-value-finops.json"])
+        self.assertIsNone(json.loads(
+            (out / "value-finops/blueprint-value-finops.json").read_text(encoding="utf-8"),
+        )["value_case"]["totals"]["npv"])
+        write(source, dict(value, horizon_years="invalid"))
+        invalid = source.read_bytes()
+        out = self.root / "invalid-value"
+        self.assert_refused(out, call(self.wrapper, self.args(out, "--value", source, "--no-identity")))
+        self.assertEqual(source.read_bytes(), invalid)
+
+    def test_complete_actual_identity_reference_and_shape_policy(self):
+        cfg, palette = self.explicit_inputs()
+        for index, patch in enumerate((
+            {"customer": {"name": "Caldova mismatched", "short": "Caldova"}},
+            {"source": {"blueprint": "unresolved-blueprint"}},
+            {"schema": "unsupported/1.0"}, {"agents": [{"id": "A-UNKNOWN"}]},
+            {"agents": [3]},
+        )):
+            with self.subTest(patch=patch):
+                config = write(self.root / "config.json", dict(cfg, **patch))
+                colors = write(self.root / "colors.json", palette)
+                out = self.root / f"bad-binding-{index}"
+                self.assert_refused(out, call(self.wrapper, self.args(
+                    out, "--identity-config", config, "--palette", colors,
+                )))
+        # Citation shorthand is part of the existing API, not a new format.
+        cfg["src"] = "E01"
+        cfg["content_src"] = "E01"
+        config = write(self.root / "config.json", cfg)
+        colors = write(self.root / "colors.json", palette)
+        out = self.root / "safe-shorthand"
+        code, stdout, stderr = call(self.wrapper, self.args(
+            out, "--identity-config", config, "--palette", colors,
+        ))
+        self.assertEqual(code, 0, (stdout, stderr))
+        self.assert_safe(out)
+
+    def test_tampered_private_kit_or_zip_cannot_be_certified(self):
+        real_identity = self.wrapper.build_identity
+        for kind in ("tree", "zip", "policy"):
+            with self.subTest(kind=kind):
+                def tamper(*args, **kwargs):
+                    result = real_identity(*args, **kwargs)
+                    identity = args[4]["identity"]
+                    if kind == "tree":
+                        (Path(identity["kit"]) / "restricted.txt").write_text(
+                            "VCP_PRIVATE_SENTINEL", encoding="utf-8",
+                        )
+                    elif kind == "zip":
+                        with zipfile.ZipFile(identity["zip"], "a") as archive:
+                            archive.writestr("restricted.txt", "VCP_PRIVATE_SENTINEL")
+                    else:
+                        # Not a sentinel: labelled private content must fail the
+                        # primary policy check even in a CRC-valid, matching ZIP.
+                        config = Path(identity["kit"]) / "config/agent-identity.json"
+                        doc = json.loads(config.read_text(encoding="utf-8"))
+                        doc["internal_notes"] = "Caldova staff-only projection marker"
+                        content = (json.dumps(doc) + "\n").encode("utf-8")
+                        config.write_bytes(content)
+                        with zipfile.ZipFile(identity["zip"]) as archive:
+                            members = [(info, archive.read(info)) for info in archive.infolist()]
+                        with zipfile.ZipFile(identity["zip"], "w") as archive:
+                            for info, data in members:
+                                archive.writestr(info, content if info.filename.endswith(
+                                    "/config/agent-identity.json") else data)
+                    return result
+
+                out = self.root / f"tampered-{kind}"
+                with mock.patch.object(self.wrapper, "build_identity", side_effect=tamper):
+                    self.assert_refused(out, call(self.wrapper, self.args(out)))
+
+    def test_malformed_identity_metadata_returns_a_bounded_refusal(self):
+        cfg, palette = self.explicit_inputs()
+        for field in ("customer", "source"):
+            with self.subTest(field=field):
+                config = write(self.root / "metadata.json", dict(cfg, **{field: []}))
+                colors = write(self.root / "metadata-palette.json", palette)
+                out = self.root / ("malformed-" + field)
+                try:
+                    result = call(self.wrapper, self.args(
+                        out, "--identity-config", config, "--palette", colors,
+                    ))
+                except Exception as error:
+                    self.fail("Malformed metadata must return refusal, not " + type(error).__name__)
+                self.assert_refused(out, result)
+
+    def test_publication_io_failure_never_deletes_or_certifies_partial_targets(self):
+        real_open, real_unlink = Path.open, Path.unlink
+        for kind in ("first-write", "other-writer"):
+            with self.subTest(kind=kind):
+                out = self.root / f"io-{kind}"
+                html = out / "Caldova - Frontier Company Blueprint.html"
+                normalized = self.root / (out.name + "-normalized.json")
+
+                def fail_open(path, mode="r", *args, **kwargs):
+                    if mode == "xb":
+                        if kind == "first-write" and path == html:
+                            raise OSError("VCP_PRIVATE_SENTINEL")
+                        if kind == "other-writer" and path == normalized:
+                            real_unlink(html)  # Another writer, NOT publisher cleanup.
+                            with real_open(html, "wb") as stream:
+                                stream.write(b"unrelated replacement bytes")
+                            raise OSError("VCP_PRIVATE_SENTINEL")
+                    return real_open(path, mode, *args, **kwargs)
+
+                with mock.patch.object(Path, "open", fail_open), \
+                        mock.patch.object(Path, "unlink", side_effect=OSError("denied")) as unlink, \
+                        mock.patch.object(Path, "rmdir", side_effect=OSError("denied")) as rmdir:
+                    code, stdout, stderr = call(self.wrapper, self.args(out, "--no-identity"))
+                self.assertEqual(code, 2, (stdout, stderr))
+                self.assertEqual(stdout, "")
+                self.assertIn("publication incomplete; cleanup incomplete", stderr.lower())
+                self.assert_no_tokens(stderr)
+                unlink.assert_not_called()
+                rmdir.assert_not_called()
+                self.assertTrue(out.exists())
+                self.assertFalse(normalized.exists())
+                self.assertFalse((self.root / (out.name + "-report.json")).exists())
+                if kind == "other-writer":
+                    self.assertEqual(html.read_bytes(), b"unrelated replacement bytes")
+                # An uncertified target must not be silently reused.
+                code, stdout, _ = call(self.wrapper, self.args(out, "--no-identity"))
+                self.assertEqual(code, 2)
+                self.assertEqual(stdout, "")
+                self.assertEqual(self.source.read_bytes(), self.before)
+
+    def test_real_office_theme_is_extracted_privately_and_parse_failure_is_explicit(self):
+        slots = {
+            "dk1": "1F2A33", "lt1": "FFFFFF", "dk2": "0B3954", "lt2": "E8EEF2",
+            "accent1": "0F6CBD", "accent2": "00827F", "accent3": "107C41",
+            "accent4": "C0541A", "accent5": "6B4FA0", "accent6": "F2B544",
+            "hlink": "0F6CBD", "folHlink": "6B4FA0",
+        }
+        xml = (
+            '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Caldova">'
+            '<a:themeElements><a:clrScheme name="Caldova">'
+            + "".join(f'<a:{key}><a:srgbClr val="{color}"/></a:{key}>' for key, color in slots.items())
+            + '</a:clrScheme><a:fontScheme name="Caldova">'
+            '<a:majorFont><a:latin typeface="Aptos"/></a:majorFont>'
+            '<a:minorFont><a:latin typeface="Aptos"/></a:minorFont>'
+            '</a:fontScheme></a:themeElements></a:theme>'
+        )
+        theme = self.root / "Caldova.thmx"
+        with zipfile.ZipFile(theme, "w") as archive:
+            archive.writestr("theme/theme/theme1.xml", xml)
+        before = theme.read_bytes()
+        observed = []
+        real_run = self.wrapper.run
+
+        def observe(child, *args):
+            if child.name == "read_office_theme.py":
+                observed.append(args)
+            return real_run(child, *args)
+
+        out = self.root / "theme"
+        with mock.patch.object(self.wrapper, "run", side_effect=observe):
+            code, stdout, stderr = call(self.wrapper, self.args(out, "--theme", theme))
+        self.assertEqual(code, 0, (stdout, stderr))
+        self.assert_safe(out)
+        self.assertEqual(theme.read_bytes(), before)
+        self.assertEqual(len(observed), 1)
+        args = observed[0]
+        self.assertIn("--customer", args)
+        self.assertEqual(args[args.index("--customer") + 1], self.bp["meta"]["customer"])
+        self.assertFalse(Path(args[args.index("--out") + 1]).is_relative_to(out))
+        with zipfile.ZipFile(theme, "w") as archive:
+            archive.writestr("theme/theme/theme1.xml", "<malformed")
+        invalid = theme.read_bytes()
+        out = self.root / "malformed-theme"
+        self.assert_refused(out, call(self.wrapper, self.args(out, "--theme", theme)))
+        self.assertEqual(theme.read_bytes(), invalid)
+
+    def test_customer_history_withholds_whole_restricted_entries_and_keeps_safe_history(self):
+        cfg, palette = self.explicit_inputs()
+        # A retained actor's colliding name is not a restricted binding.
+        public_agent = self.bp["domains"][0]["agents"][0]
+        excluded = next(a for a in self.bp["domains"][0]["agents"] if a["id"] == "D1-A02")
+        excluded["name"] = public_agent["name"]
+        write(self.source, self.bp)
+        self.before = self.source.read_bytes()
+        safe = {
+            "version": "0.9.0", "date": "2026-09-30",
+            "items": ["Retained actor " + public_agent["name"] + "; proposed D1-A020 remains unresolved."],
+        }
+        unknown = {"version": "0.8.0", "date": "2026-08-30",
+                   "items": ["Caldova workshop record for A-UNKNOWN, kept verbatim."]}
+        # One restricted item withholds the WHOLE entry, not just that item.
+        restricted_name = {
+            "version": "0.7.0", "date": "2026-07-30",
+            "items": ["Caldova private actor VCP_PRIVATE_SENTINEL", "Do not retain half this entry."],
+        }
+        cfg["changelog"].extend([safe, unknown, restricted_name])
+        config = write(self.root / "history-config.json", cfg)
+        colors = write(self.root / "history-colors.json", palette)
+        before = {p: p.read_bytes() for p in (config, colors)}
+        out = self.root / "history"
+        code, stdout, stderr = call(self.wrapper, self.args(
+            out, "--identity-config", config, "--palette", colors,
+        ))
+        self.assertEqual(code, 0, (stdout, stderr))
+        self.assert_safe(out)
+        kit_config = next((out / "identity").glob("*/config/agent-identity.json"))
+        customer = json.loads(kit_config.read_text(encoding="utf-8"))
+        self.assertEqual(customer["changelog"], [safe, unknown])
+        history = (kit_config.parents[1] / "CHANGELOG.md").read_text(encoding="utf-8")
+        for entry in (safe, unknown):
+            self.assertIn(entry["version"], history)
+            self.assertIn(entry["date"], history)
+            for item in entry["items"]:
+                self.assertIn(item, history)
+        self.assertNotIn("Do not retain half this entry.", history)
+        self.assertNotIn("2026-10-30", history)
+        self.assertIn("Customer history is projected; original retained internally", stdout)
+        self.assert_no_tokens(stdout)
+        for path, content in before.items():
+            self.assertEqual(path.read_bytes(), content)
+
+    def test_explicit_empty_customer_history_must_not_generate_a_replacement_event(self):
+        cfg, _ = self.explicit_inputs()
+        cfg["audience"] = "customer"
+        cfg["changelog"] = []
+        original = copy.deepcopy(cfg)
+        kit_scripts = IDENTITY / "kit/scripts"
+        with mock.patch.object(sys, "path", [str(kit_scripts), *sys.path]):
+            docs = load("plugin/skills/frontier-agent-identity/kit/scripts/identity_docs.py",
+                        "vcp_history_docs")
+            history = docs.changelog_md(cfg)
+        self.assertEqual(cfg, original)
+        self.assertNotIn("First version.", history, "empty projected history is not a new audit event")
+        self.assertNotIn("## 1.0.0", history)
+        self.assertIn("Customer history is projected; original retained internally", history)
+
+    def test_history_generator_retains_internal_fallback_and_customer_events_verbatim(self):
+        cfg, _ = self.explicit_inputs()
+        kit_scripts = IDENTITY / "kit/scripts"
+        with mock.patch.object(sys, "path", [str(kit_scripts), *sys.path]):
+            docs = load("plugin/skills/frontier-agent-identity/kit/scripts/identity_docs.py",
+                        "vcp_history_control_docs")
+        for audience in (None, "internal"):
+            with self.subTest(audience=audience):
+                document = dict(cfg, changelog=[])
+                if audience:
+                    document["audience"] = audience
+                self.assertEqual(docs.changelog_md(document),
+                                 "# Changelog\n\n## 1.0.0 - 2026-10-30\n\n- First version.\n")
+        safe = {"version": "0.9.0", "date": "2026-09-30",
+                "items": ["Caldova accepted this exact wording.", "No rewritten history."]}
+        document = dict(cfg, audience="customer", changelog=[safe])
+        original = copy.deepcopy(document)
+        self.assertEqual(docs.changelog_md(document),
+                         "# Changelog\n\nCustomer history is projected; original retained internally\n\n"
+                         "## 0.9.0 - 2026-09-30\n\n- Caldova accepted this exact wording.\n"
+                         "- No rewritten history.\n")
+        self.assertEqual(document, original)
+
+    def test_malformed_customer_history_shape_refuses_before_derivation(self):
+        cfg, _ = self.explicit_inputs()
+        cfg["agents"] = []  # Isolate history shape from the fixture's private agent citations.
+        lib = self.wrapper.blueprint_library()
+        for history in (
+            None, {}, ["Caldova text"], [{"version": "1.0.0", "date": "2026-10-30", "items": "text"}],
+            [{"version": True, "date": "2026-10-30", "items": []}],
+            [{"version": "1.0.0", "items": []}],
+            [{"version": "1.0.0", "date": "2026-10-30", "items": [3]}],
+        ):
+            with self.subTest(history=history):
+                document = dict(cfg, changelog=history)
+                before = copy.deepcopy(document)
+                with self.assertRaises(ValueError):
+                    self.wrapper.customer_identity_input(lib, self.bp, document)
+                self.assertEqual(document, before)
