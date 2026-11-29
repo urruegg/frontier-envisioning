@@ -573,6 +573,182 @@ class CustomerPublicationIncomplete(ValueError):
     pass
 
 
+class CustomerDirectoryProtection:
+    """Publication-scoped directory handles, not a pathname-check fallback.
+
+    Windows: CreateFileW OPEN_EXISTING, FILE_LIST_DIRECTORY, READ-only sharing,
+    BACKUP_SEMANTICS | OPEN_REPARSE_POINT; FileAttributeTagInfo/FileIdInfo
+    validate the actual handle (including 128-bit IDs for ReFS).
+    POSIX: directory-FD-relative open/mkdir/stat with O_NOFOLLOW.
+    """
+    def __init__(self):
+        self.directories = {}
+        self.files = {}
+        self.windows = os.name == "nt"
+        if self.windows:
+            import ctypes
+            from ctypes import wintypes
+
+            self.ctypes = ctypes
+
+            class Attributes(ctypes.Structure):
+                _fields_ = [("attributes", wintypes.DWORD), ("tag", wintypes.DWORD)]
+
+            class Identity(ctypes.Structure):
+                _fields_ = [("volume", ctypes.c_ulonglong), ("identifier", ctypes.c_ubyte * 16)]
+
+            self.Attributes, self.Identity = Attributes, Identity
+            try:
+                dll = ctypes.WinDLL("kernel32", use_last_error=True)
+                self.create = dll.CreateFileW
+                self.information = dll.GetFileInformationByHandleEx
+                self.close_handle = dll.CloseHandle
+            except (AttributeError, OSError):
+                raise OSError("Native Windows directory protection is unavailable") from None
+            self.create.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                                    wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+            self.create.restype = wintypes.HANDLE
+            self.information.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD]
+            self.information.restype = wintypes.BOOL
+            self.close_handle.argtypes = [wintypes.HANDLE]
+            self.close_handle.restype = wintypes.BOOL
+        elif (os.name != "posix" or not all(hasattr(os, key) for key in ("O_DIRECTORY", "O_NOFOLLOW"))
+              or any(fn not in os.supports_dir_fd for fn in (os.open, os.mkdir, os.stat))
+              or os.stat not in os.supports_follow_symlinks):
+            raise OSError("Customer publication requires native directory protection")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        error = None
+        # Attempt EVERY close, even if an earlier close fails. Never delete a
+        # destination to compensate for a failed close or incomplete publication.
+        for handle, _ in reversed(list(self.directories.values())):
+            try:
+                self._close(handle)
+            except OSError as failure:
+                error = error or failure
+        self.directories.clear()
+        if error is not None:
+            raise error
+
+    def _close(self, handle):
+        if self.windows:
+            if not self.close_handle(handle):
+                raise self.ctypes.WinError(self.ctypes.get_last_error())
+        else:
+            os.close(handle)
+
+    def _windows_information(self, handle):
+        attributes, identity = self.Attributes(), self.Identity()
+        for kind, value in ((9, attributes), (18, identity)):
+            if not self.information(handle, kind, self.ctypes.byref(value), self.ctypes.sizeof(value)):
+                raise self.ctypes.WinError(self.ctypes.get_last_error())
+        if (not attributes.attributes & 0x10 or attributes.attributes & 0x400
+                or attributes.tag or not identity.volume or not any(identity.identifier)):
+            raise OSError("Customer directory handle is reparse, incomplete or unsupported")
+        return identity.volume, bytes(identity.identifier)
+
+    def _directory(self, path):
+        if self.windows:
+            # FILE_LIST_DIRECTORY (ordinary ACL, not backup privileges).
+            # Runtime-verified: metadata-only access 0/READ_ATTRIBUTES does NOT
+            # enforce sharing against rename. LIST_DIRECTORY with READ-only
+            # sharing denies delete/rename AND write-capable reparse mutation.
+            handle = self.create(str(path), 1, 1, None, 3, 0x02000000 | 0x00200000, None)
+            if handle == self.ctypes.c_void_p(-1).value:
+                raise self.ctypes.WinError(self.ctypes.get_last_error())
+            try:
+                identity = self._windows_information(handle)
+            except BaseException:
+                self._close(handle)
+                raise
+        else:
+            flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0)
+            if path.parent == path:
+                handle = os.open(str(path), flags)
+            else:
+                handle = os.open(path.name, flags, dir_fd=self.directories[path.parent][0])
+            try:
+                info = os.fstat(handle)
+                if not stat.S_ISDIR(info.st_mode) or not info.st_ino:
+                    raise OSError("Customer directory handle is not a supported directory")
+                identity = info.st_dev, info.st_ino
+            except BaseException:
+                self._close(handle)
+                raise
+        return handle, identity
+
+    def directory(self, path, *, create=False, new=False, touching=None):
+        path = Path(path).absolute()
+        for current in reversed((path, *path.parents)):
+            if current in self.directories:
+                if new and current == path:
+                    raise OSError("Customer publication directory already exists")
+                continue
+            try:
+                handle, identity = self._directory(current)
+            except OSError as error:
+                missing = (getattr(error, "winerror", None) in (2, 3) if self.windows
+                           else isinstance(error, FileNotFoundError))
+                if not create or not missing or current.parent == current:
+                    raise
+                if touching:
+                    touching()
+                if self.windows:
+                    current.mkdir()
+                else:
+                    os.mkdir(current.name, dir_fd=self.directories[current.parent][0])
+                # Open the newly created object WITHOUT following a replacement
+                # reparse point/link. Its already-pinned parent cannot redirect.
+                handle, identity = self._directory(current)
+            else:
+                if new and current == path:
+                    self._close(handle)
+                    raise OSError("Customer publication directory already exists")
+            self.directories[current] = handle, identity
+        return self.directories[path][0]
+
+    def write(self, path, content):
+        path = Path(path).absolute()
+        parent = self.directories[path.parent][0]
+        if self.windows:
+            # All lexical ancestors remain pinned through this ACTUAL Path.open.
+            with path.open("xb") as stream:
+                stream.write(content)
+        else:
+            fd = os.open(path.name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+                         | getattr(os, "O_CLOEXEC", 0), 0o666, dir_fd=parent)
+            try:
+                stream = os.fdopen(fd, "wb")
+            except BaseException:
+                os.close(fd)
+                raise
+            with stream:
+                stream.write(content)
+                info = os.fstat(stream.fileno())
+                self.files[path] = info.st_dev, info.st_ino
+
+    def verify(self):
+        for path, (handle, identity) in self.directories.items():
+            if self.windows:
+                if self._windows_information(handle) != identity:
+                    raise OSError("Customer directory identity changed")
+            else:
+                if path.parent == path:
+                    info = os.stat(str(path), follow_symlinks=False)
+                else:
+                    info = os.stat(path.name, dir_fd=self.directories[path.parent][0], follow_symlinks=False)
+                if not stat.S_ISDIR(info.st_mode) or (info.st_dev, info.st_ino) != identity:
+                    raise OSError("Customer publication namespace changed")
+        if not self.windows:
+            for path, identity in self.files.items():
+                info = os.stat(path.name, dir_fd=self.directories[path.parent][0], follow_symlinks=False)
+                if not stat.S_ISREG(info.st_mode) or (info.st_dev, info.st_ino) != identity:
+                    raise OSError("Customer publication file was replaced")
+
+
 def customer_destination_links(path):
     """Reject observable links/reparse points without resolving through them.
 
@@ -864,30 +1040,27 @@ def publish_customer(a, lib, private_work, summary, original, inputs):
             raise ValueError("Customer publication destination already exists")
     touched_public_output = False
 
-    def make_directory(path, *, new=False):
+    def touching():
         nonlocal touched_public_output
-        customer_destination_links(path)
-        missing = []
-        parent = path
-        while not parent.exists():
-            missing.append(parent)
-            parent = parent.parent
-        if new and not missing:
-            raise ValueError("Customer output directory was replaced or created")
-        for directory in reversed(missing):
-            customer_destination_links(directory)
-            # A failed mkdir may have effects; conservatively retain/inspect.
-            touched_public_output = True
-            directory.mkdir()
-            customer_destination_links(directory)
+        touched_public_output = True
 
     try:
-        make_directory(out, new=True)
-        for path, content in plan:
-            make_directory(path.parent)
-            customer_destination_links(path)
-            with path.open("xb") as stream:
-                stream.write(content)
+        with CustomerDirectoryProtection() as protection:
+            # Obtain all existing ancestor pins BEFORE the first mutation.
+            # Missing directories are created later, relative to pinned parents.
+            for path, _ in plan:
+                parent = Path(path).absolute().parent
+                while not parent.exists():
+                    parent = parent.parent
+                protection.directory(parent)
+            protection.directory(out, create=True, new=True, touching=touching)
+            for path, content in plan:
+                protection.directory(Path(path).parent, create=True, touching=touching)
+                touching()
+                protection.write(path, content)
+            protection.verify()
+        # The receipt is emitted only AFTER successful protected writes,
+        # namespace verification AND all directory-handle cleanup.
     except (OSError, ValueError):
         if touched_public_output:
             raise CustomerPublicationIncomplete("Customer publication incomplete; cleanup incomplete") from None

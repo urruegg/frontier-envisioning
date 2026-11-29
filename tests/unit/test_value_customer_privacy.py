@@ -916,9 +916,13 @@ class CustomerPublication(unittest.TestCase):
 
                 def replace():
                     if not replaced:
-                        parent.rename(backup)  # Simulated other writer; never publisher cleanup.
+                        try:
+                            parent.rename(backup)  # Other writer, never publisher cleanup.
+                        except PermissionError:
+                            replaced.append("denied")
+                            return
                         self.directory_link(parent, external)
-                        replaced.append(True)
+                        replaced.append("replaced")
 
                 def publish(*args, **kwargs):
                     lib = args[1]
@@ -944,10 +948,15 @@ class CustomerPublication(unittest.TestCase):
                     code, stdout, stderr = call(self.wrapper, self.args(out, "--no-identity"))
                 self.assertTrue(replaced, "inject the actual publication-boundary substitution")
                 self.assertEqual(self.external_state(external), before, "no external side effects")
-                self.assertEqual(code, 2, (stdout, stderr))
-                self.assertEqual(stdout, "")
                 self.assert_no_tokens(stderr)
-                if boundary == "before-open":
+                if replaced == ["denied"]:
+                    self.assertEqual(code, 0, (stdout, stderr))
+                    self.assertEqual(json.loads(stdout)["audience"], "customer")
+                    self.assertTrue(list(out.glob("*.html")))
+                else:
+                    self.assertEqual(code, 2, (stdout, stderr))
+                    self.assertEqual(stdout, "")
+                if boundary == "before-open" and replaced != ["denied"]:
                     self.assertTrue((backup / out.name).is_dir())
                     self.assertIn("publication incomplete; cleanup incomplete", stderr.lower())
                 self.assertEqual(self.source.read_bytes(), self.before)
@@ -963,3 +972,230 @@ class CustomerPublication(unittest.TestCase):
         except Exception as error:
             self.fail("Malformed customer blueprint metadata must refuse, not " + type(error).__name__)
         self.assert_refused(out, result)
+
+    def test_last_check_to_file_open_swap_cannot_publish_into_foreign_directory(self):
+        import os
+
+        real_open, real_os_open = Path.open, os.open
+        for location in ("html", "normalized", "report"):
+            with self.subTest(location=location):
+                external = self.root / ("foreign-late-" + location)
+                external.mkdir()
+                (external / "foreign.txt").write_bytes(b"preserve foreign existing file")
+                before = self.external_state(external)
+                parent = self.root / ("late-parent-" + location)
+                parent.mkdir()
+                out = parent / ("published-" + location)
+                args = self.args(out, "--no-identity")
+                leaf = out / "Caldova - Frontier Company Blueprint.html"
+                attack_target = out
+                if location != "html":
+                    leaf = parent / (location + ".json")
+                    args[args.index("--save-normalized" if location == "normalized" else "--report") + 1] = leaf
+                    attack_target = parent
+                backup = self.root / ("late-owned-" + location)
+                attack = []
+
+                def replace():
+                    try:
+                        attack_target.rename(backup)
+                    except PermissionError:
+                        attack.append("denied")
+                        return
+                    self.directory_link(attack_target, external)
+                    attack.append("replaced")
+
+                def opened(path, mode="r", *a, **kw):
+                    if path == leaf and mode == "xb" and not attack:
+                        replace()  # EXACTLY after the final check, before the unchanged open.
+                    return real_open(path, mode, *a, **kw)
+
+                def fd_open(path, flags, *a, **kw):
+                    if (sys.platform != "win32" and path == leaf.name and flags & os.O_CREAT
+                            and kw.get("dir_fd") is not None and not attack):
+                        replace()
+                    return real_os_open(path, flags, *a, **kw)
+
+                supported = set(os.supports_dir_fd) | {fd_open}
+                with mock.patch.object(Path, "open", opened), mock.patch.object(os, "open", fd_open), \
+                        mock.patch.object(os, "supports_dir_fd", supported):
+                    code, stdout, stderr = call(self.wrapper, args)
+                self.assertTrue(attack, "exercise the real final-check-to-open boundary")
+                self.assertEqual(self.external_state(external), before, "never write into foreign directory")
+                self.assertEqual(self.source.read_bytes(), self.before)
+                if attack == ["denied"]:
+                    self.assertEqual(code, 0, (stdout, stderr))
+                    self.assertEqual(json.loads(stdout)["audience"], "customer")
+                    self.assertTrue(leaf.is_file())
+                else:
+                    self.assertEqual(code, 2, (stdout, stderr))
+                    self.assertEqual(stdout, "", "changed namespace must issue no success receipt")
+                # Every directory pin must be released when the call returns.
+                if attack_target.exists() and not attack_target.is_symlink() and attack == ["denied"]:
+                    released = self.root / ("released-" + location)
+                    attack_target.rename(released)
+                    released.rename(attack_target)
+
+    def test_native_pin_and_cleanup_failures_never_issue_a_success_receipt(self):
+        import ctypes
+        import os
+        from types import SimpleNamespace
+
+        for failure in ("pin", "information", "close"):
+            with self.subTest(failure=failure):
+                out = self.root / ("native-failure-" + failure)
+                if sys.platform == "win32":
+                    from ctypes import wintypes
+
+                    dll = ctypes.WinDLL("kernel32", use_last_error=True)
+                    create = dll.CreateFileW
+                    create.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                                       wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+                    create.restype = wintypes.HANDLE
+                    information = dll.GetFileInformationByHandleEx
+                    information.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD]
+                    information.restype = wintypes.BOOL
+                    close = dll.CloseHandle
+                    close.argtypes = [wintypes.HANDLE]
+                    close.restype = wintypes.BOOL
+                    handles, closed, attempted = [], [], []
+
+                    def create_pin(*args):
+                        attempted.append(args[0])
+                        if failure == "pin":
+                            ctypes.set_last_error(5)
+                            return ctypes.c_void_p(-1).value
+                        handle = create(*args)
+                        if handle != ctypes.c_void_p(-1).value:
+                            handles.append(handle)
+                        return handle
+
+                    def info(*args):
+                        if failure == "information":
+                            ctypes.set_last_error(50)
+                            return 0
+                        return information(*args)
+
+                    def close_pin(handle):
+                        result = close(handle)
+                        if result:
+                            closed.append(handle)
+                        if failure == "close" and result:
+                            ctypes.set_last_error(5)
+                            return 0  # Actual handle closed, but cleanup reported failure.
+                        return result
+
+                    proxy = SimpleNamespace(CreateFileW=create_pin, GetFileInformationByHandleEx=info,
+                                            CloseHandle=close_pin)
+                    with mock.patch.object(ctypes, "WinDLL", return_value=proxy):
+                        code, stdout, stderr = call(self.wrapper, self.args(out, "--no-identity"))
+                    self.assertTrue(attempted, "the native directory protection must actually run")
+                    self.assertEqual(set(handles), set(closed), "close every real native handle on failure")
+                else:
+                    real_open, real_fstat, real_close = os.open, os.fstat, os.close
+                    handles, closed = [], []
+
+                    def open_pin(path, flags, *args, **kwargs):
+                        if flags & os.O_DIRECTORY and failure == "pin":
+                            raise OSError("directory pin refused")
+                        fd = real_open(path, flags, *args, **kwargs)
+                        if flags & os.O_DIRECTORY:
+                            handles.append(fd)
+                        return fd
+
+                    def info(fd):
+                        if failure == "information" and fd in handles:
+                            raise OSError("directory information refused")
+                        return real_fstat(fd)
+
+                    def close_pin(fd):
+                        result = real_close(fd)
+                        if fd in handles:
+                            closed.append(fd)
+                            if failure == "close":
+                                raise OSError("directory cleanup reported failure")
+                        return result
+
+                    supported = set(os.supports_dir_fd) | {open_pin}
+                    with mock.patch.object(os, "open", open_pin), mock.patch.object(os, "fstat", info), \
+                            mock.patch.object(os, "close", close_pin), \
+                            mock.patch.object(os, "supports_dir_fd", supported):
+                        code, stdout, stderr = call(self.wrapper, self.args(out, "--no-identity"))
+                    self.assertEqual(set(handles), set(closed))
+                self.assertEqual(code, 2, (stdout, stderr))
+                self.assertEqual(stdout, "", "pin/cleanup failure must issue no success receipt")
+                self.assert_no_tokens(stderr)
+                self.assertEqual(self.source.read_bytes(), self.before)
+                # A leaked pin on any ancestor would prevent this Windows rename.
+                renamed = self.root.with_name(self.root.name + "-pin-release")
+                self.root.rename(renamed)
+                renamed.rename(self.root)
+
+    def test_directory_creation_boundary_reparse_is_refused_without_foreign_writes(self):
+        real_mkdir = Path.mkdir
+        external = self.root / "foreign-during-directory-create"
+        external.mkdir()
+        (external / "foreign.txt").write_bytes(b"unchanged foreign directory")
+        before = self.external_state(external)
+        out = self.root / "new-root-during-create"
+        backup = self.root / "owned-root-during-create"
+        attack = []
+
+        def create(path, *args, **kwargs):
+            result = real_mkdir(path, *args, **kwargs)
+            if path == out and not attack:
+                try:
+                    out.rename(backup)
+                except PermissionError:
+                    attack.append("denied")
+                else:
+                    self.directory_link(out, external)
+                    attack.append("replaced")
+            return result
+
+        with mock.patch.object(Path, "mkdir", create):
+            code, stdout, stderr = call(self.wrapper, self.args(out, "--no-identity"))
+        self.assertTrue(attack)
+        self.assertEqual(self.external_state(external), before)
+        self.assertEqual(self.source.read_bytes(), self.before)
+        if attack == ["denied"]:
+            self.assertEqual(code, 0, (stdout, stderr))
+            self.assertTrue(list(out.glob("*.html")))
+        else:
+            self.assertEqual(code, 2, (stdout, stderr))
+            self.assertEqual(stdout, "")
+            self.assertTrue(backup.is_dir())
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows directory sharing contract")
+    def test_live_windows_directory_pin_denies_write_and_delete_access(self):
+        import ctypes
+        from ctypes import wintypes
+
+        dll = ctypes.WinDLL("kernel32", use_last_error=True)
+        create = dll.CreateFileW
+        create.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                           wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+        create.restype = wintypes.HANDLE
+        close = dll.CloseHandle
+        close.argtypes = [wintypes.HANDLE]
+        close.restype = wintypes.BOOL
+        real_open = Path.open
+        out = self.root / "native-sharing"
+        html = out / "Caldova - Frontier Company Blueprint.html"
+        results = []
+
+        def opened(path, mode="r", *args, **kwargs):
+            if path == html and mode == "xb":
+                for access in (0x00010000, 0x40000000):  # DELETE, GENERIC_WRITE
+                    handle = create(str(out), access, 7, None, 3, 0x02000000 | 0x00200000, None)
+                    denied = handle == ctypes.c_void_p(-1).value
+                    results.append(denied)
+                    if not denied:
+                        self.assertTrue(close(handle))
+            return real_open(path, mode, *args, **kwargs)
+
+        with mock.patch.object(Path, "open", opened):
+            code, stdout, stderr = call(self.wrapper, self.args(out, "--no-identity"))
+        self.assertEqual(code, 0, (stdout, stderr))
+        self.assertEqual(results, [True, True], "live directory pin must block both delete and write handles")
+        self.assert_safe(out, identity=False)
