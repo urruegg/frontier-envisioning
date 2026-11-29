@@ -2,14 +2,30 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.5 |
-| Date | 2026-11-28 |
+| Version | 0.6 |
+| Date | 2026-11-29 |
 | Author | AI assistant; AI-assisted planning-document drafting from the human decisions and supplied evidence; AI-assisted #95 implementation checkpoint maintenance |
-| Status | Approved execution: Tasks 1–5 code and Task 6 code focused proof complete; prose handed off; final package/full gates/CI/human host/review/merge outstanding; 1.11.1 unreleased, not Ready for release |
-| Scope | Bounded NEXT 1.11.1 eight-skill Cowork compatibility implementation evidence and handoff; historical planning/prerequisite records retained; no publication authority |
+| Status | Historical compatibility execution checkpoints retained; local D1/D2/D4 conversational design approved; written-spec and new-plan review pending; release HOLD |
+| Scope | NEXT 1.11.1 eight-skill compatibility history and local value/customer-privacy follow-on design; historical planning/prerequisite evidence retained; no publication authority |
 | References | [Catalogue](README.md), [Work item #87](https://github.com/urruegg/frontier-envisioning/issues/87), [Idea](../ideas/2026-11-27-cowork-install-compatibility.md), [Approved written spec](../specs/2026-11-27-cowork-install-compatibility-design.md), [Approved NEW 1.11.1 implementation plan](../plans/2026-11-27-cowork-install-compatibility-plan.md), [Historical 1.11.0 baseline plan](../plans/2026-11-26-plugin-health-and-finops-exclusion-plan.md), [Host receipt #81](https://github.com/urruegg/frontier-envisioning/issues/81#issuecomment-7222569867), [Closeout hub #86](https://github.com/urruegg/frontier-envisioning/issues/86) |
 
 ## Outcome and work item
+
+### Local follow-on design checkpoint, 29 November 2026
+
+The human selected producer-first D1 missing-cost corrections and D2/D4
+customer identity/question projection, then approved the three conversational
+design sections. The [new local specification](../specs/2026-11-29-value-customer-privacy-design.md)
+records those choices and uses the existing #87 idea/work-package context.
+It does not alter the historical compatibility specification or plan below.
+
+Written-spec review and a new test-first plan with explicit approval are still
+required before subagent implementation. Source/evidence sharing is separate:
+classified inputs remain local and no public push is authorised by the design.
+The new work is not implemented or Ready for release. The existing #96
+candidate remains on HOLD pending the follow-on work and exact-package
+acceptance. The earlier rows and checkpoints retain their original dates and
+meaning; their approvals do not approve this new written document or plan.
 
 Record the approved implementation and handoff for the compatible NEXT version
 **1.11.1**: safe whole-draft install staging, exact recursive file limits,
