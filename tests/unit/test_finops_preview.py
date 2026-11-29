@@ -1477,5 +1477,147 @@ class PreviewBoundaries(unittest.TestCase):
         self.assertFalse(target.exists())
 
 
+class ValueAvailability(unittest.TestCase):
+    def setUp(self):
+        self.vc = script(VAL, "value_calc")
+        self.av = script(VAL, "apply_value")
+        self.doc = {
+            "schema": "frontier-value/1.0", "currency": "CHF", "horizon_years": 1, "discount_rate": 0.0,
+            "assumptions": [
+                {"id": "ASS-001", "statement": "Monthly benefit", "low": 50, "base": 100, "high": 150,
+                 "owner": "Caldova process owner", "question": "Confirm volume?", "status": "open", "confidence": "low"},
+            ],
+            "use_cases": [
+                {"id": "UC-01", "name": "Caldova service", "agents": ["A-01"], "vars": {"benefit": "ASS-001"},
+                 "levers": [{"id": "L1", "formula": "benefit", "category": "cash"}]},
+            ],
+        }
+
+    def row(self, model):
+        return self.vc.uc_eval(self.doc["use_cases"][0], self.vc.register_of(self.doc), self.doc, model)
+
+    def assert_unknown(self, row, status):
+        self.assertIn("cost_basis", row)
+        self.assertEqual(row["cost_basis"]["status"], status)
+        for key in ("build", "cost_month_full", "pv_cost", "npv", "npv_budget", "roi", "payback_months"):
+            self.assertIn(key, row)
+            self.assertIsNone(row[key], key)
+        self.assertIsNone(row["pv"]["cost"])
+        self.assertTrue(all(y["cost"] is None for y in row["years"]))
+        self.assertEqual(row["monthly_full"]["budget"], 100)
+        self.assertEqual(row["pv"]["economic"], 1200)
+        self.assertTrue(row["cost_basis"]["missing"])
+
+    def test_missing_partial_and_empty_scope_never_mean_free(self):
+        self.assert_unknown(self.row(None), "unavailable")
+        for model in (
+            {"agents": []},
+            {"agents": [{"id": "A-01", "fixed_month": 0, "build": 0}]},
+            {"agents": [{"id": "A-01", "fixed_month": None, "variable_month": 0, "build": 0}]},
+        ):
+            with self.subTest(model=model):
+                self.assert_unknown(self.row(model), "incomplete")
+        self.doc["use_cases"][0]["agents"] = []
+        self.assert_unknown(self.row(None), "unavailable")
+        zero = self.row({"agents": []})
+        self.assertEqual(zero["cost_basis"]["status"], "complete")
+        self.assertEqual(zero["build"], 0)
+        self.assertIsNone(zero["roi"])
+
+    def test_complete_and_evidenced_zero_keep_arithmetic(self):
+        complete = self.row({"agents": [{"id": "A-01", "fixed_month": 10, "variable_month": 5, "build": 20}]})
+        self.assertIn("cost_basis", complete)
+        self.assertEqual(complete["cost_basis"], {"status": "complete", "missing": []})
+        for key, expected in {
+            "build": 20, "cost_month_full": 15, "pv_cost": 200, "npv": 1000, "npv_budget": 1000, "roi": 5,
+        }.items():
+            self.assertAlmostEqual(complete[key], expected, delta=1e-8)
+        self.assertAlmostEqual(complete["payback_months"], 20 / 85, delta=1e-8)
+        zero = self.row({"agents": [{"id": "A-01", "fixed_month": 0, "variable_month": 0, "build": 0}]})
+        self.assertEqual(zero["npv"], 1200)
+        self.assertEqual(zero["pv_cost"], 0)
+        self.assertIsNone(zero["roi"])
+
+    def test_malformed_cost_numbers_fail_not_incomplete_success(self):
+        for bad in (True, "0", [], float("nan"), float("inf"), -1):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.row({"agents": [{"id": "A-01", "fixed_month": bad, "variable_month": 0, "build": 0}]})
+
+    def test_all_consumers_keep_nulls_and_benefit_sensitivity(self):
+        res = self.vc.run(copy.deepcopy(self.doc), None)
+        self.assert_unknown(res["use_cases"][0], "unavailable")
+        self.assertIsNone(res["npv_base"])
+        self.assertEqual(res["sensitivity_metric"], "pv_benefits")
+        for scope in [res["totals"], *res["scenarios"].values()]:
+            self.assertIn("cost_basis", scope)
+            self.assertEqual(scope["cost_basis"]["status"], "unavailable")
+            for key in ("build", "cost_year", "pv_cost", "npv", "npv_budget", "roi"):
+                self.assertIn(key, scope)
+                self.assertIsNone(scope[key], key)
+        self.assertEqual(res["totals"]["pv_benefits"], 1200)
+        self.assertEqual(res["use_cases"][0]["range_year"]["low"], 600)
+        self.assertEqual(res["use_cases"][0]["range_year"]["high"], 1800)
+        self.assertEqual([res["scenarios"][k]["pv_benefits"] for k in ("weak", "base", "strong")], [600, 1200, 1800])
+        s = res["sensitivity"][0]
+        self.assertEqual((s["metric"], s["low"], s["high"], s["swing"]), ("pv_benefits", 600, 1800, 1200))
+        self.assertIsNone(s["npv_low"])
+        self.assertIsNone(s["npv_high"])
+        self.assertEqual(res["questions"][0]["owner"], "Caldova process owner")
+        self.assertIsNone(res["use_cases"][0]["break_even"])
+        bp = {"schema": "frontier-blueprint/1.0", "domains": [{"id": "D1", "use_cases": [{"id": "UC-01"}]}]}
+        self.av.apply(bp, dict(self.doc, results=res))
+        value = bp["domains"][0]["use_cases"][0]["business_value"]
+        for key in ("build", "cost_year", "npv", "npv_budget", "roi", "payback_months", "break_even"):
+            self.assertIn(key, value)
+            self.assertIsNone(value[key], key)
+        self.assertEqual(value["cost_basis"]["status"], "unavailable")
+        self.assertEqual(bp["value_case"]["sensitivity_metric"], "pv_benefits")
+        self.assertIsNone(bp["value_case"]["assumptions"][0]["swing_npv"])
+        self.assertEqual(bp["value_case"]["assumptions"][0]["swing_pv_benefits"], 1200)
+        self.assertNotIn("note", value["levers"][0])
+        json.dumps(bp, allow_nan=False)
+
+    def test_portfolio_missing_row_or_cost_blocks_full_financial_total(self):
+        complete = self.row({"agents": [{"id": "A-01", "fixed_month": 10, "variable_month": 0, "build": 0}]})
+        incomplete = dict(self.row(None), id="UC-02")
+        for rows in ([complete, incomplete], [complete]):
+            with self.subTest(rows=len(rows)):
+                t = self.vc.totals_of(rows, expected_ids={"UC-01", "UC-02"})
+                self.assertIn("cost_basis", t)
+                self.assertEqual(t["cost_basis"]["status"], "incomplete")
+                for key in ("cost_year", "build", "pv_cost", "npv", "npv_budget", "roi"):
+                    self.assertIn(key, t)
+                    self.assertIsNone(t[key], key)
+        self.assertEqual(self.vc.totals_of([])["cost_basis"]["status"], "unavailable")
+
+    def test_cli_json_summary_and_output_keep_null_and_invalid_preserves_old(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = write(root / "value.json", self.doc)
+            target = root / "out.json"
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = self.vc.main(["--value", str(source), "--out", str(target)])
+            self.assertEqual(code, 0, err.getvalue())
+            summary = json.loads(out.getvalue())
+            self.assertIsNone(summary["npv"])
+            self.assertIsNone(summary["roi"])
+            self.assertEqual(summary["cost_basis"]["status"], "unavailable")
+            self.assertEqual(summary["pv_benefits"], 1200)
+            before = target.read_bytes()
+            write(source, dict(self.doc, horizon_years="invalid"))
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                code = self.vc.main(["--value", str(source), "--out", str(target)])
+            self.assertEqual(code, 2)
+            self.assertEqual(target.read_bytes(), before)
+
+    def test_explicit_source_result_gap_blocks_numeric_completeness(self):
+        model = {
+            "agents": [{"id": "A-01", "fixed_month": 0, "variable_month": 0, "build": 0}],
+            "missing": [{"agent": "A-01", "assumptions": ["ASS-COST"]}],
+        }
+        self.assert_unknown(self.row(model), "incomplete")
+
+
 if __name__ == "__main__":
     unittest.main()

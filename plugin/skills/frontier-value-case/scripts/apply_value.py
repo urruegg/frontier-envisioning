@@ -21,6 +21,10 @@ from pathlib import Path
 from value_calc import preview_for, preview_helper
 
 KEEP = ("id", "statement", "unit", "low", "base", "high", "source_type", "confidence", "src", "owner", "question", "status", "note")
+NULL_FIELDS = frozenset({
+    "build", "cost_year", "cost_month_full", "pv_cost", "npv", "npv_budget", "roi", "payback_months", "break_even",
+    "npv_low", "npv_high", "swing_npv", "swing_pv_benefits",
+})
 DISCIPLINE = [
     "Cash, capacity and risk stay apart: released time is capacity until the customer names a spend that stops.",
     "Every benefit is counted once, net of new review, standby and run effort.",
@@ -45,7 +49,7 @@ def r2(x):
 
 def clean(o):
     if isinstance(o, dict):
-        return {k: clean(v) for k, v in o.items() if v is not None}
+        return {k: clean(v) for k, v in o.items() if v is not None or k in NULL_FIELDS}
     if isinstance(o, list):
         return [clean(v) for v in o]
     return r2(o)
@@ -87,7 +91,10 @@ def apply(bp: dict, doc: dict, *, acknowledge_finops_preview: bool = False) -> d
         u["business_value"] = clean({
             "status": r["status"], "confidence": r["confidence"], "open_assumptions": r["open_assumptions"],
             "range_year": r["range_year"], "economic_year": mf["economic"] * 12, "budget_year": mf["budget"] * 12,
-            "capacity_year": mf["capacity"] * 12, "risk_year": mf["risk"] * 12, "cost_year": r["cost_month_full"] * 12, "build": r["build"],
+            "capacity_year": mf["capacity"] * 12, "risk_year": mf["risk"] * 12,
+            "cost_year": r["cost_month_full"] * 12 if r["cost_month_full"] is not None else None, "build": r["build"],
+            "pv_cost": r["pv_cost"], "cost_basis": r.get("cost_basis"),
+            "pv_benefits": r.get("pv_benefits"), "pv_budget_benefits": r.get("pv_budget_benefits"),
             "npv": r["npv"], "npv_budget": r["npv_budget"], "roi": r["roi"], "payback_months": r["payback_months"], "break_even": be,
             "levers": [{"name": x["name"], "driver": x["driver"], "category": x["category"], "formula": x["formula"], "annual": x["monthly"] * 12,
                         "booked": x["booked"], "rejected": x["rejected"], "note": x.get("note") or None, "assumptions": x["assumptions"]} for x in r["levers"]],
@@ -97,16 +104,21 @@ def apply(bp: dict, doc: dict, *, acknowledge_finops_preview: bool = False) -> d
             u["business_value"].update(preview_helper().inherit_restrictions(global_restrictions, r))
         applied.append(r["id"])
     ass = []
+    metric = res.get("sensitivity_metric", "npv")
     for aid, a in reg.items():
         if aid not in where:
             continue
         row = {k: a.get(k) for k in KEEP}
-        row.update({"use_cases": where[aid], "rank": sens.get(aid, {}).get("rank"), "swing_npv": sens.get(aid, {}).get("swing")})
+        effect = sens.get(aid, {})
+        row.update({"use_cases": where[aid], "rank": effect.get("rank"), "sensitivity_metric": metric,
+                    "swing_npv": effect.get("swing") if metric == "npv" else None,
+                    "swing_pv_benefits": effect.get("swing") if metric == "pv_benefits" else None})
         ass.append(row)
     ass.sort(key=lambda x: (x["rank"] is None, x["rank"] or 0))
     bp["value_case"] = clean({"title": doc.get("title"), "status": doc.get("status", "hypothesis"), "version": doc.get("version"), "date": doc.get("date"),
                               "currency": doc.get("currency", "CHF"), "horizon_years": doc.get("horizon_years"), "discount_rate": doc.get("discount_rate"),
                               "realisation_default": doc.get("realisation_default"), "totals": res.get("totals"), "scenarios": res.get("scenarios"),
+                              "cost_basis": res.get("cost_basis"), "sensitivity_metric": metric,
                               "assumptions": ass, "questions": [q["id"] for q in res.get("questions", [])], "inputs_needed": res.get("inputs_needed"),
                               "discipline": doc.get("discipline") or DISCIPLINE, "sources": doc.get("sources") or SOURCES})
     summary = {"applied": applied, "unknown_use_cases": unknown, "assumptions": len(ass)}
