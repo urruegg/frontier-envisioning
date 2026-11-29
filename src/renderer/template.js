@@ -564,29 +564,38 @@ function valueHasCostGaps(v){
 }
 /* Compatibility with the owned legacy Preview producer, not authentication or
    permission. Do not invent ordinary cost evidence from a marker or zero alone. */
-function legacyValueCostEvidence(v){
-  var marker = v && v.finops_preview, p = marker && marker.provenance, inputs = p && p.inputs,
+function legacyValueCostEvidence(v, legacyPreview){
+  var marker = v && (v.finops_preview || legacyPreview), p = marker && marker.provenance, inputs = p && p.inputs,
     fin = inputs && inputs.finops, rates = inputs && inputs.rates;
   return !!(marker && marker.maturity === "preview" && fin && rates && fin.schema === "frontier-finops/1.0" &&
     typeof fin.fingerprint === "string" && /^[0-9a-f]{64}$/.test(fin.fingerprint) &&
     typeof rates.fingerprint === "string" && /^[0-9a-f]{64}$/.test(rates.fingerprint) && Array.isArray(p.sources) && p.sources.length);
 }
-function completeValueCosts(v){
+function completeValueCosts(v, legacyPreview){
   if (!v || valueHasCostGaps(v) || !num(v.cost_year) || v.cost_year < 0 || !num(v.build) || v.build < 0) return false;
   if (v.cost_basis) return num(v.pv_cost) && v.pv_cost >= 0;
   if (Object.prototype.hasOwnProperty.call(v,"pv_cost") && (!num(v.pv_cost) || v.pv_cost < 0)) return false;
-  return legacyValueCostEvidence(v);
+  return legacyValueCostEvidence(v,legacyPreview);
 }
 function portfolioValue(){
   if (!VC || !VC.totals) return null;
-  var source = Object.assign(Object.create(null),VC.totals);
+  var source = Object.assign(Object.create(null),VC.totals), rootPreview = VC.finops_preview,
+    contributors = [], allLegacyCovered = true;
   mergeValueCostGaps(source,[VC.totals,VC]);
   UCS.forEach(function(u){
     var row = caseValueSource(u);
-    if (row && !completeValueCosts(row.value))
+    if (!row) return;
+    var complete = completeValueCosts(row.value,rootPreview);
+    if (!complete)
       source.missing = arr(source.missing).concat([{use_case:u.id,reason:"use_case_cost_unresolved"}]);
+    if (complete && legacyValueCostEvidence(row.value,rootPreview)) contributors.push(row.value.finops_preview || rootPreview);
+    else allLegacyCovered = false;
   });
-  return presentedValue(source,portfolioPreview(),VC.finops_preview);
+  /* Use the same actual root context as valueOf. Without it, aggregate legacy
+     provenance requires independently covered costs from every contributor,
+     not one sourced sibling or a public-only substitute total. Keep the existing
+     full totals; this context never flows back into an individual case. */
+  return presentedValue(source,portfolioPreview(),rootPreview || (allLegacyCovered && contributors.length ? contributors[0] : null));
 }
 var ASSM = {};
 arr(VC && VC.assumptions).concat(arr(FO && FO.assumptions)).forEach(function(a){ if (a && a.id && !ASSM[a.id]) ASSM[a.id] = a; });

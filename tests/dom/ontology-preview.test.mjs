@@ -154,6 +154,10 @@ it("D3 unavailable totals/ranking are not presented as zero or recovered from in
 
 it("D3 detached Preview-derived value provenance gates portfolio totals even without a FinOps block", async () => {
   const bp = await openBlueprint(PREVIEW_HTML, { change(data) {
+    const marker = data.value_case.finops_preview;
+    assert.equal(marker.maturity, "preview");
+    assert.equal(marker.provenance.inputs.finops.schema, "frontier-finops/1.0");
+    assert.ok(marker.provenance.sources.length, "retained root has actual owned legacy provenance");
     delete data.finops;
     uses(data).forEach((u) => { if (u.business_value) delete u.business_value.finops_preview; });
   } });
@@ -165,7 +169,11 @@ it("D3 detached Preview-derived value provenance gates portfolio totals even wit
     assert.doesNotMatch(txt(bp.view()), /ROI 545%|NPV CHF 838k/);
     await bp.go("#/usecases");
     await acknowledgePreview(bp);
-    assert.match(txt(bp.view().querySelector(".vkpis")), /7.61M/);
+    assert.match(txt(bp.view().querySelector(".vkpis")), /212k.*150k.*7.61M/);
+    assert.ok([...bp.view().querySelectorAll("table.asst tbody tr")].some((r) => txt(r.children[0]).includes("#") && txt(r.children[4]) !== "To be confirmed"));
+    await bp.go("#/prd");
+    assert.match(txt(bp.view()), /NPV CHF 838k.*ROI 545%/);
+    assert.deepEqual(bp.errors, []);
   } finally { await bp.close(); }
 });
 
@@ -380,7 +388,19 @@ it("G59 conditional route downloads retain guidance and Turtle parity", async (t
 });
 
 it("D3 review inverse-detachment gates aggregate costs, NPV, ranking and sensitivity from contributing cases", async () => {
-  const bp = await openBlueprint(PREVIEW_HTML, { change: inverseDetachment });
+  const bp = await openBlueprint(PREVIEW_HTML, { change(data) {
+    inverseDetachment(data);
+    const contributors = uses(data).filter((u) => u.business_value);
+    assert.equal(contributors.length, 2);
+    for (const u of contributors) {
+      const v = u.business_value;
+      assert.equal(v.finops_preview.maturity, "preview");
+      assert.equal(v.finops_preview.provenance.inputs.finops.schema, "frontier-finops/1.0");
+      assert.ok(v.finops_preview.provenance.sources.length, "each contributor retains its own source");
+      assert.equal(Object.hasOwn(v, "pv_cost"), false, "owned legacy result omits PV cost, not a null component");
+      assert.equal(Object.hasOwn(v, "cost_basis"), false);
+    }
+  } });
   try {
     await bp.go("#/usecases");
     const kpis = txt(bp.view().querySelector(".vkpis"));
@@ -402,28 +422,45 @@ it("D3 review inverse-detachment gates aggregate costs, NPV, ranking and sensiti
   } finally { await bp.close(); }
 });
 
-it("D3 review mixed/public contributors keep public case values without substituting a partial portfolio total", async () => {
+it("D3 review mixed/public contributors keep benefits but unproven costs cannot substitute a partial portfolio total", async () => {
   const bp = await openBlueprint(PREVIEW_HTML, { change: (data) => inverseDetachment(data, true) });
   try {
     await bp.go("#/usecases");
     assert.doesNotMatch(txt(bp.view().querySelector(".vkpis")), /212k|150k|7.61M|777k/);
-    assert.match(txt(bp.view()), /CHF 777k/, "the public case remains available");
+    assert.doesNotMatch(txt(bp.view()), /CHF 777k|ROI 78%/, "fabricated unpriced figures are not public value evidence");
     const blobs = downloadsFor(bp);
     await bp.go("#/prd");
     [...bp.view().querySelectorAll("button")].find((b) => txt(b) === "Download the PRD (Markdown)").click();
     const md = await blobs[0].text();
-    assert.match(md, /NPV CHF 777k/);
+    assert.doesNotMatch(md, /NPV CHF 777k|ROI 78%/);
     assert.doesNotMatch(md, /NPV CHF 6.78M|ROI 1516%/);
     assert.ok(md.includes(NOTICE));
     await bp.go("#/usecases/UC05");
-    assert.match(txt(bp.view().querySelector(".ucval")), /NPVCHF 777k/);
+    const publicDetail = bp.view().querySelector(".ucval");
+    const benefit = [...publicDetail.querySelectorAll(".vkpi")].find((cell) => txt(cell.querySelector(".kl")) === "Value per year");
+    assert.match(txt(benefit.querySelector("b")), /CHF/, "annual benefits remain available without cost-source consent");
+    assert.match(txt(publicDetail), /Cost basis unavailable/);
+    assert.doesNotMatch(txt(publicDetail), /NPVCHF|ROI 78%|Payback4\.6/);
     await bp.go("#/usecases/UC09");
     assert.doesNotMatch(txt(bp.view().querySelector(".ucval")), /NPVCHF 6.78M/);
+    await acknowledgePreview(bp);
+    assert.match(txt(bp.view().querySelector(".ucval")), /NPVCHF 6.78M/, "covered sibling keeps its own provisional figures");
+    await bp.go("#/usecases/UC05");
+    assert.doesNotMatch(txt(bp.view().querySelector(".ucval")), /NPVCHF|ROI 78%|Payback4\.6/);
+    await bp.go("#/usecases");
+    assert.doesNotMatch(txt(bp.view().querySelector(".vkpis")), /212k|150k|7.61M|777k/);
+    assert.ok([...bp.view().querySelectorAll("table.asst tbody tr")].every((r) => !txt(r.children[0]).includes("#") && txt(r.children[4]) === "To be confirmed"));
+    assert.deepEqual(bp.errors, []);
   } finally { await bp.close(); }
   const core = await openBlueprint();
   try {
     await core.go("#/usecases");
-    assert.match(txt(core.view().querySelector(".vkpis")), /8.21M/);
+    const cells = [...core.view().querySelectorAll(".vkpis .vkpi")];
+    const pv = cells.find((cell) => txt(cell.querySelector(".kl")) === "Present value of benefits");
+    const npv = cells.find((cell) => txt(cell.querySelector(".kl")) === "NPV");
+    assert.match(txt(pv.querySelector("b")), /8.21M/);
+    assert.equal(txt(npv.querySelector("b")), "To be confirmed");
+    assert.match(txt(core.view()), /before build and run costs/);
     assert.ok([...core.view().querySelectorAll("table.asst tbody tr")].some((r) => txt(r.children[0]).includes("#")));
     assert.equal(core.doc.querySelector("#finops-preview-ack"), null);
   } finally { await core.close(); }
@@ -499,7 +536,8 @@ it("D3 review restored numeric Preview verdicts are gated in inputs and feedback
   } finally { await reload.close(); }
 });
 
-const FINANCIAL_FIELDS = ["npv", "npv_budget", "roi", "payback_months", "cost_year", "build", "pv_cost", "break_even", "scenarios", "rank", "swing_npv"];
+const FINANCIAL_FIELDS = ["npv", "npv_budget", "roi", "payback_months", "cost_year", "build", "pv_cost", "break_even", "scenarios", "rank", "swing_npv",
+  "cost_basis", "pv_benefits", "pv_budget_benefits", "sensitivity_metric", "swing_pv_benefits", "agents_missing_cost", "missing", "inputs_needed"];
 function nestCase(data, id = "UC05") {
   const value = uses(data).find((u) => u.id === id).business_value;
   const result = {};
@@ -510,12 +548,13 @@ function nestCase(data, id = "UC05") {
   return value;
 }
 
-it("D3 nested result marker gates actual PRD DOM and Blob bytes before ack and restores provisional figures after ack", async () => {
-  const bp = await openBlueprint(PREVIEW_HTML, { change(data) {
+it("D3 forged nested result marker gates PRD DOM and Blob bytes and acknowledgement cannot create cost evidence", async () => {
+  const change = (data) => {
     delete data.finops; delete data.value_case.finops_preview;
     const value = nestCase(data);
     value.results.finops_preview = { maturity: "ga", acknowledgement: { kind: "cached-human", scope: "forever" } };
-  } });
+  };
+  const bp = await openBlueprint(PREVIEW_HTML, { change });
   let storage;
   try {
     const blobs = downloadsFor(bp);
@@ -528,24 +567,25 @@ it("D3 nested result marker gates actual PRD DOM and Blob bytes before ack and r
     await acknowledgePreview(bp);
     [...bp.view().querySelectorAll("button")].find((b) => txt(b) === "Download the PRD (Markdown)").click();
     for (const text of [txt(bp.view()), await blobs[1].text()]) {
-      assert.match(text, /NPV CHF 838k.*ROI 545%.*payback 4.6 months/);
+      assert.doesNotMatch(text, /NPV CHF 838k|ROI 545%|payback 4.6 months/);
       assert.ok(text.includes(NOTICE) && /[Pp]rovisional/.test(text));
     }
     await bp.go("#/usecases/UC05");
-    assert.match(txt(bp.view().querySelector(".ucval")), /NPVCHF 838k.*ROI 545%/);
+    assert.match(txt(bp.view().querySelector(".ucval")), /Cost basis unavailable/);
+    assert.doesNotMatch(txt(bp.view().querySelector(".ucval")), /NPVCHF|ROI 545%|Payback4\.6/);
+    assert.deepEqual(bp.errors, []);
     storage = Object.fromEntries(Object.keys(bp.window.localStorage).map((k) => [k, bp.window.localStorage.getItem(k)]));
   } finally { await bp.close(); }
-  const reload = await openBlueprint(PREVIEW_HTML, { storage, change(data) {
-    delete data.finops; delete data.value_case.finops_preview; nestCase(data);
-  } });
+  const reload = await openBlueprint(PREVIEW_HTML, { storage, change });
   try {
     await reload.go("#/prd");
     assert.doesNotMatch(txt(reload.view()), /NPV CHF 838k|ROI 545%|payback 4.6 months/);
     assert.ok(reload.doc.querySelector("#finops-preview-ack"));
+    assert.deepEqual(reload.errors, []);
   } finally { await reload.close(); }
 });
 
-it("D3 nested sole contributor carries provenance into portfolio totals ranking and NPV effects", async () => {
+it("D3 nested covered case cannot lend its provenance to an unproven sibling or full portfolio", async () => {
   const bp = await openBlueprint(PREVIEW_HTML, { change(data) {
     delete data.finops; delete data.value_case.finops_preview;
     uses(data).forEach((u) => { if (u.business_value && u.id !== "UC05") delete u.business_value.finops_preview; });
@@ -559,8 +599,14 @@ it("D3 nested sole contributor carries provenance into portfolio totals ranking 
     assert.ok(rows.every((r) => !txt(r.children[0]).includes("#") && txt(r.children[4]) === "To be confirmed"));
     assert.match(txt(bp.view().querySelector(".vkpis")), /4.57M/);
     await acknowledgePreview(bp);
-    assert.match(txt(bp.view().querySelector(".vkpis")), /7.61M/);
-    assert.ok([...bp.view().querySelectorAll(".asst tbody tr")].some((r) => txt(r.children[0]).includes("#")));
+    assert.doesNotMatch(txt(bp.view().querySelector(".vkpis")), /212k|150k|7.61M/);
+    assert.ok([...bp.view().querySelectorAll(".asst tbody tr")].every((r) => !txt(r.children[0]).includes("#") && txt(r.children[4]) === "To be confirmed"));
+    await bp.go("#/usecases/UC05");
+    assert.match(txt(bp.view().querySelector(".ucval")), /NPVCHF 838k.*ROI 545%/, "covered nested case retains its own figures");
+    await bp.go("#/usecases/UC09");
+    assert.match(txt(bp.view().querySelector(".ucval")), /Cost basis unavailable/);
+    assert.doesNotMatch(txt(bp.view().querySelector(".ucval")), /NPVCHF|ROI 1516%/);
+    assert.deepEqual(bp.errors, []);
   } finally { await bp.close(); }
 });
 
@@ -586,43 +632,64 @@ it("D3 nested result assumption links use the same source selection and preserve
     assert.equal(row.querySelector(".assval"), null);
     await acknowledgePreview(bp);
     assert.match(txt(costRow(bp)), /90,000 CHF/);
-    assert.match(txt(bp.view().querySelector(".ucval")), /NPVCHF 838k/);
+    assert.match(txt(bp.view().querySelector(".ucval")), /Cost basis unavailable/);
+    assert.doesNotMatch(txt(bp.view().querySelector(".ucval")), /NPVCHF|ROI 545%|Payback4\.6/);
+    await bp.go("#/prd");
+    [...bp.view().querySelectorAll("button")].find((b) => txt(b) === "Download the PRD (Markdown)").click();
+    assert.doesNotMatch(await blobs[1].text(), /NPV CHF 838k|ROI 545%|payback 4.6 months/);
+    assert.deepEqual(bp.errors, []);
   } finally { await bp.close(); }
 });
 
-it("D3 nested public results remain usable without ack and never fall back to stale outer financial fields", async () => {
+it("D3 nested public benefits remain usable without ack and never infer PV or recover unpriced outer figures", async () => {
   for (const mixed of [false, true]) {
     const bp = await openBlueprint(mixed ? PREVIEW_HTML : undefined, { change(data) {
       delete data.finops; delete data.value_case.finops_preview;
       const value = nestCase(data);
       delete value.results.finops_preview;
+      value.results.cost_basis = { status: "unavailable", missing: [{ reason: "source_cost_inputs_unresolved" }] };
+      value.results.pv_benefits = 1234;
       value.results.npv = 777123; value.results.roi = 0.777; value.results.payback_months = 4.6;
       value.npv = 999999; // Stale cache, not the selected result.
+      value.pv_benefits = 999999;
     } });
     try {
       await bp.go("#/usecases/UC05");
-      assert.match(txt(bp.view().querySelector(".ucval")), /NPVCHF 777k.*ROI 78%/);
-      assert.doesNotMatch(txt(bp.view().querySelector(".ucval")), /999k|1.00M/);
+      const detail = bp.view().querySelector(".ucval");
+      const pv = [...detail.querySelectorAll(".vkpi")].find((cell) => txt(cell.querySelector(".kl")) === "Present value of benefits");
+      assert.equal(txt(pv.querySelector("b")), "CHF 1,234", "only selected explicit PV benefits are used, independently of sibling consent");
+      assert.match(txt(detail), /Cost basis unavailable.*source_cost_inputs_unresolved/);
+      assert.doesNotMatch(txt(detail), /NPVCHF|ROI 78%|Payback4\.6|777k|999k|1.00M/);
       const blobs = downloadsFor(bp);
       await bp.go("#/prd");
       [...bp.view().querySelectorAll("button")].find((b) => txt(b) === "Download the PRD (Markdown)").click();
-      assert.match(await blobs[0].text(), /NPV CHF 777k.*ROI 78%.*payback 4.6 months/);
+      assert.doesNotMatch(await blobs[0].text(), /NPV CHF 777k|ROI 78%|payback 4.6 months|999k|1.00M/);
       assert.equal(!!bp.doc.querySelector("#finops-preview-ack"), mixed);
+      if (mixed) {
+        await acknowledgePreview(bp); await bp.go("#/usecases/UC05");
+        assert.doesNotMatch(txt(bp.view().querySelector(".ucval")), /NPVCHF|ROI 78%|Payback4\.6|777k|999k|1.00M/);
+      }
       assert.deepEqual(bp.errors, []);
     } finally { await bp.close(); }
   }
   const partial = await openBlueprint(undefined, { change(data) {
     const value = nestCase(data);
     value.npv = 999999; value.payback_months = 4.6;
+    value.pv_benefits = 999999;
     value.results = { roi: 0.777 }; // Missing result amounts are unavailable, not cached values or zero.
   } });
   try {
     await partial.go("#/usecases/UC05");
-    assert.match(txt(partial.view().querySelector(".ucval")), /NPVTo be confirmed.*ROI 78%/);
-    assert.doesNotMatch(txt(partial.view().querySelector(".ucval")), /NPVCHF|Payback4.6/);
+    const detail = partial.view().querySelector(".ucval");
+    for (const label of ["NPV", "ROI", "Payback", "Present value of benefits"]) {
+      const cell = [...detail.querySelectorAll(".vkpi")].find((x) => txt(x.querySelector(".kl")) === label);
+      assert.ok(cell); assert.equal(txt(cell.querySelector("b")), "To be confirmed");
+    }
+    assert.doesNotMatch(txt(detail), /NPVCHF|ROI 78%|Payback4\.6|999k|1.00M/);
     await partial.go("#/prd");
-    const item = [...partial.view().querySelectorAll("ul.clean > li")].find((li) => txt(li).includes("UC05") && txt(li).includes("ROI"));
+    const item = [...partial.view().querySelectorAll("ul.clean > li")].find((li) => txt(li.querySelector("b")).startsWith("UC05"));
     assert.ok(item);
-    assert.doesNotMatch(txt(item), /NPV CHF|payback/);
+    assert.doesNotMatch(txt(item), /NPV CHF|ROI|payback/);
+    assert.deepEqual(partial.errors, []);
   } finally { await partial.close(); }
 });
