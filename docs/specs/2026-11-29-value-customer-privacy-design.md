@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1 |
+| Version | 0.2 |
 | Date | 2026-11-29 |
 | Author | AI assistant using Copilot SDK in VS Code; AI-assisted drafting from the human design decisions |
-| Status | Conversational design sections approved; written specification and implementation plan review pending; local only, not Ready for release |
+| Status | Written spec at 8f40313 and final plan fingerprint approved in conversation; local implementation authorised; public sharing and release not authorised |
 | Scope | D1 missing-cost correctness and D2/D4 customer identity/question projection for the unreleased 1.11.1 candidate; no implementation or publication authority |
 | References | [Catalogue](README.md), [Work item #87](https://github.com/urruegg/frontier-envisioning/issues/87), [Candidate PR #96](https://github.com/urruegg/frontier-envisioning/pull/96), [Existing idea](../ideas/2026-11-27-cowork-install-compatibility.md), [SPRINT-014](../sprints/SPRINT-014-cowork-install-compatibility.md), [Original compatibility design](2026-11-27-cowork-install-compatibility-design.md), [Original compatibility plan](../plans/2026-11-27-cowork-install-compatibility-plan.md), [PRD](../prd.md), [Solution design](../solution-design.md), [AGENTS](../../AGENTS.md) |
 
@@ -231,7 +231,7 @@ The person-operated final path is head-qualified maintainer sign-off, passing
 checks, merge and a new matching-source owner release dispatch with truthful
 manual confirmations. No agent publication follows from this specification.
 
-## 8. Readiness and sharing state
+## 8. Readiness and sharing state at the original draft
 
 - Conversational behaviour and three design sections: approved as recorded.
 - Written-spec review: pending.
@@ -243,3 +243,36 @@ manual confirmations. No agent publication follows from this specification.
 The original compatibility idea, specification, plan and sprint checkpoints
 remain intact. This local proposal is a scoped follow-on, not a rewrite of
 their approval or execution history.
+
+## 9. Approved plan and storage-failure clarification
+
+The human approved the written specification at `8f40313`, then approved the
+[completed, corrected implementation plan](../plans/2026-11-29-value-customer-privacy-plan.md)
+with SHA256
+`1b81b141ecf1f0070e3ca275c507e81d93bb9f2246cb3526ba293556aae1f5ab`
+using `approve_final_plan=true` in the 29 November conversation.
+The preceding general execution request did not approve later draft edits;
+the final available contents were presented with their fingerprint.
+
+The final approval explicitly clarifies output I/O failure. Customer data is
+fully projected and validated in private staging before any destination
+writes. If copying fails, already-safe partial files may remain locally.
+Report incomplete publication and incomplete cleanup, return failure and
+issue no success receipt. Never infer pathname ownership and delete files
+another writer may have replaced or added. Do not reuse that uncertified
+target; a person inspects it and chooses a new target. Source, projection and
+generation failures still refuse before publication, and no host artefact
+sharing follows an incomplete result.
+
+Local subagent implementation is approved in the order backend, renderer,
+customer privacy, then documentation/integration, with specification and
+correctness review after each slice. Normal bounded local commits are
+permitted; no public push, raw-report upload, protected label, settings change,
+merge, release/tag, deployment or workflow dispatch is authorised.
+
+Read-only implementation prerequisites were checked: the existing protected
+routing and supported financial arithmetic passed 17 tests; main remains
+protected by Active ruleset `28252822`, without bypass actors and with strict
+required Actions checks. Exact 1.11.1 release/tag lookups returned HTTP 404.
+Refresh publication state before product edits; those checks do not grant
+new publication permission.

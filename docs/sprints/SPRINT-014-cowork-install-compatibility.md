@@ -2,14 +2,32 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.6 |
+| Version | 0.9 |
 | Date | 2026-11-29 |
 | Author | AI assistant; AI-assisted planning-document drafting from the human decisions and supplied evidence; AI-assisted #95 implementation checkpoint maintenance |
-| Status | Historical compatibility execution checkpoints retained; local D1/D2/D4 conversational design approved; written-spec and new-plan review pending; release HOLD |
+| Status | Historical compatibility checkpoints retained; D1/D2/D4 written spec and exact final plan approved for local subagent implementation; implementation/gates outstanding; release HOLD |
 | Scope | NEXT 1.11.1 eight-skill compatibility history and local value/customer-privacy follow-on design; historical planning/prerequisite evidence retained; no publication authority |
-| References | [Catalogue](README.md), [Work item #87](https://github.com/urruegg/frontier-envisioning/issues/87), [Idea](../ideas/2026-11-27-cowork-install-compatibility.md), [Approved written spec](../specs/2026-11-27-cowork-install-compatibility-design.md), [Approved NEW 1.11.1 implementation plan](../plans/2026-11-27-cowork-install-compatibility-plan.md), [Historical 1.11.0 baseline plan](../plans/2026-11-26-plugin-health-and-finops-exclusion-plan.md), [Host receipt #81](https://github.com/urruegg/frontier-envisioning/issues/81#issuecomment-7222569867), [Closeout hub #86](https://github.com/urruegg/frontier-envisioning/issues/86) |
+| References | [Catalogue](README.md), [Work item #87](https://github.com/urruegg/frontier-envisioning/issues/87), [Idea](../ideas/2026-11-27-cowork-install-compatibility.md), [Approved written spec](../specs/2026-11-27-cowork-install-compatibility-design.md), [Approved NEW 1.11.1 implementation plan](../plans/2026-11-27-cowork-install-compatibility-plan.md), [Historical 1.11.0 baseline plan](../plans/2026-11-26-plugin-health-and-finops-exclusion-plan.md), [Host receipt #81](https://github.com/urruegg/frontier-envisioning/issues/81#issuecomment-7222569867), [Closeout hub #86](https://github.com/urruegg/frontier-envisioning/issues/86), [Local D1/D2/D4 spec](../specs/2026-11-29-value-customer-privacy-design.md), [New local D1/D2/D4 plan](../plans/2026-11-29-value-customer-privacy-plan.md) |
 
 ## Outcome and work item
+
+### Final local plan approval, 29 November 2026
+
+After correction validation passed with zero documentation errors, the human
+approved the available final plan fingerprint
+`1b81b141ecf1f0070e3ca275c507e81d93bb9f2246cb3526ba293556aae1f5ab`
+using `approve_final_plan=true`. The approval included the
+[storage-failure clarification](../specs/2026-11-29-value-customer-privacy-design.md#9-approved-plan-and-storage-failure-clarification).
+The earlier 09:16 UTC general approval is not substituted for these final
+contents. The plan's Draft metadata records its authoring stage; this
+checkpoint records the later real approval.
+
+The existing linked worktree and baseline were checked; 17 routing/financial
+tests passed, main's human-applied Active protection remains effective, and
+no 1.11.1 release/tag was observed in exact read-only lookups. Local B, R and
+C workers run sequentially with ordered specification/correctness reviews.
+Implementation and new-package gates are not yet complete. Raw reports and
+new source remain local; no public push or protected/release action follows.
 
 ### Local follow-on design checkpoint, 29 November 2026
 
@@ -19,10 +37,30 @@ design sections. The [new local specification](../specs/2026-11-29-value-custome
 records those choices and uses the existing #87 idea/work-package context.
 It does not alter the historical compatibility specification or plan below.
 
-Written-spec review and a new test-first plan with explicit approval are still
-required before subagent implementation. Source/evidence sharing is separate:
+The actual current conversation approves the written spec at `8f40313`
+(`approve_written_spec=true`). The [complete new local test-first plan](../plans/2026-11-29-value-customer-privacy-plan.md)
+is now drafted. The later human statement “the plan is approved please proceed”
+at 29 November 09:16 UTC preceded the first final edits at 09:23 UTC.
+The parent self-reviewed the full preceding draft, fingerprint
+`118CE0224AF9EF90795ED70E248F32B3C40F1F592862F990A70746895E256566`;
+its actual `docs --strict` run failed with
+`six-field metadata must follow H1`. The same-task planning correction moves
+the blockquote below metadata, makes B→R→C→D/parent sequential, and repairs
+legacy value/question and safe partial-publication prototypes with focused
+tests. That old fingerprint is not the corrected file's digest.
+Parent reviews the corrections and binds actual final approval to those
+available contents before workers execute; no final approval is recorded by
+this correction. No label or readiness change is inferred.
+Source/evidence sharing is separate:
 classified inputs remain local and no public push is authorised by the design.
-The new work is not implemented or Ready for release. The existing #96
+The new work is not implemented or Ready for release. This planning slice
+edits only the local plan/direct catalogue and this traceability;
+post-correction document validation and plan digest calculation remain with
+the parent. No commits are made by this planning turn. After actual approval,
+bounded local conventional execution commits with normal hooks are permitted,
+but no push or public/protected action follows. The previously verified human
+`5056` integration is not a new #8 blocker merely because stale prose remains.
+The existing #96
 candidate remains on HOLD pending the follow-on work and exact-package
 acceptance. The earlier rows and checkpoints retain their original dates and
 meaning; their approvals do not approve this new written document or plan.
@@ -39,6 +77,7 @@ recorded, not requested again.
 
 | Issue | Idea | Spec | Plan | Owner | Dependencies | State | PR/evidence |
 |---|---|---|---|---|---|---|---|
+| [#87 D1/D2/D4](https://github.com/urruegg/frontier-envisioning/issues/87) | [Existing idea](../ideas/2026-11-27-cowork-install-compatibility.md) | [VCP-01–VCP-08](../specs/2026-11-29-value-customer-privacy-design.md#6-testable-acceptance) | [New local plan](../plans/2026-11-29-value-customer-privacy-plan.md), final SHA256 `1b81b141...aae1f5ab` | `@urruegg` accountable | Ordered implementation/reviews, exact-head gates and fresh package acceptance; separate publication clearance | Written spec at `8f40313` and exact final plan approved in conversation; local implementation authorised, not complete or Ready for release | [Existing PR #96](https://github.com/urruegg/frontier-envisioning/pull/96); actual final approval above; no public sharing or protected labels inferred |
 | [#87](https://github.com/urruegg/frontier-envisioning/issues/87) | [Intake and decisions](../ideas/2026-11-27-cowork-install-compatibility.md) | [CWI-01–CWI-07](../specs/2026-11-27-cowork-install-compatibility-design.md#7-acceptance-and-verification-matrix) | [NEW 1.11.1 plan](../plans/2026-11-27-cowork-install-compatibility-plan.md), approved at `7c522ca`; historical H111 plan does not govern #87 execution | `@urruegg` accountable; no final head sign-off inferred | Parent reports human #8/#89 prerequisites merged at `5056`; final full gates/CI/review/merge and fresh #81 host acceptance remain | Tasks 1–5 code complete; Task 6 code focused/required receiver proof complete; prose handoff, not Ready for release | [Actual plan/execution approval](https://github.com/urruegg/frontier-envisioning/issues/87#issuecomment-7224405112), [current source-qualified checkpoint](#current-1111-implementation-checkpoint-28-november-2026); [historical host receipt](https://github.com/urruegg/frontier-envisioning/issues/81#issuecomment-7222569867), [closeout #86](https://github.com/urruegg/frontier-envisioning/issues/86); no fresh host/full-gate pass claimed |
 
 ## Actual decision and evidence provenance
