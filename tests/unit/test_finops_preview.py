@@ -1646,13 +1646,13 @@ class ValueAvailability(unittest.TestCase):
         res["npv_base"] = 1200
         return doc
 
-    def assert_cached_application_refused(self, doc):
+    def assert_cached_application_refused(self, doc, *, acknowledge_finops_preview=False):
         bp = {"domains": [{"id": "D1", "use_cases": [
             {"id": r["id"], "business_value": {"previous": "retained"}} for r in doc["results"]["use_cases"]
         ]}], "value_case": {"previous": "retained"}}
         before_bp, before_doc = copy.deepcopy(bp), copy.deepcopy(doc)
         with self.assertRaisesRegex(ValueError, "cost|recalculat"):
-            self.av.apply(bp, doc)
+            self.av.apply(bp, doc, acknowledge_finops_preview=acknowledge_finops_preview)
         self.assertEqual(bp, before_bp)
         self.assertEqual(doc, before_doc)
 
@@ -1737,6 +1737,120 @@ class ValueAvailability(unittest.TestCase):
         self.assertAlmostEqual(row["npv"], 540413, delta=1.0)
         self.assertEqual(row["finops_preview"]["maturity"], "preview")
         self.assertEqual(doc, before_doc)
+
+    def claimed_complete_value(self, *, zero_agents=False):
+        doc = self.unpriced_cached_value(zero_agents=zero_agents)
+        res = doc["results"]
+        for scope in [res, *res["use_cases"], res["totals"], *res["scenarios"].values()]:
+            scope["cost_basis"] = {"status": "complete", "missing": []}
+        row = res["use_cases"][0]
+        row.update(agents_costed=[], agents_missing_cost=[], build=0, cost_month_full=0, pv_cost=0,
+                   npv=1200, npv_budget=1200, payback_months=0)
+        row["pv"]["cost"] = 0
+        row["years"][0]["cost"] = 0
+        for scope in [res["totals"], *res["scenarios"].values()]:
+            scope.update(build=0, cost_year=0, pv_cost=0, npv=1200, npv_budget=1200)
+        res.update(npv_base=1200, sensitivity_metric="npv")
+        return doc
+
+    def supported_cost_value(self, *, zero_agents=False, zero_cost=False, net_loss=False):
+        value = read(VAL / "examples/reference-hr-assistant.value.json")
+        fin = read(FIN / "examples/reference-hr-assistant.finops.json")
+        if zero_agents:
+            value["use_cases"][0]["agents"] = []
+            fin["agents"] = []
+        if zero_cost:
+            fin["agents"][0]["usage"]["billable_share"] = 0
+            fin["agents"][0]["people"].update(run_hours_month=0, rate_chf=120, build_one_time_chf=0)
+        if net_loss:
+            value["use_cases"][0]["levers"][0]["formula"] = "0"
+        fc = script(FIN, "finops_calc")
+        fin["results"] = fc.run(fin, value, read(FIN / "rates/rates-2026-11.json"), acknowledge_finops_preview=True)
+        return dict(value, results=self.vc.run(value, fin, acknowledge_finops_preview=True))
+
+    def test_complete_label_without_cost_source_refuses_even_empty_agents_or_blueprint_preview(self):
+        helper = script(FIN, "finops_preview")
+        for zero_agents in (False, True):
+            for blueprint_preview in (False, True):
+                with self.subTest(zero_agents=zero_agents, blueprint_preview=blueprint_preview):
+                    doc = self.claimed_complete_value(zero_agents=zero_agents)
+                    self.assertFalse(self.vc.has_finops_dependency(doc))
+                    bp = {"domains": [{"id": "D1", "use_cases": [{"id": "UC-PROBE"}]}]}
+                    if blueprint_preview:
+                        bp["finops_preview"] = helper.preview_metadata(True, operation="describe-blueprint")
+                    before_bp, before_doc = copy.deepcopy(bp), copy.deepcopy(doc)
+                    with self.assertRaisesRegex(ValueError, "cost|recalculat"):
+                        self.av.apply(bp, doc, acknowledge_finops_preview=blueprint_preview)
+                    self.assertEqual(bp, before_bp)
+                    self.assertEqual(doc, before_doc)
+
+    def test_current_complete_requires_requested_agent_and_source_result_coverage(self):
+        original = self.supported_cost_value()
+        helper = script(FIN, "finops_preview")
+        for coverage in ([], ["UNKNOWN"], ["HR-A01", "UNKNOWN"], "missing-source-agents"):
+            with self.subTest(coverage=coverage):
+                doc = copy.deepcopy(original)
+                row = doc["results"]["use_cases"][0]
+                if coverage == "missing-source-agents":
+                    doc["results"]["finops_preview"]["provenance"]["inputs"]["finops_results"]["agents"] = []
+                else:
+                    row["agents_costed"] = coverage
+                    row["agents_missing_cost"] = []
+                # Keep the owner's receipt coherent so RED tests coverage, not a stale hash.
+                helper.bind_calculation(doc["results"], "value", doc, acknowledge_finops_preview=True)
+                self.assert_cached_application_refused(doc, acknowledge_finops_preview=True)
+
+    def test_current_complete_rejects_negative_cost_components_at_each_scope(self):
+        original = self.supported_cost_value()
+        helper = script(FIN, "finops_preview")
+        fields = {"row": ("build", "cost_month_full", "pv_cost"), "pv": ("cost",), "year": ("cost",)}
+        fields.update({name: ("build", "cost_year", "pv_cost") for name in ("totals", "weak", "base", "strong")})
+        for scope, keys in fields.items():
+            for key in keys:
+                with self.subTest(scope=scope, field=key):
+                    doc = copy.deepcopy(original)
+                    res = doc["results"]
+                    row = res["use_cases"][0]
+                    target = {"row": row, "pv": row["pv"], "year": row["years"][0],
+                              "totals": res["totals"], **res["scenarios"]}[scope]
+                    target[key] = -1
+                    helper.bind_calculation(res, "value", doc, acknowledge_finops_preview=True)
+                    self.assert_cached_application_refused(doc, acknowledge_finops_preview=True)
+
+    def test_complete_label_cli_refuses_without_source_or_output_writes(self):
+        for zero_agents in (False, True):
+            with self.subTest(zero_agents=zero_agents), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                source = write(root / "value.json", self.claimed_complete_value(zero_agents=zero_agents))
+                blueprint = write(root / "blueprint.json", {"domains": [{"id": "D1", "use_cases": [{"id": "UC-PROBE"}]}]})
+                target = write(root / "out.json", {"previous": "retained"})
+                before = {path: path.read_bytes() for path in (source, blueprint, target)}
+                out, err = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    code = self.av.main(["--value", str(source), "--blueprint", str(blueprint), "--out", str(target)])
+                self.assertEqual(code, 2, (out.getvalue(), err.getvalue()))
+                self.assertEqual(out.getvalue(), "")
+                self.assertRegex(err.getvalue(), "cost|recalculat")
+                for path, content in before.items():
+                    self.assertEqual(path.read_bytes(), content, str(path))
+
+    def test_current_supported_zero_costs_and_net_losses_remain_applicable(self):
+        for mode in ("zero_agents", "zero_cost", "net_loss"):
+            with self.subTest(mode=mode):
+                doc = self.supported_cost_value(**{mode: True})
+                bp = {"domains": [{"id": "D1", "use_cases": [{"id": "UC-HR"}]}]}
+                self.av.apply(bp, doc, acknowledge_finops_preview=True)
+                row = bp["domains"][0]["use_cases"][0]["business_value"]
+                self.assertEqual(row["cost_basis"], {"status": "complete", "missing": []})
+                self.assertEqual(row["finops_preview"]["maturity"], "preview")
+                if mode == "net_loss":
+                    self.assertLess(row["npv"], 0)
+                    self.assertLess(row["roi"], 0)
+                else:
+                    for key in ("build", "cost_year", "pv_cost"):
+                        self.assertEqual(row[key], 0, key)
+                    self.assertIsNone(row["roi"])
+                    self.assertAlmostEqual(row["npv"], doc["results"]["use_cases"][0]["pv_benefits"], delta=0.01)
 
 
 if __name__ == "__main__":

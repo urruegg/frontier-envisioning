@@ -69,18 +69,24 @@ def validated_cost_results(doc: dict, res: dict, *, preview: dict | None) -> dic
         invalid("use cases, totals and scenarios are required")
     requested = {u["id"]: u.get("agents", []) for u in doc.get("use_cases", [])}
     scopes = [res, *rows, totals, *scenarios.values()]
+    # Only the value document's owner-validated cost lineage counts, not a
+    # caller's completeness label or Preview ancestry inherited from the blueprint.
+    owned_source = preview is not None and has_finops_dependency(doc)
+    source_agents = None
+    if owned_source:
+        source_rows = preview["provenance"]["inputs"]["finops_results"].get("agents")
+        if (not isinstance(source_rows, list)
+                or any(not isinstance(agent, dict) or not isinstance(agent.get("id"), str) or not agent["id"]
+                       for agent in source_rows)):
+            invalid("consumed cost results require agent coverage records")
+        source_agents = {agent["id"] for agent in source_rows}
     legacy = all("cost_basis" not in scope for scope in scopes)
     if legacy:
         # preview_for has already validated the existing owner's calculation lineage.
         # Only covered legacy costs can acquire the output-only completeness label.
-        if (preview is None or not has_finops_dependency(doc) or not rows or res.get("inputs_needed")
+        if (not owned_source or not rows or res.get("inputs_needed")
                 or {r["id"] for r in rows} != requested.keys()):
             invalid("legacy costs require supported calculation coverage")
-        for row in rows:
-            required, costed = requested[row["id"]], row.get("agents_costed")
-            if (not isinstance(required, list) or not isinstance(costed, list)
-                    or row.get("agents_missing_cost") or set(required) != set(costed)):
-                invalid("legacy agent costs are unresolved")
 
     def basis_of(scope):
         if legacy:
@@ -92,6 +98,8 @@ def validated_cost_results(doc: dict, res: dict, *, preview: dict | None) -> dic
             invalid("each scope requires a structured cost_basis")
         if (basis["status"] == "complete") == bool(basis["missing"]):
             invalid("status contradicts the missing-cost report")
+        if basis["status"] == "complete" and not owned_source:
+            invalid("complete costs require supported cost-model calculation lineage")
         return basis
 
     def check_fields(scope, fields, basis):
@@ -106,6 +114,8 @@ def validated_cost_results(doc: dict, res: dict, *, preview: dict | None) -> dic
                 continue
             elif isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
                 invalid(f"{key} must be a finite number")
+            elif key in ("build", "cost_month_full", "cost_year", "pv_cost", "cost") and value < 0:
+                invalid(f"{key} must be nonnegative")
 
     financial = ("build", "pv_cost", "npv", "npv_budget", "roi")
     checked_rows = []
@@ -114,8 +124,14 @@ def validated_cost_results(doc: dict, res: dict, *, preview: dict | None) -> dic
         check_fields(row, (*financial, "cost_month_full", "payback_months"), basis)
         if basis["status"] != "complete" and row.get("break_even") is not None:
             invalid("break_even must be null without complete costs")
-        if basis["status"] == "complete" and row.get("agents_missing_cost"):
-            invalid("complete use case has unresolved agent costs")
+        if basis["status"] == "complete":
+            required, costed = requested.get(row["id"]), row.get("agents_costed")
+            if (not isinstance(required, list) or not isinstance(costed, list)
+                    or any(not isinstance(aid, str) or not aid for aid in [*required, *costed])
+                    or row.get("agents_missing_cost") or set(required) != set(costed)):
+                invalid("complete use case requires all requested agent costs")
+            if not set(costed) <= source_agents:
+                invalid("use case agent costs are absent from consumed cost results")
         if not isinstance(row.get("pv"), dict) or not isinstance(row.get("years"), list):
             invalid("use case present values and years are required")
         check_fields(row["pv"], ("cost",), basis)
