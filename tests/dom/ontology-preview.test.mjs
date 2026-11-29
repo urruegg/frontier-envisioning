@@ -196,10 +196,14 @@ it("D3 ontology preserves UTF-8/escaping with Python parity, opaque-note privacy
     assert.match(txt(bp.view()), /Unknown ontology feedback IDs retained for review: UNKNOWN-ENTITY/);
     assert.equal(bp.view().querySelectorAll('img[src="x"]').length, 0);
     const ontology = JSON.parse(bp.doc.getElementById("bp-data").textContent).ontology;
-    const python = spawnSync(process.platform === "win32" ? "python" : "python3", ["-c",
+    const python = spawnSync(process.platform === "win32" ? "python" : "python3", ["-B", "-c",
       "import json,sys;sys.path.insert(0,'plugin/skills/frontier-process/scripts');from ontology_lib import to_turtle;sys.stdout.buffer.write(to_turtle(json.load(sys.stdin)).encode('utf-8'))"],
     { input: JSON.stringify(ontology), encoding: "utf8" });
     assert.equal(python.status, 0, python.stderr);
+    const cacheDir = path.join("plugin", "skills", "frontier-process", "scripts", "__pycache__");
+    const sourceBytecode = fs.existsSync(cacheDir)
+      ? fs.readdirSync(cacheDir).filter((name) => /^ontology_lib(?:\..+)?\.pyc$/.test(name)) : [];
+    assert.deepEqual(sourceBytecode, [], "direct parity imports must not create bytecode in plugin sources");
     const downloads = [];
     bp.window.URL.createObjectURL = (blob) => { downloads.push(blob); return "blob:test"; };
     bp.doc.addEventListener("click", (e) => { if (e.target.closest("a[download]")) e.preventDefault(); });
@@ -284,7 +288,7 @@ function g59Change(data, variant) {
       { layer: "silver", item: "lakehouse", table: "selected.product" };
   }
   o.domains.push({ id: "private-g59", name: "PRIVATE-G59-NOTE", internal: true, src: ["G59-P6"] });
-  const python = spawnSync(process.platform === "win32" ? "python" : "python3", ["-c",
+  const python = spawnSync(process.platform === "win32" ? "python" : "python3", ["-B", "-c",
     "import json,sys;sys.path.insert(0,'plugin/skills/frontier-process/scripts');import ontology_lib as lib;bp=json.load(sys.stdin);rep=lib.Rep();o=lib.normalize(bp['ontology'],bp,rep);assert not rep.errors,rep.errors;o=lib.customer_ontology(o,bp) if sys.argv[1]=='projected' else o;print(json.dumps(o))",
     variant], { input: JSON.stringify(data), encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
   assert.equal(python.status, 0, python.stderr);
@@ -353,7 +357,7 @@ it("G59 conditional route downloads retain guidance and Turtle parity", async (t
       try {
         await bp.go("#/ontology");
         const o = JSON.parse(bp.doc.getElementById("bp-data").textContent).ontology;
-        const python = spawnSync(process.platform === "win32" ? "python" : "python3", ["-c",
+        const python = spawnSync(process.platform === "win32" ? "python" : "python3", ["-B", "-c",
           "import json,sys;sys.path.insert(0,'plugin/skills/frontier-process/scripts');from ontology_lib import to_turtle;sys.stdout.buffer.write(to_turtle(json.load(sys.stdin)).encode('utf-8'))"],
         { input: JSON.stringify(o), encoding: "utf8" });
         assert.equal(python.status, 0, python.stderr);
