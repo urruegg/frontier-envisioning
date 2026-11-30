@@ -246,6 +246,104 @@ class CustomerQuestions(unittest.TestCase):
             with self.subTest(report_token=token):
                 self.assertNotIn(token, json.dumps(vars(rep)))
 
+    def assert_effective_evidence_question_withheld(self, source, parents=(), *, source_removed=True):
+        private_question = {
+            "id": "Q-EFFECTIVE-PRIVATE", "q": "VCP_EFFECTIVE_PRIVATE_QUESTION",
+            "visibility": "customer", "src": ["E-CHILD"],
+        }
+        questions = [
+            *copy.deepcopy(self.ctx["open_questions"][:2]), private_question,
+            {"id": "Q-PUBLIC-DERIVED", "q": "Confirm the public service baseline?",
+             "visibility": "customer", "evidence": "E-PUBLIC-DERIVED"},
+        ]
+        bp = {
+            "schema": "frontier-blueprint/1.0",
+            "meta": {"customer": "Caldova Industrial AG", "audience": "internal"},
+            "evidence": [
+                copy.deepcopy(self.ctx["sources"][0]),
+                {"id": "E-INTERNAL", "title": "VCP_EFFECTIVE_PRIVATE_SOURCE",
+                 "visibility": "internal", "source": "VCP_PRIVATE_STORAGE"},
+                {"id": "E-CHILD", "title": "Caldova workshop summary", "visibility": "customer", **source},
+                *copy.deepcopy(parents),
+                {"id": "E-PUBLIC-DERIVED", "title": "Caldova public workshop summary",
+                 "visibility": "customer", "content_src": "E-PUBLIC"},
+            ],
+            "open_questions": copy.deepcopy(questions),
+            "domains": [{"id": "D1", "name": "Service", "discovery": {"Data": copy.deepcopy(questions)},
+                         "orchestrator": {"id": "D1-LEAD", "name": "Service Lead", "autonomy": "Assist"}}],
+        }
+        original = copy.deepcopy(bp)
+        original_bytes = json.dumps(bp).encode("utf-8")
+        rep = self.bb.Report()
+        internal = self.bb.normalise(copy.deepcopy(bp), rep)
+        internal_before = copy.deepcopy(internal)
+        for values in (internal["open_questions"], internal["domains"][0]["discovery"]["Data"]):
+            self.assertEqual(values, questions)
+        template = self.bb.DEFAULT_TEMPLATE.read_text(encoding="utf-8")
+        self.assertIn(private_question["q"], self.bb.render(internal, template))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = write(root / "blueprint.json", bp)
+            input_bytes = input_path.read_bytes()
+            for entrypoint in ("projection", "cli"):
+                with self.subTest(entrypoint=entrypoint):
+                    if entrypoint == "projection":
+                        customer = self.bb.customer_version(internal, rep)
+                        html = self.bb.render(customer, template)
+                        report = vars(rep)
+                    else:
+                        normalized, output, report_path = (root / name for name in (
+                            "customer.json", "customer.html", "report.json",
+                        ))
+                        code, stdout, err = call(self.bb, [
+                            "--data", input_path, "--audience", "customer", "--no-product-icons",
+                            "--save-normalized", normalized, "--out", output, "--report", report_path,
+                        ])
+                        self.assertEqual(code, 0, stdout + err)
+                        customer = json.loads(normalized.read_text(encoding="utf-8"))
+                        html = output.read_text(encoding="utf-8")
+                        report = json.loads(report_path.read_text(encoding="utf-8"))
+                        self.assertEqual(report["errors"], [])
+                        for token in ("E-CHILD", "E-INTERNAL", "Q-EFFECTIVE-PRIVATE", "VCP_"):
+                            self.assertNotIn(token, stdout + err)
+                    for values in (customer["open_questions"], customer["domains"][0]["discovery"]["Data"]):
+                        self.assertNotIn(private_question, values)
+                        self.assertNotIn("E-CHILD", json.dumps(values))
+                    for text in (json.dumps(customer), html):
+                        self.assertNotIn(private_question["q"], text)
+                        self.assertNotIn(private_question["id"], text)
+                        if source_removed:
+                            self.assertNotIn("E-CHILD", text)
+                        self.assertIn("Confirm service volume?", text)
+                        self.assertIn("Who owns the baseline?", text)
+                        self.assertIn("Confirm the public service baseline?", text)
+                    self.assertIn("sharing review", json.dumps(report).lower())
+                    for token in ("E-CHILD", "E-INTERNAL", "Q-EFFECTIVE-PRIVATE", "VCP_", "VCP_PRIVATE_STORAGE"):
+                        self.assertNotIn(token, json.dumps(report))
+                    self.assertEqual(input_path.read_bytes(), input_bytes)
+        self.assertEqual(internal, internal_before)
+        self.assertEqual(bp, original)
+        self.assertEqual(json.dumps(bp).encode("utf-8"), original_bytes)
+
+    def test_direct_customer_question_withholds_flagged_customer_evidence(self):
+        self.assert_effective_evidence_question_withheld({"internal": True})
+
+    def test_direct_customer_question_withholds_inherited_private_evidence(self):
+        cases = [
+            ({"content_src": ["E-INTERNAL"]}, (), True),
+            ({"src": "E-INTERNAL"}, (), True),
+            ({"content_src": ["E-PARENT"]}, (
+                {"id": "E-PARENT", "title": "Caldova prior summary", "visibility": "customer",
+                 "content_src": ["E-INTERNAL"]},
+            ), False),
+            ({"content_src": ["E-PUBLIC", "E-INTERNAL"]}, (), False),
+            ({"evidence": [{"source": "E-INTERNAL"}]}, (), False),
+            ({"content_src": ["E-UNKNOWN"]}, (), False),
+        ]
+        for source, parents, source_removed in cases:
+            with self.subTest(source=source):
+                self.assert_effective_evidence_question_withheld(source, parents, source_removed=source_removed)
+
 
 class CustomerPublication(unittest.TestCase):
     def setUp(self):

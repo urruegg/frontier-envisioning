@@ -734,9 +734,43 @@ def prepare_ontology_privacy(bp: dict, rep: Report | None = None) -> None:
                     rep.warn(message)
 
 
+def hidden_content(obj, internal_ids):
+    """The existing Blueprint scrub policy, also used to test source retention."""
+    if not isinstance(obj, dict):
+        return False
+    # A workshop verdict may add a public src without making the content
+    # it discusses public. content_src retains that independent provenance.
+    refs = src_ids(obj.get("content_src", obj.get("src")))
+    return obj.get("internal") is True or str(obj.get("visibility", "")).lower() == "internal" or bool(refs and all(s in internal_ids for s in refs))
+
+
+def cited_source_ids(obj):
+    """Question/source citations in the existing scalar, list and evidence forms."""
+    refs = set(src_ids(obj.get("src"))) | set(src_ids(obj.get("content_src")))
+    for entry in as_list(obj.get("evidence")):
+        sid = entry.get("source") if isinstance(entry, dict) else entry
+        if not isinstance(sid, str) or not sid:
+            return None
+        refs.add(sid)
+    return refs
+
+
+def question_source_ids(evidence):
+    """Close the retained customer source set before any ancestry is scrubbed."""
+    internal_ids = {e["id"] for e in evidence if str(e.get("visibility", "")).lower() == "internal"}
+    retained = {e["id"]: cited_source_ids(e) for e in evidence
+                if e.get("visibility") == "customer" and not hidden_content(e, internal_ids)}
+    safe_ids = set(retained)
+    while True:
+        kept = {sid for sid in safe_ids if retained[sid] is not None and retained[sid] <= safe_ids}
+        if kept == safe_ids:
+            return kept
+        safe_ids = kept
+
+
 def project_questions(obj, evidence, rep):
     """Project only authored question containers before generic content scrubbing."""
-    safe_ids = {e["id"] for e in evidence if e.get("visibility") == "customer"}
+    safe_ids = question_source_ids(evidence)
     withheld = False
 
     def questions(values, *, shorthand=False):
@@ -750,8 +784,7 @@ def project_questions(obj, evidence, rep):
             error = question_error(q)
             if error:
                 raise ValueError(error)
-            refs = set(src_ids(q.get("src"))) | set(src_ids(q.get("content_src")))
-            refs |= {e["source"] if isinstance(e, dict) else e for e in as_list(q.get("evidence"))}
+            refs = cited_source_ids(q)
             if q.get("visibility") != "customer" or q.get("internal") is True or not refs <= safe_ids:
                 withheld = True
                 continue
@@ -842,14 +875,6 @@ def customer_version(bp: dict, rep: Report, *, _consumed_inputs=None) -> dict:
     if internal_ids:
         rep.removed.append("Restricted evidence withheld")
 
-    def hidden(obj):
-        if not isinstance(obj, dict):
-            return False
-        # A workshop verdict may add a public src without making the content
-        # it discusses public. content_src retains that independent provenance.
-        refs = src_ids(obj.get("content_src", obj.get("src")))
-        return obj.get("internal") is True or str(obj.get("visibility", "")).lower() == "internal" or bool(refs and all(s in internal_ids for s in refs))
-
     def scrub(obj, path="$"):
         if isinstance(obj, dict):
             for k in list(obj.keys()):
@@ -864,7 +889,7 @@ def customer_version(bp: dict, rep: Report, *, _consumed_inputs=None) -> dict:
                     else:
                         del obj[k]
                     continue
-                if hidden(obj[k]):
+                if hidden_content(obj[k], internal_ids):
                     del obj[k]
                     rep.removed.append("Restricted content withheld")
                     continue
@@ -872,7 +897,7 @@ def customer_version(bp: dict, rep: Report, *, _consumed_inputs=None) -> dict:
         elif isinstance(obj, list):
             keep = []
             for i, v in enumerate(obj):
-                if hidden(v):
+                if hidden_content(v, internal_ids):
                     rep.removed.append("Restricted content withheld")
                     continue
                 scrub(v, f"{path}[{i}]")
