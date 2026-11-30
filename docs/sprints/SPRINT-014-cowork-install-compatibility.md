@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.12 |
+| Version | 0.13 |
 | Date | 2026-11-30 |
 | Author | AI assistant; AI-assisted planning-document drafting from the human decisions and supplied evidence; AI-assisted #95 implementation checkpoint maintenance; AI-assisted POSIX planning and same-task correction |
 | Status | Historical compatibility checkpoints retained; D1/D2/D4 and exact POSIX plan approved; test-first implementation and full gates outstanding; release HOLD |
@@ -10,6 +10,43 @@
 | References | [Catalogue](README.md), [Work item #87](https://github.com/urruegg/frontier-envisioning/issues/87), [Idea](../ideas/2026-11-27-cowork-install-compatibility.md), [Approved written spec](../specs/2026-11-27-cowork-install-compatibility-design.md), [Approved NEW 1.11.1 implementation plan](../plans/2026-11-27-cowork-install-compatibility-plan.md), [Historical 1.11.0 baseline plan](../plans/2026-11-26-plugin-health-and-finops-exclusion-plan.md), [Host receipt #81](https://github.com/urruegg/frontier-envisioning/issues/81#issuecomment-7222569867), [Closeout hub #86](https://github.com/urruegg/frontier-envisioning/issues/86), [Local D1/D2/D4 spec](../specs/2026-11-29-value-customer-privacy-design.md), [New local D1/D2/D4 plan](../plans/2026-11-29-value-customer-privacy-plan.md) |
 
 ## Outcome and work item
+
+### Native customer-publication correction, 30 November 2026
+
+The fixed verification candidate `096d573e1748fc850cc61779c52ae73627324cb7`
+passed ordered specification review, then quality review, with no outstanding
+critical or important findings in that scope. Six independent local review
+checks passed; the parent's model and real Windows final-open checks also
+passed. This is engineering review, not human maintainer approval.
+
+[Automatic CI run 46393542545](https://github.com/urruegg/frontier-envisioning/actions/runs/46393542545)
+executed the corrected source on Linux. All 39 customer-privacy module cases
+were accounted for: 38 passed and the Windows directory-sharing contract was
+skipped. The complete pytest `-ra` skip list accounts for all 12 skips across
+the suite: three other Windows junction tests, two legacy release tests,
+that Windows sharing test, five unrequested receiver integrations and one
+offline release-evidence case. No native Linux or cross-filesystem fixture
+case was skipped. This qualifies the seven Linux-only cases, including real
+cross-filesystem refusal, atomic collisions, held private identities,
+missing-ancestor grouping and publication/cleanup failures. Actual customer
+kit/configuration/repeated-output cases passed too; these are not model-only
+or aggregate-count assumptions.
+
+The full run still failed: **19 failed, 1,195 passed, 12 skipped**, one warning
+and 4,058 passed subtests in 585.29 seconds. All 19 failure entries are outside
+the customer-privacy module: two original-script guards, two financial
+fixture/assertion cases, 12 ontology diagnostic subcases and three ontology
+fixture cases. None is waived. L2 was skipped because L1 failed; IaC and
+[CodeQL](https://github.com/urruegg/frontier-envisioning/actions/runs/46393542619)
+passed for this source only.
+
+The retained native L1 log is 148,315 bytes, SHA256
+`386ea0d4cb5e39bea005436bfd397158b18f17f820383af43fc3a8b0ea7199be`.
+The code/review slice can proceed to its approved measured-preservation and
+other bounded dependencies. Final-head L1/L2, required receiver, repeated
+package proof, documentation and rebuilt-package host acceptance remain
+open. Native evidence for `096d573` does not certify later changed sources or
+grant merge/release readiness.
 
 ### Actual native Linux RED, 30 November 2026
 
