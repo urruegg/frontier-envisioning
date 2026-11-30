@@ -1,10 +1,11 @@
-"""Lossless Identity consolidation, literal seed input and configured full-kit parity."""
+"""Bounded Identity preservation, literal seed input and configured full-kit proof."""
 from __future__ import annotations
 
 import contextlib
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -14,6 +15,7 @@ import time
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 from tests.unit._util import ROOT, load
 
@@ -25,6 +27,39 @@ REMOVED = {
     "references/kit-reference.md",
     "examples/caldova-brand.json",
 }
+HISTORY_SCRIPT = "kit/scripts/identity_docs.py"
+ORIGINAL_HISTORY_SHA256 = "0add18be32170798c79f2b982c9073bb21ae4b4e1a38562a9cd5d576d62ae959"
+APPROVED_HISTORY_SHA256 = "0a1bbd6db47b537d182357463200a753bed8fc51881bd0790f76ad1072ab9429"
+ORIGINAL_HISTORY_STATEMENT = (
+    b'    for entry in cfg.get("changelog") or [{"version": cfg["version"], '
+    b'"date": cfg["date"], "items": ["First version."]}]:\n'
+)
+APPROVED_HISTORY_BLOCK = (
+    b'    entries = cfg.get("changelog")\n'
+    b'    if cfg.get("audience") == "customer":\n'
+    b'        out.append("Customer history is projected; original retained internally\\n")\n'
+    b'        entries = entries or []\n'
+    b'    else:\n'
+    b'        entries = entries or [{"version": cfg["version"], "date": cfg["date"], '
+    b'"items": ["First version."]}]\n'
+    b'    for entry in entries:\n'
+)
+
+
+def restore_original_history_script(raw, original_digest):
+    """Reconstruct only the explicitly approved history-producer delta."""
+    if original_digest != ORIGINAL_HISTORY_SHA256:
+        raise AssertionError("original snapshot digest changed")
+    if raw.count(APPROVED_HISTORY_BLOCK) != 1:
+        raise AssertionError("unapproved history script: expected exactly one approved history block")
+    current_digest = hashlib.sha256(raw).hexdigest()
+    if current_digest != APPROVED_HISTORY_SHA256:
+        raise AssertionError(f"unapproved current history script digest: {current_digest}")
+    original = raw.replace(APPROVED_HISTORY_BLOCK, ORIGINAL_HISTORY_STATEMENT, 1)
+    restored_digest = hashlib.sha256(original).hexdigest()
+    if restored_digest != original_digest:
+        raise AssertionError(f"restored original history script digest differs: {restored_digest}")
+    return original
 
 
 def section_body(text):
@@ -79,6 +114,54 @@ class CoworkIdentity(unittest.TestCase):
 
         self.addCleanup(restore)
 
+    def original_source_bytes(self):
+        """Verify all 19 snapshot files, reversing only the approved script edit."""
+        originals = {}
+        for name, digest in self.record["unchanged"].items():
+            raw = (IDENTITY / name).read_bytes()
+            if name == HISTORY_SCRIPT:
+                raw = restore_original_history_script(raw, digest)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), digest, name)
+            originals[name] = raw
+        return originals
+
+    def test_history_restoration_recovers_exact_original_script_bytes(self):
+        raw = (IDENTITY / HISTORY_SCRIPT).read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), APPROVED_HISTORY_SHA256)
+        self.assertNotIn(b"\r", raw)
+        original_digest = self.record["unchanged"][HISTORY_SCRIPT]
+        self.assertEqual(original_digest, ORIGINAL_HISTORY_SHA256)
+        restored = restore_original_history_script(raw, original_digest)
+        self.assertEqual(hashlib.sha256(restored).hexdigest(), original_digest)
+        self.assertEqual(restored.count(ORIGINAL_HISTORY_STATEMENT), 1)
+        self.assertNotIn(APPROVED_HISTORY_BLOCK, restored)
+        self.assertEqual(restored.replace(ORIGINAL_HISTORY_STATEMENT, APPROVED_HISTORY_BLOCK, 1), raw)
+
+    def test_history_restoration_refuses_outside_block_and_unknown_script_deltas(self):
+        raw = (IDENTITY / HISTORY_SCRIPT).read_bytes()
+        for changed in (raw + b"\n# unrelated edit\n",
+                        raw.replace(b"def changelog_md(", b"def unknown_history("),
+                        raw.replace(b"\n", b"\r\n")):
+            with self.subTest(sha256=hashlib.sha256(changed).hexdigest()):
+                with self.assertRaisesRegex(AssertionError, "history script"):
+                    restore_original_history_script(changed, self.record["unchanged"][HISTORY_SCRIPT])
+
+    def test_history_restoration_refuses_duplicate_or_altered_approved_block(self):
+        raw = (IDENTITY / HISTORY_SCRIPT).read_bytes()
+        for block in (APPROVED_HISTORY_BLOCK * 2,
+                      APPROVED_HISTORY_BLOCK.replace(b"entries = entries or []", b"entries = []"),
+                      APPROVED_HISTORY_BLOCK.replace(b"First version.", b"Invented fallback."),
+                      ORIGINAL_HISTORY_STATEMENT):
+            with self.subTest(block=block):
+                changed = raw.replace(APPROVED_HISTORY_BLOCK, block, 1)
+                self.assertNotEqual(changed, raw)
+                with self.assertRaisesRegex(AssertionError, "history block"):
+                    restore_original_history_script(changed, self.record["unchanged"][HISTORY_SCRIPT])
+
+    def test_history_restoration_refuses_changed_original_snapshot_digest(self):
+        with self.assertRaisesRegex(AssertionError, "snapshot digest"):
+            restore_original_history_script((IDENTITY / HISTORY_SCRIPT).read_bytes(), "0" * 64)
+
     def test_references_brand_anchors_and_fences_are_lossless(self):
         actual = (IDENTITY / "references/identity-method.md").read_text(encoding="utf-8")
         self.assertEqual(actual, consolidated(self.record))
@@ -104,14 +187,14 @@ class CoworkIdentity(unittest.TestCase):
     def test_scripts_kit_two_examples_and_exact_twenty_extras_are_preserved(self):
         actual = self.lib.tree_hashes(IDENTITY)
         self.assertEqual(len(actual), 21)
+        self.assertEqual(len(set(actual) - {"SKILL.md"}), 20)
         self.assertEqual(len(self.record["unchanged"]), 19)
         self.assertEqual(
             set(actual),
             set(self.record["unchanged"]) | {"SKILL.md", "references/identity-method.md"},
         )
         self.assertEqual(self.lib.skill_file_errors(IDENTITY, actual, "Identity"), [])
-        for name, digest in self.record["unchanged"].items():
-            self.assertEqual(actual[name], digest, name)
+        self.assertEqual(set(self.original_source_bytes()), set(self.record["unchanged"]))
 
     def test_all_eight_shipped_source_path_sets_match_the_bounded_change(self):
         installer = load("plugin/install/prepare_install.py")
@@ -167,11 +250,12 @@ class CoworkIdentity(unittest.TestCase):
                 for name, data in outputs[1].items()
             }, sort_keys=True))
 
-    def build_full(self, source, out):
+    def build_full(self, source, out, *, version):
         started = time.perf_counter()
         maker = self.lib.load_module(source / "scripts/make_kit.py", "cowork_identity_maker")
         buffer = io.StringIO()
-        with contextlib.redirect_stdout(buffer):
+        # make_kit runs its own child tests; -B on this process is not inherited.
+        with contextlib.redirect_stdout(buffer), mock.patch.dict(os.environ, {"PYTHONDONTWRITEBYTECODE": "1"}):
             code = maker.main([
                 "--config", str(source / "examples/caldova-agent-identity.json"),
                 "--palette", str(source / "examples/caldova-palette.json"),
@@ -187,11 +271,11 @@ class CoworkIdentity(unittest.TestCase):
         demo = load("tools/build_demo.py")
         demo.canonicalise_outputs(out, archive)
         raster = load("tools/demo_raster.py")
-        # Paired old-kit parity only: the named historical 1.11.0 profile, not 1.11.1 approval.
-        report = raster.replay(out, version="1.11.0")
+        # Each side uses its own exact profile; all inputs precede any PNG replay.
+        report = raster.replay(out, version=version)
         self.assertEqual(report["verified_inputs"], 205)
         self.assertEqual(report["restored"], 223)
-        self.assertEqual(report["current_input_profile"]["version"], "1.11.0")
+        self.assertEqual(report["current_input_profile"]["version"], version)
         builder = maker.load_kit_module(out / "scripts", "build_identity_assets")
         docs = maker.load_kit_module(out / "scripts", "identity_docs")
         config = json.loads((out / "config/agent-identity.json").read_bytes())
@@ -204,7 +288,7 @@ class CoworkIdentity(unittest.TestCase):
             cwd=out, capture_output=True, text=True, encoding="utf-8", timeout=120,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertRegex(result.stderr, r"Ran [1-9]\d* tests")
+        self.assertRegex(result.stderr, r"Ran 12 tests\b")
         maker.zip_dir(out, archive)
         demo.canonicalise_outputs(out, archive)
         with zipfile.ZipFile(archive) as package:
@@ -220,37 +304,61 @@ class CoworkIdentity(unittest.TestCase):
         }, sort_keys=True))
         return complete, archive_contents
 
-    def test_original_and_consolidated_complete_429_file_kits_are_identical(self):
+    def assert_only_approved_script_delta(self, before, after, script, label):
+        self.assertEqual(len(before), 429, label)
+        self.assertEqual(len(after), 429, label)
+        self.assertEqual(set(before), set(after), label)
+        differences = {
+            name: {"original_sha256": hashlib.sha256(before[name]).hexdigest(),
+                   "current_sha256": hashlib.sha256(after[name]).hexdigest()}
+            for name in sorted(before) if before[name] != after[name]
+        }
+        self.assertEqual(set(differences), {script}, f"{label}: {json.dumps(differences, sort_keys=True)}")
+        self.assertEqual(differences[script], {
+            "original_sha256": ORIGINAL_HISTORY_SHA256, "current_sha256": APPROVED_HISTORY_SHA256,
+        }, label)
+        self.assertEqual(
+            before[script],
+            restore_original_history_script(after[script], self.record["unchanged"][HISTORY_SCRIPT]),
+            label,
+        )
+        self.assertEqual(len(before) - len(differences), 428, label)
+        print(f"Task3 {label}: 429 paths, 428 byte-identical, 1 exact approved script delta.")
+
+    def test_original_and_consolidated_complete_kits_have_only_approved_script_delta(self):
         current = self.lib.tree_hashes(IDENTITY)
         self.assertEqual(
             set(current),
             set(self.record["unchanged"]) | {"SKILL.md", "references/identity-method.md"},
         )
-        for name, digest in self.record["unchanged"].items():
-            self.assertEqual(current[name], digest, name)
+        originals = self.original_source_bytes()
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.module_roots.append(root)
             original = root / "original-source"
             # Reconstruct only measured original inputs, never filtered copies or SKILL metadata.
-            for name in self.record["unchanged"]:
+            for name, raw in originals.items():
                 target = original / name
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes((IDENTITY / name).read_bytes())
+                target.write_bytes(raw)
             for name, text in self.record["references"].items():
                 target = original / "references" / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(text, encoding="utf-8", newline="\n")
             (original / "examples/caldova-brand.json").write_bytes(bytes.fromhex(self.record["brand_hex"]))
             self.assertEqual(len(file_bytes(original)), 23)  # Original SKILL is not a maker input.
-            before, original_zip = self.build_full(original, root / "original/caldova-agent-identity")
-            after, consolidated_zip = self.build_full(IDENTITY, root / "consolidated/caldova-agent-identity")
-            self.assertEqual(len(before), 429)
-            self.assertEqual(len(after), 429)
-            self.assertEqual(set(before), set(after))
-            self.assertEqual(before, after)
-            self.assertEqual(original_zip, consolidated_zip)
-            print("Task3 complete-kit parity: 429/429 exact regular paths and full bytes identical.")
+            before, original_zip = self.build_full(
+                original, root / "original/caldova-agent-identity", version="1.11.0",
+            )
+            after, consolidated_zip = self.build_full(
+                IDENTITY, root / "consolidated/caldova-agent-identity", version="1.11.1",
+            )
+            self.assert_only_approved_script_delta(before, after, "scripts/identity_docs.py", "complete-kit proof")
+            self.assertEqual(original_zip, {f"caldova-agent-identity/{name}": raw for name, raw in before.items()})
+            self.assertEqual(consolidated_zip, {f"caldova-agent-identity/{name}": raw for name, raw in after.items()})
+            self.assert_only_approved_script_delta(
+                original_zip, consolidated_zip, "caldova-agent-identity/scripts/identity_docs.py", "ZIP member proof",
+            )
 
 
 if __name__ == "__main__":

@@ -36,7 +36,7 @@ PATCH_INPUT_PROFILE_SHA256 = "3a75f4ffe3d12cf20c137663df6daf1bc48b7a2033a8a9e03d
 FACTORY_INPUT_PROFILE = "tests/fixtures/caldova-raster-1.11.0-inputs.json"
 FACTORY_INPUT_PROFILE_SHA256 = "1d121105e337321c1fca7f7ee912a8214eaeb07db121f2feb1019742492dff22"
 COWORK_INPUT_PROFILE = "tests/fixtures/caldova-raster-1.11.1-inputs.json"
-COWORK_INPUT_PROFILE_SHA256 = "0358079f432f25932d308542a796faf26363a378f0b0cf7a9d3b4dea001bf1d9"
+COWORK_INPUT_PROFILE_SHA256 = "a473e02b8cabd2241629d566837fd224dc9f2c4bce57f79b070931d530a9f443"
 CURRENT_INPUT_PATHS = {"catalog.html", "scripts/identity_docs.py"}
 IDENTITY_ARCHIVE = "Caldova - agent identity package v1.0.zip"
 

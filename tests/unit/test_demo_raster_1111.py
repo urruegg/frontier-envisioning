@@ -54,7 +54,7 @@ class Cowork1111Raster(unittest.TestCase):
                 module.verify_release_identity(final, report)
 
     def test_tampered_profile_inputs_assets_and_extra_file_block_before_png_writes(self):
-        for change in ("profile", "missing-profile", "input", "unrelated-input", "asset",
+        for change in ("profile", "missing-profile", "input", "script-input", "unrelated-input", "asset",
                        "extra", "missing-input", "extra-png"):
             with self.subTest(change=change), self.fixture() as (module, _, _, kit, profile, current):
                 self.assertIn("1.11.1", module.PREVIEW_VERSIONS, "named Cowork support missing")
@@ -64,6 +64,8 @@ class Cowork1111Raster(unittest.TestCase):
                     current.unlink()
                 elif change == "input":
                     (kit / "catalog.html").write_bytes(b"changed input")
+                elif change == "script-input":
+                    (kit / "scripts/identity_docs.py").write_bytes(b"unapproved history script")
                 elif change == "unrelated-input":
                     (kit / "agents/sample/identity/card.svg").write_bytes(b"changed input")
                 elif change == "asset":
@@ -103,22 +105,37 @@ class Cowork1111Raster(unittest.TestCase):
                 self.assertFalse((kit / "agents/sample/identity/card.png").exists())
                 self.assertFalse((kit / "visuals/second.png").exists())
 
-    def test_real_profile_pins_identical_measured_inputs_and_preserves_205_223(self):
+    def test_real_profile_pins_only_measured_script_delta_and_preserves_205_223(self):
         module = load("tools/demo_raster.py")
         self.assertIn("1.11.1", module.PREVIEW_VERSIONS)
         self.assertEqual(module.SUPPORTED_VERSIONS, {"1.4.0", "1.5.0", "1.6.0"})
         data = (ROOT / module.COWORK_INPUT_PROFILE).read_bytes()
         self.assertNotIn(b"\r", data)
         previous_bytes = (ROOT / module.FACTORY_INPUT_PROFILE).read_bytes()
-        self.assertEqual(hashlib.sha256(previous_bytes).hexdigest(), module.FACTORY_INPUT_PROFILE_SHA256)
+        historical_pin = "1d121105e337321c1fca7f7ee912a8214eaeb07db121f2feb1019742492dff22"
+        self.assertEqual(hashlib.sha256(previous_bytes).hexdigest(), historical_pin)
+        self.assertEqual(module.FACTORY_INPUT_PROFILE_SHA256, historical_pin)
         previous = json.loads(previous_bytes)
-        self.assertEqual(json.loads(data), dict(previous, version="1.11.1"))
-        measured_pin = "0358079f432f25932d308542a796faf26363a378f0b0cf7a9d3b4dea001bf1d9"
+        self.assertEqual(previous_bytes, (json.dumps(previous, indent=2) + "\n").encode("utf-8"))
+        self.assertEqual(previous["inputs"]["scripts/identity_docs.py"],
+                         "0add18be32170798c79f2b982c9073bb21ae4b4e1a38562a9cd5d576d62ae959")
+        expected = dict(previous, version="1.11.1", inputs={
+            "catalog.html": "5eb2902c5ec2e03c3c2d33a883a375347afd3913e89527fb4c22723d9672d63c",
+            "scripts/identity_docs.py": "0a1bbd6db47b537d182357463200a753bed8fc51881bd0790f76ad1072ab9429",
+        })
+        self.assertEqual(json.loads(data), expected)
+        self.assertEqual([name for name in previous["inputs"]
+                          if previous["inputs"][name] != expected["inputs"][name]],
+                         ["scripts/identity_docs.py"])
+        measured_pin = "a473e02b8cabd2241629d566837fd224dc9f2c4bce57f79b070931d530a9f443"
         self.assertEqual(hashlib.sha256(data).hexdigest(), measured_pin)
         self.assertEqual(module.COWORK_INPUT_PROFILE_SHA256, measured_pin)
         self.assertEqual(data, (json.dumps(json.loads(data), indent=2) + "\n").encode("utf-8"))
         base_bytes = (module.PROFILE / "manifest.json").read_bytes()
-        self.assertEqual(hashlib.sha256(base_bytes).hexdigest(), module.BASE_PROFILE_SHA256)
+        base_pin = "46d37eef1a55f8655c4d09447b6335e39ec3b356621186339404c813ecfa5d15"
+        self.assertEqual(hashlib.sha256(base_bytes).hexdigest(), base_pin)
+        self.assertEqual(module.BASE_PROFILE_SHA256, base_pin)
         base = json.loads(base_bytes)
         self.assertEqual((len(base["inputs"]), len(base["assets"])), (205, 223))
         self.assertEqual(set(previous["inputs"]), {"catalog.html", "scripts/identity_docs.py"})
+        self.assertEqual(set(expected["inputs"]), set(previous["inputs"]))
