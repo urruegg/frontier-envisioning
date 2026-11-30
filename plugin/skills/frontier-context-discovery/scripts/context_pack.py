@@ -50,6 +50,30 @@ def cites(item) -> list[str]:
     return out
 
 
+def question_error(q):
+    """Validate question data without rejecting supported citation shorthand."""
+    if not isinstance(q, dict) or not isinstance(q.get("q"), str) or not q["q"].strip():
+        return "open question must be an object with nonempty q text"
+    if "visibility" in q and q["visibility"] not in ("internal", "customer"):
+        return "open question visibility must be internal or customer"
+    if "internal" in q and not isinstance(q["internal"], bool):
+        return "open question internal flag must be boolean"
+    for key in ("src", "content_src"):
+        if key not in q or q[key] is None or isinstance(q[key], str):
+            continue
+        if not isinstance(q[key], list) or any(not isinstance(s, str) or not s.strip() for s in q[key]):
+            return "open question citations must be source ids"
+    if "evidence" in q:
+        if q["evidence"] is not None and not isinstance(q["evidence"], (list, dict, str)):
+            return "open question evidence must contain source ids"
+        for e in as_list(q["evidence"]):
+            if isinstance(e, str) and e.strip():
+                continue
+            if not isinstance(e, dict) or not isinstance(e.get("source"), str) or not e["source"].strip():
+                return "open question evidence needs a source id"
+    return None
+
+
 def load(path: str) -> dict:
     data = json.loads(Path(path).read_text(encoding="utf-8-sig"))
     if not isinstance(data, dict):
@@ -120,6 +144,22 @@ def validate(ctx: dict) -> dict:
         gaps.append("No governance constraints captured (data protection, residency, works council, NDA)")
     if not any(s.get("type") in ("transcript", "workshop") for s in sources):
         gaps.append("No transcript or workshop source: the hypothesis rests on secondary material only")
+    questions = ctx.get("open_questions", [])
+    safe_ids = {s.get("id") for s in sources if s.get("visibility") == "customer"}
+    review_gap = False
+    if not isinstance(questions, list):
+        errors.append("open_questions must be a list")
+    else:
+        for q in questions:
+            error = question_error(q)
+            if error:
+                errors.append(error)
+                continue
+            refs = set(cites(q)) | set(as_list(q.get("content_src")))
+            if q.get("visibility") != "customer" or q.get("internal") is True or not refs <= safe_ids:
+                review_gap = True
+    if review_gap:
+        gaps.append("Open questions need author sharing review before customer export")
     internal = sum(1 for s in sources if str(s.get("visibility", "")).lower() == "internal")
     stats = {"sources": len(sources), "internal_sources": internal, "facts": len(facts),
              "facts_by_category": {c: sum(1 for f in facts if f.get("category") == c) for c in CATS if any(f.get("category") == c for f in facts)},
@@ -133,7 +173,15 @@ def md_escape(t) -> str:
 
 
 def render(ctx: dict, audience: str) -> str:
+    oq = ctx.get("open_questions", [])
+    if not isinstance(oq, list):
+        raise ValueError("open_questions must be a list")
+    for q in oq:
+        error = question_error(q)
+        if error:
+            raise ValueError(error)
     sources = as_list(ctx.get("sources"))
+    safe_ids = {s.get("id") for s in sources if s.get("visibility") == "customer"}
     if audience == "customer":
         hidden = {s.get("id") for s in sources if str(s.get("visibility", "")).lower() == "internal"}
         sources = [s for s in sources if s.get("id") not in hidden]
@@ -184,7 +232,9 @@ def render(ctx: dict, audience: str) -> str:
         for j in js:
             L.append(f"- **{md_escape(j.get('name'))}** \u2014 {md_escape(j.get('why'))}")
         L.append("")
-    oq = as_list(ctx.get("open_questions"))
+    if audience == "customer":
+        oq = [q for q in oq if q.get("visibility") == "customer" and q.get("internal") is not True
+              and (set(cites(q)) | set(as_list(q.get("content_src")))) <= safe_ids]
     if oq:
         L += ["## Open questions for the workshop", ""]
         for q in oq:
@@ -216,7 +266,12 @@ def main(argv=None) -> int:
         res = validate(ctx)
         print(json.dumps(res, ensure_ascii=False, indent=1))
         return 1 if res["errors"] else 0
-    Path(a.out).write_text(render(ctx, a.audience), encoding="utf-8")
+    try:
+        text = render(ctx, a.audience)
+    except (ValueError, TypeError, KeyError) as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        return 2
+    Path(a.out).write_text(text, encoding="utf-8", newline="\n")
     print(json.dumps({"out": a.out, "audience": a.audience}))
     return 0
 

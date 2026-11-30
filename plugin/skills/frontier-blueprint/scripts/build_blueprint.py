@@ -54,7 +54,7 @@ DECLARATIONS = ("write_envelope", "refusal_set", "escalation_path", "grounding_s
 DEFAULT_TEMPLATE = Path(__file__).resolve().parent.parent / "templates" / "frontier-blueprint-template.html"
 DEFAULTS = Path(__file__).resolve().parent.parent / "templates" / "blueprint-defaults.json"
 ICONS = Path(__file__).resolve().parent.parent / "templates" / "product-icons.json"
-PLUGIN_VERSION = "1.11.0"
+PLUGIN_VERSION = "1.11.1"
 FIN_SCRIPTS = Path(__file__).resolve().parents[2] / "frontier-finops" / "scripts"
 
 
@@ -217,6 +217,30 @@ def src_ids(src) -> list[str]:
     if isinstance(src, list):
         return [str(s).strip() for s in src if str(s).strip()]
     return [s for s in re.split(r"[,\s]+", str(src)) if s]
+
+
+def question_error(q):
+    """Validate question data without rejecting supported citation shorthand."""
+    if not isinstance(q, dict) or not isinstance(q.get("q"), str) or not q["q"].strip():
+        return "open question must be an object with nonempty q text"
+    if "visibility" in q and q["visibility"] not in ("internal", "customer"):
+        return "open question visibility must be internal or customer"
+    if "internal" in q and not isinstance(q["internal"], bool):
+        return "open question internal flag must be boolean"
+    for key in ("src", "content_src"):
+        if key not in q or q[key] is None or isinstance(q[key], str):
+            continue
+        if not isinstance(q[key], list) or any(not isinstance(s, str) or not s.strip() for s in q[key]):
+            return "open question citations must be source ids"
+    if "evidence" in q:
+        if q["evidence"] is not None and not isinstance(q["evidence"], (list, dict, str)):
+            return "open question evidence must contain source ids"
+        for e in as_list(q["evidence"]):
+            if isinstance(e, str) and e.strip():
+                continue
+            if not isinstance(e, dict) or not isinstance(e.get("source"), str) or not e["source"].strip():
+                return "open question evidence needs a source id"
+    return None
 
 
 def walk(obj, fn, path="$"):
@@ -446,6 +470,13 @@ def normalise(bp: dict, rep: Report) -> dict:
         return bp
     if "agent_finops" in bp:
         raise ValueError("agent_finops is derivative; run explicit authoritative source preflight before normalisation")
+    if "open_questions" in bp:
+        if not isinstance(bp["open_questions"], list):
+            raise ValueError("open_questions must be a list")
+        for q in bp["open_questions"]:
+            error = question_error(q)
+            if error:
+                raise ValueError(error)
     meta = bp.setdefault("meta", {})
     if not str(meta.get("customer", "")).strip():
         rep.err("meta.customer is required")
@@ -538,6 +569,9 @@ def normalise(bp: dict, rep: Report) -> dict:
                 n += 1
                 if isinstance(q, str):
                     q = {"q": q}
+                error = question_error(q)
+                if error:
+                    raise ValueError(error)
                 q.setdefault("id", f"{d['id']}-Q{n:02d}")
                 while q["id"] in seen_q:
                     n += 1
@@ -700,11 +734,134 @@ def prepare_ontology_privacy(bp: dict, rep: Report | None = None) -> None:
                     rep.warn(message)
 
 
+def hidden_content(obj, internal_ids):
+    """The existing Blueprint scrub policy, also used to test source retention."""
+    if not isinstance(obj, dict):
+        return False
+    # A workshop verdict may add a public src without making the content
+    # it discusses public. content_src retains that independent provenance.
+    refs = src_ids(obj.get("content_src", obj.get("src")))
+    return obj.get("internal") is True or str(obj.get("visibility", "")).lower() == "internal" or bool(refs and all(s in internal_ids for s in refs))
+
+
+def cited_source_ids(obj):
+    """Question/source citations in the existing scalar, list and evidence forms."""
+    refs = set(src_ids(obj.get("src"))) | set(src_ids(obj.get("content_src")))
+    for entry in as_list(obj.get("evidence")):
+        sid = entry.get("source") if isinstance(entry, dict) else entry
+        if not isinstance(sid, str) or not sid:
+            return None
+        refs.add(sid)
+    return refs
+
+
+def question_source_ids(evidence):
+    """Close the retained customer source set before any ancestry is scrubbed."""
+    internal_ids = {e["id"] for e in evidence if str(e.get("visibility", "")).lower() == "internal"}
+    retained = {e["id"]: cited_source_ids(e) for e in evidence
+                if e.get("visibility") == "customer" and not hidden_content(e, internal_ids)}
+    safe_ids = set(retained)
+    while True:
+        kept = {sid for sid in safe_ids if retained[sid] is not None and retained[sid] <= safe_ids}
+        if kept == safe_ids:
+            return kept
+        safe_ids = kept
+
+
+def project_questions(obj, evidence, rep):
+    """Project only authored question containers before generic content scrubbing."""
+    safe_ids = question_source_ids(evidence)
+    withheld = False
+
+    def questions(values, *, shorthand=False):
+        nonlocal withheld
+        if not shorthand and not isinstance(values, list):
+            raise ValueError("open_questions must be a list")
+        kept = []
+        for q in as_list(values):
+            if shorthand and isinstance(q, str):
+                q = {"q": q}
+            error = question_error(q)
+            if error:
+                raise ValueError(error)
+            refs = cited_source_ids(q)
+            if q.get("visibility") != "customer" or q.get("internal") is True or not refs <= safe_ids:
+                withheld = True
+                continue
+            kept.append(q)
+        return kept
+
+    if "open_questions" in obj:
+        obj["open_questions"] = questions(obj["open_questions"])
+    for d in as_list(obj.get("domains")):
+        if not isinstance(d, dict) or "discovery" not in d:
+            continue
+        disc = d["discovery"]
+        if not isinstance(disc, dict):
+            raise ValueError("discovery must be an object of category -> questions")
+        d["discovery"] = {category: questions(values, shorthand=True) for category, values in disc.items()}
+    if withheld:
+        rep.warn("Open questions need author sharing review before customer export")
+    return obj
+
+
+def project_agent_references(original, projected, rep):
+    """Remove bindings to excluded Blueprint actors, not unknown or typed IDs."""
+    def definitions(document):
+        actors = {}
+        for d in as_list(document.get("domains")):
+            if not isinstance(d, dict):
+                continue
+            team = [d.get("orchestrator"), d.get("data_agent"), *as_list(d.get("agents"))]
+            for a in team:
+                if isinstance(a, dict) and isinstance(a.get("id"), str):
+                    actors[a["id"]] = a
+        return actors
+
+    before, after = definitions(original), definitions(projected)
+    excluded = before.keys() - after.keys()
+    if not excluded:
+        return projected
+    # References support exact IDs or names, case-insensitively. A name also
+    # belonging to a retained actor is not proof of a restricted binding.
+    def references(actors):
+        return {ref.casefold() for aid, actor in actors.items() for ref in (aid, actor.get("name"))
+                if isinstance(ref, str) and ref}
+
+    restricted = references({aid: before[aid] for aid in excluded}) - references(after)
+    rows = [*as_list(projected.get("use_cases")), *as_list(projected.get("mvp_options"))]
+    for d in as_list(projected.get("domains")):
+        if isinstance(d, dict):
+            rows.extend(as_list(d.get("use_cases")))
+    loop = projected.get("feedback_loop")
+    if isinstance(loop, dict):
+        for quadrant in as_list(loop.get("quadrants")):
+            if isinstance(quadrant, dict):
+                for field in ("actions", "outcomes"):
+                    rows.extend(as_list(quadrant.get(field)))
+    risks = projected.get("risks")
+    if isinstance(risks, dict):
+        rows.extend(as_list(risks.get("items")))
+    changed = False
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("agents"), list):
+            continue
+        kept = [ref for ref in row["agents"] if not isinstance(ref, str) or ref.casefold() not in restricted]
+        if kept != row["agents"]:
+            # Empty is an unbound list, not an implicit replacement actor.
+            row["agents"] = kept
+            changed = True
+    if changed:
+        rep.removed.append("Restricted agent references withheld")
+        rep.warn("Agent references need author sharing review after customer projection")
+    return projected
+
+
 def customer_version(bp: dict, rep: Report, *, _consumed_inputs=None) -> dict:
     validate_ontology_routes(bp)
     if "agent_finops" in bp:
         raise ValueError("agent_finops is derivative; project authoritative sources before customer serialisation")
-    out = copy.deepcopy(bp)
+    out = project_questions(copy.deepcopy(bp), as_list(bp.get("evidence")), rep)
     prepare_ontology_privacy(out, rep)
     # The process schema owns its projection. Run it against the original
     # evidence/ancestry, then keep it outside the generic Blueprint scrub:
@@ -716,22 +873,14 @@ def customer_version(bp: dict, rep: Report, *, _consumed_inputs=None) -> dict:
     internal_ids = {e["id"] for e in as_list(out.get("evidence")) if str(e.get("visibility", "")).lower() == "internal"}
     out["evidence"] = [e for e in as_list(out.get("evidence")) if e["id"] not in internal_ids]
     if internal_ids:
-        rep.removed.append(f"internal evidence: {', '.join(sorted(internal_ids))}")
-
-    def hidden(obj):
-        if not isinstance(obj, dict):
-            return False
-        # A workshop verdict may add a public src without making the content
-        # it discusses public. content_src retains that independent provenance.
-        refs = src_ids(obj.get("content_src", obj.get("src")))
-        return obj.get("internal") is True or str(obj.get("visibility", "")).lower() == "internal" or bool(refs and all(s in internal_ids for s in refs))
+        rep.removed.append("Restricted evidence withheld")
 
     def scrub(obj, path="$"):
         if isinstance(obj, dict):
             for k in list(obj.keys()):
                 if k == "internal_notes":
                     del obj[k]
-                    rep.removed.append(f"{path}.internal_notes")
+                    rep.removed.append("Restricted content withheld")
                     continue
                 if k in ("src", "content_src"):
                     kept = [s for s in src_ids(obj[k]) if s not in internal_ids]
@@ -740,16 +889,16 @@ def customer_version(bp: dict, rep: Report, *, _consumed_inputs=None) -> dict:
                     else:
                         del obj[k]
                     continue
-                if hidden(obj[k]):
+                if hidden_content(obj[k], internal_ids):
                     del obj[k]
-                    rep.removed.append(f"{path}.{k} (internal-only content)")
+                    rep.removed.append("Restricted content withheld")
                     continue
                 scrub(obj[k], f"{path}.{k}")
         elif isinstance(obj, list):
             keep = []
             for i, v in enumerate(obj):
-                if hidden(v):
-                    rep.removed.append(f"{path}[{i}] (internal-only content)")
+                if hidden_content(v, internal_ids):
+                    rep.removed.append("Restricted content withheld")
                     continue
                 scrub(v, f"{path}[{i}]")
                 keep.append(v)
@@ -768,13 +917,14 @@ def customer_version(bp: dict, rep: Report, *, _consumed_inputs=None) -> dict:
     # cached PRD copies afterwards; derive them again from scrubbed sources.
     if isinstance(out.get("prd"), dict):
         out["prd"] = {k: v for k, v in out["prd"].items() if k in PRD_AUTHORED}
+    out = project_agent_references(bp, out, rep)
     meta = out.setdefault("meta", {})
     terms = [t for t in as_list(meta.pop("internal_terms", None)) if str(t).strip()]
     meta["audience"] = "customer"
     blob = json.dumps(out, ensure_ascii=False).lower()
     for t in terms:
         if str(t).lower() in blob:
-            rep.err(f"customer version still contains the internal term {t!r}; rewrite or flag the item internal")
+            rep.err("customer version still contains restricted content; rewrite or flag item internal")
     return out
 
 

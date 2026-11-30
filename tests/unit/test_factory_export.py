@@ -104,7 +104,7 @@ class Export(unittest.TestCase):
         self.assertEqual(self.f["out"].read_bytes(), first)
         self.assertEqual(summary["zip_sha256"], hashlib.sha256(first).hexdigest())
         self.assertEqual(summary["export_validation"], "passed")
-        self.assertEqual(summary["plugin_version"], "1.11.0")
+        self.assertEqual(summary["plugin_version"], "1.11.1")
         self.assertEqual(summary["receiver_validation"], "not-performed")
         self.assertEqual(summary["cowork_validation"], "not-performed")
         self.assertEqual(summary["tenant_readiness"], "not-assessed")

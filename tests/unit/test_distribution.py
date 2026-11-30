@@ -29,6 +29,57 @@ def zip_bytes(files: dict[str, bytes]) -> bytes:
 
 
 class DistributionPrivacy(unittest.TestCase):
+    def test_shipped_source_cache_or_twenty_first_extra_blocks_all_package_writes(self):
+        for change in ("cache", "overflow"):
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                plugin = root / "plugin"
+                shutil.copytree(ROOT / "plugin", plugin)
+                inventory = plugin / "install/plugin-install.json"
+                before = inventory.read_bytes()
+                relative = ("skills/frontier-process/__pycache__/cache.pyc" if change == "cache"
+                            else "skills/frontier-agent-identity/references/overflow.txt")
+                extra = plugin / relative
+                extra.parent.mkdir(parents=True, exist_ok=True)
+                extra.write_bytes(b"not shipped")
+                output = io.StringIO()
+                with mock.patch.object(packager, "PLUGIN", plugin), contextlib.redirect_stdout(output):
+                    code = packager.main(["--dist", str(root / "dist")])
+                self.assertEqual(code, 1, output.getvalue())
+                reason = ("cache" if change == "cache" else
+                          "21 files besides root SKILL.md exceed the limit of 20")
+                self.assertIn(reason, output.getvalue())
+                self.assertEqual(inventory.read_bytes(), before)
+                self.assertFalse((root / "dist").exists())
+
+    def test_repository_shipped_quote_cache_and_budget_gates_are_wired(self):
+        checker = load("tools/check_repo.py")
+        for change, reason in (
+            ("quote", "quoted"), ("cache", "cache"),
+            ("overflow", "21 files besides root SKILL.md exceed the limit of 20"),
+        ):
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                plugin = root / "plugin"
+                shutil.copytree(ROOT / "plugin", plugin)
+                (root / "tools").mkdir()
+                shutil.copyfile(ROOT / "tools/zip_stream.py", root / "tools/zip_stream.py")
+                if change == "quote":
+                    path = plugin / "skills/frontier-process/SKILL.md"
+                    before = path.read_bytes()
+                    self.assertIn(b'optional: "true"', before)
+                    path.write_bytes(before.replace(b'optional: "true"', b"optional: true"))
+                else:
+                    relative = ("skills/frontier-process/__pycache__/cache.pyc" if change == "cache"
+                                else "skills/frontier-agent-identity/references/overflow.txt")
+                    path = plugin / relative
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(b"unexpected")
+                report = checker.Report()
+                with mock.patch.multiple(checker, ROOT=root, PLUGIN=plugin, SKILLS=plugin / "skills"):
+                    checker.check_skills(report)
+                self.assertTrue(any(reason in error for error in report.errors), report.errors)
+
     def test_packaged_text_sources_use_canonical_lf_before_hashing(self):
         plugin = ROOT / "plugin"
         paths = list(packager.files_under(plugin / "skills"))

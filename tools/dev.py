@@ -30,6 +30,7 @@ Commands
 
 --strict (and CI=true) turns missing optional tools (ruff, eslint, PyYAML, happy-dom) into failures.
 ci and CI=true also require fresh online release evidence; local --strict does not enable networking.
+Validation disables Python bytecode generation; existing cache files still fail source/package checks.
 """
 from __future__ import annotations
 
@@ -355,6 +356,9 @@ def main(argv=None) -> int:
         return 0
     if argv[0] == "bump":
         return tool("bump_version", argv[1:])
+    # Validation must not create the source caches that packaging rejects.
+    sys.dont_write_bytecode = True
+    os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
     simple = {"doctor": cmd_doctor, "setup": cmd_setup, "template": cmd_template, "serve": cmd_serve}
     gated = {"lint": cmd_lint, "docs": cmd_docs, "scan": cmd_scan, "test": cmd_test, "test-all": lambda: cmd_test(True),
              "selftest": cmd_selftest, "package": cmd_package, "demo": cmd_demo, "verify-release": cmd_verify_release,

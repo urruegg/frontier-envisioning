@@ -37,7 +37,7 @@ def build_candidate(root):
             code = package.main(["--dist", str(root / folder)])
         if code:
             raise AssertionError(output.getvalue())
-        candidates.append((root / folder / "frontier-envisioning-plugin-1.11.0.zip").read_bytes())
+        candidates.append((root / folder / "frontier-envisioning-plugin-1.11.1.zip").read_bytes())
     if candidates[0] != candidates[1]:
         raise AssertionError("Independent candidate builds differ")
     installed = root / "installed"
@@ -103,9 +103,29 @@ class FactoryPackage(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             plan = json.loads(result.stdout)
             self.assertTrue(plan["verified"])
+            self.assertIs(plan["package_verified"], True)
+            self.assertIs(plan["staged_verified"], False)
+            self.assertEqual(plan["copy_calls"], [])
             user = root / "user"
+            staged = root / "working"
             for skill in plan["skills"]:
-                shutil.copytree(Path(skill["source"]), user / skill["destination"])
+                self.assertIsNone(skill["source"])
+                self.assertEqual(Path(skill["package_source"]),
+                                 (installed / "skills" / skill["name"]).resolve())
+                shutil.copytree(Path(skill["package_source"]), staged / skill["name"])
+            prepared = installed_command(
+                installed / "install/prepare_install.py",
+                ["--root", installed, "--staged-root", staged, "--installed", root / "empty"], root,
+            )
+            self.assertEqual(prepared.returncode, 0, prepared.stdout + prepared.stderr)
+            staged_plan = json.loads(prepared.stdout)
+            self.assertIs(staged_plan["staged_verified"], True)
+            self.assertEqual(len(staged_plan["skills"]), 8)
+            self.assertEqual(len(staged_plan["copy_calls"]), 8)
+            # Local copy simulation for links, not a Cowork save or receipt.
+            for skill in staged_plan["skills"]:
+                self.assertEqual(skill["source"], "working/" + skill["name"])
+                shutil.copytree(root / skill["source"], user / skill["destination"])
             self.assertFalse((user / "README.md").exists())
             copied = (user / "skills").resolve()
 
@@ -158,20 +178,171 @@ class FactoryPackage(unittest.TestCase):
                 self.assertFalse((root / "empty").exists())
 
     def test_exact_package_registers_eight_skills(self):
-        package = load("tools/build_package.py")
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            output = io.StringIO()
-            with contextlib.redirect_stdout(output):
-                code = package.main(["--dist", str(root / "dist")])
-            self.assertEqual(code, 0, output.getvalue())
-            with zipfile.ZipFile(root / "dist/frontier-envisioning-plugin-1.11.0.zip") as archive:
+            installed, raw = build_candidate(root)
+            with zipfile.ZipFile(io.BytesIO(raw)) as archive:
                 manifest = json.loads(archive.read("manifest.json"))
+                inventory = json.loads(archive.read("install/plugin-install.json"))
+                self.assertEqual(manifest["version"], "1.11.1")
+                self.assertEqual(inventory["version"], manifest["version"])
+                self.assertEqual(inventory["schema"], "frontier-plugin-install/1.0")
                 self.assertEqual(len(manifest["agentSkills"]), 8)
+                self.assertEqual(len(inventory["skills"]), 8)
+                folders = {row["folder"] for row in inventory["skills"]}
+                self.assertEqual(folders, {row["folder"] for row in manifest["agentSkills"]})
+                self.assertEqual(folders, load("plugin/install/prepare_install.py").RELEASE_SKILLS_1111)
                 names = archive.namelist()
+                self.assertEqual(len(names), len(set(names)))
+                expected = {
+                    "README.md", "MIT.md", "THIRD-PARTY-NOTICES.md", "manifest.json",
+                    "color.png", "outline.png", "install/plugin-install.json", "install/prepare_install.py",
+                }
+                for row in inventory["skills"]:
+                    self.assertIn("SKILL.md", row["files"])
+                    self.assertLessEqual(len(row["files"]) - 1, 20)
+                    self.assertIs(type(row["optional"]), bool)
+                    self.assertIs(type(row["requires_preview_ack"]), bool)
+                    for name, digest in row["files"].items():
+                        member = row["folder"] + "/" + name
+                        contents = archive.read(member)
+                        self.assertEqual(hashlib.sha256(contents).hexdigest(), digest, member)
+                        self.assertEqual((installed / member).read_bytes(), contents, member)
+                        expected.add(member)
+                self.assertEqual(set(names), expected)
+                identity = next(row for row in inventory["skills"] if row["name"] == "frontier-agent-identity")
+                self.assertEqual(len(identity["files"]), 21)
                 self.assertFalse(any(name.startswith("skills/frontier-finops/") for name in names))
                 self.assertIn("skills/frontier-value-case/SKILL.md", names)
                 self.assertIn("skills/frontier-agent-factory/SKILL.md", names)
+
+    def test_exact_extracted_package_staged_contract_has_no_source_fallback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            installed, _ = build_candidate(root)
+            installer = installed / "install/prepare_install.py"
+            old = root / "user/skills/frontier-finops/SKILL.md"
+            old.parent.mkdir(parents=True)
+            old.write_bytes(b'---\nname: frontier-finops\nmetadata:\n  version: "1.9.2"\n---\n')
+            old_bytes = old.read_bytes()
+            shadow = root / "shadow"
+            shadow.mkdir()
+            for name in ("fe_lib", "build_package", "factory_common"):
+                (shadow / (name + ".py")).write_bytes(b"raise AssertionError('repository fallback')\n")
+            args = ["--root", installed, "--installed", root / "user/skills"]
+            before = {path: path.read_bytes() if path.is_file() else None for path in root.rglob("*")}
+            first = installed_command(installer, args, shadow)
+            self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+            self.assertEqual(first.stderr, "")
+            report = json.loads(first.stdout)
+            self.assertEqual(report["schema"], "frontier-cowork-preflight/1.0")
+            self.assertEqual(report["phase"], "package")
+            self.assertIs(report["verified"], True)
+            self.assertIs(report["package_verified"], True)
+            self.assertIs(report["staged_verified"], False)
+            self.assertEqual(report["copy_calls"], [])
+            self.assertEqual(report["problems"], [])
+            self.assertEqual(len(report["skills"]), 8)
+            self.assertEqual(before, {
+                path: path.read_bytes() if path.is_file() else None for path in root.rglob("*")
+            })
+            # Whole-folder local staging is test setup, never a host save.
+            working = root / "working"
+            for row in report["skills"]:
+                self.assertIsNone(row["source"])
+                self.assertEqual(row["package_source"],
+                                 str((installed / "skills" / row["name"]).resolve()))
+                self.assertEqual(row["status"], "new")
+                self.assertIs(row["installed_equal"], False)
+                shutil.copytree(Path(row["package_source"]), working / row["name"])
+            staged_args = [*args, "--staged-root", working]
+            staged_before = {path: path.read_bytes() if path.is_file() else None for path in root.rglob("*")}
+            second = installed_command(installer, staged_args, shadow)
+            self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+            self.assertEqual(second.stderr, "")
+            verified = json.loads(second.stdout)
+            self.assertEqual(verified["phase"], "staged")
+            self.assertIs(verified["verified"], True)
+            self.assertIs(verified["package_verified"], True)
+            self.assertIs(verified["staged_verified"], True)
+            self.assertEqual(verified["problems"], [])
+            self.assertEqual(len(verified["skills"]), 8)
+            self.assertEqual(len(verified["copy_calls"]), 8)
+            for row, call in zip(verified["skills"], verified["copy_calls"]):
+                self.assertEqual(row["source"], "working/" + row["name"])
+                self.assertEqual(row["destination"], "skills/" + row["name"])
+                self.assertEqual(call, f'CopyArtifact(surface="user", source="{row["source"]}", '
+                                 f'destination="{row["destination"]}", recursive=true, overwrite=true)'
+                                 f'  # expect copied={row["files"]}')
+                self.assertIs(type(row["optional"]), bool)
+                self.assertIs(row["requires_preview_ack"], False)
+            self.assertEqual(staged_before, {
+                path: path.read_bytes() if path.is_file() else None for path in root.rglob("*")
+            })
+            altered = working / "frontier-agent-identity/references/identity-method.md"
+            altered.write_bytes(altered.read_bytes() + b"\nchanged after verification\n")
+            mutated_before = {path: path.read_bytes() if path.is_file() else None for path in root.rglob("*")}
+            refused = installed_command(installer, staged_args, shadow)
+            self.assertEqual(refused.returncode, 1, refused.stdout + refused.stderr)
+            failure = json.loads(refused.stdout)
+            self.assertIs(failure["verified"], False)
+            self.assertIs(failure["package_verified"], True)
+            self.assertIs(failure["staged_verified"], False)
+            self.assertEqual(failure["copy_calls"], [])
+            self.assertTrue(all(row["source"] is None for row in failure["skills"]))
+            self.assertTrue(any("identity-method.md" in reason and "checksum" in reason
+                                for reason in failure["problems"]))
+            missing = installed_command(
+                installer, ["--root", root / "absent", "--installed", root / "user/skills"], shadow,
+            )
+            self.assertEqual(missing.returncode, 2, missing.stdout + missing.stderr)
+            missing_report = json.loads(missing.stdout)
+            self.assertIs(missing_report["verified"], False)
+            self.assertEqual(missing_report["copy_calls"], [])
+            self.assertTrue(any(str(root / "absent") in reason for reason in missing_report["problems"]))
+            omitted = installed_command(installer, ["--installed", root / "user/skills"], shadow)
+            self.assertEqual(omitted.returncode, 2, omitted.stdout + omitted.stderr)
+            self.assertEqual(omitted.stdout, "")
+            self.assertIn("--root", omitted.stderr)
+            for phase in (report, verified, failure, missing_report):
+                self.assertEqual(phase["installation"], "not-verified")
+                self.assertEqual(phase["onedrive_sync"], "not-verified")
+            self.assertEqual(old.read_bytes(), old_bytes)
+            self.assertEqual(mutated_before, {
+                path: path.read_bytes() if path.is_file() else None for path in root.rglob("*")
+            })
+
+    def test_exact_installed_equality_is_advisory_and_retains_old_finops(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            installed, _ = build_candidate(root)
+            user = root / "user/skills"
+            # Temporary local equality setup only, not Cowork receipts or sync.
+            shutil.copytree(installed / "skills", user)
+            old = user / "frontier-finops/SKILL.md"
+            old.parent.mkdir()
+            old.write_bytes(b'---\nname: frontier-finops\nmetadata:\n  version: "1.9.2"\n---\n')
+            before = {path: path.read_bytes() if path.is_file() else None for path in root.rglob("*")}
+            result = installed_command(
+                installed / "install/prepare_install.py", ["--root", installed, "--installed", user], root,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            report = json.loads(result.stdout)
+            self.assertIs(report["package_verified"], True)
+            self.assertIs(report["staged_verified"], False)
+            self.assertEqual(report["copy_calls"], [])
+            self.assertEqual(len(report["skills"]), 8)
+            for row in report["skills"]:
+                self.assertEqual(row["status"], "reinstall")
+                self.assertEqual(row["installed_version"], "1.11.1")
+                self.assertIs(row["installed_equal"], True)
+                self.assertEqual(row["installed_problems"], [])
+                self.assertIsNone(row["source"])
+            self.assertEqual(report["installation"], "not-verified")
+            self.assertEqual(report["onedrive_sync"], "not-verified")
+            self.assertEqual(before, {
+                path: path.read_bytes() if path.is_file() else None for path in root.rglob("*")
+            })
 
     def test_exact_installed_offline_exports_installer_and_optional_core(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -184,7 +355,10 @@ class FactoryPackage(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             plan = json.loads(result.stdout)
             self.assertTrue(plan["verified"])
-            self.assertEqual(len(plan["copy_calls"]), 8)
+            self.assertIs(plan["package_verified"], True)
+            self.assertIs(plan["staged_verified"], False)
+            self.assertEqual(plan["copy_calls"], [])
+            self.assertEqual(len(plan["skills"]), 8)
             self.assertEqual(sum(row["maturity"] == "ga" for row in plan["skills"]), 7)
             previews = {row["name"]: row["requires_preview_ack"]
                         for row in plan["skills"] if row["maturity"] == "preview"}
@@ -195,7 +369,8 @@ class FactoryPackage(unittest.TestCase):
             self.assertFalse((installed / "skills/frontier-finops").exists())
             shadow = root / "shadow"
             shadow.mkdir()
-            for name in ("canon", "build_blueprint", "factory_common", "factory_contract", "socket"):
+            for name in ("canon", "build_blueprint", "fe_lib", "build_package",
+                         "factory_common", "factory_contract", "socket"):
                 (shadow / (name + ".py")).write_text("raise AssertionError('cwd shadow executed')\n",
                                                    encoding="utf-8", newline="\n")
             for accepted in (False, True):

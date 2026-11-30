@@ -40,7 +40,10 @@ from pathlib import Path
 from urllib.parse import unquote
 
 from check_repo import FORBIDDEN_FILES, SECRET_PATTERNS
-from fe_lib import frontmatter as read_frontmatter, is_text, maturity_errors, maturity_fields, skill_inventory_errors
+from fe_lib import (
+    frontmatter as read_frontmatter, is_text, maturity_errors, maturity_fields,
+    skill_file_errors, skill_inventory_errors,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN = ROOT / "plugin"
@@ -161,6 +164,11 @@ def main(argv=None) -> int:
         if fm.get("version") != version:
             errors.append(f"{f}: metadata version {fm.get('version')!r} is not the release version {version}")
         errors.extend(maturity_errors(Path(f).name, fm))
+        if version == "1.11.1" and f in folders:
+            base = PLUGIN / f
+            files = {p.relative_to(base).as_posix(): sha256_bytes(p.read_bytes())
+                     for p in files_under(base)}
+            errors.extend(skill_file_errors(base, files, f))
     errors.extend(skill_inventory_errors(version, folders, on_disk, source_tree=True))
     for need in ("package/color.png", "package/outline.png", "README.md", "MIT.md", "THIRD-PARTY-NOTICES.md", "install/prepare_install.py"):
         if not (PLUGIN / need).is_file():

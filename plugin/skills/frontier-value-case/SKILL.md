@@ -12,22 +12,27 @@ license: MIT
 metadata:
   category: productivity
   icon: DataTrending
-  version: "1.11.0"
+  version: "1.11.1"
   plugin: frontier-envisioning
   maturity: ga
-  optional: false
-  requires_preview_ack: false
+  optional: "false"
+  requires_preview_ack: "false"
 ---
 
 # Business value case
 
 *1.11.0 distribution/routing maintenance: Copilot AI-assisted, 26 November 2026; original authorship retained.*
 
+*1.11.1 value-availability maintenance: AI assistant, AI-assisted, 30 November 2026; original authorship retained.*
+
 Turns the blueprint's use cases into a CFO-credible value case in CHF. Every number is either evidence (a customer statement, a measurement) or a labelled assumption with an owner, a range and a question for the workshop. A deterministic script calculates; the blueprint shows the value in the use cases and the matrix, and lets the workshop confirm, adjust or reject each assumption live. The verdicts come back as a feedback file and are merged into the next version.
 
 This is a GA product wrapper, not a claim that results are validated or that
 providers are GA. Value-only work uses ordinary evidence and assumptions without
 FinOps; missing costs are an open budget gap, not zero or validated ROI.
+An ordinary benefit-only calculation can succeed: show annual benefits before
+costs, cost-availability gaps and the assumptions to confirm, not unsupported
+net returns. No cost model, even with no agents listed, does not mean free.
 
 For 1.11.0, follow the [FinOps distribution boundary](../frontier-envisioning/references/method.md#finops-not-included-in-1110).
 FinOps is not bundled. Continue ordinary non-FinOps work with explicit budget
@@ -79,16 +84,29 @@ Seed with `seed_value.py` (volume and minutes stay empty until evidence or the c
 ### Step 4: Ordinary costs and explicit gaps
 Use the customer's ordinary, sourced cost assumptions where available and name
 the missing evidence and real budget owner. FinOps is not a prerequisite.
+Record those facts and gaps without inventing a new cost-input format. Only
+usable coverage under the existing supported cost contract permits net-return
+figures; a completeness label or a cached number is not cost evidence.
 For requested FinOps work, follow the
 [distribution boundary](../frontier-envisioning/references/method.md#finops-not-included-in-1110):
 return a clear unavailable-operation error. Do not load an absent skill,
 automatically install it or turn missing budget evidence into zero.
 
 ### Step 5: Calculate (gate V1)
-`build_with_identity.py --data blueprint.json --value value.json --out-dir working/frontier/<slug>` calculates/applies ordinary value on copies without
+`python ../frontier-blueprint/scripts/build_with_identity.py --data blueprint.json --value value.json --out-dir working/frontier/<slug>` calculates/applies ordinary value on copies without
 FinOps. Gate V1: every MVP use case has a value tree, every number has a source
 or assumption label, sensitivity done. Check `inputs_needed`; do not present
 missing cost evidence as a passed budget/readiness gate.
+Also check `cost_basis`: `unavailable`, `incomplete` or `complete`, with
+structured missing reasons. Without complete supported costs, build/run costs,
+NPV, budget NPV, ROI, payback and break-even stay explicitly unavailable
+(`null`), not zero. Annual benefit ranges and benefit-only sensitivity remain
+useful. Discounted benefits are present value of benefits, not NPV.
+Evidenced zero costs remain valid; ROI is undefined when present-value cost is
+zero. Negative NPV or ROI can be legitimate; costs must be nonnegative.
+Application refuses forged completeness, unpriced cached figures and legacy
+results without the existing owner-validated model/source and consumed-agent
+lineage. Recalculate rather than editing the result's availability.
 
 **Source-compatibility reference — not runnable in 1.11.0.**
 The retained financial protocol's optional wrapper form adds
@@ -103,7 +121,7 @@ acknowledgement. A cache/model/rates mismatch requires fresh calculation before
 apply; the flag does not make cached results current.
 
 ### Step 6: Prepare the workshop
-The Use cases page sizes the matrix bubbles by value (dashed while a hypothesis) and lists the assumptions ranked by their effect on the NPV, each with its owner and question. Put the top ten on the agenda ("Value and cost of the MVP agents", 45 minutes after the MVP choice) and build the customer version before anything leaves Microsoft.
+The Use cases page sizes the matrix bubbles by annual benefit (dashed while a hypothesis) and ranks assumptions by their effect on present value of benefits when costs are unavailable, or NPV when supported costs are complete. Each has an owner and question. Put the top ten on the agenda ("Value and cost of the MVP agents", 45 minutes after the MVP choice) and build the customer version before anything leaves Microsoft.
 
 Use cases and the MVP PRD now sit in Vision; the shared PRD model includes the
 value of the selected use cases. Workshops > Risks also surfaces open value/cost
@@ -125,8 +143,8 @@ A business value assessment document (docx skill, structure in the method refere
 
 ## Output format (reply)
 
-- A table per use case: value per year (range), NPV, payback, the budget view (cash only) next to the economic view; risk reduction separately.
-- The break-even sentence and the payback.
+- A table per use case: annual benefit range before costs, the budget benefit view (cash and revenue) next to the economic view; risk reduction separately. State cost availability and gaps.
+- NPV, ROI, payback and break-even only where supported; otherwise say unavailable. Label discounted benefits as present value of benefits, never NPV.
 - The top five assumptions with owner and question; inputs still to collect.
 - File names of the HTML and of `value.json`.
 
@@ -156,9 +174,11 @@ A business value assessment document (docx skill, structure in the method refere
 - If `value_calc.py` reports `inputs_needed`: collect those assumptions (evidence or customer) before quoting numbers.
 - If an assumption id is missing from the register: add it or fix the variable; never invent a value.
 - If the feedback file belongs to another blueprint or names unknown ids: report them and ask which version was shown.
-- If cost evidence is missing: keep the budget gap with its real owner and
-  withhold unsupported ROI/payback, even if a formula emits zero cost. Continue
-  ordinary value work without FinOps; explicitly refuse unavailable FinOps work.
+- If cost evidence is missing: a valid benefit-only run can succeed with named
+  gaps and null cost-dependent results. Do not repair them to zero or fail
+  ordinary work merely for lacking a cost model. Malformed input, invalid
+  cached results and provenance violations still fail explicitly; unavailable
+  FinOps work remains refused.
 - If the sponsor asks for a single number: give the base case with its range and the two assumptions it depends on most.
 
 ## Files

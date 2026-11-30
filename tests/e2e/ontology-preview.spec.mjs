@@ -291,7 +291,22 @@ test("D3 review linked assumption identity gates cards loop inputs and real feed
   await scan(page);
 });
 
-const NESTED_FINANCIAL_FIELDS = ["npv", "npv_budget", "roi", "payback_months", "cost_year", "build", "pv_cost", "break_even", "scenarios", "rank", "swing_npv"];
+// Browser-route counterpart of the DOM legacy adapter: start with real priced
+// output and keep its amounts/lineage, omitting only the newer output fields.
+// Only these two legacy-contract tests opt in; current producer controls stay intact.
+function legacyFinancialValue(data, id) {
+  const value = caseData(data).find((u) => u.id === id).business_value;
+  expect(value.cost_basis).toEqual({ status: "complete", missing: [] });
+  expect(value.pv_cost).toBeGreaterThan(0);
+  expect(value.pv_benefits).toBeGreaterThan(0);
+  expect(value.finops_preview.maturity).toBe("preview");
+  expect(value.finops_preview.provenance.inputs.finops.schema).toBe("frontier-finops/1.0");
+  expect(value.finops_preview.provenance.sources.length).toBeGreaterThan(0);
+  for (const key of ["cost_basis", "pv_cost", "pv_benefits", "pv_budget_benefits", "sensitivity_metric"]) delete value[key];
+  return value;
+}
+const NESTED_FINANCIAL_FIELDS = ["npv", "npv_budget", "roi", "payback_months", "cost_year", "build", "pv_cost", "break_even", "scenarios", "rank", "swing_npv",
+  "cost_basis", "pv_benefits", "pv_budget_benefits", "sensitivity_metric", "swing_pv_benefits", "agents_missing_cost", "missing", "inputs_needed"];
 function nestFinancialValue(data) {
   const value = caseData(data).find((u) => u.id === "UC05").business_value;
   value.results = {};
@@ -301,13 +316,13 @@ function nestFinancialValue(data) {
   return value;
 }
 
-test("D3 nested result and linked-input ancestry gate real PRD download streams before ack and on reload", async ({ page }) => {
+test("D3 nested result and linked-input ancestry gate real PRD download streams before ack and on reload", async ({ page }, info) => {
   test.setTimeout(120_000);
   let mode = "result";
   await previewData(page, (data) => {
+    legacyFinancialValue(data, "UC05");
     const value = nestFinancialValue(data), cost = data.finops.assumptions.find((a) => a.id === "ASS-114");
     delete data.finops; delete data.value_case.finops_preview;
-    caseData(data).forEach((u) => { if (u.id !== "UC05" && u.business_value) delete u.business_value.finops_preview; });
     if (mode === "input") {
       delete value.results.finops_preview;
       cost.finops_preview = { maturity: "ga", acknowledgement: { kind: "cached" } };
@@ -321,12 +336,12 @@ test("D3 nested result and linked-input ancestry gate real PRD download streams 
   for (mode of ["result", "input", "outer"]) {
     await open(page, "/blueprint-preview.html#/prd");
     await expect(page.locator(".preview-notice")).toContainText(NOTICE);
-    await expect(page.locator("#view")).not.toContainText(/NPV CHF 838k|ROI 545%|payback 4.6 months/);
+    await expect(page.locator("#view")).not.toContainText(/NPV CHF 838k|ROI 545%|payback 4.6 months|NPV CHF 6.78M|ROI 1516%/);
     const before = (await bytes(page, "Download the PRD (Markdown)")).toString("utf8");
     expect(before).toContain(NOTICE);
-    expect(before).not.toMatch(/NPV CHF 838k|ROI 545%|payback 4.6 months/);
+    expect(before).not.toMatch(/NPV CHF 838k|ROI 545%|payback 4.6 months|NPV CHF 6.78M|ROI 1516%/);
     await page.goto("/blueprint-preview.html#/usecases");
-    await expect(page.locator(".vkpis")).not.toContainText(/212k|150k|7.61M/);
+    await expect(page.locator("#view > .vkpis")).not.toContainText(/212k|150k|7.61M/);
     expect((await page.locator(".asst tbody tr td:first-child").allTextContents()).some((s) => s.includes("#"))).toBe(false);
     for (const cell of await page.locator(".asst tbody tr td:nth-child(5)").all()) await expect(cell).toHaveText("To be confirmed");
     await page.goto("/blueprint-preview.html#/usecases/UC05");
@@ -337,44 +352,78 @@ test("D3 nested result and linked-input ancestry gate real PRD download streams 
     }
     await scan(page);
     await page.locator("#finops-preview-ack").click();
-    await expect(page.locator(".ucval")).toContainText("CHF 838k");
-    await expect(page.locator(".ucval")).toContainText("ROI 545%");
-    if (mode === "input") await expect(page.locator(".assrow").filter({ hasText: "ASS-114" })).toContainText("90,000 CHF");
+    await expect(page.locator(".ucval")).toContainText("Cost basis unavailable");
+    await expect(page.locator(".ucval")).not.toContainText(/CHF 838k|ROI 545%|4.6 months/);
+    for (const label of ["Cost per year", "NPV", "ROI", "Payback"]) expect(await matrixKpi(page, label, "uc05")).toBe("To be confirmed");
+    if (mode === "input") {
+      const input = page.locator(".assrow").filter({ hasText: "ASS-114" });
+      await expect(input).toContainText("90,000 CHF");
+      await expect(input.locator(".assval")).toHaveCount(1);
+    }
+    await info.attach(`nested-${mode}-unsupported-after-ack`, { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
+    await page.goto("/blueprint-preview.html#/usecases/UC09");
+    await expect(page.locator(".ucval")).toContainText("CHF 6.78M");
+    await expect(page.locator(".ucval")).toContainText("ROI 1516%");
+    await page.goto("/blueprint-preview.html#/usecases");
+    await expect(page.locator("#view > .vkpis")).not.toContainText(/212k|150k|7.61M/);
+    expect((await page.locator(".asst tbody tr td:first-child").allTextContents()).some((s) => s.includes("#"))).toBe(false);
+    for (const cell of await page.locator(".asst tbody tr td:nth-child(5)").all()) await expect(cell).toHaveText("To be confirmed");
     await page.goto("/blueprint-preview.html#/prd");
     const after = (await bytes(page, "Download the PRD (Markdown)")).toString("utf8");
-    expect(after).toMatch(/NPV CHF 838k.*ROI 545%.*payback 4.6 months/);
+    const unsupported = after.split("\n").find((line) => line.startsWith("- UC05 · "));
+    expect(unsupported).toBeTruthy();
+    expect(unsupported).not.toMatch(/NPV CHF|ROI|payback/);
+    expect(after).toMatch(/NPV CHF 6.78M.*ROI 1516%.*payback 3.1 months/);
+    await expect(page.locator("#view")).not.toContainText(/NPV CHF 838k|ROI 545%|payback 4.6 months/);
+    await expect(page.locator("#view")).toContainText("NPV CHF 6.78M");
     expect(after).toContain(NOTICE);
     expect(after).toMatch(/[Pp]rovisional/);
     await page.reload();
     const reset = (await bytes(page, "Download the PRD (Markdown)")).toString("utf8");
-    expect(reset).not.toMatch(/NPV CHF 838k|ROI 545%|payback 4.6 months/);
+    expect(reset).not.toMatch(/NPV CHF 838k|ROI 545%|payback 4.6 months|NPV CHF 6.78M|ROI 1516%/);
     await expect(page.locator("#finops-preview-ack")).toBeVisible();
   }
 });
 
-test("D3 nested public counterparts remain available and selected-result gaps do not recover stale outer figures", async ({ page }) => {
+test("D3 nested public counterparts remain available and selected-result gaps do not recover stale outer figures", async ({ page }, info) => {
   let state = "mixed";
   await previewData(page, (data) => {
+    legacyFinancialValue(data, "UC05");
     const value = nestFinancialValue(data);
     delete data.finops; delete data.value_case.finops_preview; delete value.results.finops_preview;
     value.results.npv = 777123; value.results.roi = 0.777; value.results.payback_months = 4.6;
     value.npv = 999999; value.payback_months = 4.6;
-    if (state !== "mixed") caseData(data).forEach((u) => { if (u.business_value) delete u.business_value.finops_preview; });
+    value.pv_benefits = 999999; // Unselected cache, never a substitute PV result.
+    if (state !== "mixed") {
+      legacyFinancialValue(data, "UC09");
+      caseData(data).forEach((u) => { if (u.business_value) delete u.business_value.finops_preview; });
+    }
     if (state === "partial") value.results = { roi: 0.777 };
   });
   for (state of ["mixed", "public", "partial"]) {
     await open(page, "/blueprint-preview.html#/usecases/UC05");
     await expect(page.locator("#finops-preview-ack")).toHaveCount(state === "mixed" ? 1 : 0);
-    await expect(page.locator(".ucval")).toContainText("ROI 78%");
-    await expect(page.locator(".ucval")).not.toContainText(/999k|1.00M/);
-    if (state !== "partial") await expect(page.locator(".ucval")).toContainText("CHF 777k");
-    else await expect(page.locator(".ucval")).toContainText("NPVTo be confirmed");
+    expect(await matrixKpi(page, "Value per year", "uc05")).toBe("CHF 475k");
+    for (const label of ["Cost per year", "NPV", "ROI", "Payback", "Present value of benefits"]) expect(await matrixKpi(page, label, "uc05")).toBe("To be confirmed");
+    await expect(page.locator(".ucval")).toContainText("Cost basis unavailable");
+    await expect(page.locator(".ucval")).not.toContainText(/777k|999k|1.00M|ROI 78%|4.6 months/);
     await page.goto("/blueprint-preview.html#/prd");
     const md = (await bytes(page, "Download the PRD (Markdown)")).toString("utf8");
-    const summary = md.split("\n").find((line) => /UC05.*ROI 78%/.test(line));
+    const summary = md.split("\n").find((line) => line.startsWith("- UC05 · "));
     expect(summary).toBeTruthy();
-    if (state !== "partial") expect(summary).toMatch(/NPV CHF 777k.*ROI 78%.*payback 4.6 months/);
-    else expect(summary).not.toMatch(/NPV CHF|payback/);
+    expect(summary).not.toMatch(/NPV CHF|ROI|payback|777k|999k|1.00M/);
+    if (state === "mixed") {
+      expect(md).not.toMatch(/NPV CHF 6.78M|ROI 1516%/);
+      await page.locator("#finops-preview-ack").click();
+      await page.goto("/blueprint-preview.html#/usecases/UC09");
+      await expect(page.locator(".ucval")).toContainText("CHF 6.78M");
+      await expect(page.locator(".ucval")).toContainText("ROI 1516%");
+      await page.goto("/blueprint-preview.html#/usecases/UC05");
+      expect(await matrixKpi(page, "Value per year", "uc05")).toBe("CHF 475k");
+      for (const label of ["Cost per year", "NPV", "ROI", "Payback"]) expect(await matrixKpi(page, label, "uc05")).toBe("To be confirmed");
+      await expect(page.locator(".ucval")).not.toContainText(/777k|999k|1.00M|ROI 78%|4.6 months/);
+      await info.attach("nested-public-benefits-not-net-returns", { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
+    }
   }
   await scan(page);
 });
