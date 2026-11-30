@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.4 |
-| Date | 2026-11-29 |
+| Version | 0.5 |
+| Date | 2026-11-30 |
 | Author | AI assistant using Copilot SDK in VS Code; AI-assisted drafting from the human design decisions |
 | Status | Written spec at 8f40313 and final plan fingerprint approved in conversation; local implementation authorised; public sharing and release not authorised |
 | Scope | D1 missing-cost correctness and D2/D4 customer identity/question projection for the unreleased 1.11.1 candidate; no implementation or publication authority |
@@ -351,3 +351,85 @@ The approved implementation plan remains byte-identical at
 `1b81b141ecf1f0070e3ca275c507e81d93bb9f2246cb3526ba293556aae1f5ab`;
 this explicit measured amendment supersedes only its no-generator-change
 assumption. Public sharing, host acceptance and release remain separate.
+
+## 12. POSIX publication identity amendment
+
+### Evidence and actual decisions
+
+Review of `ea2aad43dd48e9ce6d24376b848fe66d27e7e735` closed the Windows
+containment finding. Six focused reviewer tests and native sharing-denial
+controls passed. The parent separately passed three native containment and
+failure tests. This is Windows evidence, not Linux execution or final gates.
+
+The same review found a POSIX ownership gap: after `mkdir`, a separate `open`
+can adopt another writer's ordinary replacement directory. In an API model
+executing the actual helper, the created inode was 13, the adopted foreign
+inode was 3, and the helper wrote there and accepted verification. This is
+model evidence, not an executed Linux reproduction. A no-follow open prevents
+link traversal but does not prove ownership of an ordinary replacement.
+
+On 30 November 2026, the human selected `atomic-private-identity`, then
+explicitly approved the architecture and failure/test sections using
+`approve_posix_atomic_architecture=true` and
+`approve_posix_atomic_verification=true`. Temporary POSIX refusal was
+considered but not selected because it would narrow customer build support.
+These decisions approve this bounded design, not unseen implementation
+planning, successful Linux execution, public sharing or release.
+
+### Architecture and data flow
+
+Keep the runtime-verified Windows publisher unchanged. For Linux customer
+publication:
+
+1. Apply all existing input, financial, audience and certification checks
+   before final destination mutation. Assemble complete export branches in
+   trusted private storage using only the certified artefact set. Do not
+   include raw inputs, private working files or uncertified auxiliary reports.
+2. Hold each prepared branch's verified private-directory identity before
+   publishing it. Resolve existing destination parents through validated
+   no-follow directory handles. Group missing ancestors into the prepared
+   branch; never create a public directory and adopt a later pathname snapshot.
+3. Publish a new branch relative to the verified existing parent with native
+   atomic no-replace semantics. On Linux, use
+   [renameat2 with RENAME_NOREPLACE](https://man7.org/linux/man-pages/man2/rename.2.html)
+   through Python's standard-library native interface, without a new package
+   or guessed syscall number. Do not write into a branch after publishing it.
+4. Existing-parent standalone outputs may retain exclusive handle-relative
+   file creation. Preserve caller filenames, output contents, CLI flags and
+   input schemas. Never open or adopt an uncertified replacement as the
+   expected destination object.
+5. Check native no-replace support and same-filesystem requirements before
+   publication. Unsupported or cross-filesystem cases fail explicitly.
+   There is no ordinary rename/copy fallback, new configuration flag or
+   automatic relocation of private inputs into customer export folders.
+
+Atomic movement does not promise that another authorised process can never
+rename an output after completion. Verification must bind the published
+object to the identity held from private preparation, not retrospectively
+accept a different public object. Replaced or inconsistent targets cannot
+receive writes or a success receipt.
+
+### Failure and verification contract
+
+Projection, certification, capability and same-filesystem failures return 2
+before final destination mutation, with generic diagnostics and no success
+receipt or private-path disclosure. Atomic collisions preserve the other
+writer's directory and files. If a later operation fails after a safe unit was
+published, retain those safe partial outputs for inspection; never delete,
+reuse or adopt foreign/replaced targets. Emit success only after identity
+verification and handle cleanup succeed.
+
+The correction requires genuine RED/GREEN coverage of ordinary-directory
+substitution, atomic conflicts, missing ancestors, unsupported capabilities,
+cross-filesystem refusal, partial publication and cleanup failure. Adapt the
+existing I/O/substitution injections so they reach POSIX operations as well
+as Windows operations; a Windows-only hook is not POSIX coverage. Preserve
+all customer privacy, financial ancestry and Windows regression assertions.
+
+Actual Linux execution on the final source remains a required gate.
+Local WSL is unavailable and Docker was not found in PATH or its two standard
+installation locations. API models and static review are not substitutes;
+no Linux pass, new-head CI result or whole-task completion is claimed.
+The original approved plan fingerprint and all historical records remain
+unchanged. A bounded test-first planning amendment and actual approval of
+those written contents precede further delegated implementation.
