@@ -560,6 +560,9 @@ class CustomerPublication(unittest.TestCase):
                 self.assert_refused(out, result)
 
     def test_publication_io_failure_never_deletes_or_certifies_partial_targets(self):
+        if sys.platform == "linux":
+            self._posix_fault_matrix(("first-write", "other-writer"))
+            return
         real_open, real_unlink = Path.open, Path.unlink
         for kind in ("first-write", "other-writer"):
             with self.subTest(kind=kind):
@@ -815,7 +818,9 @@ class CustomerPublication(unittest.TestCase):
                     return real_mkdir(path, *args, **kwargs)
 
                 with mock.patch.object(self.wrapper, "run", side_effect=contaminate), \
-                        mock.patch.object(Path, "mkdir", mkdir):
+                        mock.patch.object(Path, "mkdir", mkdir), \
+                        mock.patch.object(self.wrapper.CustomerPosixPublication, "prepare",
+                                          side_effect=AssertionError("uncertified publication")):
                     result = call(self.wrapper, self.args(out, "--no-identity"))
                 self.assertTrue(observed, "the real builder must produce the contaminated candidate")
                 self.assertEqual(public_mkdirs, [], "private paths must fail before destination creation")
@@ -854,7 +859,9 @@ class CustomerPublication(unittest.TestCase):
                     return real_mkdir(path, *args, **kwargs)
 
                 with mock.patch.object(self.wrapper, "build_identity", side_effect=contaminate), \
-                        mock.patch.object(Path, "mkdir", mkdir):
+                        mock.patch.object(Path, "mkdir", mkdir), \
+                        mock.patch.object(self.wrapper.CustomerPosixPublication, "prepare",
+                                          side_effect=AssertionError("uncertified publication")):
                     result = call(self.wrapper, self.args(out))
                 self.assertEqual(public_mkdirs, [], "ZIP/receipt path leaks must fail before publishing")
                 self.assert_refused(out, result)
@@ -901,6 +908,9 @@ class CustomerPublication(unittest.TestCase):
                 self.assert_refused(out, result)
 
     def test_substituted_destination_ancestors_refuse_at_publication_boundaries(self):
+        if sys.platform == "linux":
+            self._posix_fault_matrix(("ancestor-before", "ancestor-after"))
+            return
         real_publish, real_mkdir = self.wrapper.publish_customer, Path.mkdir
         for boundary in ("before-mkdir", "before-open"):
             with self.subTest(boundary=boundary):
@@ -974,6 +984,9 @@ class CustomerPublication(unittest.TestCase):
         self.assert_refused(out, result)
 
     def test_last_check_to_file_open_swap_cannot_publish_into_foreign_directory(self):
+        if sys.platform == "linux":
+            self._posix_fault_matrix(("ancestor-before", "normalized", "report"))
+            return
         import os
 
         real_open, real_os_open = Path.open, os.open
@@ -1132,6 +1145,9 @@ class CustomerPublication(unittest.TestCase):
                 renamed.rename(self.root)
 
     def test_directory_creation_boundary_reparse_is_refused_without_foreign_writes(self):
+        if sys.platform == "linux":
+            self._posix_fault_matrix(("ancestor-after",))
+            return
         real_mkdir = Path.mkdir
         external = self.root / "foreign-during-directory-create"
         external.mkdir()
@@ -1290,3 +1306,227 @@ class CustomerPublication(unittest.TestCase):
             else:
                 self.assertEqual(swapped, [True], "current native helper must reach substitution")
         self.assertEqual(self.external_state(out if swapped else foreign), before)
+
+    def _posix_job(self, protection, out, plan):
+        private = self.root / (out.name + "-trusted-private")
+        private.mkdir(mode=0o700)
+        return self.wrapper.CustomerPosixPublication(protection, private, plan, out, lambda: None)
+
+    @unittest.skipUnless(sys.platform == "linux", "native Linux gate")
+    def test_posix_atomic_conflict_and_held_identity_substitution(self):
+        import errno
+
+        for point in ("before", "after"):
+            with self.subTest(point=point):
+                out = (self.root / ("atomic-" + point)).absolute()
+                owned = self.root / ("owned-after-" + point)
+                fired = []
+                with self.wrapper.CustomerDirectoryProtection() as protection:
+                    job = self._posix_job(protection, out, [(out / "Caldova.html", b"certified Caldova")])
+                    job.prepare()
+                    held = protection.directories[job.branches[out]][1]
+                    real_move = job._move
+
+                    def move(source_fd, source, target_fd, target):
+                        if target == out.name and point == "before":
+                            out.mkdir()
+                            (out / "foreign.txt").write_bytes(b"preserve Caldova foreign bytes")
+                            fired.append(point)
+                        result = real_move(source_fd, source, target_fd, target)
+                        if target == out.name and point == "after":
+                            out.rename(owned)
+                            out.mkdir()
+                            (out / "foreign.txt").write_bytes(b"preserve Caldova foreign bytes")
+                            fired.append(point)
+                        return result
+
+                    with mock.patch.object(job, "_move", side_effect=move), self.assertRaises(OSError) as error:
+                        job.publish()
+                    self.assertEqual(fired, [point])
+                    if point == "before":
+                        self.assertEqual(error.exception.errno, errno.EEXIST)
+                    else:
+                        info = owned.stat()
+                        self.assertEqual((info.st_dev, info.st_ino), held)
+                        self.assertEqual(protection.directories[out][1], held,
+                                         "retain original private identity, never an adopted snapshot")
+                self.assertEqual(self.external_state(out),
+                                 {"foreign.txt": b"preserve Caldova foreign bytes"})
+
+    @unittest.skipUnless(sys.platform == "linux", "native Linux gate")
+    def test_posix_missing_ancestors_group_and_standalone_bytes(self):
+        missing = (self.root / "missing").absolute()
+        out = missing / "deep/out"
+        normalized, report = missing / "normalized.json", self.root / "report.json"
+        plan = [(out / "Caldova.html", b"certified Caldova HTML"),
+                (normalized, b'{"audience":"customer"}\n'), (report, b'{"status":"ok"}\n')]
+        with self.wrapper.CustomerDirectoryProtection() as protection:
+            job = self._posix_job(protection, out, plan)
+            job.prepare()
+            self.assertEqual(set(job.branches), {missing})
+            held = protection.directories[job.branches[missing]][1]
+            real_write = protection.write
+
+            def write(path, content):
+                self.assertFalse(Path(path).is_relative_to(missing),
+                                 "never write into an already-published branch")
+                return real_write(path, content)
+
+            with mock.patch.object(protection, "write", side_effect=write):
+                job.publish()
+                protection.verify()
+            self.assertEqual(protection.directories[missing][1], held)
+        for path, content in plan:
+            self.assertEqual(path.read_bytes(), content)
+
+    @unittest.skipUnless(sys.platform == "linux", "native Linux gate")
+    def test_posix_cross_filesystem_native_refuses_before_publication(self):
+        import os
+
+        configured = os.environ.get("FRONTIER_TEST_CROSSFS_ROOT")
+        fixture = Path(configured) if configured else Path("/dev/shm")
+        if (not fixture.is_dir()
+                or fixture.stat().st_dev == Path(tempfile.gettempdir()).stat().st_dev):
+            self.skipTest("NOT RUN: no distinct native cross-filesystem fixture; gate pending")
+        with tempfile.TemporaryDirectory(dir=fixture) as directory:
+            out = Path(directory) / "Caldova-cross-filesystem"
+            self.assert_refused(out, call(self.wrapper, self.args(out, "--no-identity")))
+
+    @unittest.skipUnless(sys.platform == "linux", "native Linux gate")
+    def test_posix_missing_symbol_and_native_probe_errors_refuse(self):
+        import ctypes
+        import errno
+        from types import SimpleNamespace
+
+        out = self.root / "no-native-symbol"
+        with mock.patch.object(ctypes, "CDLL", return_value=SimpleNamespace()):
+            self.assert_refused(out, call(self.wrapper, self.args(out, "--no-identity")))
+        for number in (errno.ENOSYS, errno.EOPNOTSUPP, errno.EINVAL, errno.EACCES):
+            with self.subTest(number=number):
+                out = self.root / ("native-probe-" + str(number))
+                with mock.patch.object(self.wrapper.CustomerPosixPublication, "_probe",
+                                       side_effect=OSError(number, "VCP_PRIVATE_SENTINEL")):
+                    self.assert_refused(out, call(self.wrapper, self.args(out, "--no-identity")))
+
+    @unittest.skipUnless(sys.platform == "linux", "native Linux gate")
+    def test_posix_mount_identity_and_untrusted_private_mode_refuse(self):
+        for kind in ("mount", "private-mode"):
+            with self.subTest(kind=kind):
+                out = self.root / ("native-" + kind)
+                with self.wrapper.CustomerDirectoryProtection() as protection:
+                    if kind == "private-mode":
+                        private = self.root / "untrusted-private"
+                        private.mkdir()
+                        private.chmod(0o777)
+                        with self.assertRaises(OSError):
+                            self.wrapper.CustomerPosixPublication(
+                                protection, private, [(out / "Caldova.html", b"safe Caldova")],
+                                out, lambda: None,
+                            )
+                    else:
+                        job = self._posix_job(
+                            protection, out, [(out / "Caldova.html", b"certified Caldova")],
+                        )
+                        with mock.patch.object(job, "_filesystem", side_effect=[(1, 1), (1, 2)]), \
+                                self.assertRaises(OSError):
+                            job.prepare()
+                    self.assertFalse(out.exists())
+
+    def _posix_fault_matrix(self, kinds):
+        import os
+
+        for kind in kinds:
+            with self.subTest(posix_fault=kind):
+                parent = self.root / ("fault-parent-" + kind)
+                parent.mkdir()
+                out, foreign = parent / "Caldova-export", self.root / ("foreign-" + kind)
+                foreign.mkdir()
+                (foreign / "foreign.txt").write_bytes(b"preserve foreign bytes")
+                before = self.external_state(foreign)
+                args = self.args(out, "--no-identity")
+                for flag, name in (("--save-normalized", "normalized.json"), ("--report", "report.json")):
+                    args[args.index(flag) + 1] = parent / name
+                real_move = self.wrapper.CustomerPosixPublication._move
+                real_write = self.wrapper.CustomerDirectoryProtection.write
+                real_close = self.wrapper.CustomerDirectoryProtection._close
+                real_unlink, real_open = Path.unlink, os.open
+                fired, writing = [], []
+
+                def swap():
+                    parent.rename(self.root / ("owned-parent-" + kind))
+                    self.directory_link(parent, foreign)
+                    fired.append(kind)
+
+                def move(job, source_fd, source, target_fd, target):
+                    if target == out.name and kind == "ancestor-before":
+                        swap()
+                    result = real_move(job, source_fd, source, target_fd, target)
+                    if target == out.name and kind == "ancestor-after":
+                        swap()
+                    return result
+
+                def write(protection, path, content):
+                    writing[:] = [Path(path)]
+                    try:
+                        return real_write(protection, path, content)
+                    finally:
+                        writing.clear()
+
+                def opened(name, flags, *open_args, **kwargs):
+                    if not (writing and flags & os.O_CREAT and kwargs.get("dir_fd") is not None):
+                        return real_open(name, flags, *open_args, **kwargs)
+                    path = writing[0]
+                    if kind == "first-write" and path.name.endswith(".html") and not fired:
+                        fired.append(kind)
+                        raise OSError("VCP_PRIVATE_SENTINEL")
+                    if kind in ("normalized", "report") and path == parent / (kind + ".json") and not fired:
+                        swap()
+                    if kind == "other-writer" and path == parent / "normalized.json":
+                        html = out / "Caldova - Frontier Company Blueprint.html"
+                        real_unlink(html)
+                        html.write_bytes(b"unrelated replacement bytes")
+                        fired.append(kind)
+                        raise OSError("VCP_PRIVATE_SENTINEL")
+                    return real_open(name, flags, *open_args, **kwargs)
+
+                def close(protection, fd):
+                    result = real_close(protection, fd)
+                    if kind == "close" and not fired:
+                        fired.append(kind)
+                        raise OSError("VCP_PRIVATE_SENTINEL")
+                    return result
+
+                supported = set(os.supports_dir_fd) | {opened}
+                with mock.patch.object(os, "open", opened), \
+                        mock.patch.object(os, "supports_dir_fd", supported), \
+                        mock.patch.object(self.wrapper.CustomerPosixPublication, "_move", move), \
+                        mock.patch.object(self.wrapper.CustomerDirectoryProtection, "write", write), \
+                        mock.patch.object(self.wrapper.CustomerDirectoryProtection, "_close", close), \
+                        mock.patch.object(Path, "unlink", side_effect=AssertionError("public cleanup")) as unlink, \
+                        mock.patch.object(Path, "rmdir", side_effect=AssertionError("public cleanup")) as rmdir:
+                    code, stdout, stderr = call(self.wrapper, args)
+                self.assertTrue(fired, "the real POSIX publication boundary must run")
+                self.assertEqual(code, 2, (stdout, stderr))
+                self.assertEqual(stdout, "")
+                self.assert_no_tokens(stderr)
+                self.assertEqual(self.source.read_bytes(), self.before)
+                self.assertEqual(self.external_state(foreign), before)
+                unlink.assert_not_called()
+                rmdir.assert_not_called()
+                if kind == "first-write":
+                    self.assertFalse(out.exists())
+                    self.assertFalse((parent / "normalized.json").exists())
+                    self.assertFalse((parent / "report.json").exists())
+                elif kind == "other-writer":
+                    self.assertEqual((out / "Caldova - Frontier Company Blueprint.html").read_bytes(),
+                                     b"unrelated replacement bytes")
+                    self.assertFalse((parent / "normalized.json").exists())
+                elif kind.startswith("ancestor") or kind in ("normalized", "report"):
+                    safe = self.root / ("owned-parent-" + kind) / out.name
+                    self.assertTrue(list(safe.glob("*.html")))
+                else:
+                    self.assertTrue(list(out.glob("*.html")))
+
+    @unittest.skipUnless(sys.platform == "linux", "native Linux gate")
+    def test_posix_safe_partial_publication_and_cleanup_failure(self):
+        self._posix_fault_matrix(("other-writer", "close"))

@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import errno
 import io
 import importlib.util
 import json
@@ -694,12 +695,11 @@ class CustomerDirectoryProtection:
                            else isinstance(error, FileNotFoundError))
                 if not create or not missing or current.parent == current:
                     raise
+                if not self.windows:
+                    raise OSError("POSIX public directories require prepared atomic publication")
                 if touching:
                     touching()
-                if self.windows:
-                    current.mkdir()
-                else:
-                    os.mkdir(current.name, dir_fd=self.directories[current.parent][0])
+                current.mkdir()
                 # Open the newly created object WITHOUT following a replacement
                 # reparse point/link. Its already-pinned parent cannot redirect.
                 handle, identity = self._directory(current)
@@ -747,6 +747,156 @@ class CustomerDirectoryProtection:
                 info = os.stat(path.name, dir_fd=self.directories[path.parent][0], follow_symlinks=False)
                 if not stat.S_ISREG(info.st_mode) or (info.st_dev, info.st_ino) != identity:
                     raise OSError("Customer publication file was replaced")
+
+
+class CustomerPosixPublication:
+    """Prepare complete branches privately; atomically publish held identities.
+
+    The private root is owner-only storage, not isolation from other processes
+    with the same UID. Missing public branches are never mkdir/open-adopted.
+    No writes follow a branch's no-replace move, and no copy/rename fallback
+    substitutes for unavailable native semantics or mismatched mount identity.
+    """
+    def __init__(self, protection, private_work, plan, out, touching):
+        import ctypes
+
+        if protection.windows or sys.platform != "linux":
+            raise OSError("Native atomic customer publication is unavailable")
+        self.p, self.touching = protection, touching
+        self.private = Path(os.path.abspath(private_work))
+        self.out = Path(os.path.abspath(out))
+        self.plan = [(Path(os.path.abspath(path)), content) for path, content in plan]
+        self.stage = self.private / "publication"
+        self.branches, self.units = {}, []
+        self.sealed = self.published = False
+        private_fd = self.p.directory(self.private)
+        info = os.fstat(private_fd)
+        if info.st_uid != os.geteuid() or info.st_mode & 0o077:
+            raise OSError("Trusted private customer storage is unavailable")
+        try:
+            self.libc = ctypes.CDLL(None, use_errno=True)
+            self.rename = self.libc.renameat2
+        except (AttributeError, OSError):
+            raise OSError("Native atomic customer publication is unavailable") from None
+        self.ctypes = ctypes
+        self.rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int,
+                                ctypes.c_char_p, ctypes.c_uint]
+        self.rename.restype = ctypes.c_int
+
+    def _move(self, source_fd, source, target_fd, target):
+        self.ctypes.set_errno(0)
+        if self.rename(source_fd, os.fsencode(source), target_fd, os.fsencode(target), 1) != 0:
+            number = self.ctypes.get_errno() or errno.EIO
+            raise OSError(number, "Native atomic customer publication failed")
+
+    def _private_dir(self, path, mode=0o777):
+        if self.sealed or not path.is_relative_to(self.stage):
+            raise ValueError("Private export preparation is closed")
+        parent_fd = self.p.directories[path.parent][0]
+        os.mkdir(path.name, mode, dir_fd=parent_fd)
+        self.p.directory(path)
+
+    def _anchor(self, target):
+        parent = target.parent
+        for current in reversed((parent, *parent.parents)):
+            if current == self.out:
+                try:
+                    os.stat(current.name, dir_fd=self.p.directories[current.parent][0],
+                            follow_symlinks=False)
+                except FileNotFoundError:
+                    return current
+                raise ValueError("Customer output must remain unused")
+            try:
+                self.p.directory(current)
+            except FileNotFoundError:
+                return current
+        return None
+
+    def prepare(self):
+        if self.sealed:
+            raise ValueError("Private export already prepared")
+        targets = {path for path, _ in self.plan}
+        if (len(targets) != len(self.plan)
+                or any(parent in targets for path in targets for parent in path.parents)):
+            raise ValueError("Customer output paths conflict")
+        grouped = {}
+        for path, content in self.plan:
+            anchor = self._anchor(path)
+            if anchor is None:
+                self.units.append(("file", path, content))
+            else:
+                if anchor not in grouped:
+                    grouped[anchor] = []
+                    self.units.append(("branch", anchor, None))
+                grouped[anchor].append((path, content))
+        self._private_dir(self.stage, 0o700)
+        for index, (anchor, entries) in enumerate(grouped.items()):
+            source = self.stage / f"branch-{index:03}"
+            self._private_dir(source)
+            self.branches[anchor] = source
+            for path, content in entries:
+                target = source / path.relative_to(anchor)
+                directory = source
+                for name in target.relative_to(source).parts[:-1]:
+                    directory /= name
+                    if directory not in self.p.directories:
+                        self._private_dir(directory)
+                self.p.write(target, content)
+        stage_fd = self.p.directories[self.stage][0]
+        filesystem = self._filesystem(stage_fd)
+        for _, target, _ in self.units:
+            if self._filesystem(self.p.directories[target.parent][0]) != filesystem:
+                raise OSError(errno.EXDEV, "Customer export requires the same filesystem")
+        self._probe(stage_fd)
+        self.p.verify()
+        self.sealed = True
+
+    def _filesystem(self, fd):
+        try:
+            text = Path(f"/proc/self/fdinfo/{fd}").read_text(encoding="ascii")
+            values = [line.split(":", 1)[1].strip()
+                      for line in text.splitlines() if line.startswith("mnt_id:")]
+            if len(values) != 1 or not values[0].isdecimal() or int(values[0]) <= 0:
+                raise ValueError("Incomplete native mount identity")
+            return os.fstat(fd).st_dev, int(values[0])
+        except (OSError, ValueError, UnicodeError):
+            raise OSError("Native filesystem identity is unavailable") from None
+
+    def _probe(self, fd):
+        os.mkdir("probe-a", 0o700, dir_fd=fd)
+        os.mkdir("probe-b", 0o700, dir_fd=fd)
+        try:
+            self._move(fd, "probe-a", fd, "probe-b")
+        except FileExistsError:
+            pass
+        else:
+            raise OSError("Native no-replace semantics are unavailable")
+        self._move(fd, "probe-a", fd, "probe-c")
+
+    def publish(self):
+        if not self.sealed or self.published:
+            raise ValueError("Customer export is not publishable")
+        self.published = True
+        for kind, target, content in self.units:
+            self.p.verify()
+            if kind == "file":
+                self.touching()
+                self.p.write(target, content)
+            else:
+                source = self.branches[target]
+                self._move(self.p.directories[self.stage][0], source.name,
+                           self.p.directories[target.parent][0], target.name)
+                self.touching()
+                # Preserve the held PRIVATE objects, never reopen public paths
+                # to acquire fresh snapshots after publication.
+                for cache in (self.p.directories, self.p.files):
+                    moved = {}
+                    for old, value in list(cache.items()):
+                        if old.is_relative_to(source):
+                            moved[target / old.relative_to(source)] = value
+                            del cache[old]
+                    cache.update(moved)
+            self.p.verify()
 
 
 def customer_destination_links(path):
@@ -1046,18 +1196,23 @@ def publish_customer(a, lib, private_work, summary, original, inputs):
 
     try:
         with CustomerDirectoryProtection() as protection:
-            # Obtain all existing ancestor pins BEFORE the first mutation.
-            # Missing directories are created later, relative to pinned parents.
-            for path, _ in plan:
-                parent = Path(path).absolute().parent
-                while not parent.exists():
-                    parent = parent.parent
-                protection.directory(parent)
-            protection.directory(out, create=True, new=True, touching=touching)
-            for path, content in plan:
-                protection.directory(Path(path).parent, create=True, touching=touching)
-                touching()
-                protection.write(path, content)
+            if protection.windows:
+                # Obtain all existing ancestor pins BEFORE the first mutation.
+                # Missing directories are created later, relative to pinned parents.
+                for path, _ in plan:
+                    parent = Path(path).absolute().parent
+                    while not parent.exists():
+                        parent = parent.parent
+                    protection.directory(parent)
+                protection.directory(out, create=True, new=True, touching=touching)
+                for path, content in plan:
+                    protection.directory(Path(path).parent, create=True, touching=touching)
+                    touching()
+                    protection.write(path, content)
+            else:
+                publication = CustomerPosixPublication(protection, private_work, plan, out, touching)
+                publication.prepare()
+                publication.publish()
             protection.verify()
         # The receipt is emitted only AFTER successful protected writes,
         # namespace verification AND all directory-handle cleanup.
