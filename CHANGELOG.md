@@ -14,8 +14,9 @@ Releases of the Frontier Envisioning plugin. Engineering changes to the reposito
   20 recursive files besides only root `SKILL.md`; unexpected files and caches
   fail even below the cap. Identity is 21 total files after consolidating three
   notes into one with the complete brand example embedded. The literal brand
-  fixture remains outside the package; scripts, kit, two other examples and
-  generated kit contents are unchanged.
+  fixture remains outside the package. At that historical consolidation stage,
+  scripts, kit, two other examples and generated kit contents were unchanged;
+  the sole approved history correction is qualified below.
 - **Metadata and scoped routing (#93).** Quote all eight skills' optional and
   Preview-acknowledgement values without changing native booleans or maturity.
   Explicit reviewed full starter ZIPs route to optional Preview Factory;
@@ -30,6 +31,29 @@ Releases of the Frontier Envisioning plugin. Engineering changes to the reposito
   L1/L2/CI, the final rebuilt ZIP and actual host acceptance remain outstanding.
   **1.11.1 is unreleased.** Published 1.11.0 and the candidate checkpoints below
   remain immutable history, not validation or publication of this patch.
+- **Missing-cost correctness (#87, #96).** Benefit-only calculation succeeds
+  with structured cost availability/gaps, annual benefits before costs and
+  null unsupported cost/net-return fields. Present value of benefits is not
+  NPV; benefit-only sensitivity uses its own metric and applied swing.
+  Evidenced zeros and supported negative NPV/ROI retain their meaning;
+  forged completeness and unsupported legacy caches refuse.
+- **Customer identity and publication (#87, #96).** Project detached inputs
+  before both identity seed and apply, including supplied branding. Certify the
+  complete customer set privately before native contained publication; preserve
+  original financial/process evidence context after identity derivation until
+  audience resolution. Refuse conflicting/uncertified targets and unsupported
+  Linux atomic publication; later I/O failure may retain safe partials with
+  failure diagnostics and no success receipt, never guessed destination cleanup.
+- **Explicit question sharing (#87, #96).** Customer questions require explicit
+  customer visibility and no internal/unresolved citations. Safe uncited
+  questions remain questions; unlabelled/internal questions stay private with
+  an anonymous sharing-review gap. Malformed types fail before writes.
+- **Narrow customer-history correction (#87, #96).** Withhold whole
+  known-restricted entries, preserve safe text/dates/versions and original
+  history, and show a generic projection notice without a synthetic first
+  event for empty customer history. Only the approved eight-line generator
+  delta and current 1.11.1 profile pin change; historical snapshots/profiles
+  remain unchanged. These are unreleased corrections, not final gate evidence.
 
 ## 1.11.0 — unreleased
 

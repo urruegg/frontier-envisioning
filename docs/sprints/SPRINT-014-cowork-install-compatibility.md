@@ -2,14 +2,47 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.13 |
+| Version | 0.14 |
 | Date | 2026-11-30 |
 | Author | AI assistant; AI-assisted planning-document drafting from the human decisions and supplied evidence; AI-assisted #95 implementation checkpoint maintenance; AI-assisted POSIX planning and same-task correction |
-| Status | Historical compatibility checkpoints retained; D1/D2/D4 and exact POSIX plan approved; test-first implementation and full gates outstanding; release HOLD |
+| Status | Historical checkpoints retained; approved D1/D2/D4 implementation and bounded dependencies reviewed locally; final full gates and rebuilt-package acceptance pending; release HOLD |
 | Scope | NEXT 1.11.1 eight-skill compatibility history and local value/customer-privacy follow-on design; historical planning/prerequisite evidence retained; no publication authority |
 | References | [Catalogue](README.md), [Work item #87](https://github.com/urruegg/frontier-envisioning/issues/87), [Idea](../ideas/2026-11-27-cowork-install-compatibility.md), [Approved written spec](../specs/2026-11-27-cowork-install-compatibility-design.md), [Approved NEW 1.11.1 implementation plan](../plans/2026-11-27-cowork-install-compatibility-plan.md), [Historical 1.11.0 baseline plan](../plans/2026-11-26-plugin-health-and-finops-exclusion-plan.md), [Host receipt #81](https://github.com/urruegg/frontier-envisioning/issues/81#issuecomment-7222569867), [Closeout hub #86](https://github.com/urruegg/frontier-envisioning/issues/86), [Local D1/D2/D4 spec](../specs/2026-11-29-value-customer-privacy-design.md), [New local D1/D2/D4 plan](../plans/2026-11-29-value-customer-privacy-plan.md) |
 
 ## Outcome and work item
+
+### Local dependency and documentation close-out, 30 November 2026
+
+The approved code and dependent-test slices through `5cc40bc` passed ordered
+specification then quality review. These are local component results, not
+final-head release acceptance:
+
+- Preservation `4b1379`: 63 tests passed; both real kits and ZIP member sets
+  have 429 paths, 428 byte-identical files and one exact approved history-script
+  delta. Each side checked 205 inputs, replayed 223 rasters and passed 12
+  generated-kit tests. Original snapshot and historical profiles are unchanged.
+- Process-context `40dc261`: restore original evidence privately after
+  projected identity derivation. The existing real export test failed before
+  the correction and passed unchanged afterwards. Twelve focused tests passed;
+  two separate parent process/source-refusal tests passed.
+- Dependent tests `5cc40bc`: 404 tests passed in one combined runner; four
+  separate parent cases passed. Unmarked private-prose refusals, financial
+  withholding and direct/internal diagnostics remain covered. Plain internal
+  invalid-value failure may retain its requested input working copy, not a
+  successful Blueprint; customer publication guarantees were not relaxed.
+- Product prose covers the approved value availability, question sharing,
+  customer identity/history, original process context and native publication
+  contract. Parent review corrected an unsupported final-HTML claim and
+  clarified preserved citation shorthand. Strict documentation validation
+  reported zero errors; 45 document/demo contract tests passed in 15.099 seconds.
+
+The known generated installer change is parent-owned and will be regenerated
+with the template/package/demo/documentation assets, not hand-edited.
+Complete strict L1, all DOM/browser L2, final-source receiver/CI, repeated
+package/customer-file proof and final integration review remain pending.
+Historical `096d573` native evidence is not a pass for later changed sources.
+Actual rebuilt-ZIP Cowork acceptance, maintainer sign-off and person-operated
+merge/release remain separate; no final candidate hash is accepted here.
 
 ### Native customer-publication correction, 30 November 2026
 

@@ -152,4 +152,13 @@ Publish the zip and `catalog.html` to output with `CopyArtifact`; save the kit f
 - [Complete Caldova brand example](references/identity-method.md#caldova-brand-example); other demo examples: `examples/caldova-agent-identity.json`, `examples/caldova-palette.json`
 - `references/identity-method.md` - naming method, brand discovery and kit reference
 
-Scripts, kit and the other demo examples are unchanged.
+Historical CWI consolidation (before this follow-on): Scripts, kit and the other demo examples are unchanged.
+
+Current qualification, 30 November 2026 (AI assistant, AI-assisted; original
+authorship retained): the sole approved eight-line generator delta is the customer-history
+branch in `identity_docs.py`. Internal/no-audience fallback is unchanged.
+Customer copies withhold each whole known-restricted history entry and show a
+generic projection notice; original history is unchanged and safe entries keep
+their dates, versions and text verbatim. Empty customer history creates no
+synthetic first-version/date event. The consolidated reference remains the
+lossless CWI snapshot, not an instruction to bypass customer certification.

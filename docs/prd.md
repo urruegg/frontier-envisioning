@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.14 |
-| Date | 2026-11-28 |
+| Version | 1.15 |
+| Date | 2026-11-30 |
 | Author | Urs Rüegg (original product document); Copilot (AI-assisted split, accessibility maintenance, selective intake, 1.9.1 prose and 1.9.2 candidate notes); AI assistant (1.10.0 candidate prose preparation); Copilot SDK (verification evidence); Copilot (AI-assisted #61 process correction prose); AI assistant (AI-assisted #70 release evidence guidance); Copilot (AI-assisted #78 Factory candidate prose); Copilot (AI-assisted #81 distribution/routing prose); AI assistant (AI-assisted #95 compatibility checkpoint) |
 | Status | 1.11.1 implemented but unreleased; focused code proof supplied, final package/full gates/CI/human host acceptance outstanding; historical 1.11.0 evidence retained; no release approval implied |
-| Scope | Bounded 1.11.1 Cowork compatibility requirements and current release/decision checkpoint; earlier Factory, engineering/product requirements and history preserved |
+| Scope | Bounded 1.11.1 Cowork compatibility, approved value/customer follow-on and current release/decision checkpoint; earlier Factory, engineering/product requirements and history preserved |
 | References | [Solution design](solution-design.md), [Docs](README.md), [D2 plan](plans/2026-11-09-documentation-foundation-plan.md), [Layout amendment](specs/2026-11-10-documentation-layout-design.md), [1.7 intake plan](plans/2026-11-10-handover-1.7-intake-plan.md), [SPRINT-004](sprints/SPRINT-004-handover-1.9-preview-finops.md), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [SPRINT-006](sprints/SPRINT-006-version-1.9.2.md), [Baseline spec](specs/2026-11-12-agent-finops-baseline-design.md), [SPRINT-007](sprints/SPRINT-007-agent-finops-baseline.md), [Correction spec](specs/2026-11-17-process-governance-sap-grounding-design.md), [Correction plan](plans/2026-11-17-process-governance-sap-grounding-plan.md), [SPRINT-011](sprints/SPRINT-011-process-grounding-and-optional-systems.md), [Prose #61](https://github.com/urruegg/frontier-envisioning/issues/61), [Release evidence spec](specs/2026-11-24-release-evidence-simplification-design.md), [Human adoption handover](engineering/release-evidence-adoption.md) |
 
 ## NEXT 1.11.1 Cowork compatibility
@@ -43,6 +43,52 @@ separate implemented behaviour from pending full gates and actual host proof.
 Core/ordinary value work needs neither Factory nor FinOps. Missing financial
 validation is an explicit error, not zero costs; source ancestry, human owner
 review, sharing controls and Factory Preview remain unchanged.
+
+### Value/customer correctness follow-on
+
+**Current qualification, 30 November 2026 (AI-assisted maintenance).** The
+[written v0.5 specification](specs/2026-11-29-value-customer-privacy-design.md),
+[original plan](plans/2026-11-29-value-customer-privacy-plan.md) and
+[POSIX publication amendment](plans/2026-11-30-posix-publication-plan.md)
+are actually approved for bounded local D1/D2/D4 implementation. The exact
+approved plan SHA256 values are respectively
+`1b81b141ecf1f0070e3ca275c507e81d93bb9f2246cb3526ba293556aae1f5ab`
+and `40034b7931dbaa22471fc5c5e3616efcc88a7dc0213729a5f041a1279d44c50e`;
+their drafting-stage pending statements are historical, not a new blocker.
+`@urruegg` remains accountable; AI authorship is not ownership or approval.
+Acceptance is the existing
+[VCP-01–VCP-08 table](specs/2026-11-29-value-customer-privacy-design.md#6-testable-acceptance),
+not a second set of requirements.
+
+The follow-on makes benefit-only value useful with explicit cost availability,
+null unsupported net returns and accurately labelled benefit sensitivity. It
+projects customer Blueprint inputs before identity derivation, retains original
+financial/process evidence privately through audience resolution, requires
+explicit question sharing and certifies the complete customer set privately
+before native contained publication. It adds no cost-input format, FinOps
+restoration or new privacy framework. Safe partial targets can remain after
+later I/O failure, with exit 2, incomplete-publication/cleanup diagnostics and
+no success receipt; they are not reused or automatically deleted.
+
+CWI-03 above records the earlier consolidation stage unchanged. The
+[approved measured dependency](specs/2026-11-29-value-customer-privacy-design.md#11-approved-measured-preservation-dependency)
+supersedes only its no-generator-change assumption: the sole approved
+customer-history producer delta and exact current 1.11.1 pin update preserve
+safe entries verbatim, withhold whole restricted entries and invent no empty
+history event. Original snapshot, consolidated reference and all historical
+profiles remain unchanged. Eight skills/82 packaged skill files and Identity
+21 total/20 extras remain the distribution contract; Factory stays optional
+Preview and FinOps source-only.
+
+Local implementation through supplied `5cc40bc` is not fully gated; see
+[B.9 source-qualified evidence](solution-design.md#cowork-1111-verification-checkpoint-28-november-2026).
+Native controls #8 are already applied at `5056` / Active `28252822`, not a
+renewed prerequisite. The human reports conditional Caldova-only branch sharing,
+not blanket classification or external/IP clearance; genuine customer material
+stays in its Cowork tenant and raw internal reports remain local. Final-head
+gates/CI, exact rebuilt-ZIP proof, manual host acceptance, maintainer sign-off,
+human merge and owner-dispatched release remain pending. No new label, ADR
+acceptance, publication or financial authority is implied.
 
 ## 1.11.0 Agent Factory offline Preview
 
@@ -1065,6 +1111,18 @@ Agents do not dispatch publication. Full current L1/L2/CI and
 remain outstanding. The roadmap below and older qualifications retain their
 original dates/scope; systems/D365 #58 and broad #9 remain separate.
 
+**Value/customer release qualification, 30 November 2026.** The
+[approved follow-on](#valuecustomer-correctness-follow-on) is locally implemented,
+not fully gated or accepted for release. Native Linux customer-module proof
+at `096d573` does not erase its full L1 failure/L2 skip or certify later fixes.
+Fresh final-head strict L1 with the required retained receiver, all DOM/browser
+L2, sanctioned regenerated outputs, repeated package/customer-file proof and
+new native CI remain required. No final ZIP/hash is accepted here; the earlier
+ZIP receipt applies only to its original source. Actual rebuilt-ZIP host
+acceptance and head-qualified maintainer sign-off precede human merge and a new
+matching-source owner release run. The older tables and qualifications below
+remain unchanged; #8 controls already applied are not a new release blocker.
+
 | Release | Content |
 |---|---|
 | 1.0 | Four skills, template, scripts, canon, examples, self-test, packages |
@@ -1137,6 +1195,20 @@ receiving/customer-stack verification remain separate human work. Offline
 Python 3.11+ producer compatibility is not that certification and does not
 graduate Factory from Preview. Proposed policy/ADR status, source/IP boundaries
 and scope-specific sharing/financial controls are unchanged; broader #9 is separate.
+
+**Value/customer decisions, 30 November 2026.** The written
+[specification and both exact plans](#valuecustomer-correctness-follow-on) have
+actual human approval, including producer-first cost availability, existing
+cost contracts, project-and-preserve identity, explicit customer questions,
+whole-entry history projection and atomic private-identity POSIX publication.
+Their older draft-status text does not require repeat approval. Local
+implementation is not final gate completion or maintainer head sign-off.
+Native #8 controls are already applied at `5056` / Active `28252822`; historical
+pending wording above is retained as history. Reported Caldova-only branch
+sharing is conditional, not a classification change or release/IP/customer-data
+clearance. Final integration review, rebuilt-ZIP manual host acceptance, human
+merge and owner release dispatch remain pending; no protected labels, formal
+self-approval or Proposed ADR acceptance are inferred.
 
 | ID | Decision | Owner |
 |---|---|---|

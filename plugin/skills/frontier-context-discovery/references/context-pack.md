@@ -79,9 +79,31 @@ Missing evidence is a flagged gap, not permission to invent a citation.
 
 ## open_questions
 
-`{"q": "", "journey": "", "category": "Business & process | Data | Systems & integration | Governance & risk | Value & KPIs | Adoption & change", "why": ""}`
+`{"q":"Who owns the Caldova baseline?","journey":"Service","category":"Value & KPIs","why":"Agree measurement ownership","visibility":"customer","src":[]}`
 
-They become the discovery questions in the blueprint, where the workshop answers them.
+Each input is an object with nonempty question text `q`; `journey`, `category`
+and `why` describe its workshop purpose. Categories are Business & process,
+Data, Systems & integration, Governance & risk, Value & KPIs or Adoption & change.
+`visibility`, when present, is exactly `internal` or `customer`. Canonical
+authoring uses a list of evidence IDs in `src`; existing recognised string-citation
+and evidence shorthand remain accepted. Malformed question/visibility/citation
+types, such as integer or boolean citation values, fail before writes.
+
+Questions become Blueprint discovery questions; the seed preserves visibility,
+citations, journey, category and purpose. A customer export requires explicit
+`visibility: "customer"` with all citations resolving to known customer sources,
+even when the wording itself seems shareable. `src: []` permits a safe uncited question,
+never a sourced fact. Internal/unlabelled questions stay in internal packs;
+customer output withholds them and gives the author an anonymous sharing-review
+gap without restricted text or identifiers.
+
+Context-pack question inputs are objects, not strings. Existing Blueprint
+discovery string shorthand still normalises to unlabelled objects, which remain
+customer-withheld. Unrelated `parameters.q` fields are not workshop questions.
+Rendering a customer evidence log does not make the original context JSON
+customer-shareable.
+
+*Question/export maintenance: AI assistant, AI-assisted, 30 November 2026; original authorship retained.*
 
 ## Quality bar
 

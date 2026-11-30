@@ -84,7 +84,7 @@ User: "Gather the customer context for Caldova, workshop on 12 November"
 Outputs, built under `working/frontier/<customer-slug>/` and published to the output folder:
 1. `<Customer> - customer-context.json` — the context pack (schema: [references/context-pack.md](references/context-pack.md))
 2. `<Customer> - evidence log.md` — sources, facts by category with citations, stakeholders, open questions, coverage gaps
-3. Optional customer-shareable evidence log (`--audience customer`), without internal sources
+3. Optional customer-shareable evidence log (`--audience customer`), without internal sources or unreviewed questions. Questions require explicit customer visibility and safe resolved citations; the raw internal context pack is not that customer export.
 
 ## Workflow
 
@@ -126,11 +126,19 @@ Follow [references/work-iq-playbook.md](references/work-iq-playbook.md). In shor
    The blueprint seed uses these to fill Workshops > Attendees contributions,
    sessions and focus links. Flag missing evidence; never infer attendance or
    treat a mention as a contribution. Risk facts also retain their source visibility.
+   Write each `open_questions` entry as an object, retaining `q`, `journey`,
+   `category`, `why`, `visibility` and `src`. For example:
+   `{"q":"Who owns the Caldova baseline?","journey":"Service","category":"Value & KPIs","why":"Agree measurement ownership","visibility":"customer","src":[]}`.
+   Customer export requires explicit `visibility: "customer"` and no internal
+   or unresolved citations. A safe uncited question is a question, not a fact.
+   Unlabelled/internal questions remain in internal packs and are withheld
+   from customer output with an anonymous sharing-review gap. Malformed
+   question, visibility or citation types fail before writes.
 4. Validate: `python scripts/context_pack.py validate customer-context.json`. Fix every error; close important gaps with one more targeted search or list them as open questions.
 5. Render: `python scripts/context_pack.py render customer-context.json --out "<Customer> - evidence log.md"` (add `--audience customer` for a shareable copy).
 
 ### Step 5: Publish and hand over
-1. Publish both files with `CopyArtifact(surface="output", source="working/frontier/<slug>/<file>", destination="<file>")` and confirm `"ok": true`.
+1. Publish both internal files only to an authorised internal destination with `CopyArtifact(surface="output", source="working/frontier/<slug>/<file>", destination="<file>")` and confirm `"ok": true`. For customer sharing, review and publish only the customer-rendered evidence log; do not substitute the raw context pack. Customer questions must pass the explicit visibility/citation rule above.
 2. Offer to keep the engagement folder for later turns: `CopyArtifact(surface="user", source="working/frontier/<slug>", destination="frontier-envisioning/<slug>", recursive=true, overwrite=true)` (OneDrive `Documents/Cowork/frontier-envisioning/<slug>/`).
 3. Suggest the next step: build the blueprint with **frontier-blueprint**.
 
@@ -150,6 +158,11 @@ Follow [references/work-iq-playbook.md](references/work-iq-playbook.md). In shor
 - Removing source IDs is not enough: internal-derived attendee, risk and PRD
   content must also be excluded from customer outputs and downloads. Source
   visibility and consent do not themselves grant external/IP sharing clearance.
+- Question-sharing maintenance: AI assistant, AI-assisted, 30 November 2026;
+  original authorship retained. The Blueprint seed preserves question visibility,
+  citations, journey, category and purpose. Blueprint discovery string shorthand
+  remains unlabelled/internal; context-pack question inputs must be objects.
+  Unrelated `parameters.q` fields are not workshop questions.
 - Real customer data only where an NDA or the customer's consent covers it; when the user says data is NDA-only, keep it in the internal pack.
 - Quotes are short excerpts (at most 20 words); summarise everything else in your own words. Third-party web content is summarised and cited, never copied.
 - Record roles rather than personal details; no sensitive personal data (health, religion, union membership and similar) even when it appears in a transcript.

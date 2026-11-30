@@ -27,6 +27,8 @@ metadata:
 
 *1.11.0 distribution/routing maintenance: Copilot AI-assisted, 26 November 2026.*
 
+*1.11.1 value/customer correctness maintenance: AI assistant, AI-assisted, 30 November 2026; original authorship retained.*
+
 Produces a single, self-contained HTML file a solution engineer can present and work in during the envisioning workshop. It follows the Innovation Hub method: the customer's business context (from **frontier-context-discovery**) becomes a hypothesis of how the company, or one function, could run human-led and agent-operated, grounded in Microsoft's Frontier guidance. The workshop validates it live; the exported feedback is merged into the next version.
 
 The HTML follows the Innovation Hub journey; optional data determines the view set:
@@ -60,11 +62,16 @@ User: "Build the Frontier blueprint for Caldova"
 3. Write the hypothesis: stages, personas, lead + specialist agents, approval seam, scores, MVP canvases
 4. python scripts/build_with_identity.py --data working/frontier/caldova/blueprint.json --out-dir working/frontier/caldova --save-normalized working/frontier/caldova/blueprint.normalized.json
    -> Caldova Frontier Company Blueprint.html (with the Agent identity page) + identity/Caldova - agent identity package v1.0.zip (proposal)
-5. CopyArtifact the HTML, the kit zip and catalog.html to output; reply with journeys, agents, MVP candidates and the proposed names
+5. Review the outputs; for customer sharing first rebuild with --audience customer into unused separate targets, then CopyArtifact only the certified customer HTML, kit ZIP, catalogue and projected normalized JSON
 ```
 
 **Agent identity (built by default).** `build_with_identity.py` creates the agent identity kit together with the HTML, using the scripts of **frontier-agent-identity** installed next to this skill: it seeds a proposal from the blueprint (names, journey colours, glyphs; the customer's Office theme when one is given), builds and validates the kit, writes the identity into every agent and renders the blueprint with the **Agent identity** page below Agents. Every agent view then uses the display name and icon; the working name stays visible. Names stay a proposal until the customer approves them in the identity review (frontier-agent-identity, Gate E).
 This is branding, not Entra identity provisioning.
+For a customer build, the wrapper projects a detached Blueprint before both
+identity seeding and application, including ordinary builds and supplied
+configuration/palette/brand/theme inputs. A file argument is not sharing
+permission. A requested customer identity failure is fatal; only an explicit
+`--no-identity` selects a kit-free customer build.
 
 Add ordinary `--value value.json` without FinOps when requested. For process
 work, use **frontier-process** and `--ontology ontology.json`. Neither requires
@@ -199,7 +206,7 @@ Follow [references/authoring-guide.md](references/authoring-guide.md) and the fi
 5. The approval seam: what never leaves without a person.
 6. Use cases scored for value and feasibility (1 to 5) with the rubric in the guide; 2 or 3 MVP candidates with why and needs.
 7. For every MVP candidate agent: the full trigger canvas, the seven declarations and the role profile, and the workflow (`canvas.workflow`, guide §5a): trigger type, the designer nodes from trigger to outcome, a Human review before every write, branches that rejoin or end. Without it the build derives one from the plan and marks it "Derived from the plan".
-8. Discovery questions: keep the seeded ones that matter; prefill `answer` with `src` where evidence exists.
+8. Discovery questions: keep the seeded ones that matter; prefill `answer` with `src` where evidence exists. Customer questions need explicit `visibility: "customer"` and no internal or unresolved citations. Safe uncited questions remain questions, not facts. Unlabelled/string-shorthand questions remain internal and are withheld from customer output with an anonymous sharing-review gap.
 9. For every MVP use case, the Hub use-case template: `problem` (a list of `[provenance, text]` pairs: workshop, board, transcript, customer, microsoft, hypothesis), `today`, `pain`, `idea`, `objective`, `key_results`, `figures` with their source, `tech_fit`, `risk_points`, `safeguards`, `dependencies` (see the schema).
 10. Attendees: who took part and what each contributed (from the transcripts and notes); link contributions to journeys and use cases. Customer people by role unless they agreed to be named.
 11. Landing zone and decisions: set per journey which of DEV, TEST and PROD exist now, next or later, and the data classes allowed; keep the canon ADRs, adapt their wording to the customer, add the customer's own ADRs.
@@ -225,7 +232,9 @@ times; missing evidence remains a flagged gap.
    A blueprint from release 1.3 or earlier gets the canon with `--canon`; `--no-product-icons` leaves the Microsoft product icons out.
 2. Fix every ERROR. Read the WARN lines: unknown agents in stages, uncited evidence ids, MVP agents missing declarations, an unofficial "… IQ" name or unknown area in the feedback loop, an unknown workflow node or trigger type or an unknown agent in a workflow. Rebuild until clean or every remaining warning is deliberate.
 3. Validate the HTML with the html skill's validator when available (`validate.py` must report success).
-4. Customer version (only when asked, or before anything leaves Microsoft): add `--audience customer`. Risk visibility is resolved against original sources before scrubbing; internal-only content, `internal_notes` and cached derived PRD fields are removed, then final risks/PRD derive from scrubbed sources. Attendee contributions follow source visibility. A removed source ID alone is not sanitisation. The build refuses if any `meta.internal_terms` string remains. Name it `<Customer> Frontier Company Blueprint (customer).html` and review embedded data and downloads as well as visible text.
+4. Customer version (only when asked, or before anything leaves Microsoft): add `--audience customer` and choose unused separate output paths outside inputs. The wrapper projects a detached Blueprint before both identity seed and apply. Supplied identity configuration, palette, brand and Office theme extracts follow the same policy; extraction and derived candidates stay private until certification. Keep original financial and process source/evidence context privately after identity derivation until audience projection resolves visibility. Process projection must use the original, not already filtered, evidence context. Never clear ancestry to regain figures.
+   Risk visibility is resolved against original sources before scrubbing; internal-only content, `internal_notes` and cached derived PRD fields are removed, then final risks/PRD derive from permitted sources. Attendee contributions and questions follow evidence visibility. Unmarked prose referencing a withheld actor requires the author to classify the whole record or accept refusal, not automatic substring rewrites. Known restricted IDs, exact names, citations and private paths must not survive in any export. The complete HTML/embedded JSON, projected normalized JSON, identity configuration, catalogue and ZIP set is certified privately before destination copies, with consistent audience/customer/source/agent references. Raw value, cost, evidence and private working files are not exports. Existing uncertified/conflicting targets are refused, not cleaned or reused. Review all outputs, not only visible text; `meta.internal_terms` still blocks a build.
+   Customer publication needs supported native containment and same-filesystem private staging on Linux; unsupported environments refuse rather than fall back. Windows pins mutations through validated native ancestor handles; Linux publishes complete private branches atomically with no replacement. See the [publication limits and failure contract](references/blueprint-schema.md#customer-output-boundary). This is not a promise that another process can never rename a finished output.
    Source-compatibility reference, not runnable in 1.11.0: for successor
    costs, revalidate current consumed parent/transitive sources,
    rates, FX, reviews and customer scopes before JSON, HTML or identity ZIP
@@ -258,11 +267,11 @@ This offline slice adds no dedicated FinOps Agent factory, operating loop,
 live billing/provider imports or cloud deployment.
 
 ### Step 4: Publish
-1. `CopyArtifact(surface="output", source="working/frontier/<slug>/<file>.html", destination="<file>.html")`; confirm `"ok": true`. Publish the identity kit zip and its `catalog.html` (as `<Customer> - agent identity catalogue.html`) the same way, and the normalized JSON: it is the canonical blueprint for the next version.
+1. After a successful build and review, `CopyArtifact(surface="output", source="working/frontier/<slug>/<file>.html", destination="<file>.html")`; confirm `"ok": true`. Publish the identity kit zip and its `catalog.html` (as `<Customer> - agent identity catalogue.html`) the same way. For customer sharing, use only the successful certified customer set and its projected normalized JSON. Retain the original canonical internal blueprint privately for the next version; do not export raw value/cost/evidence inputs or private working copies.
    Source-compatibility reference only: any retained `agent_finops` records
    remain derivatives, not a runnable 1.11.0 financial rebuild. Retain authoritative
    baseline/snapshot and review files privately for the next financial rebuild.
-2. Offer to save the engagement folder to OneDrive (`CopyArtifact(surface="user", source="working/frontier/<slug>", destination="frontier-envisioning/<slug>", recursive=true, overwrite=true)`).
+2. Offer to save the internal engagement folder only to an authorised private OneDrive location (`CopyArtifact(surface="user", source="working/frontier/<slug>", destination="frontier-envisioning/<slug>", recursive=true, overwrite=true)`). Never use that recursive working-folder copy as a customer export.
 
 ### Step 5: After the workshop (feedback merge)
 1. Find the exported `<customer>-workshop-feedback.json` (attached, or in Downloads uploaded by the user) and the normalized blueprint of the version shown in the workshop.
@@ -334,10 +343,12 @@ live billing/provider imports or cloud deployment.
 
 - If `build_blueprint.py` reports an ERROR: fix the named field (duplicate id, missing customer, invalid logo) and rebuild; never hand-edit the HTML output.
 - If many WARN lines name unknown stage agents: align stage `agent` names exactly with agent `name` values.
-- If the customer build fails because of an internal term: rewrite the sentence or flag the item `"internal": true`.
+- If the customer build fails because of restricted content: classify the whole record under the existing visibility policy or correct its authored content and rebuild into new safe targets. Do not remove citations/ancestry or automatically rewrite substrings to defeat certification.
 - If the feedback file belongs to another blueprint id: stop and ask which blueprint version was shown.
 - If the context pack is missing and the user wants a quick draft anyway: build from what they provide, mark every statement as hypothesis, and list the evidence still needed.
-- On the core/legacy path, if the identity kit fails (the summary's `notes` say why): the blueprint is still built without identity; report the reason, fix it with **frontier-agent-identity** and build again.
+- If requested customer identity fails: return failure, not a kit-free success. Fix the input with **frontier-agent-identity** or obtain an explicit `--no-identity` request. The legacy internal core identity fallback remains unchanged; do not describe internal outputs as customer-certified or transactional.
+- If requested ordinary value is invalid: exit 2, no success receipt. The internal route may retain requested internal input working copies; no successful/final Blueprint is produced by that failed calculation.
+- If customer I/O fails after safe publication begins: exit 2, report incomplete publication/cleanup and issue no success receipt. Safe partial targets may remain. Preserve them for inspection and choose a new target; never guess ownership and unlink files or remove destination directories.
 - Source-compatibility reference, not runnable in 1.11.0: on the successor
   source chain, a requested component/source/review failure
   must not become a successful fallback build. Resolve the error and use new
