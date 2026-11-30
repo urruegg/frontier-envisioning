@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.11 |
+| Version | 0.12 |
 | Date | 2026-11-30 |
 | Author | AI assistant; AI-assisted planning-document drafting from the human decisions and supplied evidence; AI-assisted #95 implementation checkpoint maintenance; AI-assisted POSIX planning and same-task correction |
 | Status | Historical compatibility checkpoints retained; D1/D2/D4 and exact POSIX plan approved; test-first implementation and full gates outstanding; release HOLD |
@@ -10,6 +10,38 @@
 | References | [Catalogue](README.md), [Work item #87](https://github.com/urruegg/frontier-envisioning/issues/87), [Idea](../ideas/2026-11-27-cowork-install-compatibility.md), [Approved written spec](../specs/2026-11-27-cowork-install-compatibility-design.md), [Approved NEW 1.11.1 implementation plan](../plans/2026-11-27-cowork-install-compatibility-plan.md), [Historical 1.11.0 baseline plan](../plans/2026-11-26-plugin-health-and-finops-exclusion-plan.md), [Host receipt #81](https://github.com/urruegg/frontier-envisioning/issues/81#issuecomment-7222569867), [Closeout hub #86](https://github.com/urruegg/frontier-envisioning/issues/86), [Local D1/D2/D4 spec](../specs/2026-11-29-value-customer-privacy-design.md), [New local D1/D2/D4 plan](../plans/2026-11-29-value-customer-privacy-plan.md) |
 
 ## Outcome and work item
+
+### Actual native Linux RED, 30 November 2026
+
+The approved test-only checkpoint `3345648fdc027528cbbef106ebb0000408c2a6ac`
+was pushed normally to the existing Draft #96 after exact-head L0 and
+source/neutrality checks passed. No force push, raw report attachment, manual
+workflow dispatch, deployment or release action occurred.
+
+[Automatic CI run 46387465883](https://github.com/urruegg/frontier-envisioning/actions/runs/46387465883)
+executed on Ubuntu 26.04 with Python 3.12.16. Its PR test-merge source
+`1cc7d86ba2fa337e7e0e31ae56367a68ce3fba00` has verified parents `5056f882`
+and `3345648f`. The native ordinary-directory substitution test reached the
+real directory swap; the foreign directory unexpectedly acquired
+`Caldova.html` containing the synthetic certified bytes. The model regression
+also failed as intended. This is genuine native RED before the POSIX
+production correction, not a Linux skip or model-only inference.
+
+| Result | Actual evidence and limit |
+|---|---|
+| L1 unit run | 25 failed, 1,186 passed, 12 skipped, one warning and 4,044 passed subtests in 865.15 seconds. The named native/model regressions are RED; the other failures are not waived or all labelled expected. |
+| Other open failures | Original-script preservation, dependent financial fixtures, customer ontology diagnostics/fixtures and POSIX fault-hook coverage still need bounded disposition and verification. |
+| L2 browser job | Skipped because it depends on passing L1; no browser pass for this head. |
+| IaC and CodeQL | Passed for this test-only source; not a new whole-candidate pass. |
+| Retained native L1 log | 182,821 bytes, SHA256 `7e46ecd3dcbe1ff9fb69ee1e6a884bbcf59e7213aacd2e85ee2926ce5e3f31ec`; retained locally, not an internal acceptance-report upload. |
+
+This satisfies the approved native-RED prerequisite for the same C2 author
+to implement Tasks 2–5. Fixed-source native GREEN, ordered specification and
+quality reviews, dependent preservation/documentation work and all final
+package/host gates remain open. The
+[public-safe PR checkpoint](https://github.com/urruegg/frontier-envisioning/pull/96#issuecomment-7274173315)
+records release HOLD; historical `3754aed` checks and the earlier accepted ZIP
+do not certify this new source.
 
 ### Exact POSIX plan approval, 30 November 2026
 
