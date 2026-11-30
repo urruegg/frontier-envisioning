@@ -48,7 +48,7 @@
     "examples/caldova-blueprint.json": "6005c5ecd4aa089a6b6af72a0bc7777054bd1fd545bf0ce78009682f44462f4a",
     "references/authoring-guide.md": "dee2fab505334af2dd75e911b6b10e09fb1ab973bc3b020baa9091a625a5a317",
     "references/blueprint-schema.md": "07e3062beb5ac58ccde2f049d547bc9f6bb8183983e444958dff9e319cecd14e",
-    "scripts/build_blueprint.py": "88232b3b050c93c6b114e2f2a224bec41196d53c17a1d3d9020e77e9f3bfee19",
+    "scripts/build_blueprint.py": "dea983f566c05279ff01f52002f5b13894c667e000efa8fbb2aa7813b25467e6",
     "scripts/build_with_identity.py": "be97a385b3497c61c5a53558aea20bced75fff781ea9ce29b6d3fbac2f52da48",
     "scripts/canon.py": "025d8adad751805c6bd02d317c56332468176f323437a0824302f6b0b54880c9",
     "scripts/merge_feedback.py": "af300a6434e4ae2d5909c1e585aa9b0bcb33502a8aa8d8fcce970b0a61446b18",
@@ -57,7 +57,7 @@
     "scripts/seed_blueprint.py": "dd89bd36e9031d0dad916998fba91592676fc819fe094d3f6e65bd9fe0ef3261",
     "scripts/workflow.py": "354b70925f3db24f6a5a2ff03d32d612dab56c3d68a90d1ee82ade35e02605bc",
     "templates/blueprint-defaults.json": "d4276a5ed090db2ba53b333bd3900a1beba8a44e45b2916f7838225ba61f7c97",
-    "templates/frontier-blueprint-template.html": "5c225203effcb226dc40e0aaaf628bb95239b4171296ef7f3be74aba92dd9926",
+    "templates/frontier-blueprint-template.html": "6fe86788eed0964fe6cc7a6621bcddbb07220e9d9e07f79642cfe2e7a5bd064c",
     "templates/product-icons.json": "2526d3563ca4214ece1e00fdeb553438e6f6938491d0da2f102e73705c88fd92"
    },
    "maturity": "ga",

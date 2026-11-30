@@ -2,11 +2,11 @@
   "schema": "frontier-docs-demo/1.0",
   "profile": "core",
   "plugin_version": "1.11.1",
-  "source_sha256": "3b7a99ba729eec94abd5806ca34afd0fad83d2d32fa24c6b03ab978d6efe5440",
+  "source_sha256": "687f86a5ae7824f79a665298660af64dee464ffced599fe18437163930be02af",
   "html": {
     "file": "caldova-blueprint.html",
-    "sha256": "8eb1ba242139a6b8f15853ecf75adf71be8022643169b51667b624714496789f",
-    "canonical_sha256": "4fd26f80c6bca183e8ba6acc6fb8606a72ae5112e7da4aa008173caaba512bba",
+    "sha256": "1f41be300a1212a1f55ff834bdeb8b3eb2be34c03676537f7419f18cc5172069",
+    "canonical_sha256": "c86b9ea0ce472cea643e02e0ba81b20b752a6ef4c6eef2c44ebe1747d4d4f0af",
     "generated": "2026-11-30"
   },
   "capture": {

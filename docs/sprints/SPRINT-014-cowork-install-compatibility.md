@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.14 |
+| Version | 0.15 |
 | Date | 2026-11-30 |
 | Author | AI assistant; AI-assisted planning-document drafting from the human decisions and supplied evidence; AI-assisted #95 implementation checkpoint maintenance; AI-assisted POSIX planning and same-task correction |
 | Status | Historical checkpoints retained; approved D1/D2/D4 implementation and bounded dependencies reviewed locally; final full gates and rebuilt-package acceptance pending; release HOLD |
@@ -10,6 +10,36 @@
 | References | [Catalogue](README.md), [Work item #87](https://github.com/urruegg/frontier-envisioning/issues/87), [Idea](../ideas/2026-11-27-cowork-install-compatibility.md), [Approved written spec](../specs/2026-11-27-cowork-install-compatibility-design.md), [Approved NEW 1.11.1 implementation plan](../plans/2026-11-27-cowork-install-compatibility-plan.md), [Historical 1.11.0 baseline plan](../plans/2026-11-26-plugin-health-and-finops-exclusion-plan.md), [Host receipt #81](https://github.com/urruegg/frontier-envisioning/issues/81#issuecomment-7222569867), [Closeout hub #86](https://github.com/urruegg/frontier-envisioning/issues/86), [Local D1/D2/D4 spec](../specs/2026-11-29-value-customer-privacy-design.md), [New local D1/D2/D4 plan](../plans/2026-11-29-value-customer-privacy-plan.md) |
 
 ## Outcome and work item
+
+### Integration findings closed before refreeze, 30 November 2026
+
+The first frozen attempt `5fd46bb` is superseded, not a passing candidate.
+Its automatic CI passed 1,205 unit/pipeline tests and all 87 self-tests, but
+failed six of 205 DOM tests; L2 was skipped. The local strict run was stopped
+at 37% unit progress after review found a separate D4 gap and has no complete
+result.
+
+- C1 `e522699` closes question eligibility over original, effective evidence
+  restrictions, not authored visibility alone. Two tests produced 14 genuine
+  RED assertion failures before the fix; 60 bounded regressions passed.
+  The parent passed both direct-builder cases; the original reviewer closed
+  the finding with ordered SPEC/QUALITY passes and anonymous-report controls.
+- R `db4aa03` distinguishes explicit legacy DTOs from current complete-cost
+  producer results, retaining actual priced amounts and fresh viewer gates.
+  A genuine PRD omission now shows present value of benefits before costs
+  instead of dropping benefit-only value or claiming NPV. A single fresh
+  sanctioned `demo dom --strict` run passed all 205 DOM tests, zero skips;
+  the coupled real Chromium test passed after its earlier RED, with no retry.
+  Parent and final reviewer SPEC/QUALITY reviews passed for the bounded delta.
+- Sanctioned template/package/demo/documentation regeneration and actual
+  ten-image verification passed again. Generated outputs, not hand edits,
+  must be committed before the next exact-head full gates.
+
+No Critical or Important review finding remains open in the reviewed scope.
+That is not final gate completion, maintainer sign-off or release acceptance.
+The next frozen head still needs complete strict L1, whole L2, new native CI,
+the required retained receiver and repeated package/customer-file proof.
+Rebuilt-ZIP Cowork acceptance and person-operated merge/release remain open.
 
 ### Local dependency and documentation close-out, 30 November 2026
 
