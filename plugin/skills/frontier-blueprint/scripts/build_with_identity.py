@@ -1550,9 +1550,10 @@ def build(a, bp, successor, lib, private_work):
             if staged:
                 raise ValueError("Requested identity component failed; no artifacts published") from None
             summary["notes"].append(f"Identity kit not built: {exc}. The blueprint was built without identity.")
-    if customer and (successor or a.value or a.finops):
-        # Identity was derived ONLY from public agents. Financial validation and
-        # receipts must still see original rates, privacy flags and ancestry.
+    if customer and (successor or a.value or a.finops or a.ontology):
+        # Identity was derived ONLY from public agents. Financial validation,
+        # receipts and process projection still need original rates, evidence,
+        # privacy flags and ancestry.
         data = financial_blueprint_with_identity(lib, original, data, private_work)
         a.data = str(data)
     if a.value or a.finops:
