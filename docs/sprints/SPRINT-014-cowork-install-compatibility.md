@@ -2,14 +2,39 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.10 |
+| Version | 0.11 |
 | Date | 2026-11-30 |
 | Author | AI assistant; AI-assisted planning-document drafting from the human decisions and supplied evidence; AI-assisted #95 implementation checkpoint maintenance; AI-assisted POSIX planning and same-task correction |
-| Status | Historical compatibility checkpoints retained; D1/D2/D4 written spec and exact final plan approved for local subagent implementation; implementation/gates outstanding; release HOLD |
+| Status | Historical compatibility checkpoints retained; D1/D2/D4 and exact POSIX plan approved; test-first implementation and full gates outstanding; release HOLD |
 | Scope | NEXT 1.11.1 eight-skill compatibility history and local value/customer-privacy follow-on design; historical planning/prerequisite evidence retained; no publication authority |
 | References | [Catalogue](README.md), [Work item #87](https://github.com/urruegg/frontier-envisioning/issues/87), [Idea](../ideas/2026-11-27-cowork-install-compatibility.md), [Approved written spec](../specs/2026-11-27-cowork-install-compatibility-design.md), [Approved NEW 1.11.1 implementation plan](../plans/2026-11-27-cowork-install-compatibility-plan.md), [Historical 1.11.0 baseline plan](../plans/2026-11-26-plugin-health-and-finops-exclusion-plan.md), [Host receipt #81](https://github.com/urruegg/frontier-envisioning/issues/81#issuecomment-7222569867), [Closeout hub #86](https://github.com/urruegg/frontier-envisioning/issues/86), [Local D1/D2/D4 spec](../specs/2026-11-29-value-customer-privacy-design.md), [New local D1/D2/D4 plan](../plans/2026-11-29-value-customer-privacy-plan.md) |
 
 ## Outcome and work item
+
+### Exact POSIX plan approval, 30 November 2026
+
+The human approved the written plan at `6a6b875`, exact SHA256
+`40034b7931dbaa22471fc5c5e3616efcc88a7dc0213729a5f041a1279d44c50e`,
+using `approve_exact_posix_implementation_plan=true` after presentation of
+the linked file and fingerprint. This includes the explicitly qualified
+CI-only sequence: a test-only commit/push for actual Linux RED, then a
+locally checked fixed-source verification candidate for automatic Linux
+GREEN. A candidate is not accepted until the native checks pass.
+
+Resume the same C2 author test-first, not a duplicate implementation worker.
+The reported Caldova-only sharing clearance and separately authorised normal
+branch push remain conditional on source/neutrality checks. Raw internal
+reports and genuine customer content remain excluded. No protected labels,
+formal GitHub review, merge, release, tag, deployment or manual workflow
+dispatch follow. The original approved plan remains byte-identical.
+
+Parent final planning validation: `python tools/dev.py docs --strict`
+reported zero errors in 44.1 seconds; `git diff --check` passed. The earlier
+L0 baseline completed with `ALL GATES PASSED`, including zero repository
+errors, six existing ESLint warnings and zero neutrality findings.
+These are planning/preflight results, not actual Linux RED/GREEN, final L1/L2
+or release acceptance. The drafting-stage pending statements below retain
+their original meaning and are superseded by this actual approval.
 
 ### POSIX publication planning checkpoint, 30 November 2026
 
@@ -149,7 +174,7 @@ recorded, not requested again.
 
 | Issue | Idea | Spec | Plan | Owner | Dependencies | State | PR/evidence |
 |---|---|---|---|---|---|---|---|
-| [#87 C2 POSIX](https://github.com/urruegg/frontier-envisioning/issues/87) | [Existing idea](../ideas/2026-11-27-cowork-install-compatibility.md) | [v0.5 section 12](../specs/2026-11-29-value-customer-privacy-design.md#12-posix-publication-identity-amendment) | [Bounded amendment](../plans/2026-11-30-posix-publication-plan.md#2-testable-acceptance) | `@urruegg` accountable; same C2 continuation | Exact-plan approval/private trust, neutrality/source checks and owner-prepared CI; scoped NONFORCE branch push conditionally authorised; complete hooks/local GREEN before candidate, actual native GREEN before acceptance; parent SPEC then QUALITY/integration | Draft; P12-01–P12-06 linked; C2 scope clarified; exact-plan approval PENDING; native RED NOT RUN; candidate sequence awaits written approval; no C2 resume/release readiness | [Draft PR #96](https://github.com/urruegg/frontier-envisioning/pull/96), [current checkpoint](#posix-publication-planning-checkpoint-30-november-2026); source `ea2aad`, spec-only HEAD `bc51d74` supplied; snapshot `825932fe` expected MODEL RED only; clearance human-reported/Caldova-only, raw reports excluded; corrected validation/hash/commit pending |
+| [#87 C2 POSIX](https://github.com/urruegg/frontier-envisioning/issues/87) | [Existing idea](../ideas/2026-11-27-cowork-install-compatibility.md) | [v0.5 section 12](../specs/2026-11-29-value-customer-privacy-design.md#12-posix-publication-identity-amendment) | [Bounded amendment](../plans/2026-11-30-posix-publication-plan.md#2-testable-acceptance), approved SHA256 `40034b79...9d44c50e` | `@urruegg` accountable; same C2 continuation | Private trust, source/neutrality checks, owner-prepared automatic CI and ordered SPEC/QUALITY/integration; scoped normal branch push authorised | Exact plan and qualified CI candidate sequence approved in conversation; native RED NOT RUN; test-first C2 resume authorised, not release readiness | [Draft PR #96](https://github.com/urruegg/frontier-envisioning/pull/96), [actual approval](#exact-posix-plan-approval-30-november-2026); parent document/model/syntax and L0 preflight evidence qualified above; raw reports/real customer content excluded |
 | [#87 D1/D2/D4](https://github.com/urruegg/frontier-envisioning/issues/87) | [Existing idea](../ideas/2026-11-27-cowork-install-compatibility.md) | [VCP-01–VCP-08](../specs/2026-11-29-value-customer-privacy-design.md#6-testable-acceptance) | [New local plan](../plans/2026-11-29-value-customer-privacy-plan.md), final SHA256 `1b81b141...aae1f5ab` | `@urruegg` accountable | Ordered implementation/reviews, exact-head gates and fresh package acceptance; separate publication clearance | Written spec at `8f40313` and exact final plan approved in conversation; local implementation authorised, not complete or Ready for release | [Existing PR #96](https://github.com/urruegg/frontier-envisioning/pull/96); actual final approval above; no public sharing or protected labels inferred |
 | [#87](https://github.com/urruegg/frontier-envisioning/issues/87) | [Intake and decisions](../ideas/2026-11-27-cowork-install-compatibility.md) | [CWI-01–CWI-07](../specs/2026-11-27-cowork-install-compatibility-design.md#7-acceptance-and-verification-matrix) | [NEW 1.11.1 plan](../plans/2026-11-27-cowork-install-compatibility-plan.md), approved at `7c522ca`; historical H111 plan does not govern #87 execution | `@urruegg` accountable; no final head sign-off inferred | Parent reports human #8/#89 prerequisites merged at `5056`; final full gates/CI/review/merge and fresh #81 host acceptance remain | Tasks 1–5 code complete; Task 6 code focused/required receiver proof complete; prose handoff, not Ready for release | [Actual plan/execution approval](https://github.com/urruegg/frontier-envisioning/issues/87#issuecomment-7224405112), [current source-qualified checkpoint](#current-1111-implementation-checkpoint-28-november-2026); [historical host receipt](https://github.com/urruegg/frontier-envisioning/issues/81#issuecomment-7222569867), [closeout #86](https://github.com/urruegg/frontier-envisioning/issues/86); no fresh host/full-gate pass claimed |
 
