@@ -1199,3 +1199,94 @@ class CustomerPublication(unittest.TestCase):
         self.assertEqual(code, 0, (stdout, stderr))
         self.assertEqual(results, [True, True], "live directory pin must block both delete and write handles")
         self.assert_safe(out, identity=False)
+
+    def test_posix_creation_adoption_model_never_writes_foreign_directory(self):
+        import os
+        import stat
+        from types import SimpleNamespace
+
+        out = (self.root / "model-export").absolute()
+        p = self.wrapper.CustomerDirectoryProtection.__new__(self.wrapper.CustomerDirectoryProtection)
+        p.windows, p.files = False, {}
+        p.directories = {path: (i, (1, i)) for i, path in enumerate(reversed(out.parents), 100)}
+
+        def info(ino, directory=True):
+            return SimpleNamespace(st_dev=1, st_ino=ino,
+                                   st_mode=stat.S_IFDIR if directory else stat.S_IFREG)
+
+        infos = {fd: info(fd) for fd, _ in p.directories.values()}
+        entries = {}
+        for path, (fd, _) in p.directories.items():
+            parent = None if path.parent == path else p.directories[path.parent][0]
+            entries[parent, str(path) if parent is None else path.name] = infos[fd]
+        foreign_writes = []
+        directory_flag = getattr(os, "O_DIRECTORY", 1 << 24)
+
+        def opened(name, flags, *args, dir_fd=None, **kwargs):
+            if flags & directory_flag:
+                if (dir_fd, name) not in entries:
+                    raise FileNotFoundError()
+                infos[50] = entries[dir_fd, name]
+                return 50
+            foreign_writes.append(name)
+            infos[51] = entries[dir_fd, name] = info(4, False)
+            return 51
+
+        def made(name, *args, dir_fd=None, **kwargs):
+            entries[dir_fd, name] = info(13)
+            entries[dir_fd, name] = info(3)
+
+        class Stream(io.BytesIO):
+            def fileno(self):
+                return 51
+
+        with mock.patch.multiple(os, O_DIRECTORY=directory_flag,
+                                 O_NOFOLLOW=getattr(os, "O_NOFOLLOW", 1 << 25), create=True), \
+                mock.patch.object(os, "open", opened), mock.patch.object(os, "mkdir", made), \
+                mock.patch.object(os, "fstat", side_effect=lambda fd: infos[fd]), \
+                mock.patch.object(os, "stat",
+                                  side_effect=lambda name, dir_fd=None, **kw: entries[dir_fd, name]), \
+                mock.patch.object(os, "fdopen", return_value=Stream()), mock.patch.object(os, "close"):
+            try:
+                p.directory(out, create=True, new=True)
+                p.write(out / "Caldova.html", b"certified Caldova")
+                p.verify()
+            except OSError as error:
+                self.assertEqual(str(error), "POSIX public directories require prepared atomic publication")
+                self.assertNotIn(out, p.directories)
+                self.assertEqual(p.files, {})
+        self.assertEqual(foreign_writes, [], "MODEL: never adopt inode 3 as owned")
+
+    @unittest.skipUnless(sys.platform == "linux", "native Linux gate")
+    def test_posix_public_mkdir_substitution_native(self):
+        import os
+
+        out, foreign = self.root / "native-old-root", self.root / "native-foreign"
+        foreign.mkdir()
+        (foreign / "foreign.txt").write_bytes(b"preserve Caldova foreign bytes")
+        before, swapped = self.external_state(foreign), []
+        real_mkdir = os.mkdir
+
+        def made(name, *args, **kwargs):
+            result = real_mkdir(name, *args, **kwargs)
+            if name == out.name and kwargs.get("dir_fd") is not None:
+                out.rename(self.root / "native-old-owned")
+                foreign.rename(out)
+                swapped.append(True)
+            return result
+
+        supported = set(os.supports_dir_fd) | {made}
+        with self.wrapper.CustomerDirectoryProtection() as p, \
+                mock.patch.object(os, "mkdir", made), \
+                mock.patch.object(os, "supports_dir_fd", supported):
+            try:
+                p.directory(out, create=True, new=True)
+                p.write(out / "Caldova.html", b"certified Caldova")
+                p.verify()
+            except OSError as error:
+                self.assertEqual(str(error), "POSIX public directories require prepared atomic publication")
+                self.assertFalse(swapped)
+                self.assertFalse(out.exists())
+            else:
+                self.assertEqual(swapped, [True], "current native helper must reach substitution")
+        self.assertEqual(self.external_state(out if swapped else foreign), before)
