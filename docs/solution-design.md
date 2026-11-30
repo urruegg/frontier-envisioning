@@ -2,14 +2,23 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.15 |
+| Version | 1.16 |
 | Date | 2026-11-30 |
 | Author | Urs Rüegg (original product document); Copilot (AI-assisted split, accessibility maintenance, selective intake, 1.9.1 prose and 1.9.2 candidate notes); AI assistant (1.10.0 candidate prose preparation); Copilot SDK (verification evidence); Copilot (AI-assisted #61 process correction prose); AI assistant (AI-assisted #70 release evidence guidance); Copilot (AI-assisted #78 Factory candidate prose); Copilot (AI-assisted #81 distribution/routing prose); AI assistant (AI-assisted #95 compatibility checkpoint) |
-| Status | 1.11.1 implemented but unreleased; focused code proof supplied, final package/full gates/CI/human host acceptance outstanding; historical 1.11.0 evidence retained; no release approval implied |
+| Status | 1.11.1 engineering verified and exact plugin accepted by the maintainer; release preparation, review/merge and publication remain separate; no formal GitHub approval implied |
 | Scope | Bounded 1.11.1 Cowork preflight, approved value/customer follow-on, Identity links and B.9 checkpoint; historical architecture, engineering evidence and inventory preserved |
 | References | [Product requirements](prd.md), [Product context](prd.md#product-context-and-provenance), [Docs](README.md), [D2 plan](plans/2026-11-09-documentation-foundation-plan.md), [Layout amendment](specs/2026-11-10-documentation-layout-design.md), [1.7 intake plan](plans/2026-11-10-handover-1.7-intake-plan.md), [SPRINT-004](sprints/SPRINT-004-handover-1.9-preview-finops.md), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [SPRINT-006](sprints/SPRINT-006-version-1.9.2.md), [Baseline spec](specs/2026-11-12-agent-finops-baseline-design.md), [SPRINT-007](sprints/SPRINT-007-agent-finops-baseline.md), [Correction spec](specs/2026-11-17-process-governance-sap-grounding-design.md), [Correction plan](plans/2026-11-17-process-governance-sap-grounding-plan.md), [SPRINT-011](sprints/SPRINT-011-process-grounding-and-optional-systems.md), [Prose #61](https://github.com/urruegg/frontier-envisioning/issues/61), [Release evidence spec](specs/2026-11-24-release-evidence-simplification-design.md), [Human adoption handover](engineering/release-evidence-adoption.md) |
 
 ## 1.11.1 read-only Cowork preflight
+
+**Release preparation, 30 November 2026.** The maintainer has
+[confirmed the exact rebuilt ZIP and all manual checks](https://github.com/urruegg/frontier-envisioning/pull/96#issuecomment-7287250776)
+after the [final engineering evidence below](#cowork-1111-verification-checkpoint-28-november-2026).
+The accepted SHA256 is
+`42aa176e06714a081c0b63eb2f8a27f5cd3bd98d9fe70bfcf050b6616f522d5d`.
+The dated architecture/component checkpoints below remain historical.
+Documentation-only release preparation preserves that plugin; it does not
+perform a host save, merge, workflow dispatch or publication.
 
 **Current checkpoint, 28 November 2026: implemented, unreleased.** The
 [CWI-01–CWI-07 requirements](prd.md#next-1111-cowork-compatibility),
@@ -1463,6 +1472,36 @@ Versioning follows semantic versioning; `manifest.json` and `plugin.json` must c
 
 ### Cowork 1.11.1 verification checkpoint (28 November 2026)
 
+**Final engineering and human acceptance, 30 November 2026.** Clean code head
+`9448c19f47238cf1ea635113850bf1366efc655e` passed:
+
+- Local `python tools/dev.py check --strict`: `ALL GATES PASSED`, 1,203 tests
+  and 4,126 subtests passed; 16 explicit platform/legacy/offline skips.
+  All 87 self-tests and 205 DOM tests passed. Required receiver was enabled;
+  a separate named receiver run passed all six checks with zero skips.
+- [Native CI 46457368043](https://github.com/urruegg/frontier-envisioning/actions/runs/46457368043):
+  L1/L2/IaC passed, 1,207 tests and 4,123 subtests passed, 12 accounted skips,
+  all 205 DOM and 76 browser tests passed.
+  [CodeQL 46457368224](https://github.com/urruegg/frontier-envisioning/actions/runs/46457368224)
+  passed all three analyses. The seven Linux-only customer-publication cases,
+  including actual cross-filesystem refusal, executed rather than skipped.
+- The complete local 76-test browser suite passed without retries or flaky/
+  skipped cases. Two sanctioned package/demo repeats matched all three dist
+  and 441 demo file maps; exact extracted customer repeats matched all 392
+  outgoing files without exclusions or normalisation. Original inputs stayed
+  unchanged. Downloaded native and local plugin bytes match.
+
+The maintainer then
+[confirmed](https://github.com/urruegg/frontier-envisioning/pull/96#issuecomment-7287250776)
+the exact `42aa176e...` ZIP, validators/security/package, fresh-chat
+routing/installation, D1/D2/D4 behaviour and source-qualified sign-off.
+This is actual human-reported acceptance, not independent reproduction,
+formal self-approval or uploaded raw tenant evidence. The following earlier
+component/pending checkpoints are retained as history and superseded only for
+current readiness. A subsequent documentation-only preparation commit needs
+current checks and person review; human merge and matching-source release
+dispatch/publication remain outstanding.
+
 The parent supplied the following actual code/component evidence for
 [#95](https://github.com/urruegg/frontier-envisioning/issues/95) / #87.
 The prose worker did not run these tests. Runs are separate, not additive totals.
@@ -1482,7 +1521,7 @@ still governs full acceptance.
 | Actual retained reference receiver | Six passed, zero skips; 149 blobs/726,850 bytes at `0bb2b1ba13cff77ee0bc3f271baddd3f89f9165d`, pinned Python 3.14.10/jsonschema 4.25.1. Developer reference compatibility only: no actual customer acquisition/review, export-run receiver validation or Node 24/full customer-stack certification. |
 | Historical prerequisite | Parent reports PR #88/#8/#89 merged at `5056`, with prior full `ALL GATES PASSED` and published-1.11.0 reproduction. Historical engineering prerequisite only, not 1.11.1 QA or protected-action authority. |
 
-Required current checks remain **outstanding**:
+At the 28 November component checkpoint, these checks remained **outstanding**:
 
 - Parent freeze/review and post-prose `python tools/dev.py docs --strict`,
   then regenerated installer/package, independently repeated bytes and
@@ -1515,7 +1554,8 @@ did not execute them. Counts are not additive or final-head gate totals.
 | Measured preservation `4b1379` | Exact four-file dependency correction. Current 1.11.1 profile SHA256 `a473e02b8cabd2241629d566837fd224dc9f2c4bce57f79b070931d530a9f443`; sole copied history-script digest `0add18be32170798c79f2b982c9073bb21ae4b4e1a38562a9cd5d576d62ae959` → `0a1bbd6db47b537d182357463200a753bed8fc51881bd0790f76ad1072ab9429`. Original 19-file snapshot/all historical profiles unchanged; exact eight-line inverse, both hashes and mutation refusals restored. Real paired kits and ZIP members: 429 paths, 428 identical/one exact approved script delta; each checked 205 inputs, 223 historical rasters and 12 generated-kit tests. 63 tests passed in 142.117 seconds; six separate parent mutation/profile tests passed in 1.335 seconds; ordered SPEC/QUALITY passed. Earlier `0358079f...` evidence above remains historical, not the current pin. |
 | Dependent tests `5cc40bc` | Exactly two test files: whole-record-classified private fixtures plus unmarked negative controls, no financial ancestry cleansing. Customer wrapper diagnostics generic; direct internal diagnostics field-specific. Invalid requested internal value exits 2/no receipt while retaining the existing internal input working-copy behaviour; no final Blueprint is produced by that failed calculation. Combined `test_finops_baseline_io`/`test_ontology`/`test_finops_preview`/`test_risks_prd`: 404 passed in 1,116.809 seconds; four separate parent targeted tests passed in 50.413 seconds; ordered SPEC/QUALITY passed. Canonical docs/examples/source/plans unchanged by this test slice. This does not close full CI by itself. |
 
-Final integration remains **pending**: parent sprint checkpoint and actual
+At the component handoff through `5cc40bc`, final integration remained
+**pending**: parent sprint checkpoint and actual
 strict documentation/contracts; sanctioned template/package/demo/docs-demo;
 strict L1 with the required retained receiver; all DOM/browser L2 and screenshots;
 repeated package and complete customer-file proof; new native CI and final

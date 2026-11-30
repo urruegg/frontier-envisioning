@@ -4,6 +4,16 @@ Releases of the Frontier Envisioning plugin. Engineering changes to the reposito
 
 ## 1.11.1 — unreleased
 
+Release preparation, 30 November 2026: engineering gates passed at
+`9448c19`; the maintainer confirmed the exact rebuilt ZIP, all Cowork manual
+release checks and source-qualified sign-off in the
+[acceptance record](https://github.com/urruegg/frontier-envisioning/pull/96#issuecomment-7287250776).
+The accepted plugin SHA256 is
+`42aa176e06714a081c0b63eb2f8a27f5cd3bd98d9fe70bfcf050b6616f522d5d`.
+Release-record preparation does not change those plugin bytes. Review/merge
+and a new owner-dispatched release on matching 1.11.1 main remain outstanding;
+this is not publication.
+
 - **Whole-draft Cowork installation (#87, #91, #95).** Read-only package
   verification emits no saves. An authorised host stages clean complete skills
   at `working/<name>`; global read-only staged inventory/hash checks must pass
@@ -27,8 +37,8 @@ Releases of the Frontier Envisioning plugin. Engineering changes to the reposito
 - **Finite scope, not publication (#90, #95).** Seven GA wrappers plus optional
   Preview Factory ship; FinOps stays source-only and older installed copies are
   not automatically removed. Missing financial validation is an explicit error,
-  not zero costs. Focused code/reference compatibility passed; full current
-  L1/L2/CI, the final rebuilt ZIP and actual host acceptance remain outstanding.
+  not zero costs. The initial focused compatibility checkpoint preceded the
+  final L1/L2/CI, exact-ZIP and human acceptance recorded above.
   **1.11.1 is unreleased.** Published 1.11.0 and the candidate checkpoints below
   remain immutable history, not validation or publication of this patch.
 - **Missing-cost correctness (#87, #96).** Benefit-only calculation succeeds

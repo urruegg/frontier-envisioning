@@ -2,14 +2,58 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.15 |
+| Version | 0.16 |
 | Date | 2026-11-30 |
 | Author | AI assistant; AI-assisted planning-document drafting from the human decisions and supplied evidence; AI-assisted #95 implementation checkpoint maintenance; AI-assisted POSIX planning and same-task correction |
-| Status | Historical checkpoints retained; approved D1/D2/D4 implementation and bounded dependencies reviewed locally; final full gates and rebuilt-package acceptance pending; release HOLD |
+| Status | Final implementation gates passed and exact ZIP accepted by the maintainer; documentation-only release preparation checks/review and human merge/publication pending |
 | Scope | NEXT 1.11.1 eight-skill compatibility history and local value/customer-privacy follow-on design; historical planning/prerequisite evidence retained; no publication authority |
 | References | [Catalogue](README.md), [Work item #87](https://github.com/urruegg/frontier-envisioning/issues/87), [Idea](../ideas/2026-11-27-cowork-install-compatibility.md), [Approved written spec](../specs/2026-11-27-cowork-install-compatibility-design.md), [Approved NEW 1.11.1 implementation plan](../plans/2026-11-27-cowork-install-compatibility-plan.md), [Historical 1.11.0 baseline plan](../plans/2026-11-26-plugin-health-and-finops-exclusion-plan.md), [Host receipt #81](https://github.com/urruegg/frontier-envisioning/issues/81#issuecomment-7222569867), [Closeout hub #86](https://github.com/urruegg/frontier-envisioning/issues/86), [Local D1/D2/D4 spec](../specs/2026-11-29-value-customer-privacy-design.md), [New local D1/D2/D4 plan](../plans/2026-11-29-value-customer-privacy-plan.md) |
 
 ## Outcome and work item
+
+### Human acceptance and release preparation, 30 November 2026
+
+The maintainer stated, "okay we've successfully tested the version 1.11.1 and
+you can now prepare the release", then explicitly confirmed:
+
+- `exact_candidate_tested=true`: ZIP SHA256
+  `42aa176e06714a081c0b63eb2f8a27f5cd3bd98d9fe70bfcf050b6616f522d5d`,
+  813,906 bytes, eight skills/82 skill files/90 ZIP entries.
+- All manual release checks completed: validators/security/package, fresh-chat
+  routing and installation, and D1/D2/D4 behaviour.
+- `maintainer_signoff=true` for reviewed source
+  `9448c19f47238cf1ea635113850bf1366efc655e` and its passing checks.
+
+The [source-attributed acceptance record](https://github.com/urruegg/frontier-envisioning/pull/96#issuecomment-7287250776)
+records the actual conversational decision. It is not a formal GitHub review,
+independent reproduction or raw tenant-report upload. Separate OneDrive
+telemetry is not inferred from the general installation confirmation.
+
+At `9448c19`, complete local strict L1 ended `ALL GATES PASSED`: 1,203 tests,
+4,126 subtests, 16 explicit platform/legacy/offline skips, all 87 self-tests
+and 205 DOM tests. The named required pinned receiver passed six checks with
+zero skips. The whole local browser suite passed 76 tests without retries.
+[Native CI 46457368043](https://github.com/urruegg/frontier-envisioning/actions/runs/46457368043)
+passed L1/L2/IaC: 1,207 tests, 4,123 subtests, 12 accounted skips, all 205 DOM
+and 76 browser tests. All seven Linux customer-publication cases executed.
+[CodeQL 46457368224](https://github.com/urruegg/frontier-envisioning/actions/runs/46457368224)
+passed all analyses. Complete native/raw local evidence is qualified in #96.
+
+Two sanctioned builds matched all three dist and 441 demo file maps.
+Exact-ZIP customer identity/value/ontology repeats matched all 392 outgoing
+paths and bytes; original inputs were unchanged. Native/local plugin bytes
+match. An initial comparison used different output-folder arguments; only
+the truthful destination in `report.json` differed. The identical-argument
+proof passed without a production fix, exclusion or normalisation.
+
+The current release preparation changes only prose records, not the accepted
+plugin or historical evidence. Its final commit still needs current checks
+and person review. The previous pending/failure checkpoints below remain
+source-qualified history, not open failures of `9448c19`.
+PR #96 has not been merged and 1.11.1 has not been published. A person reviews
+and merges, then starts a new owner release workflow on matching 1.11.1 main
+with actual manual checks and publication confirmation. No agent merge,
+formal approval, protected-label change, tag, dispatch or publication occurs.
 
 ### Integration findings closed before refreeze, 30 November 2026
 

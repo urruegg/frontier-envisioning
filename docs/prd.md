@@ -2,14 +2,27 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.15 |
+| Version | 1.16 |
 | Date | 2026-11-30 |
 | Author | Urs Rüegg (original product document); Copilot (AI-assisted split, accessibility maintenance, selective intake, 1.9.1 prose and 1.9.2 candidate notes); AI assistant (1.10.0 candidate prose preparation); Copilot SDK (verification evidence); Copilot (AI-assisted #61 process correction prose); AI assistant (AI-assisted #70 release evidence guidance); Copilot (AI-assisted #78 Factory candidate prose); Copilot (AI-assisted #81 distribution/routing prose); AI assistant (AI-assisted #95 compatibility checkpoint) |
-| Status | 1.11.1 implemented but unreleased; focused code proof supplied, final package/full gates/CI/human host acceptance outstanding; historical 1.11.0 evidence retained; no release approval implied |
+| Status | 1.11.1 engineering verified and exact plugin accepted by the maintainer; release preparation, review/merge and publication remain separate; no formal GitHub approval implied |
 | Scope | Bounded 1.11.1 Cowork compatibility, approved value/customer follow-on and current release/decision checkpoint; earlier Factory, engineering/product requirements and history preserved |
 | References | [Solution design](solution-design.md), [Docs](README.md), [D2 plan](plans/2026-11-09-documentation-foundation-plan.md), [Layout amendment](specs/2026-11-10-documentation-layout-design.md), [1.7 intake plan](plans/2026-11-10-handover-1.7-intake-plan.md), [SPRINT-004](sprints/SPRINT-004-handover-1.9-preview-finops.md), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [SPRINT-006](sprints/SPRINT-006-version-1.9.2.md), [Baseline spec](specs/2026-11-12-agent-finops-baseline-design.md), [SPRINT-007](sprints/SPRINT-007-agent-finops-baseline.md), [Correction spec](specs/2026-11-17-process-governance-sap-grounding-design.md), [Correction plan](plans/2026-11-17-process-governance-sap-grounding-plan.md), [SPRINT-011](sprints/SPRINT-011-process-grounding-and-optional-systems.md), [Prose #61](https://github.com/urruegg/frontier-envisioning/issues/61), [Release evidence spec](specs/2026-11-24-release-evidence-simplification-design.md), [Human adoption handover](engineering/release-evidence-adoption.md) |
 
 ## NEXT 1.11.1 Cowork compatibility
+
+**Release preparation, 30 November 2026.** The maintainer confirmed successful
+testing of the exact rebuilt ZIP, all manual release checks and sign-off on
+`9448c19`; see the
+[actual confirmation record](https://github.com/urruegg/frontier-envisioning/pull/96#issuecomment-7287250776)
+and [current sprint](sprints/SPRINT-014-cowork-install-compatibility.md#human-acceptance-and-release-preparation-30-november-2026).
+The accepted package SHA256 is
+`42aa176e06714a081c0b63eb2f8a27f5cd3bd98d9fe70bfcf050b6616f522d5d`.
+Final engineering evidence is in [B.9](solution-design.md#cowork-1111-verification-checkpoint-28-november-2026).
+The dated checkpoints below remain historical. This documentation-only release
+preparation must preserve the tested plugin bytes and pass its own current
+checks; the person reviews the final preparation head, merges and dispatches
+publication. Version 1.11.1 remains unreleased.
 
 **Current checkpoint, 28 November 2026: implemented, unreleased, not accepted
 for release.** [#87](https://github.com/urruegg/frontier-envisioning/issues/87)
@@ -1112,16 +1125,17 @@ remain outstanding. The roadmap below and older qualifications retain their
 original dates/scope; systems/D365 #58 and broad #9 remain separate.
 
 **Value/customer release qualification, 30 November 2026.** The
-[approved follow-on](#valuecustomer-correctness-follow-on) is locally implemented,
-not fully gated or accepted for release. Native Linux customer-module proof
-at `096d573` does not erase its full L1 failure/L2 skip or certify later fixes.
-Fresh final-head strict L1 with the required retained receiver, all DOM/browser
-L2, sanctioned regenerated outputs, repeated package/customer-file proof and
-new native CI remain required. No final ZIP/hash is accepted here; the earlier
-ZIP receipt applies only to its original source. Actual rebuilt-ZIP host
-acceptance and head-qualified maintainer sign-off precede human merge and a new
-matching-source owner release run. The older tables and qualifications below
-remain unchanged; #8 controls already applied are not a new release blocker.
+[approved follow-on](#valuecustomer-correctness-follow-on) passed complete
+local strict L1 with the required retained receiver, all 205 DOM tests, all 76
+browser tests, repeat-byte proof and final native L1/L2/IaC/CodeQL at `9448c19`.
+The maintainer subsequently
+[confirmed the exact ZIP and manual release checks](https://github.com/urruegg/frontier-envisioning/pull/96#issuecomment-7287250776).
+This supersedes earlier pending integration/host checkpoints, not their
+historical results. The accepted ZIP is 813,906 bytes with the SHA256 recorded
+above; old `99d472...` acceptance is not reused. Review/checks of the
+documentation-only preparation, human merge and a new matching-source owner
+release run remain required. The older tables stay unchanged; 1.11.0 remains
+immutable, 1.11.1 is not yet published, and #8 controls are not a new blocker.
 
 | Release | Content |
 |---|---|
