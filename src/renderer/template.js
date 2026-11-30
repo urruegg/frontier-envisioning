@@ -3568,7 +3568,9 @@ function prdValues(){
     if (!v) return null;
     var st = v.status || "hypothesis", label = (STATUS[String(st).toLowerCase()] || {label:st}).label;
     return {name:x.id + " \u00b7 " + x.name, status:st, statusLabel:label,
-      summary:[num(res.npv) ? "NPV " + chf(res.npv, true) : null, num(res.roi) ? "ROI " + pct(res.roi) : null,
+      summary:!completeValueCosts(res) && num(res.pv_benefits)
+        ? "Present value of benefits " + chf(res.pv_benefits, true) + " \u00b7 before build and run costs"
+        : [num(res.npv) ? "NPV " + chf(res.npv, true) : null, num(res.roi) ? "ROI " + pct(res.roi) : null,
         num(res.payback_months) ? "payback " + res.payback_months.toFixed(1) + " months" : null].filter(Boolean).join(" \u00b7 ")};
   }).filter(Boolean);
 }

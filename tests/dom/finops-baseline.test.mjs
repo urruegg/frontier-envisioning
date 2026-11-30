@@ -180,7 +180,10 @@ it("Task6 real successor adds only the eighteenth route, gates figures/exports a
     const blobs = downloadsFor(bp);
     button(bp, "Download the PRD (Markdown)").click();
     await wait(20);
-    assert.match(await blobs[0].text(), /NPV CHF 7.22M/);
+    for (const text of [txt(bp.view()), await blobs[0].text()]) {
+      assert.match(text, /Present value of benefits CHF 7.22M · before build and run costs/);
+      assert.doesNotMatch(text, /NPV CHF|\bROI \d|payback \d/);
+    }
     assert.deepEqual(bp.errors, []);
   } finally { await bp.close(); }
 });
