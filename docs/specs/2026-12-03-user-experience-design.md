@@ -2,12 +2,12 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1 |
+| Version | 0.2 |
 | Date | 2026-12-03 |
 | Author | AI assistant using Copilot SDK in VS Code; AI-assisted design from the human's conversational decisions |
-| Status | Conversational design approved; written-spec review pending; not Ready |
+| Status | Written specification at 106912e approved; detailed UX1 review pending; not Ready |
 | Scope | Optional evidence-linked UX skill, offline blueprint showcase and separate synthetic-data MCP, React and SwiftUI starters |
-| References | [Catalogue](README.md), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [Idea](../ideas/2026-12-03-user-experience.md), [Draft SPRINT-015 row](../sprints/README.md), [Working agreement](../../AGENTS.md), [Blueprint renderer](../../src/renderer/README.md) |
+| References | [Catalogue](README.md), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [UX1 foundation specification](2026-12-03-user-experience-foundation-design.md), [Idea](../ideas/2026-12-03-user-experience.md), [Draft SPRINT-015 row](../sprints/README.md), [Working agreement](../../AGENTS.md), [Blueprint renderer](../../src/renderer/README.md) |
 
 ## 1. Outcome and agreed scope
 
@@ -35,8 +35,15 @@ The accountable human owner is `@urruegg`. On 3 December 2026 the human chose:
 
 The first experience section was rejected and replaced by the MCP-based
 revision. Its Adaptive Card proposal is not part of this design. These
-conversational choices do not approve this written specification, an
+conversational choices alone did not approve the written specification, an
 implementation plan, readiness labels, deployment or release.
+
+The subsequent `approve-written-ux-spec` response explicitly approved the
+written specification at `106912e74d23afcefd0ef308619eb614a400b67f`.
+The human then chose a separate detailed UX1 specification before planning,
+development target 1.12.0 and priority P1. Its separately approved
+conversational refinement uses UX-owned role IDs with explicit existing-persona
+bindings. Written UX1 review and plan/readiness remain separate gates.
 
 ## 2. Skill and blueprint experience
 
@@ -269,16 +276,18 @@ that history and do not infer a live blocker or readiness from it. Re-verify
 the current human baseline before implementation; do not edit protected
 routing, governance or server settings.
 
-Before UX1 plan approval, the maintainer must select the next development
-version and delivery priority, and planning must establish actual child
-issues, source-template inventory and available verification environments.
+The maintainer selected development target 1.12.0 and priority P1. UX1 has
+real child issue #100. Before its plan approval, planning must establish its
+actual source-template inventory and available verification environments;
+later slices still need their own bounded issues.
 Do not modify the accepted 1.11.1 distribution for this new feature. The new
 skill must fit the current recursive budget of at most 20 files besides root
 `SKILL.md`; no build-time hidden source tree or network fetch bypasses it.
 Registration requires a deliberate next-version inventory update, not a
 wildcard exception to the finite distribution policy.
 
-Written-spec review is pending. No implementation plan, Ready decision,
+The umbrella written specification at `106912e` is approved. Detailed UX1
+written-spec review is pending. No implementation plan, Ready decision,
 protected label, delivery date or product maturity designation is approved.
 The early sprint intake is a draft catalogue row. Create its full sprint
 record only after a genuine implementation plan exists; every sprint file
