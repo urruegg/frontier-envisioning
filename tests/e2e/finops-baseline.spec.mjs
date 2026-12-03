@@ -63,7 +63,8 @@ test("Task6 real successor gates financial exports, preserves independent value,
   await expect(page.locator("#view")).toContainText("CHF 8.21M");
   await hash(page, "prd");
   const independent = await download(page, "Download the PRD (Markdown)");
-  expect(independent).toContain("NPV CHF 7.22M");
+  expect(independent).toContain("Present value of benefits CHF 7.22M · before build and run costs");
+  expect(independent).not.toMatch(/NPV CHF|\bROI \d|payback \d/);
   await hash(page, "finops");
   await ack(page);
   const dto = await page.locator("#bp-data").evaluate((n) => JSON.parse(n.textContent).agent_finops.records[0]);

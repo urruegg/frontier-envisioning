@@ -126,6 +126,18 @@ class Bootstrap(unittest.TestCase):
 
 
 class ReleaseDocuments(unittest.TestCase):
+    def test_1111_complete_bundle_uses_finite_factory_distribution_notice(self):
+        bundle = load("tools/build_release.py")
+        self.assertTrue(callable(getattr(bundle, "skill_notice", None)), "finite skill notice helper missing")
+        notice = bundle.skill_notice("1.11.1")
+        self.assertIn("optional Preview Envisioning Agent Factory", notice)
+        self.assertIn("FinOps is not included in 1.11.1", notice)
+        self.assertEqual(bundle.skill_notice("1.11.0"), bundle.SKILL_NOTICE_1110)
+        self.assertEqual(bundle.skill_notice("1.12.0"), bundle.LEGACY_SKILL_NOTICE)
+        start = " ".join(self.complete_bundle("1.11.1").split())
+        self.assertIn(" ".join(notice.split()), start)
+        self.assertNotIn("optional Preview FinOps", start)
+
     def test_core_bundle_rejects_preview_or_incomplete_inputs_before_overwrite(self):
         bundle = load("tools/build_release.py")
         packager = load("tools/build_package.py")

@@ -15,12 +15,17 @@ from tests.unit._util import ROOT, load
 
 
 def html(day="2026-11-12", **changes):
+    value = {"npv": None, "npv_budget": None, "economic_year": 1, "budget_year": 1,
+             "pv_benefits": 2, "pv_budget_benefits": 2, "build": None, "cost_year": None,
+             "pv_cost": None, "roi": None, "payback_months": None, "break_even": None,
+             "cost_basis": {"status": "unavailable", "missing": [{"reason": "cost_model_unavailable"}]}}
     data = {"meta": {"generated": day, "plugin_version": "1.9.1", "customer": "Caldova Industrial AG"},
             "identity": {"kit": "fictitious"}, "ontology": {"entity_types": [{"id": "Customer"}]},
             "title": "Caf\u00e9 workshop",
-            "value_case": {"totals": {"npv": 2, "economic_year": 1, "budget_year": 1}, "inputs_needed": []},
+            "value_case": {"totals": value, "cost_basis": value["cost_basis"],
+                           "sensitivity_metric": "pv_benefits", "inputs_needed": []},
             "domains": [{"use_cases": [
-                {"id": name, "business_value": {"npv": 2, "economic_year": 1, "budget_year": 1}}
+                {"id": name, "business_value": value}
                 for name in ("UC05", "UC09")
             ]}], **changes}
     return ('<!doctype html><script id="bp-data" type="application/json">'
@@ -145,6 +150,42 @@ class DocsDemo(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.tool.publish(source, root, capture=self.capture)
                 self.assertEqual((root / "docs/demo/manifest.json").read_bytes(), previous)
+
+    def test_calculated_benefit_only_sample_publishes_without_net_returns(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            try:
+                source = self.publish(root)
+            except ValueError as exc:
+                self.fail(f"calculated benefit-only sample was rejected: {exc}")
+            self.assertEqual(self.tool.verify(root, source), [])
+            published = self.tool.blueprint((root / "docs/demo/caldova-blueprint.html").read_bytes())
+            self.assertIsNone(published["value_case"]["totals"]["npv"])
+
+    def test_unpriced_claims_and_missing_benefits_cannot_replace_the_sample(self):
+        for scope in ("totals", "UC05", "UC09"):
+            for change in ("net-return", "zero-cost", "missing-basis", "complete-label", "missing-benefits"):
+                with self.subTest(scope=scope, change=change), tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    source = self.publish(root)
+                    previous = (root / "docs/demo/manifest.json").read_bytes()
+                    data = self.tool.blueprint(html())
+                    result = data["value_case"]["totals"] if scope == "totals" else next(
+                        case["business_value"] for case in data["domains"][0]["use_cases"] if case["id"] == scope)
+                    if change == "net-return":
+                        result["npv"] = 0
+                    elif change == "zero-cost":
+                        result["cost_year"] = 0
+                    elif change == "missing-basis":
+                        result.pop("cost_basis")
+                    elif change == "complete-label":
+                        result["cost_basis"]["status"] = "complete"
+                    else:
+                        result.pop("pv_benefits")
+                    source.write_bytes(html(**data))
+                    with self.assertRaises(ValueError):
+                        self.tool.publish(source, root, capture=self.capture)
+                    self.assertEqual((root / "docs/demo/manifest.json").read_bytes(), previous)
 
     def test_detects_html_image_source_and_fresh_build_drift(self):
         for drift in ("html", "png", "source", "built"):

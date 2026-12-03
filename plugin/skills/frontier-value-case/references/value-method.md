@@ -2,6 +2,8 @@
 
 *1.11.0 distribution-boundary maintenance: Copilot AI-assisted, 26 November 2026; original authorship retained.*
 
+*1.11.1 result-contract maintenance: AI assistant, AI-assisted, 30 November 2026; original authorship retained.*
+
 The value case answers one question in CHF: what is the MVP worth, how sure are we, and which assumptions must the customer confirm? It follows Microsoft's guidance on measuring the value of AI agents (four value drivers), the Cloud Adoption Framework business plan for AI agents (scoring, KPI gates, ROI and NPV) and the Innovation Hub's value discipline.
 
 ## Discipline (house rules)
@@ -35,9 +37,11 @@ A lever with `"booked": false` is shown, never counted (for example employee sea
 ## Calculation
 
 Ordinary value work is independent of FinOps. Use sourced ordinary cost
-assumptions, with ranges and accountable owners; if costs are missing, report
-the budget gap and withhold unsupported ROI/payback, even if a formula emits
-a number. Missing evidence is not zero or budget/readiness approval.
+assumptions, with ranges and accountable owners. A valid benefit-only
+calculation succeeds with explicit cost gaps and unavailable net returns.
+Missing evidence is not zero or budget/readiness approval. This adds an
+output availability contract, not a new ordinary cost-input format or a
+restored financial operation.
 
 For 1.11.0, follow the [FinOps distribution boundary](../../frontier-envisioning/references/method.md#finops-not-included-in-1110).
 FinOps is not bundled. Continue ordinary value with explicit budget gaps;
@@ -70,11 +74,45 @@ acknowledgement is not encryption or access control.
 
 - Monthly simulation over the horizon (default 3 years); adoption ramp per quarter (`adoption_ramp`, last value repeats). Variable costs (credits, Azure) follow the ramp; licences and people are fixed.
 - **Budget view** = cash + revenue. **Economic view** = budget + realised capacity. **Risk** = separate.
-- **NPV** = PV(economic value) - PV(cost); annual discounting at the customer's rate (default 8%), build cost at year 0. **ROI** = NPV / PV(cost). **Payback** = first month with cumulative net >= 0, undiscounted, interpolated.
-- **Break-even**: the value of one assumption (`break_even_on`, else the most sensitive) at which the steady-state monthly value equals the monthly run cost; "positive across the whole range" when it never crosses.
-- **Sensitivity**: each assumption at its low and high, the others at base, costs held at base; ranked by the NPV swing. The ten largest become the workshop questions.
+- **Benefits before costs:** annual budget/economic benefits and separate risk ranges remain usable without costs. `pv_benefits` is discounted economic benefits; `pv_budget_benefits` is discounted cash/revenue benefits. Neither is NPV.
+- **Supported complete costs only:** **NPV** = PV(economic benefits) - PV(cost); annual discounting at the customer's rate (default 8%), build cost at year 0. **ROI** = NPV / PV(cost), undefined (`null`) when PV(cost) is zero. Negative NPV/ROI is legitimate; cost components must be finite and nonnegative. An evidenced zero remains zero.
+- **Payback and break-even:** with complete costs, payback is the first month with cumulative net >= 0, undiscounted, interpolated; it can remain unavailable if not reached. Break-even uses `break_even_on`, else the most sensitive assumption, where steady-state monthly benefits equal run cost. Without complete costs both are `null`; do not infer "always positive".
+- **Sensitivity**: each assumption at its low and high, the others at base, costs held at base. The producer selects `sensitivity_metric: "pv_benefits"` without complete costs, otherwise `"npv"`. Each sensitivity effect has `metric`, `low`, `high`, `swing` and `rank`; `npv_low`/`npv_high` are null in benefit-only mode. The ten largest nonzero swings become owned workshop questions. Applied assumptions use `sensitivity_metric`, `swing_pv_benefits` or `swing_npv`; the other swing is explicitly null.
 - **Range per year**: the individual effects combined by root-sum-square (not every assumption hits its extreme together). The corners (every assumption at its weak or strong end) are kept as `weak` and `strong` in the results.
 - Optional risk adjustment by confidence (decision for the method sponsor): high 0-5%, medium 10-15%, low 20-30%.
+
+The calculated `results.cost_basis`, each use-case result, `totals` and
+weak/base/strong `scenarios` carry `{"status": "...", "missing": [...]}`:
+
+| Status | Meaning |
+|---|---|
+| `unavailable` | No supported source cost model; even an empty agent list cannot imply free deployment. |
+| `incomplete` | Required agent/component coverage or use-case inputs remain unresolved. |
+| `complete` | All required costs have usable coverage under the existing supported model; not validated pricing or approval. |
+
+Structured `missing` entries use `reason`, with `agent`, `components` or
+`use_case` where applicable. Reasons include `cost_model_unavailable`,
+`agent_cost_unavailable`, `cost_components_unresolved`,
+`source_cost_inputs_unresolved` and aggregate `use_case_inputs_unresolved`.
+`inputs_needed` separately names unresolved benefit assumptions.
+Missing fixed, variable or build components make coverage incomplete.
+
+Without complete costs, use-case `build`, `cost_month_full`, `pv_cost`,
+`years[].cost`, `pv.cost`, `npv`, `npv_budget`, `roi`, `payback_months` and
+`break_even` are null. Totals/scenarios retain null `build`, `cost_year`,
+`pv_cost`, `npv`, `npv_budget` and `roi`; `results.npv_base` is null too.
+Application preserves these nulls in Blueprint `business_value`/`value_case`
+and serialization. Do not sum, format or render unavailable values as zero,
+or ignore missing rows to claim a complete portfolio.
+
+Before application, complete claims require the value document's existing
+owner-validated cost-model/source binding and coverage of all consumed agents.
+Legacy results without availability metadata need that same supported
+calculation lineage and full coverage. A caller-supplied `complete` label,
+inherited Blueprint Preview marker or unpriced cache is insufficient and
+refuses before application. Preserve original financial ancestry,
+acknowledgement, privacy and owner-review refusals; never clear provenance
+to regain figures. Malformed input fails, not a success-shaped empty result.
 
 ## Gates
 

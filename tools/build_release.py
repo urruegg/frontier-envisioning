@@ -40,6 +40,15 @@ mapping-verification limitations; GA product labels do not imply validated resul
 This release targets Cowork ZIP installation; Studio-backed catalogue publication has
 separate genuine publisher-metadata requirements."""
 
+
+def skill_notice(version: str) -> str:
+    notices = {
+        "1.11.0": SKILL_NOTICE_1110,
+        "1.11.1": SKILL_NOTICE_1110.replace("1.11.0", "1.11.1"),
+    }
+    return notices.get(version, LEGACY_SKILL_NOTICE)
+
+
 START = """# Frontier Envisioning {v} - start here
 
 Microsoft Innovation Hub · complete package
@@ -114,7 +123,7 @@ def main(argv=None) -> int:
         print(f"ERROR: the complete bundle requires core-only demo HTML: {exc}")
         return 1
     entries = [
-        (START.format(v=v, skill_notice=SKILL_NOTICE_1110 if v == "1.11.0" else LEGACY_SKILL_NOTICE).encode("utf-8"),
+        (START.format(v=v, skill_notice=skill_notice(v)).encode("utf-8"),
          "START-HERE.md"),
         (pkg.read_bytes(), f"install/{pkg.name}"),
         ((PLUGIN / "README.md").read_bytes(), "README.md"),

@@ -478,7 +478,29 @@ function financialSummary(a){
 function previewDerived(value){
   return !!(value && (Object.prototype.hasOwnProperty.call(value,"finops_preview") || value.finops));
 }
-var VALUE_FINANCIAL_FIELDS = ["npv","npv_budget","roi","payback_months","cost_year","build","pv_cost","break_even","scenarios","rank","swing_npv"];
+var VALUE_FINANCIAL_FIELDS = ["npv","npv_budget","roi","payback_months","cost_year","build","pv_cost","break_even","scenarios","rank","swing_npv",
+  "cost_basis","pv_benefits","pv_budget_benefits","sensitivity_metric","swing_pv_benefits","agents_missing_cost","missing","inputs_needed"];
+/* Amounts come only from the selected result, but a known gap in either layer
+   cannot be erased by a nested complete label or an empty replacement list. */
+function mergeValueCostGaps(value, layers){
+  ["agents_missing_cost","missing","inputs_needed"].forEach(function(key){
+    var combined = [], seen = false;
+    layers.forEach(function(layer){
+      if (!layer || !Object.prototype.hasOwnProperty.call(layer,key)) return;
+      seen = true;
+      var gaps = layer[key];
+      if (Array.isArray(gaps)) combined = combined.concat(gaps);
+      else if (gaps !== null && gaps !== undefined && gaps !== "") combined.push({reason:"malformed_cost_gap"});
+    });
+    if (seen) value[key] = combined;
+  });
+  layers.forEach(function(layer){
+    var basis = layer && layer.cost_basis;
+    if (basis && (basis.status !== "complete" || !Array.isArray(basis.missing) || basis.missing.length))
+      value.missing = arr(value.missing).concat(Array.isArray(basis.missing) && basis.missing.length ? basis.missing : [{reason:"cost_basis_unresolved"}]);
+  });
+  return value;
+}
 /* One resolver for the supported flat / results shape. The selected result is
    authoritative for financial fields: missing/redacted nested amounts must not
    fall back to an old outer cache. Keep independent outer values and metadata,
@@ -495,7 +517,9 @@ function caseValueSource(u){
   if (nested) Object.keys(result).forEach(function(k){
     if (k !== "results" && k !== "internal_notes") value[k] = result[k];
   });
-  return {value:value,ancestry:nested ? [outer,result] : [outer],
+  var ancestry = nested ? [outer,result] : [outer];
+  mergeValueCostGaps(value,ancestry);
+  return {value:value,ancestry:ancestry,
     assumptions:arr(outer.assumptions).concat(nested ? arr(result.assumptions) : [])};
 }
 function casePreview(u){
@@ -520,13 +544,58 @@ function previewNotice(){
       previewAcknowledged = true; render(); document.getElementById("view").focus({preventScroll:true});
     }},"I acknowledge Preview estimates for this blueprint"));
 }
-function presentedValue(value, inheritedPreview){
-  if (!value || previewAcknowledged || !(inheritedPreview || previewDerived(value))) return value;
-  var out = Object.create(null);
+function presentedValue(value, inheritedPreview, legacyPreview){
+  if (!value) return value;
+  var withheld = !previewAcknowledged && (inheritedPreview || previewDerived(value)), out = Object.create(null);
   Object.keys(value).forEach(function(k){
-    if (VALUE_FINANCIAL_FIELDS.indexOf(k) < 0 && k !== "results" && k !== "internal_notes") out[k] = value[k];
+    if (k !== "results" && k !== "internal_notes" && (!withheld || VALUE_FINANCIAL_FIELDS.indexOf(k) < 0)) out[k] = value[k];
   });
+  if (!withheld && !out.finops_preview && legacyPreview) out.finops_preview = legacyPreview;
+  if (!completeValueCosts(out)) ["npv","npv_budget","roi","payback_months","cost_year","build","pv_cost","break_even"].forEach(function(k){ out[k] = null; });
   return out;
+}
+function valueHasCostGaps(v){
+  if (!v) return true;
+  if (["agents_missing_cost","missing","inputs_needed"].some(function(k){
+    var gaps = v[k];
+    return Array.isArray(gaps) ? gaps.length > 0 : gaps !== undefined && gaps !== null && gaps !== "";
+  })) return true;
+  return !!v.cost_basis && (v.cost_basis.status !== "complete" || !Array.isArray(v.cost_basis.missing) || v.cost_basis.missing.length > 0);
+}
+/* Compatibility with the owned legacy Preview producer, not authentication or
+   permission. Do not invent ordinary cost evidence from a marker or zero alone. */
+function legacyValueCostEvidence(v, legacyPreview){
+  var marker = v && (v.finops_preview || legacyPreview), p = marker && marker.provenance, inputs = p && p.inputs,
+    fin = inputs && inputs.finops, rates = inputs && inputs.rates;
+  return !!(marker && marker.maturity === "preview" && fin && rates && fin.schema === "frontier-finops/1.0" &&
+    typeof fin.fingerprint === "string" && /^[0-9a-f]{64}$/.test(fin.fingerprint) &&
+    typeof rates.fingerprint === "string" && /^[0-9a-f]{64}$/.test(rates.fingerprint) && Array.isArray(p.sources) && p.sources.length);
+}
+function completeValueCosts(v, legacyPreview){
+  if (!v || valueHasCostGaps(v) || !num(v.cost_year) || v.cost_year < 0 || !num(v.build) || v.build < 0) return false;
+  if (v.cost_basis) return num(v.pv_cost) && v.pv_cost >= 0;
+  if (Object.prototype.hasOwnProperty.call(v,"pv_cost") && (!num(v.pv_cost) || v.pv_cost < 0)) return false;
+  return legacyValueCostEvidence(v,legacyPreview);
+}
+function portfolioValue(){
+  if (!VC || !VC.totals) return null;
+  var source = Object.assign(Object.create(null),VC.totals), rootPreview = VC.finops_preview,
+    contributors = [], allLegacyCovered = true;
+  mergeValueCostGaps(source,[VC.totals,VC]);
+  UCS.forEach(function(u){
+    var row = caseValueSource(u);
+    if (!row) return;
+    var complete = completeValueCosts(row.value,rootPreview);
+    if (!complete)
+      source.missing = arr(source.missing).concat([{use_case:u.id,reason:"use_case_cost_unresolved"}]);
+    if (complete && legacyValueCostEvidence(row.value,rootPreview)) contributors.push(row.value.finops_preview || rootPreview);
+    else allLegacyCovered = false;
+  });
+  /* Use the same actual root context as valueOf. Without it, aggregate legacy
+     provenance requires independently covered costs from every contributor,
+     not one sourced sibling or a public-only substitute total. Keep the existing
+     full totals; this context never flows back into an individual case. */
+  return presentedValue(source,portfolioPreview(),rootPreview || (allLegacyCovered && contributors.length ? contributors[0] : null));
 }
 var ASSM = {};
 arr(VC && VC.assumptions).concat(arr(FO && FO.assumptions)).forEach(function(a){ if (a && a.id && !ASSM[a.id]) ASSM[a.id] = a; });
@@ -567,7 +636,7 @@ function fmtA(v, unit){
   if (unit === "share") return pct(v, Math.abs(v * 100 - Math.round(v * 100)) > 1e-9 ? 1 : 0);
   return grp(v, v % 1 ? 2 : 0) + (unit ? " " + unit : "");
 }
-function valueOf(u){ var source = caseValueSource(u); return source ? presentedValue(source.value, casePreview(u)) : null; }
+function valueOf(u){ var source = caseValueSource(u); return source ? presentedValue(source.value, casePreview(u),VC && VC.finops_preview) : null; }
 function mvpAgents(m){
   var opt = String(m.option || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
   var pool = ALL.filter(function(a){ return isMvp(a) && (!m.domain || (a._d && a._d.id === m.domain)); });
@@ -2607,6 +2676,43 @@ function renderReadiness(){
 
 /* ---------------- business value and FinOps ---------------- */
 function vk(label, value, sub){ return h("div",{class:"vkpi"}, h("span",{class:"kl"}, label), h("b",null, value), sub ? h("span",{class:"ks"}, sub) : null); }
+function costNotice(v){
+  if (!v || completeValueCosts(v)) return null;
+  var basis = v.cost_basis || {status:"unavailable",missing:[]},
+    status = basis.status === "incomplete" || basis.status === "complete" ? "incomplete" : "unavailable",
+    gaps = arr(basis.missing).concat(arr(v.missing),arr(v.inputs_needed));
+  return h("p",{class:"note value-cost-gap"}, "Cost basis " + status + ". Benefits are before build and run costs. NPV, ROI, payback and break-even are unavailable. " +
+    gaps.map(function(g){
+      if (!g || typeof g !== "object") return "malformed_cost_gap";
+      return [g.use_case,g.agent,g.reason,arr(g.components).join(", ")].filter(Boolean).join(" \u00b7 ");
+    }).join("; ") +
+    (arr(v.agents_missing_cost).length ? " Missing agent costs: " + arr(v.agents_missing_cost).join(", ") + "." : "") +
+    (!gaps.length && !arr(v.agents_missing_cost).length ? " " + (basis.status === "complete" ? "cost_components_unresolved" : "supported_cost_evidence_unavailable") : ""));
+}
+function valueFinancialKpis(v, detail){
+  if (!completeValueCosts(v)) return [
+    vk("Cost per year",TBC,"cost basis unavailable"),
+    vk("Present value of benefits",chf(v.pv_benefits,true),"before build and run costs"),
+    vk("NPV",TBC,"cost basis unavailable"), vk("ROI",TBC,"cost basis unavailable"), vk("Payback",TBC,"cost basis unavailable")];
+  return [
+    vk("Cost per year",chf(v.cost_year,true),"run cost + " + chf(v.build,true) + " build"),
+    vk("NPV",chf(v.npv,true),detail ? "ROI " + (num(v.roi) ? pct(v.roi) : TBC) : "economic view"),
+    detail ? vk("Payback",num(v.payback_months) ? v.payback_months.toFixed(1) + " months" : TBC,"undiscounted")
+      : vk("NPV, cash only",chf(v.npv_budget,true),"budget view")];
+}
+function valueEffectMetric(){
+  if (!previewAcknowledged && portfolioPreview()) return "unavailable";
+  if (VC && VC.sensitivity_metric === "pv_benefits") return "pv_benefits";
+  return completeValueCosts(portfolioValue()) ? "npv" : "unavailable";
+}
+function valueRankingText(){
+  var metric = valueEffectMetric();
+  if (!previewAcknowledged && portfolioPreview())
+    return "Portfolio financial totals and ranking include Preview-derived cases and are withheld until acknowledgement; public case values are not a substitute portfolio total. ";
+  var text = metric === "pv_benefits" ? "Ranked by their effect on present value of benefits, before build and run costs. "
+    : metric === "npv" ? "Ranked by their effect on the NPV. " : "Financial ranking is unavailable until supported cost inputs are resolved. ";
+  return (portfolioPreview() ? "Provisional Preview-derived results, not recommendations. " : "") + text;
+}
 function verdict(a){ var n = note("val|ass|" + a.id); return n.status || n.value !== undefined ? n : null; }
 function assPill(a){
   var n = verdict(a), st = String((n && n.status) || a.status || "open").toLowerCase();
@@ -2655,16 +2761,19 @@ function assBox(a, instance){
 }
 function assTable(list, effect, instance){
   if (!list.length) return null;
+  var metric = valueEffectMetric(), available = metric !== "unavailable" && (previewAcknowledged || !portfolioPreview());
   return h("div",{class:"tscroll"}, h("table",{class:"t asst"},
-    h("thead",null, h("tr",null, ["Assumption","Base (low \u2013 high)","Source","Owner and question"].concat(effect ? ["Effect on NPV"] : []).concat(["Workshop"]).map(function(c){ return h("th",{scope:"col"}, c); }))),
+    h("thead",null, h("tr",null, ["Assumption","Base (low \u2013 high)","Source","Owner and question"]
+      .concat(effect ? [metric === "pv_benefits" ? "Effect on present value of benefits" : metric === "npv" ? "Effect on NPV" : "Effect unavailable"] : [])
+      .concat(["Workshop"]).map(function(c){ return h("th",{scope:"col"}, c); }))),
     h("tbody",null, list.map(function(a,i){
       var shown = presentedAssumption(a);
       return h("tr",null,
-        h("td",null, h("b",null, a.id + (shown.rank && (previewAcknowledged || !portfolioPreview()) ? " \u00b7 #" + shown.rank : "")), h("div",null, shown.statement || ""), arr(shown.use_cases).length ? h("div",{class:"note"}, shown.use_cases.join(" \u00b7 ")) : null, shown.note ? h("div",{class:"note"}, shown.note) : null),
+        h("td",null, h("b",null, a.id + (shown.rank && available ? " \u00b7 #" + shown.rank : "")), h("div",null, shown.statement || ""), arr(shown.use_cases).length ? h("div",{class:"note"}, shown.use_cases.join(" \u00b7 ")) : null, shown.note ? h("div",{class:"note"}, shown.note) : null),
         h("td",{class:"nowrap"}, assumptionWithheld(a) ? withheldAssumptionValue() : [h("b",null, fmtA(shown.base, shown.unit)), h("div",{class:"note"}, fmtA(shown.low, shown.unit), " \u2013 ", fmtA(shown.high, shown.unit))]),
         h("td",null, srcType(shown), " ", evPills(shown.src)),
         h("td",null, shown.owner ? h("b",null, shown.owner) : null, shown.question ? h("div",{class:"note"}, shown.question) : null),
-        effect ? h("td",{class:"nowrap"}, num(shown.swing_npv) && (previewAcknowledged || !portfolioPreview()) ? chf(shown.swing_npv, true) : TBC) : null,
+        effect ? h("td",{class:"nowrap"}, available ? chf(metric === "pv_benefits" ? shown.swing_pv_benefits : shown.swing_npv,true) : TBC) : null,
         h("td",null, assPill(a), assBox(a,(instance || "assumptions") + "-" + i)));
     }))));
 }
@@ -2694,9 +2803,9 @@ function ucValue(u){
     h("div",{style:"display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"}, h("span",{class:"pill " + (v.status === "validated" ? "val" : (v.status === "partly validated" ? "adj" : "open"))}, v.status || "hypothesis"),
       h("span",{class:"pill"}, (v.confidence || "low") + " confidence"), h("span",{class:"pill"}, (v.open_assumptions || 0) + " open assumptions")),
     h("div",{class:"vkpis"}, vk("Value per year", chf(ry.base, true), chf(ry.low, true) + " \u2013 " + chf(ry.high, true)), vk("Cash per year", chf(v.budget_year, true), "budget view"),
-      vk("Cost per year", chf(v.cost_year, true), v.build ? "+ " + chf(v.build, true) + " build" : "run cost"), vk("NPV", chf(v.npv, true), "ROI " + (num(v.roi) ? pct(v.roi) : TBC)),
-      vk("Payback", num(v.payback_months) ? v.payback_months.toFixed(1) + " months" : TBC, "undiscounted"), v.risk_year ? vk("Risk reduction", chf(v.risk_year, true), "per year, shown separately") : null),
-    beText(v.break_even) ? h("p",{class:"note"}, beText(v.break_even)) : null,
+      valueFinancialKpis(v,true), v.risk_year ? vk("Risk reduction", chf(v.risk_year, true), "per year, shown separately") : null),
+    costNotice(v),
+    completeValueCosts(v) && beText(v.break_even) ? h("p",{class:"note"}, beText(v.break_even)) : null,
     h("div",{class:"small-lbl"},"Value tree"),
     h("div",{class:"tscroll"}, h("table",{class:"t"}, h("thead",null, h("tr",null, ["Lever","Driver","Category","Per year","Formula"].map(function(c){ return h("th",{scope:"col"}, c); }))),
       h("tbody",null, arr(v.levers).map(function(l){
@@ -2705,7 +2814,6 @@ function ucValue(u){
           h("td",{class:"nowrap"}, chf(l.annual, true), l.booked === false ? h("div",{class:"note"}, l.rejected ? "left out: assumption rejected" : "shown, not booked") : null),
           h("td",null, h("code",{class:"fx"}, l.formula || "")));
       })))),
-    v.agents_missing_cost ? h("p",{class:"note"}, "Cost not modelled yet for: " + arr(v.agents_missing_cost).join(", ")) : null,
     h("div",{class:"small-lbl"},"Assumptions to clarify in the workshop"),
     assList(arr(v.assumptions).map(function(id){ return ASSM[id]; }).filter(Boolean),"usecase-" + u.id));
 }
@@ -2713,20 +2821,23 @@ function matrixLegend(){
   return h("p",{class:"note mxlegend"}, h("span",{class:"lg-size"}), "Bubble size = value per year (base case)", h("span",{class:"lg-dash"}), "dashed ring = value still a hypothesis \u00b7 dark ring = MVP candidate \u00b7 use cases without a value case keep the standard size");
 }
 function valueSection(){
-  var T = presentedValue(VC.totals, portfolioPreview()) || {}, q = arr(VC.questions);
+  var T = portfolioValue() || {}, q = arr(VC.questions);
   var withheld = !previewAcknowledged && portfolioPreview();
+  var unranked = withheld || valueEffectMetric() === "unavailable";
   var rows = UCS.filter(function(u){ return valueOf(u); });
   /* The selected top-question subset is itself a ranking signal. Before viewer
-     acknowledgement, present all public inputs in ID order, not a ranked subset. */
-  var top = withheld ? arr(VC.assumptions).slice().sort(function(a,b){ return String(a.id).localeCompare(String(b.id)); })
+     acknowledgement or with unresolved effects, use ID order, not a ranked subset. */
+  var top = unranked ? arr(VC.assumptions).slice().sort(function(a,b){ return String(a.id).localeCompare(String(b.id)); })
     : q.map(function(id){ return ASSM[id]; }).filter(Boolean);
-  var rest = withheld ? [] : arr(VC.assumptions).filter(function(a){ return q.indexOf(a.id) < 0; });
+  var rest = unranked ? [] : arr(VC.assumptions).filter(function(a){ return q.indexOf(a.id) < 0; });
   return [
     h("h3",{class:"sub"},"Business value \u00b7 a hypothesis until the workshop confirms it"),
-    h("p",{class:"note"}, "Per year at full adoption, in " + curr() + ". Economic view = cash + realised capacity; the budget view counts cash only; risk reduction is shown separately. NPV over " + (VC.horizon_years || 3) + " years at " + pct(VC.discount_rate, 1) + ". Ranges combine the effects of the individual assumptions."),
+    h("p",{class:"note"}, "Per year at full adoption, in " + curr() + ". Economic view = cash + realised capacity; the budget view counts cash only; risk reduction is shown separately. " +
+      (completeValueCosts(T) ? "NPV over " + (VC.horizon_years || 3) + " years at " + pct(VC.discount_rate, 1) + ". " : "Benefits are before build and run costs. ") +
+      "Ranges combine the effects of the individual assumptions."),
     h("div",{class:"vkpis"}, vk("Value per year", chf(T.economic_year, true), "economic view, base"), vk("Cash per year", chf(T.budget_year, true), "budget view"),
-      vk("Cost per year", chf(T.cost_year, true), "run cost" + (T.build ? " + " + chf(T.build, true) + " build" : "")), vk("NPV", chf(T.npv, true), (VC.horizon_years || 3) + " years, economic view"),
-      vk("NPV, cash only", chf(T.npv_budget, true), "budget view"), T.risk_year ? vk("Risk reduction", chf(T.risk_year, true), "per year, not in the views") : null),
+      valueFinancialKpis(T,false), T.risk_year ? vk("Risk reduction", chf(T.risk_year, true), "per year, not in the views") : null),
+    costNotice(T),
     h("div",{class:"tscroll"}, h("table",{class:"t"}, h("thead",null, h("tr",null, ["Use case","Value per year (range)","Cash per year","Cost per year","NPV","ROI","Payback","Status"].map(function(c){ return h("th",{scope:"col"}, c); }))),
       h("tbody",null, rows.map(function(u){
         var v = valueOf(u), ry = v.range_year || {};
@@ -2739,9 +2850,9 @@ function valueSection(){
           h("td",{class:"nowrap"}, num(v.payback_months) ? v.payback_months.toFixed(1) + " months" : TBC),
           h("td",null, h("span",{class:"pill " + (v.status === "validated" ? "val" : (v.status === "partly validated" ? "adj" : "open"))}, v.status || "hypothesis"), h("div",{class:"note"}, (v.confidence || "low") + " confidence \u00b7 " + (v.open_assumptions || 0) + " open")));
       })))),
-    arr(VC.inputs_needed).length ? h("p",{class:"note"}, "Inputs still to collect: " + VC.inputs_needed.map(function(x){ return x.use_case + " (" + arr(x.assumptions).join(", ") + ")"; }).join("; ")) : null,
+    arr(T.inputs_needed).length ? h("p",{class:"note"}, "Inputs still to collect: " + T.inputs_needed.map(function(x){ return x.use_case + " (" + arr(x.assumptions).join(", ") + ")"; }).join("; ")) : null,
     h("h3",{class:"sub"},"Assumptions to clarify in the workshop"),
-    h("p",{class:"note"}, (portfolioPreview() ? (previewAcknowledged ? "Provisional Preview-derived ranking and NPV effects, not recommendations. " : "Portfolio financial totals, ranking and NPV effects include Preview-derived cases and are withheld until acknowledgement; public case values are not a substitute portfolio total. ") : "Ranked by their effect on the NPV. ") + "Confirm, adjust (enter the agreed value) or reject each one with its owner. Verdicts are saved in this browser and exported from Discovery."),
+    h("p",{class:"note"}, valueRankingText() + "Confirm, adjust (enter the agreed value) or reject each one with its owner. Verdicts are saved in this browser and exported from Discovery."),
     assTable(top, true,"value-top"),
     rest.length ? h("details",{class:"acc"}, h("summary",null, h("span",{class:"n"}, String(rest.length)), "More value assumptions"), h("div",{class:"bd"}, assTable(rest, true,"value-more"))) : null,
     arr(VC.discipline).length ? h("details",{class:"acc"}, h("summary",null, h("span",{class:"n"},"\u2713"), "Value discipline and sources"), h("div",{class:"bd"}, ul(VC.discipline),
@@ -3457,7 +3568,9 @@ function prdValues(){
     if (!v) return null;
     var st = v.status || "hypothesis", label = (STATUS[String(st).toLowerCase()] || {label:st}).label;
     return {name:x.id + " \u00b7 " + x.name, status:st, statusLabel:label,
-      summary:[num(res.npv) ? "NPV " + chf(res.npv, true) : null, num(res.roi) ? "ROI " + pct(res.roi) : null,
+      summary:!completeValueCosts(res) && num(res.pv_benefits)
+        ? "Present value of benefits " + chf(res.pv_benefits, true) + " \u00b7 before build and run costs"
+        : [num(res.npv) ? "NPV " + chf(res.npv, true) : null, num(res.roi) ? "ROI " + pct(res.roi) : null,
         num(res.payback_months) ? "payback " + res.payback_months.toFixed(1) + " months" : null].filter(Boolean).join(" \u00b7 ")};
   }).filter(Boolean);
 }

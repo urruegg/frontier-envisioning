@@ -656,9 +656,14 @@ class ProcessGroundingRawBoundary(unittest.TestCase):
             code = function(list(map(str, args)))
         return code, output.getvalue(), error.getvalue()
 
-    def assert_rejected(self, code, output, error):
-        self.assertNotEqual(code, 0, "malformed raw assessment was accepted")
-        self.assertIn("route_assessment", output + error)
+    def assert_rejected(self, code, output, error, *, customer_wrapper=False):
+        if customer_wrapper:
+            self.assertEqual(code, 2, output + error)
+            self.assertEqual(output, "")
+            self.assertEqual(error, "ERROR: Customer build failed; no success receipt; inspect target\n")
+        else:
+            self.assertNotEqual(code, 0, "malformed raw assessment was accepted")
+            self.assertIn("route_assessment", output + error)
         self.assertNotIn(self.marker, output + error, "diagnostics disclosed private payload or input path")
 
     def test_raw_validator_is_pure_and_does_not_assess_or_default(self):
@@ -776,13 +781,15 @@ class ProcessGroundingRawBoundary(unittest.TestCase):
                         if separate:
                             args += ["--ontology", ontology]
                         code, output, error = self.call(wrapper.main, args)
-                        self.assert_rejected(code, output, error)
+                        self.assert_rejected(code, output, error, customer_wrapper=audience == "customer")
                         self.assertFalse(out.exists())
                         out.mkdir()
                         good = out / "Caldova - Frontier Company Blueprint.html"
                         good.write_bytes(b"prior good output\n")
                         code, output, error = self.call(wrapper.main, args)
-                        self.assert_rejected(code, output, error)
+                        # Customer target reuse may refuse before raw validation;
+                        # the absent-target call and direct tests cover that gate.
+                        self.assert_rejected(code, output, error, customer_wrapper=audience == "customer")
                         self.assertEqual({p.name: p.read_bytes() for p in out.iterdir()}, {good.name: b"prior good output\n"})
                         self.assertEqual((source.read_bytes(), ontology.read_bytes()), originals)
 
@@ -807,14 +814,13 @@ class ProcessGroundingRawBoundary(unittest.TestCase):
                     if separate:
                         args += ["--ontology", ontology]
                     code, output, error = self.call(wrapper.main, args)
-                    self.assert_rejected(code, output, error)
+                    self.assert_rejected(code, output, error, customer_wrapper=True)
                     self.assertFalse(out.exists())
                     self.assertEqual([path.read_bytes() for path in (source, ontology, baseline)], originals)
-                    if not separate:
-                        with self.assertRaisesRegex(ValueError, "route_assessment") as raised:
-                            bpbuild.agent_finops_preflight(bp, baselines=[str(baseline)], as_of=DAY,
-                                                          audience="customer", acknowledge_finops_preview=True)
-                        self.assertNotIn(self.marker, str(raised.exception))
+                    with self.assertRaisesRegex(ValueError, "route_assessment") as raised:
+                        bpbuild.agent_finops_preflight(dict(bp, ontology=model), baselines=[str(baseline)], as_of=DAY,
+                                                      audience="customer", acknowledge_finops_preview=True)
+                    self.assertNotIn(self.marker, str(raised.exception))
 
     def test_valid_customer_projection_preserves_owner_selection_and_omits_private_source(self):
         for private in (False, True):
@@ -1052,8 +1058,13 @@ class ProcessGroundingProjectionReview(unittest.TestCase):
                                     out.mkdir(exist_ok=True)
                                     (out / "prior-good.txt").write_bytes(b"prior good output\n")
                                 code, text, error = self.call(function, args)
-                                self.assertNotEqual(code, 0, "raw reserved citation collision was filtered away")
-                                self.assertIn("citation collision", text + error)
+                                if audience == "customer" and entry.startswith("wrapper-"):
+                                    self.assertEqual(code, 2, text + error)
+                                    self.assertEqual(text, "")
+                                    self.assertEqual(error, "ERROR: Customer build failed; no success receipt; inspect target\n")
+                                else:
+                                    self.assertNotEqual(code, 0, "raw reserved citation collision was filtered away")
+                                    self.assertIn("citation collision", text + error)
                                 self.assertNotIn(self.marker, text + error)
                                 if entry == "process":
                                     self.assertEqual(json.loads(text)["files"], {})
@@ -2228,8 +2239,8 @@ class CustomerPrivacy(unittest.TestCase):
 class ProcessWrapper(unittest.TestCase):
     def test_seed_retains_private_journey_provenance_for_customer_exports(self):
         wrapper = load("plugin/skills/frontier-blueprint/scripts/build_with_identity.py", "on_seed_customer_wrapper")
-        for restriction in ("journey", "data agent"):
-            with self.subTest(restriction=restriction), tempfile.TemporaryDirectory() as directory:
+        for restriction, classified in (("journey", True), ("data agent", False), ("data agent", True)):
+            with self.subTest(restriction=restriction, classified=classified), tempfile.TemporaryDirectory() as directory:
                 tmp = Path(directory)
                 bp = CustomerPrivacy().blueprint()
                 domain = bp["domains"][0]
@@ -2239,20 +2250,38 @@ class ProcessWrapper(unittest.TestCase):
                     domain["name"] = CustomerPrivacy.MARKER + " private journey"
                 else:
                     domain["data_agent"]["visibility"] = "internal"
+                    if classified:
+                        # This authored plan quotes an E02-restricted actor.
+                        # Classify the whole plan, never rewrite its H1 prose.
+                        domain["horizon_plan"]["visibility"] = "internal"
                 domain["data_agent"]["name"] = CustomerPrivacy.MARKER + " private data agent"
                 source = tmp / "blueprint.json"
                 source.write_text(json.dumps(bp), encoding="utf-8")
+                originals = {p: p.read_bytes() for p in (BLUEPRINT, source)}
                 model = tmp / "seed.json"
                 code, text = quiet(seed.main, ["--blueprint", str(source), "--out", str(model)])
                 self.assertEqual(code, 0, text)
+                originals[model] = model.read_bytes()
                 out = tmp / "exports"
-                code, text = quiet(wrapper.main, ["--data", str(source), "--ontology", str(model),
-                                                  "--out-dir", str(out), "--audience", "customer", "--no-identity"])
-                self.assertEqual(code, 0, text)
+                code, text, error = ProcessGroundingRawBoundary.call(wrapper.main, [
+                    "--data", source, "--ontology", model, "--out-dir", out, "--audience", "customer", "--no-identity"])
+                for path, content in originals.items():
+                    self.assertEqual(path.read_bytes(), content)
+                if not classified:
+                    self.assertEqual(code, 2, text + error)
+                    self.assertEqual(text, "")
+                    self.assertEqual(error, "ERROR: Customer build failed; no success receipt; inspect target\n")
+                    self.assertFalse(out.exists())
+                    continue
+                self.assertEqual(code, 0, text + error)
+                tokens = (CustomerPrivacy.MARKER, "Account Research Agent", "D1-A02")
                 leaks = [str(path.relative_to(out)) for path in out.rglob("*")
                          if path.is_file() and path.suffix in (".json", ".ttl", ".md", ".html")
-                         and CustomerPrivacy.MARKER in path.read_text(encoding="utf-8")]
+                         and any(token in path.read_text(encoding="utf-8") for token in tokens)]
                 self.assertEqual(leaks, [])
+                ontology = json.loads((out / "ontology/ontology.normalized.json").read_text(encoding="utf-8"))
+                self.assertIn("WorkOrder", {e["id"] for e in ontology["entity_types"]})
+                self.assertEqual(len(list((out / "ontology").glob("*.md"))), 3)
 
     def test_customer_wrapper_sanitizes_every_process_export_before_writing(self):
         wrapper = load("plugin/skills/frontier-blueprint/scripts/build_with_identity.py", "on_customer_wrapper")

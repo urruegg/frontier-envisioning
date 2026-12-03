@@ -120,15 +120,26 @@ def require_core(raw: bytes) -> dict:
     value = data.get("value_case")
     if not isinstance(value, dict) or not isinstance(value.get("totals"), dict) or value.get("inputs_needed"):
         raise ValueError("core sample is missing the ordinary value results")
+    if value.get("sensitivity_metric") != "pv_benefits" or value.get("cost_basis") != value["totals"].get("cost_basis"):
+        raise ValueError("core sample must retain benefit-only value availability")
     results = {case.get("id"): case.get("business_value")
                for domain in data.get("domains", []) if isinstance(domain, dict)
                for case in domain.get("use_cases", []) if isinstance(case, dict)}
     for result in (value["totals"], results.get("UC05"), results.get("UC09")):
         if not isinstance(result, dict) or any(
             type(result.get(key)) not in (int, float) or not math.isfinite(result[key])
-            for key in ("npv", "economic_year", "budget_year")
+            for key in ("pv_benefits", "pv_budget_benefits", "economic_year", "budget_year")
         ):
             raise ValueError("core sample is missing calculated ordinary value for UC05/UC09")
+        basis = result.get("cost_basis")
+        if not isinstance(basis, dict) or basis.get("status") != "unavailable" \
+                or not isinstance(basis.get("missing"), list) or not any(
+                    isinstance(gap, dict) and gap.get("reason") == "cost_model_unavailable" for gap in basis["missing"]
+                ) or "npv" not in result or any(
+                    result.get(key) is not None
+                    for key in ("npv", "npv_budget", "build", "cost_year", "pv_cost", "roi", "payback_months", "break_even")
+                ):
+            raise ValueError("core sample must retain unavailable costs and net returns")
     return data
 
 

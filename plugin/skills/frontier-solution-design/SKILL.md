@@ -1,29 +1,35 @@
 ---
 name: frontier-solution-design
 description: |
-  Writes the PRD, the solution design (target architecture), ADRs and the IT readiness checklist for the MVP agents
-  chosen in a Frontier envisioning, grounded in Microsoft's Frontier architecture guidance
-  (Cloud Adoption Framework for AI agents, Azure Architecture Center agent patterns,
-  Agent 365, Entra Agent ID, Microsoft IQ) and the customer's blueprint and workshop
-  evidence. Use when asked to "write the PRD for the <customer> MVP", "design the target
-  architecture for <agent>", "create the solution design and ADRs" or "scaffold the design
-  repository". Do NOT use to build the blueprint HTML (use frontier-blueprint) or to
-  gather context (use frontier-context-discovery). For an explicit full starter-repo
-  ZIP handover after reviewed design, use optional Preview frontier-agent-factory.
+  Writes or refines PRDs, target architecture, solution design, ADRs and IT readiness
+  documents for MVP agents in a Frontier envisioning, grounded in Microsoft's
+  Frontier guidance and the customer's blueprint and workshop evidence.
+  Use for "write the Caldova MVP PRD", "design the target architecture" or
+  "create the solution design and ADRs". Repository document scaffolding means
+  Markdown design documents, not a full starter ZIP. For an explicit full
+  starter-repository ZIP from reviewed artefacts, use optional Preview
+  frontier-agent-factory. For vague "set up a repo", clarify intent.
+  Do NOT use for blueprint HTML (frontier-blueprint), discovery
+  (frontier-context-discovery), application code or live repository setup.
 license: MIT
 metadata:
   category: writing
   icon: BranchFork
-  version: "1.11.0"
+  version: "1.11.1"
   plugin: frontier-envisioning
   maturity: ga
-  optional: false
-  requires_preview_ack: false
+  optional: "false"
+  requires_preview_ack: "false"
 ---
 
 # Frontier solution design
 
 *1.11.0 distribution/routing maintenance: Copilot AI-assisted, 26 November 2026; original authorship retained.*
+
+*1.11.1 scoped routing maintenance: Copilot AI-assisted, 28 November 2026; no new host results; original authorship retained.*
+
+The retained 1.11.0 distribution/financial notices also apply to the finite
+1.11.1 distribution; unavailable financial operations remain unavailable.
 
 Turns the validated blueprint into the documents a build team needs: a **PRD** (what the platform and each MVP agent must do), a **solution design** (how it is built on Microsoft's Frontier layers) and **ADRs** (why, and what was rejected). The structure follows the Innovation Hub's design-repository pattern: platform requirements once, use-case requirements on top, workflow-first, systems of record authoritative, every write declared.
 
@@ -44,6 +50,8 @@ gaps; do not invoke an absent skill or reuse derived financial figures.
 
 ## Quick Start
 
+Complete Step 1's input and intent checks before any scaffold command.
+
 ```
 User: "Write the PRD and solution design for the Caldova MVP"
 1. Read blueprint.normalized.json (validated) and the workshop transcript (GetMeetingTranscript or the attached file)
@@ -58,7 +66,7 @@ User: "Write the PRD and solution design for the Caldova MVP"
 - "Write the PRD for the Caldova MVP" or "for the Service Report Agent"
 - "Design the target architecture for the Guided Buying Agent"
 - "Create the solution design and ADRs after the workshop"
-- "Scaffold the design repository" (markdown files for GitHub or Azure DevOps)
+- Scaffold design documents in a repository (Markdown files only, not a full starter-repository ZIP)
 
 ## When NOT to Use
 
@@ -72,6 +80,11 @@ User: "Write the PRD and solution design for the Caldova MVP"
 ## Workflow
 
 ### Step 1: Inputs
+For vague "set up a repo" requests, clarify Markdown design documents versus
+an offline full starter-repository ZIP before any scaffold command. Route only
+an explicitly requested full ZIP from reviewed artefacts to optional Preview
+frontier-agent-factory. Neither option performs live repository setup or generates application code.
+
 1. The normalized blueprint (`blueprint.normalized.json`) of the latest version, ideally `meta.status = validated`; the workshop transcript and feedback; the context pack.
 2. The MVP scope: agents flagged `mvp`, or the agent ids the user names. Confirm only if two blueprints or versions compete.
 3. Use clean core/ordinary non-FinOps inputs by default. If old embedded costs or

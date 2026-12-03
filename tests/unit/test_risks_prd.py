@@ -449,6 +449,121 @@ class P1Regressions(unittest.TestCase):
         self.assertEqual(rep.warnings, [])
 
 
+class CustomerAgentReferences(unittest.TestCase):
+    """Customer projection cannot leave bindings to excluded Blueprint actors."""
+
+    def test_canonical_caldova_private_actor_reference_is_projected(self):
+        bp = sample()
+        original = copy.deepcopy(bp)
+        action = bp["feedback_loop"]["quadrants"][0]["actions"][0]
+        self.assertEqual(action["agents"], ["D1-A01", "D1-A02"])
+        self.assertEqual(next(e for e in bp["evidence"] if e["id"] == "E02")["visibility"], "internal")
+        rep = build.Report()
+        customer = build.customer_version(bp, rep)
+        self.assertNotIn("D1-A02", [a["id"] for a in customer["domains"][0]["agents"]])
+        self.assertEqual(customer["feedback_loop"]["quadrants"][0]["actions"][0]["agents"], ["D1-A01"])
+        self.assertNotIn("D1-A02", json.dumps(customer))
+        self.assertIn("D1-A01", json.dumps(customer))
+        self.assertEqual(bp, original)
+        self.assertIn("sharing review", json.dumps(rep.warnings).lower())
+        self.assertNotIn("D1-A02", json.dumps(vars(rep)))
+
+    def test_canonical_customer_html_hides_reference_and_internal_build_retains_it(self):
+        bp = sample()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "input.json"
+            source.write_text(json.dumps(bp), encoding="utf-8", newline="\n")
+            original = source.read_bytes()
+            for audience in ("internal", "customer"):
+                with self.subTest(audience=audience):
+                    normalized, html = root / f"{audience}.json", root / f"{audience}.html"
+                    code = quiet(build.main, [
+                        "--data", str(source), "--audience", audience, "--no-product-icons",
+                        "--save-normalized", str(normalized), "--out", str(html),
+                    ])
+                    self.assertEqual(code, 0)
+                    result = json.loads(normalized.read_text(encoding="utf-8"))
+                    agents = result["feedback_loop"]["quadrants"][0]["actions"][0]["agents"]
+                    self.assertEqual(agents, ["D1-A01", "D1-A02"] if audience == "internal" else ["D1-A01"])
+                    for path in (normalized, html):
+                        text = path.read_text(encoding="utf-8")
+                        self.assertIn("D1-A01", text)
+                        self.assertEqual("D1-A02" in text, audience == "internal", path.name)
+                    self.assertEqual(source.read_bytes(), original)
+
+    @staticmethod
+    def reference_blueprint():
+        bp = mini()
+        bp["meta"]["customer"] = "Caldova Industrial AG"
+        bp["domains"][0]["agents"].append({
+            "id": "D1-A02", "name": "Caldova Restricted Research Agent", "internal": True,
+        })
+        return bp
+
+    @staticmethod
+    def reference_rows(bp):
+        return [
+            *bp["use_cases"], *bp["mvp_options"], *bp["domains"][0]["use_cases"],
+            *bp["feedback_loop"]["quadrants"][0]["actions"],
+            *bp["feedback_loop"]["quadrants"][0]["outcomes"], *bp["risks"]["items"],
+        ]
+
+    def test_supported_reference_lists_keep_public_and_unknown_bindings(self):
+        for refs, expected in (
+            (["D1-A01", "D1-A02"], ["D1-A01"]),
+            (["D1-A02"], []),
+            (["Report Agent", "Caldova Restricted Research Agent"], ["Report Agent"]),
+            (["D1-A02", "D9-A99", "D1-A02-extension"], ["D9-A99", "D1-A02-extension"]),
+        ):
+            with self.subTest(references=refs):
+                bp = self.reference_blueprint()
+                row = {"agents": refs, "text": "Caldova workshop binding", "src": []}
+                bp["use_cases"] = [dict(row, id="UC-TOP")]
+                bp["mvp_options"] = [dict(row, option="Caldova MVP")]
+                bp["domains"][0]["use_cases"] = [dict(row, id="UC-DOMAIN")]
+                bp["feedback_loop"] = {"quadrants": [{
+                    "pillar": "engage_customers", "actions": [copy.deepcopy(row)],
+                    "outcomes": [copy.deepcopy(row)],
+                }]}
+                bp["risks"] = {"items": [dict(row, id="R-CALDOVA", title="Caldova delivery risk")]}
+                original = copy.deepcopy(bp)
+                rep = build.Report()
+                customer = build.customer_version(bp, rep)
+                for index, projected in enumerate(self.reference_rows(customer)):
+                    with self.subTest(container=index):
+                        self.assertEqual(projected["agents"], expected)
+                self.assertEqual(bp, original)
+                self.assertIn("sharing review", json.dumps(rep.warnings).lower())
+                self.assertNotIn("D1-A02", json.dumps(vars(rep)))
+                self.assertNotIn("Caldova Restricted Research Agent", json.dumps(vars(rep)))
+
+    def test_reference_scope_and_existing_private_provenance_are_preserved(self):
+        bp = self.reference_blueprint()
+        bp["use_cases"] = [
+            {"id": "UC-PRIVATE", "agents": ["D1-A01", "D1-A02"], "internal": True},
+            {"id": "UC-SAFE", "agents": ["D1-A01", "D9-A99"]},
+        ]
+        bp["parameters"] = {"agents": ["D1-A02"], "text": "Caldova query parameter D1-A02"}
+        original = copy.deepcopy(bp)
+        customer = build.customer_version(bp, build.Report())
+        self.assertEqual(customer["parameters"], bp["parameters"])
+        self.assertEqual(customer["use_cases"], [bp["use_cases"][1]])
+        self.assertEqual(bp, original)
+        internal = build.normalise(copy.deepcopy(bp), build.Report())
+        self.assertEqual(internal["use_cases"][0]["agents"], ["D1-A01", "D1-A02"])
+        self.assertTrue(internal["use_cases"][0]["internal"])
+        self.assertEqual(internal["parameters"], bp["parameters"])
+        bp["domains"][0]["agents"][1]["name"] = "Report Agent"
+        bp["use_cases"][1]["agents"] = ["Report Agent"]
+        customer = build.customer_version(bp, build.Report())
+        self.assertEqual(customer["use_cases"][0]["agents"], ["Report Agent"],
+                         "a retained actor with the same name keeps its supported binding")
+        bp["domains"][0]["agents"][1].pop("internal")
+        customer = build.customer_version(bp, build.Report())
+        self.assertEqual(customer["domains"][0]["agents"], bp["domains"][0]["agents"])
+
+
 class DisclosureRoundTrips(unittest.TestCase):
     """Content visibility must survive model projection and workshop promotion."""
 

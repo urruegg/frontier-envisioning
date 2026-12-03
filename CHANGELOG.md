@@ -2,6 +2,69 @@
 
 Releases of the Frontier Envisioning plugin. Engineering changes to the repository are recorded in the pull requests.
 
+## 1.11.1 — unreleased
+
+Release preparation, 30 November 2026: engineering gates passed at
+`9448c19`; the maintainer confirmed the exact rebuilt ZIP, all Cowork manual
+release checks and source-qualified sign-off in the
+[acceptance record](https://github.com/urruegg/frontier-envisioning/pull/96#issuecomment-7287250776).
+The accepted plugin SHA256 is
+`42aa176e06714a081c0b63eb2f8a27f5cd3bd98d9fe70bfcf050b6616f522d5d`.
+Release-record preparation does not change those plugin bytes. Review/merge
+and a new owner-dispatched release on matching 1.11.1 main remain outstanding;
+this is not publication.
+
+- **Whole-draft Cowork installation (#87, #91, #95).** Read-only package
+  verification emits no saves. An authorised host stages clean complete skills
+  at `working/<name>`; global read-only staged inventory/hash checks must pass
+  before whole-skill save guidance. Invalid explicit roots never select another
+  package. Actual all-eight receipts and installed byte equality are required;
+  installation, OneDrive sync and fresh host health remain separate.
+- **Strict file budget and lossless Identity (#92, #94).** Enforce at most
+  20 recursive files besides only root `SKILL.md`; unexpected files and caches
+  fail even below the cap. Identity is 21 total files after consolidating three
+  notes into one with the complete brand example embedded. The literal brand
+  fixture remains outside the package. At that historical consolidation stage,
+  scripts, kit, two other examples and generated kit contents were unchanged;
+  the sole approved history correction is qualified below.
+- **Metadata and scoped routing (#93).** Quote all eight skills' optional and
+  Preview-acknowledgement values without changing native booleans or maturity.
+  Explicit reviewed full starter ZIPs route to optional Preview Factory;
+  PRD/architecture/ADRs to Solution Design; vague repository requests need
+  clarification. Frontier engagement Work IQ remains scoped Context Discovery,
+  not generic organisation-wide keyword capture. Existing Factory guardrails,
+  financial ancestry, owner review and sharing gates remain.
+- **Finite scope, not publication (#90, #95).** Seven GA wrappers plus optional
+  Preview Factory ship; FinOps stays source-only and older installed copies are
+  not automatically removed. Missing financial validation is an explicit error,
+  not zero costs. The initial focused compatibility checkpoint preceded the
+  final L1/L2/CI, exact-ZIP and human acceptance recorded above.
+  **1.11.1 is unreleased.** Published 1.11.0 and the candidate checkpoints below
+  remain immutable history, not validation or publication of this patch.
+- **Missing-cost correctness (#87, #96).** Benefit-only calculation succeeds
+  with structured cost availability/gaps, annual benefits before costs and
+  null unsupported cost/net-return fields. Present value of benefits is not
+  NPV; benefit-only sensitivity uses its own metric and applied swing.
+  Evidenced zeros and supported negative NPV/ROI retain their meaning;
+  forged completeness and unsupported legacy caches refuse.
+- **Customer identity and publication (#87, #96).** Project detached inputs
+  before both identity seed and apply, including supplied branding. Certify the
+  complete customer set privately before native contained publication; preserve
+  original financial/process evidence context after identity derivation until
+  audience resolution. Refuse conflicting/uncertified targets and unsupported
+  Linux atomic publication; later I/O failure may retain safe partials with
+  failure diagnostics and no success receipt, never guessed destination cleanup.
+- **Explicit question sharing (#87, #96).** Customer questions require explicit
+  customer visibility and no internal/unresolved citations. Safe uncited
+  questions remain questions; unlabelled/internal questions stay private with
+  an anonymous sharing-review gap. Malformed types fail before writes.
+- **Narrow customer-history correction (#87, #96).** Withhold whole
+  known-restricted entries, preserve safe text/dates/versions and original
+  history, and show a generic projection notice without a synthetic first
+  event for empty customer history. Only the approved eight-line generator
+  delta and current 1.11.1 profile pin change; historical snapshots/profiles
+  remain unchanged. These are unreleased corrections, not final gate evidence.
+
 ## 1.11.0 — unreleased
 
 - **Envisioning Agent Factory Preview (#72, #75, #76, #77, #78, #79).** Implement
