@@ -2,6 +2,8 @@
 
 *1.11.0 distribution-boundary maintenance: Copilot AI-assisted, 26 November 2026; original authorship retained.*
 
+*1.11.1 value/customer contract maintenance: AI assistant, AI-assisted, 30 November 2026; original authorship retained. Schema remains `frontier-blueprint/1.0`.*
+
 For 1.11.0, follow the [FinOps distribution boundary](../../frontier-envisioning/references/method.md#finops-not-included-in-1110).
 Ordinary value and sourced cost assumptions remain supported. All FinOps
 fields, flags and financial protocols below are source-compatibility reference,
@@ -97,8 +99,18 @@ Microsoft's digital feedback loop for the customer, drawn as an animated diagram
 | outcomes, measured_by, human_led, approval_seam | Journey-level overrides |
 | kpis | `[{kpi, definition, baseline, target, src}]` |
 | horizon_plan | `{H1, H2, H3}` texts |
-| discovery | `{"Business & process": [{id, q, why, status: open/partial/answered, answer, src}], …}` |
+| discovery | `{"Business & process": [{id, q, journey, category, why, visibility: internal/customer, status: open/partial/answered, answer, src}], …}` |
 | use_cases | `[{id, name, horizon, wave, value 1-5, feasibility 1-5, mvp, status, agents: [names], problem, idea, kpis, dependencies, risks, src}]` |
+
+Discovery questions retain `visibility`, `src`, `journey`, `category` and `why`
+from the context seed. Customer output requires explicit `visibility: "customer"`
+with no internal or unresolved citations; `src: []` is safe for a question,
+not evidence of a fact. Internal/unlabelled questions stay internal. Existing
+Blueprint discovery string shorthand still normalises to unlabelled objects
+and is customer-withheld. Malformed question/visibility/citation types fail
+before writes. Withholding reports an anonymous sharing-review gap, not the
+restricted question text or identifiers. Unrelated `parameters.q` fields are
+not workshop questions.
 
 ## agent (lead and specialist)
 
@@ -274,6 +286,16 @@ Besides the scoring fields, a use case may carry: `problem` (string, or `[[prove
 
 ## Customer-output boundary
 
+For `--audience customer`, project a detached Blueprint before both identity
+seeding and application, including ordinary builds. Supplied identity
+configuration, palette, brand and theme inputs are not sharing permission;
+Office theme extraction and derived candidates remain in private working
+storage under the same policy. After identity derivation, retain original
+financial and process source context privately until audience projection has
+resolved evidence visibility. Process projection consumes the original
+evidence context, not the already filtered identity input. Clearing ancestry
+to recover financial figures is forbidden.
+
 Resolve risk content visibility against original sources before scrubbing,
 including promoted legacy workshop risks. Remove internal-only content and
 `internal_notes`, scrub provenance, discard cached derived PRD fields and derive
@@ -282,6 +304,44 @@ visibility too. Removing an internal source ID alone is not sanitisation:
 check embedded JSON and downloadable Markdown, not only the rendered page.
 Customer export is not external/IP clearance; private/internal distribution
 and icon/copyright terms in the plugin guide still apply.
+
+Known restricted actor IDs, exact names, citations and private working paths
+must be absent from every outgoing artefact. Unmarked prose referring to a
+withheld actor requires author classification of the whole record or refusal;
+there is no automatic substring rewriting. Customer identity history withholds
+whole known-restricted entries, preserves safe text/dates/versions verbatim and
+leaves originals unchanged. A generic projection notice replaces no event;
+empty projected history has no synthetic first-version/date entry.
+
+Generate and certify the complete customer set privately before any
+destination copies: Blueprint JSON/HTML and downloads, identity configuration,
+catalogue and ZIP members must agree on audience, customer, sources and agent
+references. Raw value/cost/evidence inputs and auxiliary private working files
+are not exports. Requested customer identity failure is fatal; only explicit
+`--no-identity` selects kit-free output. Refuse existing uncertified/conflicting
+targets without cleaning, adopting or reusing them.
+
+Windows publication pins mutations with validated native ancestor handles.
+Linux holds verified private branch identities, then uses native
+`renameat2(RENAME_NOREPLACE)` relative to an existing verified parent to publish
+a complete certified branch. Missing ancestors are grouped into that private
+branch. No writes follow branch publication; standalone files under existing
+parents use exclusive handle-relative creation. Native capability, readable
+procfs mount identity and the same filesystem for staging/destination are
+required. Unsupported or cross-filesystem cases refuse before final mutation:
+no unsafe rename/copy fallback, extra CLI switch, private-input relocation or
+staging inside a customer folder. Atomic publication does not prevent another
+authorised process renaming an output later.
+
+Projection/generation/certification failures publish nothing unsafe. A later
+I/O or handle-cleanup failure may leave already-safe partial targets: report
+incomplete publication/cleanup, exit 2 and emit no success receipt. Preserve
+them for inspection and choose a new target; never infer pathname ownership
+and unlink destination files or remove directories. Internal ordinary output
+is not made customer-certified or transactional. Invalid requested value
+returns 2 with no success receipt. The internal route may retain requested
+internal input working copies; no successful/final Blueprint is produced by
+that failed calculation.
 
 For successor `agent_finops`, project against current consumed Blueprint
 root/domain/agent parents and transitive source dependencies before JSON/HTML
@@ -505,9 +565,32 @@ remains; private components/rankings/outcomes are withheld, not zero. Never
 recover `internal_notes`. Viewer acknowledgement is not access control.
 Preview limitations/provenance follow downloads, replies and design exports.
 
-`use_cases[].business_value` (the numeric `value` stays the 1-5 score for the matrix): `status` (hypothesis, partly validated, validated), `confidence`, `open_assumptions`, `range_year` (`low`, `base`, `high`; `weak`, `strong` corners), `economic_year`, `budget_year`, `capacity_year`, `risk_year`, `cost_year`, `build`, `npv`, `npv_budget`, `roi`, `payback_months`, `break_even` (`assumption`, `value` or `always_positive`, `statement`, `unit`), `levers[]` (`name`, `driver`, `category`, `formula`, `annual`, `booked`, `rejected`, `note`, `assumptions`), `assumptions[]` (ids).
+`use_cases[].business_value` (the numeric `value` stays the 1-5 score for the matrix): `status` (hypothesis, partly validated, validated), `confidence`, `open_assumptions`, `range_year` (`low`, `base`, `high`; `weak`, `strong` corners), `economic_year`, `budget_year`, `capacity_year`, `risk_year`, `cost_basis`, `pv_benefits`, `pv_budget_benefits`, `pv_cost`, `cost_year`, `build`, `npv`, `npv_budget`, `roi`, `payback_months`, `break_even` (`assumption`, `value` or `always_positive`, `statement`, `unit`), `levers[]` (`name`, `driver`, `category`, `formula`, `annual`, `booked`, `rejected`, `note`, `assumptions`), `assumptions[]` (ids), `agents_missing_cost` (when applicable).
 
-`value_case`: `status`, `version`, `date`, `currency`, `horizon_years`, `discount_rate`, `realisation_default`, `totals`, `scenarios`, `assumptions[]` (`id`, `statement`, `unit`, `low`, `base`, `high`, `source_type`, `confidence`, `src`, `owner`, `question`, `status`, `note`, `use_cases`, `rank`, `swing_npv`), `questions[]` (top ids), `inputs_needed[]`, `discipline[]`, `sources[]` (https links only).
+`value_case`: `status`, `version`, `date`, `currency`, `horizon_years`, `discount_rate`, `realisation_default`, `cost_basis`, `sensitivity_metric`, `totals`, `scenarios`, `assumptions[]` (`id`, `statement`, `unit`, `low`, `base`, `high`, `source_type`, `confidence`, `src`, `owner`, `question`, `status`, `note`, `use_cases`, `rank`, `sensitivity_metric`, `swing_npv`, `swing_pv_benefits`), `questions[]` (top ids), `inputs_needed[]`, `discipline[]`, `sources[]` (https links only).
+
+`cost_basis` is output-only: `status` is `unavailable`, `incomplete` or
+`complete`; `missing` is a list of structured reasons with applicable
+`use_case`, `agent` and `components`. No supported model means unavailable,
+including zero-agent cases. Incomplete required coverage cannot yield complete
+portfolio totals by omitting rows. This is coverage, not pricing/budget approval.
+Annual ranges and economic/budget benefits are before costs; risk stays separate.
+`pv_benefits`/`pv_budget_benefits` mean present value of benefits, not NPV.
+Without complete supported costs, `build`, `cost_year`, `pv_cost`, `npv`,
+`npv_budget`, `roi`, `payback_months` and `break_even` are explicit nulls.
+Totals and weak/base/strong scenarios preserve their unavailable cost/net
+fields as null, never zero. Evidenced zero costs remain valid; zero PV cost
+leaves ROI undefined. Negative NPV/ROI is valid, negative costs are not.
+
+Producer sensitivity effects use `metric`, `low`, `high` and `swing`;
+`sensitivity_metric` is `pv_benefits` without complete costs, otherwise `npv`.
+Applied assumptions populate the matching `swing_pv_benefits`/`swing_npv` and
+keep the other null. These workshop rankings do not classify discovery-question
+visibility. Complete and legacy cost claims require existing owner-validated
+model/source and consumed-agent lineage before application; forged completeness
+or unpriced caches refuse. The renderer conservatively withholds unsupported
+legacy cost/net figures rather than interpreting missing metadata as free.
+See the [producer result contract](../../frontier-value-case/references/value-method.md#ordinary-value-calculation).
 
 `finops`: `status`, `currency`, `rates_version`, `rates_checked`, `rates_age_days`, `verify`, `fx`, `purchase`, `coverage_note`, `agents[]` (`id`, `name`, `harness`, `audience`, `coverage`, `sessions`, `billable_share`, `credits_month`, `lines` {credits, licences, azure, people}, `total_month`, `build`, `unit`, `events[]`), `totals`, `purchase_options[]`, `credit_scenarios[]`, `guardrails[]`, `lessons[]`, `tags[]`, `assumptions[]`, `rates[]`, `sources[]`, `note`.
 

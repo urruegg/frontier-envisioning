@@ -12,11 +12,11 @@ license: MIT
 metadata:
   category: productivity
   icon: DataUsage
-  version: "1.11.0"
+  version: "1.11.1"
   plugin: frontier-envisioning
   maturity: ga
-  optional: true
-  requires_preview_ack: false
+  optional: "true"
+  requires_preview_ack: "false"
 ---
 
 # Frontier process ontology (Fabric IQ)

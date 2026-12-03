@@ -449,15 +449,43 @@ class BlueprintBaselineTests(IOCase):
         agent["content_src"] = ["E04"]
         next(e for e in bp["evidence"] if e["id"] == "E04").update(
             sharingClassification="internal-only", visibility="internal")
-        self.write("blueprint.json", bp)
         ontology = ROOT / "plugin/skills/frontier-process/examples/caldova-ontology.json"
-        code, out, err = self.call(self.wrapper, self.args(wrapper=True, audience="customer") + [
-            "--ontology", ontology])
-        self.assertEqual(code, 0, (out, err))
-        normalized = json.loads((self.dir / "normalized.json").read_text(encoding="utf-8"))
-        self.assertEqual(normalized["agent_finops"]["records"][0]["status"], "withheld")
-        self.assertTrue(normalized["ontology"])
-        self.assertFalse((self.dir / "output/ontology/blueprint-ontology.json").exists())
+        for classified in (False, True):
+            with self.subTest(classified=classified):
+                if classified:
+                    # Author-classify whole private plans/records. The wrapper
+                    # must not infer restrictions for unmarked prose or redact it.
+                    records = (domain["horizon_plan"],
+                               next(s for s in domain["stages"] if s.get("agent") == "Service Report Agent"),
+                               next(u for u in domain["use_cases"] if u["id"] == "UC09"),
+                               bp["architecture"]["flows"][0]["steps"][2],
+                               next(m for m in bp["mvp_options"] if m["option"] == "A"),
+                               bp["next_steps"][4])
+                    for record in records:
+                        record["visibility"] = "internal"
+                self.write("blueprint.json", bp)
+                before = {p: p.read_bytes() for p in (BP, self.bp, self.source, ontology)}
+                code, out, err = self.call(self.wrapper, self.args(wrapper=True, audience="customer") + [
+                    "--ontology", ontology])
+                for path, content in before.items():
+                    self.assertEqual(path.read_bytes(), content)
+                if not classified:
+                    self.assertEqual(code, 2, (out, err))
+                    self.assertEqual(out, "")
+                    self.assertEqual(err, "ERROR: Customer build failed; no success receipt; inspect target\n")
+                    self.assert_no_output()
+                    continue
+                self.assertEqual(code, 0, (out, err))
+                normalized = json.loads((self.dir / "normalized.json").read_text(encoding="utf-8"))
+                self.assertEqual(normalized["agent_finops"]["records"][0]["status"], "withheld")
+                self.assertTrue(normalized["ontology"])
+                self.assertIn("WorkOrder", {e["id"] for e in normalized["ontology"]["entity_types"]})
+                self.assertIn("UC10", {u["id"] for d in normalized["domains"] for u in d["use_cases"]})
+                self.assertFalse((self.dir / "output/ontology/blueprint-ontology.json").exists())
+                for path in (self.dir / "normalized.json", self.dir / "report.json",
+                             *(self.dir / "output").rglob("*")):
+                    if path.is_file() and path.suffix in (".json", ".ttl", ".md", ".html"):
+                        self.assertNotIn("Service Report Agent", path.read_text(encoding="utf-8"), str(path))
 
     def ontology(self):
         return {
@@ -823,7 +851,7 @@ class BlueprintBaselineTests(IOCase):
         identity.assert_not_called()
         self.assert_no_output()
 
-    def test_review_invalid_requested_value_refuses_before_artifacts_but_legacy_behavior_remains(self):
+    def test_review_invalid_requested_value_refuses_but_internal_working_copy_has_no_success_result(self):
         value = self.write("invalid-value.json", {"schema": "frontier-value/1.0", "horizon_years": "invalid",
                                                  "assumptions": [], "use_cases": [{"id": "TEST-UC", "levers": []}]})
         before = {p: p.read_bytes() for p in (self.bp, self.source, value)}
@@ -836,8 +864,17 @@ class BlueprintBaselineTests(IOCase):
         self.assert_no_output()
         code, out, err = self.call(self.wrapper, ["--data", self.bp, "--out-dir", self.dir / "legacy",
                                                  "--value", value, "--no-identity"])
-        self.assertEqual(code, 0, (out, err))
-        self.assertIn("Value case not calculated", out)
+        self.assertEqual(code, 2, (out, err))
+        self.assertEqual(out, "")
+        self.assertIn("Requested value case not calculated", err)
+        # Unlike customer/successor publication, the ordinary internal route
+        # retains its requested working copy, never a successful build/result.
+        legacy = self.dir / "legacy"
+        self.assertEqual({p.relative_to(legacy).as_posix(): p.read_bytes()
+                          for p in legacy.rglob("*") if p.is_file()},
+                         {"value-finops/invalid-value.json": before[value]})
+        self.assertNotIn("receipt", out + err)
+        self.assert_no_output()
         for path, content in before.items():
             self.assertEqual(path.read_bytes(), content)
 

@@ -14,11 +14,11 @@ license: MIT
 metadata:
   category: productivity
   icon: PaintBrush
-  version: "1.11.0"
+  version: "1.11.1"
   plugin: frontier-envisioning
   maturity: ga
-  optional: false
-  requires_preview_ack: false
+  optional: "false"
+  requires_preview_ack: "false"
 ---
 
 # Agent identity kit
@@ -92,7 +92,7 @@ a requested unavailable operation is an explicit error.
 Read `engagement.json` and the blueprint from the engagement folder (OneDrive `Documents/Cowork/frontier-envisioning/<slug>/`, then `input/`). Prefer the validated blueprint; a hypothesis blueprint works, and its status is shown on every card. Never mix customers.
 
 ### Step 2: Collect the brand - evidence first
-Follow [references/brand-discovery.md](references/brand-discovery.md). In order of trust: the customer's brand portal or guide, a customer-authored Office file (theme colours and fonts), the customer's website, the blueprint colours. Find candidates with the `SearchM365` tool (decks or templates the customer sent) and read a brand guide with `ReadFileContent`; for the theme itself, ask the user to attach the customer's deck or template and run `read_office_theme.py` on it. Record every source with an evidence id in `brand.json`. Never invent brand colours; without a brand source the seed uses the blueprint colours and flags it. Use the customer's logo only when their brand rules allow it.
+Follow [Brand discovery](references/identity-method.md#brand-discovery). In order of trust: the customer's brand portal or guide, a customer-authored Office file (theme colours and fonts), the customer's website, the blueprint colours. Find candidates with the `SearchM365` tool (decks or templates the customer sent) and read a brand guide with `ReadFileContent`; for the theme itself, ask the user to attach the customer's deck or template and run `read_office_theme.py` on it. Record every source with an evidence id in `brand.json`. Never invent brand colours; without a brand source the seed uses the blueprint colours and flags it. Use the customer's logo only when their brand rules allow it.
 
 ### Step 3: Seed the identity
 Run `seed_identity.py`. It proposes PO tokens from the journeys, a 1-3 word domain per agent (shortened to fit, and flagged), the kind of each agent from its technology (Copilot Studio, declarative, Foundry, Fabric data agent, repository agent), a glyph per agent, MVP and status labels from the blueprint, descriptions within the limits, journey colours mapped to the nearest brand colour with 4.5:1 contrast, and DEV/TEST bands. Ask for the publisher prefix if it is not in the evidence; the seed proposes one from the customer name and lists it as decision N-3.
@@ -101,7 +101,7 @@ Run `seed_identity.py`. It proposes PO tokens from the journeys, a 1-3 word doma
 Show a table: journey, blueprint name, proposed display name, kind, glyph, status. Resolve every "shortened" note with a natural 1-3 word domain, confirm the PO tokens and the MVP names, and check the colours. Edit `agent-identity.json` (tokens only: `po`, `domain`, `scope`, `glyph`, `workingName`, `notes`) - never the `derived` block. Decisions N-1 to N-6 stay open with owners until the customer confirms them. Details: [references/identity-method.md](references/identity-method.md). Workshop feedback from the blueprint's Agent identity page arrives in the merged blueprint as `identity_feedback`; resolve it here.
 
 ### Step 5: Build, validate and package
-Run `make_kit.py` with `--zip`. It copies the kit, builds names, icons, cards, visuals, docs and the catalogue, validates and runs the unit tests. Gate: validator 0 errors and tests passed - otherwise fix the config and run it again. Warnings (a glyph used twice in a journey) are reported to the user. Icons need nothing but Python; PNG copies of cards and visuals use an SVG converter when one exists. Layout and options: [references/kit-reference.md](references/kit-reference.md).
+Run `make_kit.py` with `--zip`. It copies the kit, builds names, icons, cards, visuals, docs and the catalogue, validates and runs the unit tests. Gate: validator 0 errors and tests passed - otherwise fix the config and run it again. Warnings (a glyph used twice in a journey) are reported to the user. Icons need nothing but Python; PNG copies of cards and visuals use an SVG converter when one exists. Layout and options: [Identity kit reference](references/identity-method.md#kit-reference).
 
 ### Step 6: Rebuild the blueprint with the identity
 Run `../frontier-blueprint/scripts/build_with_identity.py --data <blueprint.json> --identity-config <reviewed agent-identity.json> --palette <palette.json> --out-dir <engagement folder>`: it builds the kit and the blueprint together. Every agent then carries its display names, icons per environment and technical names, the journey colours follow the palette, and the blueprint has the **Agent identity** page below Agents (naming rule, journey colours, environment bands, agent family, MVP identity sheet, all names, decisions, Microsoft guidance, workshop validation). `apply_identity.py --colours` alone writes the same data into a blueprint JSON.
@@ -149,5 +149,16 @@ Publish the zip and `catalog.html` to output with `CopyArtifact`; save the kit f
 - `scripts/make_kit.py` - kit folder and zip: build, validate, test
 - `scripts/apply_identity.py` - identity into the blueprint JSON: names, icons per environment, technical names and the Agent identity page data
 - `kit/` - the customer package template: scripts (build, validate, stamp, renderer, docs, visuals, tests), glyph library, pipelines, schema
-- `examples/caldova-brand.json`, `examples/caldova-agent-identity.json`, `examples/caldova-palette.json` - fictitious demo
-- `references/identity-method.md`, `references/brand-discovery.md`, `references/kit-reference.md`
+- [Complete Caldova brand example](references/identity-method.md#caldova-brand-example); other demo examples: `examples/caldova-agent-identity.json`, `examples/caldova-palette.json`
+- `references/identity-method.md` - naming method, brand discovery and kit reference
+
+Historical CWI consolidation (before this follow-on): Scripts, kit and the other demo examples are unchanged.
+
+Current qualification, 30 November 2026 (AI assistant, AI-assisted; original
+authorship retained): the sole approved eight-line generator delta is the customer-history
+branch in `identity_docs.py`. Internal/no-audience fallback is unchanged.
+Customer copies withhold each whole known-restricted history entry and show a
+generic projection notice; original history is unchanged and safe entries keep
+their dates, versions and text verbatim. Empty customer history creates no
+synthetic first-version/date event. The consolidated reference remains the
+lossless CWI snapshot, not an instruction to bypass customer certification.

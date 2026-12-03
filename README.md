@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.12 |
-| Date | 2026-11-27 |
+| Version | 0.13 |
+| Date | 2026-11-30 |
 | Author | Urs Rüegg; Copilot AI-assisted maintenance |
 | Status | Maintained internal reader guide; not release approval |
-| Scope | Using and evaluating the plugin; document revision, not product version |
+| Scope | Using and evaluating the 1.11.1 candidate, bounded value/customer correctness; document revision, not product version |
 | References | [Documentation](docs/README.md), [Getting started](docs/getting-started.md), [Plugin guide](plugin/README.md), [Issue #31](https://github.com/urruegg/frontier-envisioning/issues/31), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [Issue #35](https://github.com/urruegg/frontier-envisioning/issues/35), [Maintenance #82](https://github.com/urruegg/frontier-envisioning/issues/82) |
 
 **Turn scoped business evidence into a Frontier Company Blueprint and a focused workshop.**
@@ -16,22 +16,29 @@ solution engineers. It helps frame opportunities across business journeys,
 for example Sales and Services, test hypotheses with people and prepare a
 validated MVP for design handover.
 
-**1.11.0 is an unreleased development candidate.** It adds the offline
+*Value/customer prose maintenance: AI assistant, AI-assisted, 30 November 2026; original authorship retained.*
+
+**1.11.1 is an unreleased development candidate.** It retains the offline
 Envisioning Agent Factory producer for an explicitly requested starter-repository
 handover. Eight skills are registered: seven existing GA wrappers, including
-Business Value Case, plus optional Preview Factory. Nine source folders remain;
+Business Value Case and optional Process, plus optional Preview Factory.
+Nine source folders remain;
 FinOps is source-only, not registered, copied or installed in this Cowork ZIP.
-Local package, extracted-skill and reference-receiver checks completed; reviewed
-`7ad10f1` CI passed. Fresh real-host health under
-[#81](https://github.com/urruegg/frontier-envisioning/issues/81) and official
-publication remain pending. These are recorded engineering results, not a
-Cowork-validated claim or verification of the next rebuilt ZIP.
-Historical release build **1.10.0** and its evidence are unchanged. Check
+Focused implementation checks are recorded, not full final-head acceptance.
+The [current checkpoint](docs/solution-design.md#cowork-1111-verification-checkpoint-28-november-2026)
+keeps partial native CI and later local fixes separate; full L1/L2, fresh CI,
+repeated package proof and actual rebuilt-ZIP host acceptance remain pending.
+Historical `7ad10f1` CI does not validate this candidate.
+Published **1.11.0** (27 November 2026) and earlier **1.10.0** evidence are
+unchanged. Check
 [GitHub Releases](https://github.com/urruegg/frontier-envisioning/releases)
 for actual publication and downloads; candidate metadata is not publication.
 The repository is publicly visible. That visibility does not clear unchanged
 internally marked material or grant customer redistribution or IP permission.
 The intended private/internal policy discrepancy still needs maintainer review.
+The human reports conditional Caldova-only sharing for this branch, not blanket
+classification or external/IP clearance. Genuine customer content stays in the
+customer Cowork tenant; raw internal reports remain local.
 Maintainer: [@urruegg](https://github.com/urruegg) · [Maintainer profile (LinkedIn)](https://www.linkedin.com/in/urs-ruegg/).
 
 ## See it, try it, use it
@@ -63,10 +70,10 @@ Agent identity, Target architecture, requested Ontology and workshop views.*
 
 ### Candidate skill inventory
 
-The 1.11.0 candidate registers **eight skills in the same plugin**: seven existing
-GA wrappers and optional Preview Factory. The code amendment is merged;
-[#81](https://github.com/urruegg/frontier-envisioning/issues/81) remains open
-for fresh real-host health validation of the actual rebuilt package.
+The 1.11.1 candidate registers **eight skills in the same plugin**: seven existing
+GA wrappers and optional Preview Factory. Its compatibility and value/customer
+follow-on remain unreleased under [#87](https://github.com/urruegg/frontier-envisioning/issues/87);
+earlier package acceptance does not certify the next rebuilt ZIP.
 FinOps source and regression tests remain outside this distribution; see the
 [release boundary](plugin/README.md#finops-not-included-in-1110).
 
@@ -98,18 +105,18 @@ flowchart LR
 
 ## Install the plugin
 
-**The 1.11.0 download is not yet published.** The
-[release listing](https://github.com/urruegg/frontier-envisioning/releases)
-may offer an older classic build with FinOps, not this candidate.
+**The 1.11.1 download is not yet published.** Published 1.11.0 is a different,
+immutable package; the [release listing](https://github.com/urruegg/frontier-envisioning/releases)
+does not make the new candidate available.
 For pre-publication testing, use a maintainer-provided candidate, build from
-the checked-out 1.11.0 source after
+the approved checked-out 1.11.1 source after
 [workstation setup](docs/engineering/workstation-setup.md) with
 `python tools/dev.py package`, or obtain the plugin ZIP from a matching
 successful CI run's `build-<commit>` artefact if retained. The source-build
-output is `dist/frontier-envisioning-plugin-1.11.0.zip`.
-Upload only `frontier-envisioning-plugin-1.11.0.zip` to Cowork, not the complete
-bundle or the outer CI artefact ZIP. After human publication, select the exact
-1.11.0 release rather than a generic latest download.
+output is `dist/frontier-envisioning-plugin-1.11.1.zip`.
+Upload only the exact verified `frontier-envisioning-plugin-1.11.1.zip` to
+Cowork, not the complete bundle or the outer CI artefact ZIP. After human publication, select the exact
+1.11.1 release rather than a generic latest download.
 
 Earlier local package/installer/receiver checks and reviewed CI are
 recorded in the [plugin guide](plugin/README.md#engineering-evidence-and-remaining-checks).
@@ -133,13 +140,17 @@ These instructions are not evidence of an actual Cowork installation.
   SDK, application, tenant loader, remote repository or deployed resource.
   Read the [candidate procedure and input limitation](plugin/README.md#optional-agent-factory-preview--offline-candidate).
   Actual Cowork discovery, installation, acquisition and export are not performed.
-- **FinOps is not included in 1.11.0.** The
+- **FinOps is not included in this finite 1.11.1 distribution.** The retained
   [distribution boundary](plugin/README.md#finops-not-included-in-1110)
   excludes FinOps cost modelling, Copilot Credits and FinOps-derived validation.
-  Ordinary value and sourced cost assumptions remain supported with honest
-  budget gaps, not zero costs or unsupported ROI.
+  Ordinary benefit-only calculation succeeds with explicit cost gaps. Annual
+  benefit ranges are before costs; discounted benefits are present value of
+  benefits, not NPV. Unsupported build/run costs, NPV, budget NPV, ROI, payback
+  and break-even stay unavailable (`null`), never zero. Benefit-only sensitivity
+  ranks present value of benefits. No agents/no model does not mean free.
+  Existing supported cost contracts remain; no new cost-input format is added.
   Excluding FinOps does not remove an older copy from a user's configuration;
-  the 1.11.0 installer performs no automatic deinstallation.
+  the 1.11.0/1.11.1 installer performs no automatic deinstallation.
 - **Financial provenance and refusals remain.** Retained source-compatibility
   rules require complete, priced baselines and exact frozen-target owner review
   for financial build handover; unpriced or synthetic evidence cannot pass.
@@ -154,6 +165,18 @@ These instructions are not evidence of an actual Cowork installation.
   the authorised harness. HubWorks requires a controlled, authorised integration;
   it is not a universal runtime loader. Review customer projections, embedded
   data and downloads before any permitted sharing.
+- **Customer derivation, not raw working-folder export.** Customer Blueprint
+  projection precedes both identity seed and apply, including supplied
+  configuration, palette, brand and theme. The complete customer artefact set
+  is certified privately before destination copies; raw value/cost/evidence
+  inputs remain private. Customer questions need explicit customer visibility
+  and safe citations; an uncited question is not a fact. Requested customer
+  identity failure is fatal unless kit-free output was explicitly selected.
+  Native publication limitations and incomplete-output handling are in the
+  [packaged data-handling guide](plugin/README.md#data-handling): unsupported
+  publication refuses; later I/O failure may leave safe partial targets with
+  no success receipt. Preserve them for inspection and choose a new target,
+  never guess ownership and delete files.
 
 ## Engineering and records
 

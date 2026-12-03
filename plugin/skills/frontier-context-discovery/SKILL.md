@@ -1,28 +1,33 @@
 ---
 name: frontier-context-discovery
 description: |
-  Gathers a customer's business context for Frontier solution envisioning from Work IQ
-  (meetings, transcripts, emails, Teams chats, files) and public sources into a cited
-  context pack and evidence log: strategy, journeys, pains, KPIs, systems, stakeholders,
-  constraints, ideas and open questions. Use when asked to "gather the customer context
-  for <customer>", "what do we know about <customer> for the workshop", "analyse the
-  workshop transcript for <customer>" or "build the evidence log".
-  Do NOT use to draw the blueprint (use frontier-blueprint), to write the PRD or
-  architecture (use frontier-solution-design), or for a plain meeting recap (use meeting-intel).
+  Gathers scoped business context and Work IQ evidence for an explicit Frontier
+  engagement or workshop: cited strategy, journeys, pains, KPIs, systems,
+  stakeholders, constraints and open questions. Use for "gather the Caldova
+  context for the Frontier workshop" or "analyse the Frontier engagement transcript".
+  Generic organisation-wide Work IQ requests outside a Frontier engagement are
+  not captured by this skill merely because Work IQ is mentioned.
+  Do NOT use for blueprint HTML (frontier-blueprint), PRD or architecture
+  (frontier-solution-design), or a plain meeting recap (meeting-intel).
 license: MIT
 metadata:
   category: research
   icon: DocumentSearch
-  version: "1.11.0"
+  version: "1.11.1"
   plugin: frontier-envisioning
   maturity: ga
-  optional: false
-  requires_preview_ack: false
+  optional: "false"
+  requires_preview_ack: "false"
 ---
 
 # Frontier context discovery
 
 *1.11.0 distribution/routing maintenance: Copilot AI-assisted, 26 November 2026; original authorship retained.*
+
+*1.11.1 scoped routing maintenance: Copilot AI-assisted, 28 November 2026; no new host results; original authorship retained.*
+
+The retained 1.11.0 distribution/financial notices also apply to the finite
+1.11.1 distribution; unavailable financial operations remain unavailable.
 
 Turns everything the account team and the Innovation Hub already know about a customer into one **context pack** (`customer-context.json`) and a readable **evidence log**. Every fact carries a citation to a source (meeting transcript with timestamp, email, chat, document or public page) and a visibility flag, so the blueprint built from it can separate the customer's own words from Microsoft hypotheses and from Microsoft-internal material.
 
@@ -57,6 +62,8 @@ User: "Gather the customer context for Caldova, workshop on 12 November"
 
 ## When NOT to Use
 
+- Generic organisation-wide Work IQ requests without an explicit Frontier
+  engagement or workshop scope; a Work IQ keyword or customer name does not establish that scope.
 - FinOps cost modelling: unavailable in this release (this skill only collects ordinary sourced cost facts); report the error and budget gap.
 - Calculating the value case: use frontier-value-case instead (this skill only collects the value inputs).
 - Building or updating the blueprint HTML: use **frontier-blueprint** (it reads this context pack)
@@ -77,11 +84,18 @@ User: "Gather the customer context for Caldova, workshop on 12 November"
 Outputs, built under `working/frontier/<customer-slug>/` and published to the output folder:
 1. `<Customer> - customer-context.json` — the context pack (schema: [references/context-pack.md](references/context-pack.md))
 2. `<Customer> - evidence log.md` — sources, facts by category with citations, stakeholders, open questions, coverage gaps
-3. Optional customer-shareable evidence log (`--audience customer`), without internal sources
+3. Optional customer-shareable evidence log (`--audience customer`), without internal sources or unreviewed questions. Questions require explicit customer visibility and safe resolved citations; the raw internal context pack is not that customer export.
 
 ## Workflow
 
 ### Step 1: Frame the scope
+Establish explicit Frontier engagement or workshop scope from the user's request
+or actual engagement evidence before retrieving anything. If that scope is
+absent or ambiguous, clarify it; do not capture generic Work IQ work by keyword
+or customer name. Keep engagements separate. Record scope, source classification
+and sharing evidence independently; engagement scope and read access do not
+establish privacy, classification or sharing consent.
+
 1. Confirm the customer, the scope (whole company or one function) and the workshop date from the request; resolve the user with `GetMyDetails`.
 2. Compute the window with code: default start = 90 days before today, end = workshop date (or today + 30 days).
 3. Create `working/frontier/<customer-slug>/` (lowercase, hyphens).
@@ -112,11 +126,19 @@ Follow [references/work-iq-playbook.md](references/work-iq-playbook.md). In shor
    The blueprint seed uses these to fill Workshops > Attendees contributions,
    sessions and focus links. Flag missing evidence; never infer attendance or
    treat a mention as a contribution. Risk facts also retain their source visibility.
+   Write each `open_questions` entry as an object, retaining `q`, `journey`,
+   `category`, `why`, `visibility` and `src`. For example:
+   `{"q":"Who owns the Caldova baseline?","journey":"Service","category":"Value & KPIs","why":"Agree measurement ownership","visibility":"customer","src":[]}`.
+   Customer export requires explicit `visibility: "customer"` and no internal
+   or unresolved citations. A safe uncited question is a question, not a fact.
+   Unlabelled/internal questions remain in internal packs and are withheld
+   from customer output with an anonymous sharing-review gap. Malformed
+   question, visibility or citation types fail before writes.
 4. Validate: `python scripts/context_pack.py validate customer-context.json`. Fix every error; close important gaps with one more targeted search or list them as open questions.
 5. Render: `python scripts/context_pack.py render customer-context.json --out "<Customer> - evidence log.md"` (add `--audience customer` for a shareable copy).
 
 ### Step 5: Publish and hand over
-1. Publish both files with `CopyArtifact(surface="output", source="working/frontier/<slug>/<file>", destination="<file>")` and confirm `"ok": true`.
+1. Publish both internal files only to an authorised internal destination with `CopyArtifact(surface="output", source="working/frontier/<slug>/<file>", destination="<file>")` and confirm `"ok": true`. For customer sharing, review and publish only the customer-rendered evidence log; do not substitute the raw context pack. Customer questions must pass the explicit visibility/citation rule above.
 2. Offer to keep the engagement folder for later turns: `CopyArtifact(surface="user", source="working/frontier/<slug>", destination="frontier-envisioning/<slug>", recursive=true, overwrite=true)` (OneDrive `Documents/Cowork/frontier-envisioning/<slug>/`).
 3. Suggest the next step: build the blueprint with **frontier-blueprint**.
 
@@ -136,6 +158,11 @@ Follow [references/work-iq-playbook.md](references/work-iq-playbook.md). In shor
 - Removing source IDs is not enough: internal-derived attendee, risk and PRD
   content must also be excluded from customer outputs and downloads. Source
   visibility and consent do not themselves grant external/IP sharing clearance.
+- Question-sharing maintenance: AI assistant, AI-assisted, 30 November 2026;
+  original authorship retained. The Blueprint seed preserves question visibility,
+  citations, journey, category and purpose. Blueprint discovery string shorthand
+  remains unlabelled/internal; context-pack question inputs must be objects.
+  Unrelated `parameters.q` fields are not workshop questions.
 - Real customer data only where an NDA or the customer's consent covers it; when the user says data is NDA-only, keep it in the internal pack.
 - Quotes are short excerpts (at most 20 words); summarise everything else in your own words. Third-party web content is summarised and cited, never copied.
 - Record roles rather than personal details; no sensitive personal data (health, religion, union membership and similar) even when it appears in a transcript.

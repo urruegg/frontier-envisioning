@@ -181,6 +181,9 @@ class ProductDocumentSplit(unittest.TestCase):
             "B.9 Quality and testing": "\n\n| Check | Tool | Result at release |",
         }
         qualification = "\n\n**Current qualification, 24 November 2026.**"
+        cowork = "\n\n### Cowork 1.11.1 verification checkpoint (28 November 2026)"
+        if section == "B.9 Quality and testing" and cowork in block:
+            block = self.split_development_block(block, cowork, qualification)[0]
         if section in qualification_tables and qualification in block:
             block = self.split_development_block(
                 block, qualification, qualification_tables[section],
@@ -243,6 +246,26 @@ class ProductDocumentSplit(unittest.TestCase):
         factory = tuple(self.headings(text).count(marker) for text in self.documents.values())
         self.assertIn(factory, ((0, 0), (1, 1)), "Factory additions need one explicit boundary in each document")
         scoped = dict(self.documents)
+        cowork_markers = {
+            "prd.md": "## NEXT 1.11.1 Cowork compatibility",
+            "solution-design.md": "## 1.11.1 read-only Cowork preflight",
+        }
+        cowork = tuple(self.headings(scoped[name]).count(start)
+                       for name, start in cowork_markers.items())
+        self.assertIn(cowork, ((0, 0), (1, 1)), "1.11.1 additions need one explicit paired boundary")
+        if cowork == (1, 1):
+            self.assertEqual(factory, (1, 1), "1.11.1 requires the preserved Factory boundary")
+            for name, start in cowork_markers.items():
+                text = scoped[name]
+                self.assertEqual(self.headings(text)[1], start, "1.11.1 must be the top addition")
+                prefix, rest = text.split(start, 1)
+                addition, suffix = rest.split(marker, 1)
+                self.assertEqual(set(re.findall(r"\b(?:FR|NFR|AC|D|TD|ADR)-\d+\b", addition)),
+                                 set(), "1.11.1 does not introduce or relocate historical identifiers")
+                if name == "prd.md":
+                    self.assertEqual(re.findall(r"(?m)^\| (CWI-\d+) \|", addition),
+                                     [f"CWI-{i:02d}" for i in range(1, 8)])
+                scoped[name] = prefix + marker + suffix
         if factory == (1, 1):
             for name, end in (("prd.md", "## Release evidence engineering requirements"),
                               ("solution-design.md", "## Release evidence engineering flow")):
@@ -485,6 +508,44 @@ class ProductDocumentPreservationRegressions(unittest.TestCase):
     def setUp(self) -> None:
         self.contract = ProductDocumentSplit()
         self.contract.setUp()
+
+    def test_1111_additions_are_bounded_and_preserve_original_hashes(self) -> None:
+        self.contract.test_original_identifiers_and_section_headings_are_retained()
+        self.contract.test_substantive_original_section_content_is_unchanged()
+        documents = dict(self.contract.documents)
+        for document, marker in (
+            ("prd.md", "## NEXT 1.11.1 Cowork compatibility"),
+            ("solution-design.md", "## 1.11.1 read-only Cowork preflight"),
+        ):
+            for replacement in (
+                "",
+                marker.replace("1.11.1", "1.11.2"),
+                marker + "\n\n" + marker,
+                marker + "\n\nFR-0001",
+                marker + "\n\nADR-9999",
+            ):
+                with self.subTest(document=document, replacement=replacement):
+                    self.contract.documents = {
+                        **documents, document: documents[document].replace(marker, replacement, 1)
+                    }
+                    with self.assertRaises(AssertionError):
+                        self.contract.test_original_identifiers_and_section_headings_are_retained()
+        self.contract.documents = documents
+        marker = "\n\n### Cowork 1.11.1 verification checkpoint (28 November 2026)"
+        for replacement in ("", marker + "\n" + marker, marker.replace("1.11.1", "1.11.2")):
+            with self.subTest(checkpoint=replacement):
+                self.contract.documents = {
+                    **documents,
+                    "solution-design.md": documents["solution-design.md"].replace(marker, replacement, 1),
+                }
+                with self.assertRaises(AssertionError):
+                    self.contract.test_substantive_original_section_content_is_unchanged()
+        self.contract.documents = {
+            **documents, "prd.md": documents["prd.md"].replace("| CWI-01 |", "| CWI-99 |", 1),
+        }
+        with self.assertRaises(AssertionError):
+            self.contract.test_original_identifiers_and_section_headings_are_retained()
+        self.contract.documents = documents
 
     def test_factory_scope_allows_only_0032_and_keeps_historical_mutations_visible(self) -> None:
         verify = self.contract.test_original_identifiers_and_section_headings_are_retained

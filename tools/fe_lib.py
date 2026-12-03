@@ -74,6 +74,16 @@ def skill_inventory_errors(
     return installer.skill_inventory_errors(version, registered, disk, source_tree=source_tree)
 
 
+def tree_hashes(base: Path) -> dict[str, str]:
+    installer = load_module(PLUGIN / "install" / "prepare_install.py", "fe_install_files")
+    return installer.tree_hashes(base)
+
+
+def skill_file_errors(base: Path, files: object, label: str, *, budget: bool = True) -> list[str]:
+    installer = load_module(PLUGIN / "install" / "prepare_install.py", "fe_install_files")
+    return installer.skill_file_errors(base, files, label, budget=budget)
+
+
 def call_main(mod, argv) -> tuple[int, str]:
     """Call mod.main(argv) and capture what it prints."""
     buf = io.StringIO()
@@ -159,6 +169,18 @@ def frontmatter(md: str) -> dict:
         desc = re.search(r"(?ms)^description:\s*[>|]-?\s*\n(.*?)(?=^\S|\Z)", block)
         out["description"] = " ".join(x.strip() for x in desc.group(1).splitlines()) if desc else ""
     return out
+
+
+def quoted_metadata_errors(text: str) -> list[str]:
+    block = re.match(r"^---\r?\n(.*?)\r?\n---", text, re.S)
+    if not block:
+        return ["SKILL.md frontmatter missing"]
+    errors = []
+    for key in ("optional", "requires_preview_ack"):
+        values = re.findall(rf"(?m)^  {key}:[ \t]*([^\r\n]*)\r?$", block[1])
+        if len(values) != 1 or values[0] not in {'"true"', '"false"'}:
+            errors.append(f"{key} must use one quoted true/false in shipped SKILL metadata")
+    return errors
 
 
 def maturity_fields(fields: dict) -> dict:
