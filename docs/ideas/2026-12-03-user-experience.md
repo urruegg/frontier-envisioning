@@ -2,12 +2,12 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.2 |
+| Version | 0.3 |
 | Date | 2026-12-03 |
 | Author | AI assistant using Copilot SDK in VS Code; AI-assisted intake from human decisions |
-| Status | Umbrella specification at 106912e approved; detailed UX1 written review pending; not Ready |
+| Status | Umbrella at 106912e and UX1 at 93b552d approved; draft plan review pending; not Ready |
 | Scope | Evidence-led user experience showcase and synthetic-data MCP, React and SwiftUI starter sources |
-| References | [Catalogue](README.md), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [Design](../specs/2026-12-03-user-experience-design.md), [UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [Draft SPRINT-015 row](../sprints/README.md) |
+| References | [Catalogue](README.md), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [Design](../specs/2026-12-03-user-experience-design.md), [UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [Draft UX1 plan](../plans/2026-12-03-user-experience-foundation-plan.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md) |
 
 ## Problem and outcome
 
@@ -55,6 +55,8 @@ The human approved the written umbrella specification at `106912e`, selected
 development target 1.12.0/P1 and requested a separate UX1 specification before
 planning. The conversational UX1 refinement was approved with UX-owned stable
 role IDs bound to existing personas. Real child #100 tracks the foundation.
-Its written review, implementation plan, validation environments and actual
-readiness remain separate. No schedule, Ready status, protected label or
-release permission is inferred.
+The later `approve-ux1-and-plan` response approved written UX1 at `93b552d`.
+Its draft implementation plan now awaits review; no product execution was
+requested. Baseline failure resolution, exact-plan approval, validation
+environments and actual readiness remain separate. No schedule, Ready status,
+protected label or release permission is inferred.

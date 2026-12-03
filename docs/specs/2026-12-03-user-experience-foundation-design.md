@@ -2,12 +2,12 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1 |
+| Version | 0.2 |
 | Date | 2026-12-03 |
 | Author | AI assistant using Copilot SDK in VS Code; AI-assisted foundation design from human decisions |
-| Status | Conversational foundation design approved; written-spec review pending; not Ready |
+| Status | Written specification at 93b552d approved; implementation-plan review pending; not Ready |
 | Scope | 1.12.0/P1 planning target: shared UX model, optional skill and offline HTML showcase only |
-| References | [Catalogue](README.md), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [Approved umbrella design](2026-12-03-user-experience-design.md), [Idea](../ideas/2026-12-03-user-experience.md), [Draft sprint row](../sprints/README.md), [Existing blueprint schema](../../plugin/skills/frontier-blueprint/references/blueprint-schema.md) |
+| References | [Catalogue](README.md), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [Approved umbrella design](2026-12-03-user-experience-design.md), [Draft implementation plan](../plans/2026-12-03-user-experience-foundation-plan.md), [Idea](../ideas/2026-12-03-user-experience.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md), [Existing blueprint schema](../../plugin/skills/frontier-blueprint/references/blueprint-schema.md) |
 
 ## 1. Outcome and actual approval boundary
 
@@ -21,8 +21,11 @@ planning. They selected development target **1.12.0**, priority **P1**,
 `ux-owned-role-ids`, and `Approve UX1 foundation design`. These are actual
 decisions from the 3 December conversation. Accountable owner: `@urruegg`.
 
-This written foundation specification still needs review. No implementation
-plan, readiness decision, label, version bump or product change is approved.
+The subsequent `approve-ux1-and-plan` response explicitly approved the written
+foundation specification at `93b552d8d4b76691638c97396e27058f7930042b`
+and requested a draft implementation plan only, not implementation.
+No implementation plan, readiness decision, protected label, version bump or
+product change is approved.
 Priority P1 was applied as an existing issue label; no protected label or
 missing classification label was created.
 
@@ -295,7 +298,8 @@ implementation readiness; documentation gates passing are not a waiver.
 
 ## 8. Next human gate
 
-Review this written UX1 specification. Only after that approval, write its
-bounded test-first implementation plan with exact files and tests, then obtain
-plan approval and genuine readiness. The current early sprint record remains
-a draft catalogue row until a real plan can supply its required links.
+The written UX1 specification at `93b552d` is approved. Review the linked
+bounded implementation plan next; no further specification approval is
+requested for unchanged approved scope. Obtain exact-plan approval and genuine
+readiness before execution. The sprint now has a full record because a real
+draft plan supplies its required links; that does not make the item Ready.

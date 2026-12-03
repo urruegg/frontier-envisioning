@@ -2,12 +2,12 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.2 |
+| Version | 0.3 |
 | Date | 2026-12-03 |
 | Author | AI assistant using Copilot SDK in VS Code; AI-assisted design from the human's conversational decisions |
-| Status | Written specification at 106912e approved; detailed UX1 review pending; not Ready |
+| Status | Umbrella at 106912e and UX1 at 93b552d approved; draft plan review pending; not Ready |
 | Scope | Optional evidence-linked UX skill, offline blueprint showcase and separate synthetic-data MCP, React and SwiftUI starters |
-| References | [Catalogue](README.md), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [UX1 foundation specification](2026-12-03-user-experience-foundation-design.md), [Idea](../ideas/2026-12-03-user-experience.md), [Draft SPRINT-015 row](../sprints/README.md), [Working agreement](../../AGENTS.md), [Blueprint renderer](../../src/renderer/README.md) |
+| References | [Catalogue](README.md), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [UX1 foundation specification](2026-12-03-user-experience-foundation-design.md), [Draft UX1 plan](../plans/2026-12-03-user-experience-foundation-plan.md), [Idea](../ideas/2026-12-03-user-experience.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md), [Working agreement](../../AGENTS.md), [Blueprint renderer](../../src/renderer/README.md) |
 
 ## 1. Outcome and agreed scope
 
@@ -43,7 +43,9 @@ written specification at `106912e74d23afcefd0ef308619eb614a400b67f`.
 The human then chose a separate detailed UX1 specification before planning,
 development target 1.12.0 and priority P1. Its separately approved
 conversational refinement uses UX-owned role IDs with explicit existing-persona
-bindings. Written UX1 review and plan/readiness remain separate gates.
+bindings. The later `approve-ux1-and-plan` response approved written UX1 at
+`93b552d8d4b76691638c97396e27058f7930042b` and requested planning only.
+Implementation-plan review and readiness remain separate gates.
 
 ## 2. Skill and blueprint experience
 
@@ -286,12 +288,12 @@ skill must fit the current recursive budget of at most 20 files besides root
 Registration requires a deliberate next-version inventory update, not a
 wildcard exception to the finite distribution policy.
 
-The umbrella written specification at `106912e` is approved. Detailed UX1
-written-spec review is pending. No implementation plan, Ready decision,
+The umbrella written specification at `106912e` and detailed UX1 at `93b552d`
+are approved. The draft UX1 implementation plan awaits review. No plan, Ready decision,
 protected label, delivery date or product maturity designation is approved.
-The early sprint intake is a draft catalogue row. Create its full sprint
-record only after a genuine implementation plan exists; every sprint file
-requires actual issue, idea, specification and plan links.
+The early sprint intake used a draft catalogue row rather than a fake plan
+link. Its full record now links the genuine draft implementation plan;
+traceability does not imply readiness.
 For each slice, update requirements/architecture/current-development
 documentation through the existing authorities when its approved
 implementation changes those contracts.
