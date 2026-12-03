@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.18 |
-| Date | 2026-11-27 |
+| Version | 1.19 |
+| Date | 2026-12-03 |
 | Author | Copilot SDK in VS Code; AI-assisted maintenance; AI assistant (AI-assisted #87 planning catalogue maintenance) |
 | Status | Maintained catalogue; approval belongs to the linked records, not this guide |
 | Scope | Ideas for Frontier Envisioning work packages in the canonical plural folder |
@@ -11,6 +11,7 @@
 
 | Idea | State | Governing work |
 |---|---|---|
+| [Role-based user experience](2026-12-03-user-experience.md) | Conversational design approved; written-spec review pending; not Ready | [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [design](../specs/2026-12-03-user-experience-design.md), [draft SPRINT-015 row](../sprints/README.md); four bounded slices, implementation plans not yet written |
 | [Cowork install compatibility](2026-11-27-cowork-install-compatibility.md) | Written specification and plan at `7c522ca` approved for subagent execution | [#87](https://github.com/urruegg/frontier-envisioning/issues/87), [design](../specs/2026-11-27-cowork-install-compatibility-design.md), [approved plan](../plans/2026-11-27-cowork-install-compatibility-plan.md), [SPRINT-014](../sprints/SPRINT-014-cowork-install-compatibility.md), [host receipt #81](https://github.com/urruegg/frontier-envisioning/issues/81#issuecomment-7222569867), [closeout #86](https://github.com/urruegg/frontier-envisioning/issues/86); NEXT 1.11.1, Task 0 blocked on actual #8 baseline/readiness |
 | [Cowork health and FinOps exclusion](2026-11-26-plugin-health-and-finops-exclusion.md) | Written spec `c26991e` and plan `b3174a1` approved for subagent execution | [Bug #81](https://github.com/urruegg/frontier-envisioning/issues/81), [design](../specs/2026-11-26-plugin-health-and-finops-exclusion-design.md), [approved plan](../plans/2026-11-26-plugin-health-and-finops-exclusion-plan.md), [SPRINT-013](../sprints/SPRINT-013-agent-factory-handover.md), [PR #80](https://github.com/urruegg/frontier-envisioning/pull/80); Cowork ZIP target, retain Value Case/Factory and FinOps source/tests |
 | [Agent Factory starter handover](2026-11-25-agent-factory-handover.md) | Offline Preview design, actual approvals and execution evidence in linked records | [#72](https://github.com/urruegg/frontier-envisioning/issues/72), bounded [#73](https://github.com/urruegg/frontier-envisioning/issues/73), [design](../specs/2026-11-25-agent-factory-handover-design.md), [production plan](../plans/2026-11-25-agent-factory-offline-implementation-plan.md), [SPRINT-013](../sprints/SPRINT-013-agent-factory-handover.md); factory-only 1.11.0, actual Cowork deferred/not performed |
