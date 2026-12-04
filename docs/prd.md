@@ -2,12 +2,67 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.16 |
-| Date | 2026-11-30 |
+| Version | 1.17 |
+| Date | 2026-12-04 |
 | Author | Urs Rüegg (original product document); Copilot (AI-assisted split, accessibility maintenance, selective intake, 1.9.1 prose and 1.9.2 candidate notes); AI assistant (1.10.0 candidate prose preparation); Copilot SDK (verification evidence); Copilot (AI-assisted #61 process correction prose); AI assistant (AI-assisted #70 release evidence guidance); Copilot (AI-assisted #78 Factory candidate prose); Copilot (AI-assisted #81 distribution/routing prose); AI assistant (AI-assisted #95 compatibility checkpoint) |
-| Status | 1.11.1 engineering verified and exact plugin accepted by the maintainer; release preparation, review/merge and publication remain separate; no formal GitHub approval implied |
-| Scope | Bounded 1.11.1 Cowork compatibility, approved value/customer follow-on and current release/decision checkpoint; earlier Factory, engineering/product requirements and history preserved |
+| Status | 1.12.0 UX1 requirements approved and implementation in progress; final gates/host acceptance pending; no formal GitHub approval implied; earlier release evidence retained |
+| Scope | UX1 model and offline experience requirements; earlier 1.11.1, Factory, engineering/product requirements and history preserved |
 | References | [Solution design](solution-design.md), [Docs](README.md), [D2 plan](plans/2026-11-09-documentation-foundation-plan.md), [Layout amendment](specs/2026-11-10-documentation-layout-design.md), [1.7 intake plan](plans/2026-11-10-handover-1.7-intake-plan.md), [SPRINT-004](sprints/SPRINT-004-handover-1.9-preview-finops.md), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [SPRINT-006](sprints/SPRINT-006-version-1.9.2.md), [Baseline spec](specs/2026-11-12-agent-finops-baseline-design.md), [SPRINT-007](sprints/SPRINT-007-agent-finops-baseline.md), [Correction spec](specs/2026-11-17-process-governance-sap-grounding-design.md), [Correction plan](plans/2026-11-17-process-governance-sap-grounding-plan.md), [SPRINT-011](sprints/SPRINT-011-process-grounding-and-optional-systems.md), [Prose #61](https://github.com/urruegg/frontier-envisioning/issues/61), [Release evidence spec](specs/2026-11-24-release-evidence-simplification-design.md), [Human adoption handover](engineering/release-evidence-adoption.md) |
+
+## 1.12.0 User Experience foundation
+
+*AI-assisted requirements maintenance, 4 December 2026; earlier authorship and
+dated checkpoints retained.*
+
+Help workshop participants see how collected roles, journeys and agents become
+usable experiences. Add optional Preview `frontier-user-experience` and a
+conditional User Experience page in the existing offline blueprint.
+The [approved UX1 specification](specs/2026-12-03-user-experience-foundation-design.md)
+and [implementation plan](plans/2026-12-03-user-experience-foundation-plan.md)
+govern [#100](https://github.com/urruegg/frontier-envisioning/issues/100);
+the wider programme remains
+[#99](https://github.com/urruegg/frontier-envisioning/issues/99).
+`@urruegg` is accountable. The 3 December conversational approval of
+human-merged #101 authorises this bounded implementation, not a release,
+deployment, formal GitHub self-approval or protected label.
+
+The four experience families are Microsoft 365 Copilot MCP Apps, the separate
+Teams SDK MCP-widget Preview path, a Fluent UI React role control plane and
+native-style iPhone/iPad. UX1 demonstrates these as **HTML simulations**.
+It does not generate an MCP server, a Copilot/Teams integration project, a
+React app or a SwiftUI app; those need their own later work packages.
+Copilot Studio publication to Teams is not the documented Teams widget bridge.
+Provider availability, tenant testing and product maturity remain distinct.
+
+This is the current development release/decision checkpoint for A.12/A.13;
+historical release tables and acceptance evidence below are not rewritten.
+The target is 1.12.0/P1, without a publication date commitment.
+Component implementation is in progress. Final L1/L2, actual staged-package
+proof and separate Cowork acceptance are not claimed by this requirements table.
+
+| Requirement | Acceptance | Required UX1 outcome | Verification |
+|---|---|---|---|
+| FR-0162 | AC-065 | Recommend surfaces from collected role/journey/agent evidence or explicit hypotheses; obtain actual user selection before treating surfaces as selected. | UX1-01; model/CLI and procedure |
+| FR-0163 | AC-066 | Own stable UX role IDs and exact unique persona bindings; reject duplicate IDs, wrong blueprint, broken/cross-journey references and invalid required actions without positional/fuzzy repair. | UX1-02; model and actual-build tests |
+| FR-0164 | AC-067 | Seed a deterministic new draft with named gaps, no inferred actions/permissions/selection and no implicit authored-model overwrite or identity migration. | UX1-03; CLI byte/input checks |
+| FR-0165 | AC-068 | Add the conditional Design route after Agent identity; preserve older data when UX is absent and fail explicitly when present/requested UX or its dependency is invalid. | UX1-04; pipeline/DOM |
+| FR-0166 | AC-069 | Role/scenario/surface/device controls update distinct previews; clear stale selections and show an explicit empty role rather than another role's data. | UX1-05; DOM/browser |
+| FR-0167 | AC-070 | Support recommendation, evidence, review, cancel, confirmation and labelled simulated outcome; a change proposal never reaches success without confirmation. | UX1-06; interaction tests |
+| FR-0168 | AC-071 | Make loading/empty/error/denied fixtures visibly synthetic, disable inappropriate actions and clear simulated decisions on reset/switch, without service calls or persisted approval. | UX1-07; DOM/browser/storage |
+| FR-0169 | AC-072 | Keep chat primary, at most two primary inline actions, contextual expansion, visible host limits/Teams Preview and distinct native-style phone/tablet modes. | UX1-08; layout/browser |
+| FR-0170 | AC-073 | Resolve original source/persona/business ancestry before scrubbing and protect every outgoing UX field/file. Report all-withheld privacy results explicitly without disclosing original extent or private IDs. | UX1-09; projection and actual output bytes |
+| FR-0171 | AC-074 | Preserve inputs and prior good outputs; produce deterministic intended bytes and truthful report extent. Failed partial publication has no success receipt. | UX1-10; failure and repeat-build checks |
+| FR-0172 | AC-075 | Keep generation stdlib-only and offline, and the HTML self-contained/CSP-safe with escaped data; no arbitrary UI code, external resources or silent mock/live fallback. | UX1-11; source/pipeline/browser |
+| FR-0173 | AC-076 | Preserve focus, keyboard interaction, light/dark contrast and measured 320px reflow; automation does not certify manual accessibility. | UX1-12; existing accessibility/browser gates |
+| FR-0174 | AC-077 | Ship exactly nine named 1.12.0 skills with optional Preview UX and Factory, retain FinOps source-only, enforce the recursive source budget and verify actual installed/staged sources without repository imports. | UX1-13; package/installer/self-test |
+| FR-0175 | AC-078 | Use genuine RED/GREEN and final whole L1/L2 on the reviewed source; qualify local/CI, documentation, package, host and native-app evidence separately. | UX1-14; final PR/sprint evidence |
+
+The source and host guidance is dated in the
+[shared design](specs/2026-12-03-user-experience-design.md#4-mcp-apps-documented-possibilities-and-limits).
+Role selectors, author-selected flags and local validation are not
+authorisation, sharing clearance, business approval or provider support.
+Core work does not automatically invoke UX, Factory or unavailable FinOps.
+Keep existing financial ancestry/refusals and human-only boundaries unchanged.
 
 ## NEXT 1.11.1 Cowork compatibility
 
