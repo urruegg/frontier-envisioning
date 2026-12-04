@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.4 |
+| Version | 0.5 |
 | Date | 2026-12-04 |
 | Author | AI assistant using Copilot SDK in VS Code; AI-assisted linked planning and approval attribution |
 | Status | UX1 implementation/component verification recorded; final reviewed-head gates and maintainer sign-off required; no protected labels inferred |
@@ -93,6 +93,19 @@ without changing no-UX behaviour or weakening the Linux regression.
 Related native UX/runner checks passed 51 tests and 327 subtests, with one
 physical-symlink privilege skip; Ruff passed. Fresh Linux CI and final local
 whole L1/L2 remain required on the corrected frozen head.
+
+The next CI run,
+[47319223276](https://github.com/urruegg/frontier-envisioning/actions/runs/47319223276),
+at `4b10985` passed all 1,260 tests and 4,487 subtests, with 12 platform/explicit
+integration skips and one expected archive-fixture warning. All 95 self-tests,
+packaging and the full-PNG core demo passed. The gate then correctly refused
+the stale tracked documentation-demo fingerprint; L2 remained skipped.
+The parent stopped the concurrent local attempt before regenerating outputs.
+`python tools/dev.py docs-demo` rebuilt the core HTML and captured all ten real
+documentation views. Its fresh-core drift check passed; the ten PNGs remained
+byte-identical. Only the generated HTML/manifest required an update. The
+curated default stays core-only, not an automatic UX showcase. Fresh final
+whole gates must include this regenerated source snapshot.
 
 Read-only GitHub inspection found public visibility. Before any feature push,
 the parent requested a specific sharing decision. The human selected
