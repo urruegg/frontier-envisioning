@@ -67,8 +67,12 @@ Never present the example's selections as real consent.
    Select a **new** destination, also for internal builds. Do not supply both
    embedded UX and `--user-experience`. The wrapper establishes canonical IDs
    before validating authored references; it never converts raw agent names into
-   UX IDs. The standalone `build_blueprint.py` instead consumes an embedded
-   model, such as the apply CLI's `blueprint.json`, with its existing arguments.
+   UX IDs. An explicitly empty model path is an error, not absent UX.
+   The standalone `build_blueprint.py` instead consumes an embedded
+   model, such as the apply CLI's `blueprint.json`, with its existing arguments;
+   each requested output file must be **new**, for either audience and even
+   when all UX is withheld. It stages every file before exclusively linking
+   completed bytes, with the build report last. No force or rollback is offered.
 9. Report actual build outputs, not a finished specialised showcase page.
    The wrapper adds `user-experience/report.json` and, only when retained,
    `user-experience/user-experience.normalized.json`. Its stdout and optional
@@ -79,6 +83,10 @@ Never present the example's selections as real consent.
    All components build privately before publication; failure cannot replace
    existing good output. Partial publication has no success receipt; preserve
    the reserved directory and choose a new destination.
+   UX customer root reports omit host-local `out`/`normalized` paths; the
+   wrapper stdout `html` is an artifact filename relative to its output directory.
+   Operational paths stay in invocation arguments, not shareable reports.
+   Ordinary no-UX interfaces, including standalone overwrites, remain unchanged.
 
 MCP/Copilot/Teams, React and SwiftUI projects are later work, not empty output
 projects to emit as success. Installation provides no authorisation, host

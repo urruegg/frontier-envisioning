@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: MIT
 """Create a NEW deterministic authored UX draft from a normalised blueprint."""
 import argparse
+from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
@@ -176,6 +177,75 @@ class DependencyError(UXError):
 
 class PublicationError(UXError):
     """Reservation succeeded, but data/receipt publication did not complete."""
+
+
+def publish_paths(products, inputs, *, report=None):
+    """Stage a complete standalone plan, then link NEW files; the report is last.
+
+    Unlike a directory bundle, these are existing Blueprint CLI destinations.
+    No existing file is replaced, and no caller directory is rolled back.
+    """
+    plan = [(Path(path).absolute(), raw) for path, raw in products]
+    sources = [Path(path).absolute() for path in inputs]
+    source_keys = [path.as_posix().casefold() for path in sources]
+    keys = [path.as_posix().casefold() for path, _ in plan]
+    if len(keys) != len(set(keys)) or any(
+        key.startswith(other + "/") for key in keys for other in keys if key != other
+    ):
+        raise UXError("output: overlapping destinations", code="OUTPUT_REFUSED")
+
+    def fresh(path):
+        key = path.as_posix().casefold()
+        if any(key == other or key.startswith(other + "/") or other.startswith(key + "/")
+               for other in source_keys):
+            raise UXError("output: overlaps an input", code="OUTPUT_REFUSED")
+        if os.path.lexists(path):
+            raise UXError("output: choose NEW destinations", code="OUTPUT_REFUSED")
+        ancestor = path.parent
+        while not os.path.lexists(ancestor):
+            ancestor = ancestor.parent
+        if not plain_path(ancestor).is_dir():
+            raise UXError("output: parent is not a directory", code="PATH_REFUSED")
+        return ancestor
+
+    def verify(path, staged, raw):
+        plain_path(path)
+        if not os.path.samestat(path.stat(), staged.stat()) or path.read_bytes() != raw:
+            raise UXError("output: completed file changed", code="IO_ERROR")
+
+    # Validate the WHOLE plan before even creating private staging directories.
+    ancestors = [fresh(path) for path, _ in plan]
+    report_path = Path(report).absolute() if report is not None else None
+    published = []
+    try:
+        with ExitStack() as stack:
+            staged = []
+            for index, ((path, raw), ancestor) in enumerate(zip(plan, ancestors)):
+                # Stage on the destination filesystem for an atomic hard link.
+                directory = stack.enter_context(tempfile.TemporaryDirectory(prefix=".ux-", dir=ancestor))
+                complete = Path(directory) / f"{index:04}.part"
+                complete.write_bytes(raw)
+                staged.append((path, complete, raw))
+            for path, _, _ in staged:
+                fresh(path)  # Recheck the entire plan after all staging succeeds.
+            staged.sort(key=lambda item: item[0] == report_path)
+            for path, complete, raw in staged:
+                if path == report_path:
+                    for item in published:
+                        verify(*item)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                output_path(path, sources)
+                os.link(complete, path)  # Exclusive, complete bytes; never replace.
+                published.append((path, complete, raw))
+                verify(path, complete, raw)
+            for item in published:
+                verify(*item)
+    except (OSError, UXError) as error:
+        if published:
+            raise PublicationError("publication incomplete") from error
+        if isinstance(error, UXError):
+            raise
+        raise UXError("output: staging/publication refused", code="IO_ERROR") from error
 
 
 def publish_files(destination, products, inputs, *, directory):

@@ -35,6 +35,7 @@ The standalone builder consumes embedded UX only. The wrapper also accepts
 exactly `--user-experience user-experience.json`; choose either that source or
 an embedded model, never both. This adds no code generator or executable UI
 interpreter. Specialised showcase rendering is subsequent UX1 work.
+An explicitly empty `--user-experience` path is a refused request, not absence.
 
 Absence preserves core behaviour and does not load the optional sibling.
 Present malformed data, including null or empty values, or a missing requested
@@ -61,6 +62,22 @@ source is copied as a sidecar. Reports are published after data files; a partial
 publication returns nonzero with no success receipt and is left for inspection,
 never rolled back over caller files or reused. Existing good outputs and all
 inputs remain read-only.
+
+Standalone builds with present UX also require **every** requested output file
+to be new, for both audiences, even if projection withholds all UX. Ordinary
+parent directories may be created; links/reparse points are refused. All bytes
+are staged before publication, then completed files are atomically linked
+exclusively and the report is linked last. A race or late failure cannot replace
+previous-good bytes. Partial new data may remain without a success receipt;
+there is no force flag or deletion/rollback of caller files. Standalone no-UX
+overwrite behaviour is unchanged.
+
+For UX customer builds, root build reports omit host-local `out` and `normalized`
+fields. The wrapper stdout receipt's `html` is an artifact filename relative to
+the requested output directory, not an absolute local path. UX extents and
+relative identity/product references retain their documented shape. Caller
+locations remain invocation arguments, not shareable metadata. Internal and
+no-UX report interfaces are unchanged.
 
 ## meta (required: customer)
 

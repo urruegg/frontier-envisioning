@@ -1147,17 +1147,28 @@ def main(argv=None) -> int:
                 tpl = Path(a.template).read_text(encoding="utf-8")
                 products.append((Path(a.out), render(bp, tpl)))
                 result["out"] = a.out
+        if ux_requested and audience == "customer":
+            # Shareable UX customer reports describe content, not host storage.
+            # Caller-selected output locations remain invocation arguments only.
+            result.pop("normalized", None)
+            result.pop("out", None)
         if a.report:
             products.append((Path(a.report), json.dumps(result, ensure_ascii=False, indent=1)))
-        # All deterministic validation, rendering and serialization is complete.
-        # Later OS/I/O failures remain possible; no transactional guarantee is
-        # inferred across multiple caller-selected output locations.
         agent_finops_output_paths(consumed_inputs, [path for path, _ in products])
-        for path, _ in products:
-            path.parent.mkdir(parents=True, exist_ok=True)
-        for path, text in products:
-            path.write_text(text, encoding="utf-8", newline="\n")
+        if ux_requested:
+            # UX publication requires a complete fresh-output plan. Atomically
+            # link staged bytes, never overwrite a prior build, and report last.
+            user_experience_library().publish_paths(
+                [(path, text.encode("utf-8")) for path, text in products], consumed_inputs, report=a.report)
+        else:
+            # Preserve the ordinary no-UX overwrite interface.
+            for path, _ in products:
+                path.parent.mkdir(parents=True, exist_ok=True)
+            for path, text in products:
+                path.write_text(text, encoding="utf-8", newline="\n")
     except (OSError, ValueError, TypeError) as error:
+        if ux_requested:
+            return user_experience_error(error)
         message = "Agent FinOps output operation refused; no financial permission" if successor else str(error)
         print(f"ERROR: {message}", file=sys.stderr)
         return 2

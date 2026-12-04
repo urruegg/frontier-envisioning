@@ -303,6 +303,24 @@ class UserExperienceBuild(unittest.TestCase):
                             self.assertEqual(self.source.read_bytes(), source_before)
                     save(self.source, self.bp)
 
+    def test_explicit_empty_wrapper_path_is_requested_not_absent(self):
+        bp = copy.deepcopy(self.bp)
+        bp["domains"][0]["orchestrator"]["id"] = "D1-LEAD"
+        save(self.source, bp)
+        for audience in ("internal", "customer"):
+                    good = self.root / ("no-ux-" + audience)
+                    result = self.invoke(True, good, audience=audience)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertNotIn("user_experience", self.report(good))
+                    before = self.tree(good)
+                    for out in (self.root / ("empty-" + audience), good):
+                        with self.subTest(audience=audience, fresh=out != good):
+                            result = self.invoke(True, out, audience=audience, extra=["--user-experience", ""])
+                            self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                            self.assertNotIn(str(self.root), result.stdout + result.stderr)
+                            self.assertEqual(self.tree(good), before)
+                    self.assertFalse((self.root / ("empty-" + audience)).exists())
+
     def test_canonical_agent_ids_are_established_before_validation_not_rebound_from_names(self):
                 for wrapper in (False, True):
                     for raw_name in (False, True):
@@ -373,6 +391,58 @@ class UserExperienceBuild(unittest.TestCase):
                                 self.assertEqual(summary["user_experience"], ux)
                             self.assert_private_free(self.tree(out), result.stdout + result.stderr)
 
+    def test_customer_ux_reports_and_receipts_have_no_host_local_paths(self):
+        def check(value):
+            if isinstance(value, dict):
+                for key, child in value.items():
+                            check(key)
+                            check(child)
+            elif isinstance(value, list):
+                for child in value:
+                            check(child)
+            elif isinstance(value, str):
+                text = value.replace("\\", "/").casefold()
+                for prefix in (self.root, self.source.parent, ROOT):
+                            self.assertNotIn(prefix.as_posix().casefold(), text)
+
+        for wrapper in (False, True):
+            # The no-UX interface still exposes its original operational paths.
+            bp = copy.deepcopy(self.bp)
+            bp["domains"][0]["orchestrator"]["id"] = "D1-LEAD"
+            save(self.source, bp)
+            control = self.root / f"path-control-{wrapper}"
+            result = self.invoke(wrapper, control)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(Path(self.report(control)["out"]).parent, control)
+            if wrapper:
+                # Preserve the literal legacy no-UX report, including key order.
+                legacy = self.report(control)
+                expected = {
+                    "status": "ok", "audience": "customer", "out": legacy["out"], "notice": legacy["notice"],
+                }
+                self.assertEqual((control / "build-report.json").read_bytes(),
+                                 (json.dumps(expected, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
+            for withheld in (False, True):
+                with self.subTest(wrapper=wrapper, withheld=withheld):
+                            bp = copy.deepcopy(self.bp)
+                            if withheld:
+                                bp["domains"][0]["personas"][1]["src"] = ["E2"]
+                            if not wrapper:
+                                bp["user_experience"] = self.model
+                            save(self.source, bp)
+                            out = self.root / f"private-report-root-{wrapper}-{withheld}"
+                            result = self.invoke(wrapper, out, explicit=wrapper)
+                            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                            reports = list(out.rglob("*report*.json"))
+                            self.assertTrue(reports)
+                            for path in reports:
+                                with self.subTest(report=path.name):
+                                    check(json.loads(path.read_bytes()))
+                            report = self.report(out)
+                            self.assertNotIn("out", report)
+                            self.assertNotIn("normalized", report)
+                            check(json.loads(result.stdout.splitlines()[-1]) if not wrapper else json.loads(result.stdout))
+
     def test_explicit_ux_composes_with_real_identity_process_and_ordinary_value(self):
                 # A long sentinel avoids accidental two-byte matches in required PNG
                 # payloads under the existing secondary identity ZIP byte scan.
@@ -407,6 +477,93 @@ class UserExperienceBuild(unittest.TestCase):
                         if audience == "customer":
                             self.assert_private_free(self.tree(out), result.stdout + result.stderr)
                 self.assertEqual({p: p.read_bytes() for p in before}, before)
+
+    def test_standalone_ux_refuses_any_existing_target_without_changing_no_ux_overwrites(self):
+                control = self.root / "overwrite-control"
+                result = self.invoke(False, control, audience="internal")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                bp = copy.deepcopy(self.bp)
+                bp["meta"]["headline"] = "Updated no-UX control"
+                save(self.source, bp)
+                result = self.invoke(False, control, audience="internal")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(json.loads((control / "blueprint.normalized.json").read_bytes())["meta"]["headline"],
+                                 "Updated no-UX control")
+                save(self.source, dict(self.bp, user_experience=self.model))
+                inputs = (self.source.read_bytes(), self.authored.read_bytes())
+                for audience in ("internal", "customer"):
+                    for name in ("blueprint.normalized.json", "blueprint.html", "build-report.json"):
+                        with self.subTest(audience=audience, existing=name):
+                            out = self.root / f"existing-{audience}-{name}"
+                            out.mkdir()
+                            (out / name).write_bytes(b"previous-good")
+                            before = self.tree(out)
+                            result = self.invoke(False, out, audience=audience)
+                            self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                            self.assertEqual(self.tree(out), before)
+                            self.assertNotIn('"status": "ok"', result.stdout)
+                self.assertEqual((self.source.read_bytes(), self.authored.read_bytes()), inputs)
+
+    def test_standalone_ux_staging_late_io_and_destination_race_never_overwrite_or_certify(self):
+                core = load(str(self.skills / "frontier-blueprint/scripts/build_blueprint.py"))
+                save(self.source, dict(self.bp, user_experience=self.model))
+                original = self.source.read_bytes()
+                real_link, real_write = os.link, Path.write_bytes
+                for failure in ("staging", "late-io", "race"):
+                    with self.subTest(failure=failure):
+                        out = self.root / failure
+                        normal, html, report = (out / name for name in (
+                            "data/blueprint.json", "html/blueprint.html", "receipt/build-report.json"))
+                        for path in (normal, html, report):
+                            path.parent.mkdir(parents=True, exist_ok=True)
+                        previous = out / "unrelated-good.txt"
+                        previous.write_bytes(b"previous-good-unrelated")
+                        reached = []
+
+                        def write(path, raw):
+                            if failure == "staging" and b'id="bp-data"' in raw:
+                                reached.append("staging")
+                                raise OSError("PRIVATE-STAGING-SENTINEL")
+                            return real_write(path, raw)
+
+                        def link(source, destination, *args, **kwargs):
+                            destination = Path(destination)
+                            if destination == html:
+                                reached.append(failure)
+                                self.assertTrue(normal.is_file())
+                                self.assertFalse(report.exists())
+                                self.assertTrue(Path(source).read_bytes().rstrip().endswith(b"</html>"))
+                                if failure == "late-io":
+                                    raise OSError("PRIVATE-LATE-IO-SENTINEL")
+                                if failure == "race":
+                                    real_write(html, b"raced-previous-good")
+                            return real_link(source, destination, *args, **kwargs)
+
+                        stdout, stderr = io.StringIO(), io.StringIO()
+                        with mock.patch.object(Path, "write_bytes", new=write), \
+                                mock.patch.object(os, "link", side_effect=link), \
+                                contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                            code = core.main(list(map(str, [
+                                "--data", self.source, "--out", html, "--save-normalized", normal,
+                                "--report", report, "--audience", "customer", "--no-product-icons",
+                            ])))
+                        self.assertNotEqual(code, 0)
+                        self.assertTrue(reached, "The injected staging/publication failure must actually occur")
+                        self.assertFalse(report.exists())
+                        self.assertNotIn('"status": "ok"', stdout.getvalue())
+                        self.assertNotIn("PRIVATE-", stdout.getvalue() + stderr.getvalue())
+                        self.assertEqual(previous.read_bytes(), b"previous-good-unrelated")
+                        if failure == "staging":
+                            self.assertFalse(normal.exists())
+                            self.assertFalse(html.exists())
+                        else:
+                            self.assertIn("publication incomplete", (stdout.getvalue() + stderr.getvalue()).lower())
+                            self.assertIn("user_experience", json.loads(normal.read_bytes()))
+                            if failure == "race":
+                                self.assertEqual(html.read_bytes(), b"raced-previous-good")
+                            else:
+                                self.assertFalse(html.exists())
+                        self.assertEqual(self.source.read_bytes(), original)
 
     def test_explicit_ux_invalid_late_component_and_output_aliases_preserve_good_outputs(self):
                 good = self.root / "previous"

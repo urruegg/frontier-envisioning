@@ -157,8 +157,11 @@ def agent_finops_flags(a):
 def agent_finops_preflight(a, data, *, acknowledge_finops_preview=False):
     lib = blueprint_library()
     bp = lib.read_document(data)
-    a._ux_requested = bool(getattr(a, "user_experience", None)) or "user_experience" in bp
-    if getattr(a, "user_experience", None):
+    ux_path = getattr(a, "user_experience", None)
+    a._ux_requested = ux_path is not None or "user_experience" in bp
+    if ux_path is not None:
+        if not isinstance(ux_path, str) or not ux_path.strip():
+            raise ValueError("Requested user experience needs a nonempty model path")
         if "user_experience" in bp:
             raise ValueError("Ambiguous user experience sources; use embedded UX or --user-experience, not both")
         # Preserve the authored model, including falsey malformed values. Do not
@@ -1265,11 +1268,15 @@ def publish_customer(a, lib, private_work, summary, original, inputs):
     notice = ("Customer projection validated; sharing approval is separate. "
               "Customer history is projected; original retained internally")
     if a.report:
-        plan.append((Path(a.report), json_bytes({
+        report_document = {
             "status": "ok", "audience": "customer", "out": str(out / html_name), "notice": notice,
-            **({"user_experience": summary["user_experience"]} if "user_experience" in summary else {}),
-        })))
-    public = {"html": str(out / html_name), "audience": "customer", "identity": None,
+        }
+        if "user_experience" in summary:
+            report_document.pop("out")
+            report_document["user_experience"] = summary["user_experience"]
+        plan.append((Path(a.report), json_bytes(report_document)))
+    public = {"html": html_name if "user_experience" in summary else str(out / html_name),
+              "audience": "customer", "identity": None,
               "blueprint": {"status": "ok", "audience": "customer"}, "notes": [notice]}
     if identity:
         public["identity"] = {key: identity[key] for key in ("agents", "matched", "tests", "seeded")}
@@ -1551,7 +1558,7 @@ def main(argv=None) -> int:
     blueprint_library().agent_finops_arguments(ap)
     a = ap.parse_args(argv)
     customer = a.audience == "customer"
-    ux_requested = bool(a.user_experience)
+    ux_requested = a.user_experience is not None
     try:
         lib, bp, successor = agent_finops_preflight(
             a, Path(a.data), acknowledge_finops_preview=a.acknowledge_finops_preview)

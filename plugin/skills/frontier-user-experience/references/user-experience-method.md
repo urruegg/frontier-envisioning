@@ -185,6 +185,7 @@ python ../frontier-blueprint/scripts/build_with_identity.py --data blueprint.jso
 Choose either embedded UX or that explicit source, not both. A missing block
 preserves ordinary core behaviour without importing the optional sibling.
 Present null, empty or incorrectly typed UX is malformed, not absence.
+An explicitly empty wrapper model path is likewise a refused request, not absence.
 Unavailable requested validation is a nonzero error, never a successful note.
 No additional UI interpreter, server or code-export flags are supplied.
 
@@ -210,6 +211,25 @@ Only retained scope is counted. An all-withheld result has no UX block or model
 sidecar and unavailable original extent; it is not absent input, invalid input
 or a completed full showcase. The specialised renderer page is not implemented
 by this build-boundary checkpoint.
+
+For UX customer builds, root reports omit `out` and `normalized` host-local
+paths. The wrapper stdout receipt's `html` is an artifact filename relative to
+its output directory; identity/product references remain relative. Caller
+storage locations stay in invocation arguments, not shareable metadata.
+Internal and no-UX root report interfaces are unchanged.
+
+Standalone builds with present UX require **every** requested output file to be
+new, for both audiences and also for all-withheld results. Existing ordinary
+parent directories are allowed and missing ordinary parents can be created;
+linked/reparse paths are refused. The existing UX publisher stages the complete
+multi-location plan on destination filesystems before publication. Atomic,
+exclusive hard links publish completed bytes; the completion report comes last,
+after all data files exist and validate. Existing targets are refused before any
+publication, and a racing target is never replaced. A late I/O failure may leave
+partial **new** files with `PUBLICATION_INCOMPLETE` and no success receipt; no
+caller file or directory is deleted. This is a fresh-output preservation policy,
+not an all-or-nothing transaction across locations. No force flag is available.
+Standalone builds without UX retain their old overwrite semantics.
 
 Data files precede completion reports. Failure preserves existing good outputs;
 a late publication failure may leave only a newly reserved partial destination
