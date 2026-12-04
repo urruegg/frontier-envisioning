@@ -46,8 +46,9 @@ Agent identity icons mark agents everywhere; Microsoft product icons mark produc
 
 Part labels and descriptions can be overridden with `parts`.
 **Unreleased development build 1.12.1.** Build metadata is not publication evidence.
-Seven non-FinOps skills are GA product wrappers, not a guarantee of
-result confidence, provider GA, release/deployment or external/IP clearance.
+Eight non-FinOps skills, including optional UX, are GA product wrappers;
+Factory remains optional Preview. GA is not a guarantee of result confidence,
+provider GA, release/deployment or external/IP clearance.
 Fabric ontology/agent/operations features remain Preview with dated source and
 mapping gaps; MOS3 `devPreview` remains a separate packaging protocol.
 

@@ -44,7 +44,7 @@
    "name": "frontier-blueprint",
    "folder": "skills/frontier-blueprint",
    "files": {
-    "SKILL.md": "d12b6336ff92ac8b1a78cb06f7d24b44dcb2a1aa3daf5da3d697c21c29c96ec4",
+    "SKILL.md": "2584e0a4ae03c79dfa01362d668be1588733fb547ff30a9eae09d52804262ee6",
     "examples/caldova-blueprint.json": "6005c5ecd4aa089a6b6af72a0bc7777054bd1fd545bf0ce78009682f44462f4a",
     "references/authoring-guide.md": "dee2fab505334af2dd75e911b6b10e09fb1ab973bc3b020baa9091a625a5a317",
     "references/blueprint-schema.md": "96f6dc32c91aa59134a37a7bf6e854877a9645579b9dfcca3a75f6448835a1ab",
