@@ -52,6 +52,38 @@ claimed here. Source generators and real Copilot/Teams/React/SwiftUI execution
 are outside UX1. #8 was found closed; protected legacy-routing instructions
 are not edited or treated as fresh evidence.
 
+### Final review and sharing checkpoints
+
+The full-branch review of `b635860...046634b` found one material audience
+round-trip defect: customer UX rebuilt as internal could retain customer UX
+metadata inside an internal Blueprint. The parent stopped the first final L1
+run after its successful L0/docs/neutrality stages so the defect could be fixed
+test-first. That stopped run is not a passed full gate. The implementation
+handoff must identify the correction, fresh whole gates and reviewed head.
+
+Correction `3649047` validates original audiences first, then aligns only a
+detached retained UX output and revalidates it against the resolved Blueprint.
+The actual standalone/wrapper regressions first failed, then passed:
+two tests and 21 subtests. The parent independently repeated that selector:
+two tests and 21 subtests passed. The new cases check emitted HTML/JSON,
+sidecar/report consistency, unchanged inputs, next canonical-input acceptance
+and refusal of malformed original audience mismatches. Adjacent worker checks
+reported 17 tests and 175 subtests passed. The package was regenerated after
+the correction; subsequent whole-gate and exact-package evidence belongs to
+the implementation PR, not the stopped attempt.
+The same read-only reviewer examined the correction and regressions, confirmed
+the finding resolved and found no material new issue. This clears that code
+blocker, not final gates, human sign-off or formal approval.
+
+Read-only GitHub inspection found public visibility. Before any feature push,
+the parent requested a specific sharing decision. The human selected
+**"Public sharing of these customer-neutral UX1 code/docs changes is authorised"**
+and stated **"it's approved and we got the approval written"**.
+This is actual current source-sharing authorisation; the external written
+record was not independently inspected. It is not implementation sign-off,
+blanket clearance of internally marked material or permission to change
+repository visibility, settings, releases or deployment.
+
 ## Current execution approval and Task 0, 3 December
 
 At 18:09 +01:00 the human stated **"pr is approved you can proceed"**.
