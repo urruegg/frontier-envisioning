@@ -25,7 +25,7 @@ class Factory111Raster(patch_fixture.Patch1101Raster):
         module = load("tools/demo_raster.py")
         self.assertEqual(module.SUPPORTED_VERSIONS, {"1.4.0", "1.5.0", "1.6.0"})
         self.assertEqual(module.PREVIEW_VERSIONS,
-                         {"1.6.1", "1.7.1", "1.9.1", "1.9.2", "1.10.0", "1.10.1", "1.11.0", "1.11.1", "1.12.0"})
+                         {"1.6.1", "1.7.1", "1.9.1", "1.9.2", "1.10.0", "1.10.1", "1.11.0", "1.11.1", "1.12.0", "1.12.1"})
         data = (ROOT / module.FACTORY_INPUT_PROFILE).read_bytes()
         previous = json.loads((ROOT / module.PATCH_INPUT_PROFILE).read_bytes())
         self.assertEqual(json.loads(data), dict(previous, version="1.11.0"))
@@ -115,7 +115,7 @@ class Factory111Raster(patch_fixture.Patch1101Raster):
                 self.assertFalse((kit / "visuals/second.png").exists())
 
     def test_factory_unnamed_versions_cannot_inherit_replay_or_archive_exemption(self):
-        for version in ("1.11.2", "1.12.1"):
+        for version in ("1.11.2", "1.12.2"):
             with self.subTest(version=version), self.factory_fixture() as (module, _, root, kit, profile, _):
                 with self.assertRaisesRegex(module.RasterProfileError, "not approved"):
                     module.replay(kit, profile, version=version)

@@ -861,13 +861,13 @@ def main() -> int:
                   and plan.get("package_verified") is True and plan.get("staged_verified") is True
                   and len(plan.get("copy_calls", [])) == len(expected) == 9
                   and all(x["status"] == "new" for x in installed)
-                  and sum(x.get("maturity") == "ga" for x in installed) == 7
+                  and sum(x.get("maturity") == "ga" for x in installed) == 8
                   and not any(x.get("name") == "frontier-finops" for x in installed)
                   and all(type(x.get("optional")) is bool for x in installed)
                   and all(x.get("requires_preview_ack") is False for x in installed)
                   and factory.get("maturity") == "preview" and factory.get("optional") is True
                   and factory.get("requires_preview_ack") is False
-                  and ux.get("maturity") == "preview" and ux.get("optional") is True
+                  and ux.get("maturity") == "ga" and ux.get("optional") is True
                   and ux.get("requires_preview_ack") is False
                   and "preview_acknowledged" not in plan, out[-300:] if code else "")
             check("whole draft sources and exact Identity total",

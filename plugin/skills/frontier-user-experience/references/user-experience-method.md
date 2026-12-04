@@ -2,11 +2,14 @@
 
 *UX1 method maintenance: AI assistant, AI-assisted, 4 December 2026; original authorship retained.*
 
-This optional 1.12.0 Preview validates and projects business data and renders
+The optional GA UX1 skill in the unreleased 1.12.1 candidate validates and projects business data and renders
 an interactive offline User Experience page through the existing Blueprint
 builders. It cannot invoke tools or create app projects. Local generation
 does not establish exact-package or actual host acceptance.
 All Caldova examples are synthetic; their stored decisions are not consent.
+GA is a maintainer product designation for the existing offline scope.
+Published 1.12.0 retains its original Preview metadata; the Teams host remains
+Preview. Neither designation certifies provider, native or tenant acceptance.
 Follow the [skill procedure](../SKILL.md) for evidence, new draft, authored
 contracts, recommendations, actual selection, fresh build, inspection and
 separate sharing review. Never invent systems, roles, permissions, facts or actions.

@@ -40,11 +40,20 @@ mapping-verification limitations; GA product labels do not imply validated resul
 This release targets Cowork ZIP installation; Studio-backed catalogue publication has
 separate genuine publisher-metadata requirements."""
 
+SKILL_NOTICE_1121 = """The nine-skill plugin contains eight GA product wrappers, including optional User Experience,
+and optional Preview Envisioning Agent Factory. FinOps is not included.
+User Experience GA covers only its existing offline model and HTML simulations;
+no live MCP integration, React project or SwiftUI app is generated.
+GA is a maintainer product designation, not provider, native or tenant acceptance.
+The Teams host remains Preview. Installation grants no business-action or sharing permission.
+The included demo stays core-only, with identity, ordinary value and requested ontology."""
+
 
 def skill_notice(version: str) -> str:
     notices = {
         "1.11.0": SKILL_NOTICE_1110,
         "1.11.1": SKILL_NOTICE_1110.replace("1.11.0", "1.11.1"),
+        "1.12.1": SKILL_NOTICE_1121,
     }
     return notices.get(version, LEGACY_SKILL_NOTICE)
 

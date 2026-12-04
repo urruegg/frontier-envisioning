@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.3 |
+| Version | 1.4 |
 | Date | 2026-12-04 |
 | Author | Original author not recorded; Copilot AI-assisted maintenance; AI assistant (AI-assisted #70 release evidence guidance) |
 | Status | Maintained catalogue; approval not inferred |
@@ -17,6 +17,10 @@ published on 4 December 2026, with optional User Experience Preview. Check the
 for actual downloads, or follow
 [installation and exact-version checks](getting-started.md#install-in-copilot-cowork).
 Publication is not tenant acceptance or sharing clearance.
+The maintainer's **GA product designation for offline UX1** is being aligned
+in the unreleased **1.12.1 candidate**, an assumed next patch, not a published
+download. It has eight GA wrappers including optional UX; Factory remains
+Preview. The immutable 1.12.0 ZIP retains its original UX Preview metadata.
 The sole human maintainer is [@urruegg](https://github.com/urruegg).
 The approved source/issue/PR host, with intended private/internal classification, is
 [urruegg/frontier-envisioning](https://github.com/urruegg/frontier-envisioning).
@@ -46,7 +50,7 @@ change the verified plugin ZIP or its captured product behaviour.
 | [Caldova gallery](demo/README.md) | Offline core HTML and ten captures, including architecture/workshop views and requested ontology, no FinOps; actual capture version/hashes belong to the manifest |
 | [User Experience illustrated guide](demo/user-experience.md) | What changed, five dedicated Playwright images, how to request UX and what is not covered |
 | [Starter prompts](starter-prompts.md) | Scoped core preparation and synthetic Caldova variant; retained financial exercises do not enable an absent skill |
-| [Packaged plugin guide](../plugin/README.md) | Nine-skill installation procedure, optional offline Factory/UX Preview, outputs, data handling and the absent-FinOps boundary; packaged checkpoint wording is retained |
+| [Packaged plugin guide](../plugin/README.md) | 1.12.1 candidate with optional GA UX and Preview Factory, nine-skill installation procedure and the absent-FinOps boundary; published 1.12.0 is unchanged |
 | [Versioned FinOps procedure](../plugin/skills/frontier-finops/SKILL.md#quick-start--requested-versioned-baseline) | Retained source-only protocol, unavailable in the 1.12.0 ZIP: twelve-month scenarios, frozen-target external review and projected JSON/Markdown |
 | [Complete baseline contract](../plugin/skills/frontier-finops/references/agent-finops-baseline.md) | Retained source-only CLI, decimal/currency, review and projection contract; not an installed 1.12.0 procedure |
 

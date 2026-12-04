@@ -1,11 +1,11 @@
-# User Experience: what is new in 1.12.0
+# User Experience: UX1 scope and GA designation
 
 | Field | Value |
 |---|---|
-| Version | 0.1 |
+| Version | 0.2 |
 | Date | 2026-12-04 |
 | Author | Copilot; AI-assisted documentation from the implemented UX1 scope and actual Playwright captures |
-| Status | Optional Preview guide; not live-host, release or sharing approval |
+| Status | Optional GA UX1 designation in the unreleased 1.12.1 candidate; not live-host, publication or sharing approval |
 | Scope | Five illustrated offline UX concepts, supported interactions and explicit exclusions; document revision, not product version |
 | References | [Documentation](../README.md), [Core gallery](README.md), [Getting started](../getting-started.md), [UX skill](../../plugin/skills/frontier-user-experience/SKILL.md), [UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [Plan](../plans/2026-12-03-user-experience-foundation-plan.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md), [Documentation #104](https://github.com/urruegg/frontier-envisioning/issues/104), [Merged implementation #103](https://github.com/urruegg/frontier-envisioning/pull/103) |
 
@@ -20,10 +20,25 @@ implemented HTML: Copilot, Teams, control plane, iPhone and iPad.
 **Caldova Industrial AG and all business evidence are synthetic.** The images
 show design concepts, not Microsoft/Apple host sessions or deployed apps.
 
+## What GA means here
+
+The maintainer requested **GA for the delivered offline UX1 skill**.
+The next-unused **1.12.1 candidate** expresses that designation coherently;
+this version is an explicit preparation assumption, not a published release.
+Its distribution has eight GA wrappers including optional UX and optional
+Preview Factory. Published 1.12.0 remains a normal release with its original
+UX Preview metadata and immutable package bytes.
+
+GA does not add a live integration, runnable source project, business action,
+permission grant or native/tenant certification. Teams still has its own
+Preview host qualifier. The five refreshed images illustrate the candidate's
+GA offline notice; the business interactions and exclusions are unchanged.
+
 ## What changed
 
-- **A ninth registered skill:** seven existing GA wrappers plus optional
-  Preview Factory and User Experience. FinOps is not shipped.
+- **A ninth registered skill in 1.12.0:** seven existing GA wrappers plus
+  optional Preview Factory and UX. The 1.12.1 candidate promotes only UX to
+  GA; FinOps is still not shipped.
 - **A requested-only Design page:** after Agent identity and before Target
   architecture. The [core gallery/download](README.md) stays unchanged and
   does **not** contain the UX page.
@@ -143,7 +158,8 @@ Use the [exact ZIP and checksum](../getting-started.md#install-in-copilot-cowork
 The
 [merged-source build handoff](https://github.com/urruegg/frontier-envisioning/pull/103#issuecomment-7413670196)
 records the matching package, full native gate and merged CI results.
-UX remains optional Preview within that release. Publication does not turn
+UX retains Preview metadata within that immutable release; the next candidate
+aligns the maintainer's GA designation. Publication does not turn
 these concepts into live integrations or certify native/tenant acceptance.
 
 ## Capture provenance and reproduction
@@ -154,8 +170,12 @@ uses the light theme and a **1440 x 900 browser viewport**; full-page image
 height is larger. The iPhone/iPad images show HTML device concepts in that
 desktop viewport, not physical-device captures.
 
-Product source: merge `158ded6388fc1f0e7c16698f651a87d1075c1338`, identical
-to the tested `a8cc5b6` product tree. Fixture:
+Product source: the unreleased **1.12.1 GA candidate** under
+[#106](https://github.com/urruegg/frontier-envisioning/issues/106), based on
+the unchanged UX1 functional scope and human-merged documentation `a84ba4a`.
+The generated candidate template used for these captures has SHA-256
+`23d9abfa7d932fa6ad2023bb00bab7680c1de219ade0882f1b64740fb0af17e2`.
+The work package/PR records the final reviewed source and package hash. Fixture:
 `plugin/skills/frontier-user-experience/examples/caldova-user-experience.json`.
 Route: `/blueprint-user-experience.html#/user-experience`.
 The real served page retains its generated Content Security Policy;

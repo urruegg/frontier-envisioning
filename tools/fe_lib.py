@@ -197,6 +197,8 @@ def maturity_errors(name: str, fields: dict) -> list[str]:
     expected = "preview" if name in {
         "frontier-finops", "frontier-agent-factory", "frontier-user-experience",
     } else "ga"
+    if name == "frontier-user-experience" and fields.get("version") == "1.12.1":
+        expected = "ga"
     if fields.get("maturity") != expected:
         errors.append(f"{name}: product maturity must be {expected}")
     for key in ("optional", "requires_preview_ack"):
@@ -210,7 +212,7 @@ def maturity_errors(name: str, fields: dict) -> list[str]:
             errors.append(f"{name}: Factory must be optional Preview without a cost acknowledgement gate")
     elif name == "frontier-user-experience":
         if fields.get("optional") is not True or fields.get("requires_preview_ack") is not False:
-            errors.append(f"{name}: UX must be optional Preview without a financial acknowledgement gate")
+            errors.append(f"{name}: UX must be optional without a financial acknowledgement gate")
     elif fields.get("requires_preview_ack") is not False:
         errors.append(f"{name}: GA core must not require FinOps Preview acknowledgement")
     return errors

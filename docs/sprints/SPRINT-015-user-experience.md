@@ -2,12 +2,12 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.6 |
+| Version | 0.7 |
 | Date | 2026-12-04 |
 | Author | AI assistant using Copilot SDK in VS Code; AI-assisted linked planning and approval attribution |
-| Status | UX1 human-merged; #104 illustrated guide in verification; no host/release acceptance or protected labels inferred |
+| Status | UX1 and illustrated guide human-merged; #106 GA patch preparation, version assumed; no host acceptance or protected labels inferred |
 | Scope | UX1 foundation for 1.12.0/P1; later MCP/chat, React and SwiftUI generators remain separate |
-| References | [Catalogue](README.md), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [UX documentation #104](https://github.com/urruegg/frontier-envisioning/issues/104), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [Idea](../ideas/2026-12-03-user-experience.md), [Approved UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [Approved UX1 plan](../plans/2026-12-03-user-experience-foundation-plan.md), [Merged planning PR #101](https://github.com/urruegg/frontier-envisioning/pull/101), [Implementation PR #103](https://github.com/urruegg/frontier-envisioning/pull/103) |
+| References | [Catalogue](README.md), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [UX documentation #104](https://github.com/urruegg/frontier-envisioning/issues/104), [GA #106](https://github.com/urruegg/frontier-envisioning/issues/106), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [Idea](../ideas/2026-12-03-user-experience.md), [Approved UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [Approved UX1 plan](../plans/2026-12-03-user-experience-foundation-plan.md), [GA supplement](../specs/2026-12-04-user-experience-ga-design.md), [GA plan](../plans/2026-12-04-user-experience-ga-plan.md), [Merged planning PR #101](https://github.com/urruegg/frontier-envisioning/pull/101), [Implementation PR #103](https://github.com/urruegg/frontier-envisioning/pull/103) |
 
 ## Outcome and work item
 
@@ -19,6 +19,59 @@ implementation checkpoint. This is not host acceptance or release approval.
 |---|---|---|---|---|---|---|---|
 | [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100) | [Role-based user experience](../ideas/2026-12-03-user-experience.md) | [UX1 written specification](../specs/2026-12-03-user-experience-foundation-design.md), approved at `93b552d` | [Approved implementation plan](../plans/2026-12-03-user-experience-foundation-plan.md) | `@urruegg` accountable | Approved measured Task 0 amendment; ordered test-first tasks and reviews | Human-merged; complete native and merged CI gates passed; protected labels not inferred | [Implementation #103](https://github.com/urruegg/frontier-envisioning/pull/103), [exact merged-source handoff](https://github.com/urruegg/frontier-envisioning/pull/103#issuecomment-7413670196); human-merged planning [#101](https://github.com/urruegg/frontier-envisioning/pull/101); historical checkpoints below |
 | [UX documentation #104](https://github.com/urruegg/frontier-envisioning/issues/104) | [Role-based user experience](../ideas/2026-12-03-user-experience.md) | [Approved UX1 scope](../specs/2026-12-03-user-experience-foundation-design.md) | [Documentation and screenshot tasks 7-8](../plans/2026-12-03-user-experience-foundation-plan.md) | `@urruegg` accountable | Existing UX1 implementation, synthetic Caldova fixture and actual Playwright captures | Directly requested documentation-only follow-up; no protected Ready label inferred | Current human request on 4 December: explain changes/exclusions and include a dedicated image per experience; real issue #104; no delegated implementation |
+| [UX GA #106](https://github.com/urruegg/frontier-envisioning/issues/106) | [Role-based user experience](../ideas/2026-12-03-user-experience.md) | [GA designation supplement](../specs/2026-12-04-user-experience-ga-design.md) | [Direct GA preparation plan](../plans/2026-12-04-user-experience-ga-plan.md) | `@urruegg` accountable | Immutable published 1.12.0; existing UX1 scope and human-merged documentation | Direct GA request; next-unused 1.12.1 preparation version assumed; no written-plan approval or protected label inferred | Actual maintainer request recorded in the supplement; unanswered version-choice form; no delegated implementation or publication |
+
+## GA product designation and version assumption
+
+The maintainer explicitly requested GA for 1.12.0 and
+`frontier-user-experience`. 1.12.0 is a normal published release, but its
+immutable package/UI retain Preview wording. The agent requested a version
+decision; the user was unavailable. #106 therefore prepares the next-unused
+1.12.1 candidate without changing any 1.12.0 asset or tag. The version is an
+explicit assumption for maintainer confirmation before publication.
+
+GA is limited to the delivered offline UX1 skill. Factory and Teams host
+Preview qualifiers, source-generation exclusions, projection/permissions and
+manual/native/tenant acceptance boundaries are unchanged. The new supplement
+and plan record direct test-first preparation, not delegated implementation,
+formal approval, protected labels or release permission.
+
+### GA preparation component evidence
+
+The sanctioned `bump 1.12.1` ran before plugin changes. The new metadata,
+finite installer/repository profiles and GA UI tests first failed genuinely.
+The targeted contracts then passed 41 tests and 155 subtests; all 14 actual
+UX DOM cases passed with the GA notice and unchanged local safeguards.
+The new bundle notice also observed RED before its finite GA wording was added.
+
+An actual new-version SVG-only development build matched **all 205**
+non-raster Identity input hashes from the preserved 1.12.0/base profile.
+Only after that proof was a separate named 1.12.1 profile added, SHA-256
+`22fb96f0120a64314075b75ebc94cef871422a6ad0c0988f6d6360814ddbb9bb`.
+All historical/profile and bundle selectors passed 77 tests and 226 subtests;
+real full-PNG core and explicit UX builds verified 205 inputs and restored
+223 assets. No previous fixture/hash changed.
+
+The current distribution, metadata/privacy, actual extracted package and
+complete self-test selector passed **77 tests and 382 subtests**. Strict
+docs reported zero errors and Ruff passed. The product-document contract
+initially caught missing explicit formal-approval qualifiers in the new
+Status metadata; the prose was corrected, not the tests. All 30 contracts
+and 357 subtests then passed with historical preservation intact.
+
+Both real-CSP UX browser tests passed without retries, covering 20
+surface/device/theme/width combinations. Five fresh light captures were
+copied byte-identically into the guide; GA UX and the separate Teams Preview
+qualifier were visually inspected. Core `docs-demo` was regenerated and its
+fresh-build fingerprint check passed; its ten PNGs remained byte-identical.
+The original published 1.12.0 ZIP still has SHA-256
+`82b1cbb3ac6891ad83e8a767981088989f64a7cbdf47a285f54310608b20e74f`.
+These are component results; final whole L1/L2, reviewed source and exact
+candidate package evidence must be recorded in the PR before handoff.
+An additional RED/GREEN pair verifies refused forged maturity cannot relabel
+the installer's version-qualified notice: two tests and ten subtests passed
+after binding the notice to the exact release profile. The real installable
+and complete candidate bundles were built successfully; neither is publication.
 
 ## Documentation follow-up, 4 December
 

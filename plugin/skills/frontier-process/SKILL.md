@@ -12,7 +12,7 @@ license: MIT
 metadata:
   category: productivity
   icon: DataUsage
-  version: "1.12.0"
+  version: "1.12.1"
   plugin: frontier-envisioning
   maturity: ga
   optional: "true"

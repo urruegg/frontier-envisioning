@@ -3,7 +3,7 @@ name: frontier-user-experience
 description: |
   Build evidence-linked role/scenario UX models and the optional User Experience page
   in Blueprint HTML. Use for "add a User Experience page", "recommend UX surfaces"
-  or "show role-based experiences". Optional Preview: selected offline Copilot/Teams
+  or "show role-based experiences". Optional GA: selected offline Copilot/Teams
   MCP App, Fluent-aligned control-plane and iPhone/iPad native-style simulations.
   Do NOT use for gathering context (frontier-context-discovery), general Blueprint HTML
   (frontier-blueprint), PRD/design (frontier-solution-design), names/icons
@@ -15,9 +15,9 @@ license: MIT
 metadata:
   category: productivity
   icon: DesignIdeas
-  version: "1.12.0"
+  version: "1.12.1"
   plugin: frontier-envisioning
-  maturity: preview
+  maturity: ga
   optional: "true"
   requires_preview_ack: "false"
 ---
@@ -26,7 +26,10 @@ metadata:
 
 *UX1 procedure maintenance: AI assistant, AI-assisted, 4 December 2026; original authorship retained.*
 
-Optional Preview for 1.12.0. Author an evidence-linked role/scenario model and
+Optional GA UX1 for the unreleased 1.12.1 candidate. GA is the maintainer's
+product designation for this offline scope, not provider/native/tenant
+certification. Published 1.12.0 retains its original Preview metadata.
+Author an evidence-linked role/scenario model and
 build its interactive offline User Experience page through the installed
 Blueprint sibling. Model tools, audience projection, wrapper integration and
 the specialised HTML controls are implemented. Local generation does not

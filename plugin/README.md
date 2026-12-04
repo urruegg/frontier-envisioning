@@ -1,6 +1,6 @@
 # Frontier Envisioning — plugin for Copilot Cowork
 
-**Version 1.12.0 · Unreleased development candidate · Microsoft Innovation Hub Switzerland · 28 November 2026**
+**Version 1.12.1 · Unreleased development candidate · Microsoft Innovation Hub Switzerland · 4 December 2026**
 
 *Guide maintenance: Copilot AI-assisted ([#82](https://github.com/urruegg/frontier-envisioning/issues/82)); AI assistant, AI-assisted compatibility maintenance ([#95](https://github.com/urruegg/frontier-envisioning/issues/95)); original authorship retained.*
 
@@ -17,17 +17,18 @@ architecture decisions and IT readiness handover; earlier documents are drafts.
 Identity branding is not Entra identity provisioning.
 
 Check [GitHub Releases](https://github.com/urruegg/frontier-envisioning/releases)
-for actual publication and downloads. The supplied publication record confirms
-**1.11.0 was published on 27 November 2026 at 08:02:22 UTC** through
-[release run 45961324773](https://github.com/urruegg/frontier-envisioning/actions/runs/45961324773).
-Its assets and earlier 1.10.0 evidence remain immutable. **1.11.1 is implemented
-but not published.** Build metadata alone is not evidence of publication.
+for actual publication and downloads. **1.12.0 was published on 4 December 2026**;
+its original UX Preview metadata, earlier releases and all assets remain
+immutable. The next-unused **1.12.1 preparation version is an explicit
+assumption**, not publication approval. Build metadata alone is not publication.
 The installation procedure below is not evidence of actual Cowork installation,
 organisation catalogue publication or tenant deployment.
 
-The 1.12.0 candidate registers **nine skills in this same plugin: seven
-existing GA wrappers, optional Preview Envisioning Agent Factory and optional
-Preview User Experience**. UX supplies an evidence-linked role/scenario model,
+The 1.12.1 candidate registers **nine skills in this same plugin: eight GA
+wrappers, including optional User Experience, and optional Preview Envisioning
+Agent Factory**. The maintainer requested GA for the delivered offline UX1
+scope; this is not provider, native or tenant certification.
+UX supplies an evidence-linked role/scenario model,
 new-draft and apply CLIs, original-ancestry audience projection and an optional
 interactive offline Blueprint page. It simulates selected Copilot/Teams tasks,
 a role control-plane workspace and iPhone/iPad native-style experiences;
@@ -59,17 +60,18 @@ manifest `devPreview` is a separate, unchanged development packaging protocol.
 | `frontier-value-case` | GA — ordinary value evidence |
 | `frontier-process` | GA — optional process/ontology proposals |
 | `frontier-agent-factory` | Registered optional Preview — Envisioning Agent Factory; offline producer implemented |
-| `frontier-user-experience` | Registered optional Preview — role/scenario model and selected offline UX page; no app source generator or live host integration |
+| `frontier-user-experience` | Optional GA UX1 — role/scenario model and selected offline UX page; no app source generator or live host integration |
 
 ## FinOps not included in 1.11.0
 
 **Current scope, 28 November 2026:** this retained notice also applies to the
-finite **1.11.1 and 1.12.0** distributions. Its historical heading and installed anchor
+finite **1.11.1, 1.12.0 and 1.12.1** distributions. Its historical heading and installed anchor
 are unchanged.
 
 The 1.11.1 ZIP contains eight skills: the seven existing GA wrappers,
 including Business Value Case, plus optional Preview Envisioning Agent Factory.
-The 1.12.0 candidate adds the optional Preview UX model/page skill, for nine.
+Published 1.12.0 added the optional Preview UX model/page skill, for nine.
+The unreleased 1.12.1 candidate promotes that same offline UX1 scope to GA.
 The FinOps skill is not registered, copied or installed by this candidate.
 Its source and regression tests remain in the repository for later work.
 This exclusion does not remove an older FinOps copy from a user's configuration;
@@ -93,8 +95,8 @@ is inside the copied `frontier-envisioning` skill. This package-facing summary
 remains in the ZIP; the skill-copy procedure does not install this root README.
 
 The repository retains ten source skill folders; only the nine listed above
-belong to this distribution. Factory and UX remain optional Preview, not GA,
-with no financial acknowledgement gate for ordinary non-financial work.
+belong to this distribution. UX is optional GA; Factory remains optional
+Preview. Neither introduces a financial acknowledgement gate for ordinary work.
 
 ---
 
@@ -132,14 +134,14 @@ product-icon terms. Confirm content/IP clearance before sharing externally.
 
 ## Install it in Copilot Cowork
 
-**1.12.0 is unreleased; focused engineering evidence is not full acceptance.**
+**1.12.1 is unreleased; GA product designation is not full host acceptance.**
 The steps below describe the installation procedure, not an actual Cowork
 installation. This guide maintenance changes package bytes: obtain the rebuilt
 candidate only after its exact package and installer results are recorded.
 Earlier ZIP hashes do not verify it. Actual Cowork is unavailable to this
 assistant; discovery, installation, acquisition and export are not performed.
 
-1. **Obtain the exact candidate ZIP** `frontier-envisioning-plugin-1.12.0.zip`
+1. **Obtain the exact candidate ZIP** `frontier-envisioning-plugin-1.12.1.zip`
    only after the maintainer records its rebuilt-package checks. It is not yet
    a release download. Published 1.11.0 is a different, immutable package.
    A retained matching successful CI artefact may contain the plugin ZIP;
@@ -178,9 +180,9 @@ available or automatically remove an older FinOps copy.
 
 For a source build, use the existing
 [workstation setup](https://github.com/urruegg/frontier-envisioning/blob/main/docs/engineering/workstation-setup.md)
-on the approved 1.12.0 candidate checkout, then run `python tools/dev.py package`
+on the reviewed 1.12.1 candidate checkout, then run `python tools/dev.py package`
 from the repository root. The output is
-`dist/frontier-envisioning-plugin-1.12.0.zip`; package generation alone is not
+`dist/frontier-envisioning-plugin-1.12.1.zip`; package generation alone is not
 full gate validation or real-host health acceptance.
 
 | To… | Do this |
@@ -200,7 +202,7 @@ full gate validation or real-host health acceptance.
 | "Gather the customer context for *customer*" | A context pack and evidence log from scoped, authorised, available sources; unavailable evidence is reported, not invented |
 | "Analyse the workshop transcript for *customer*" | New evidence from the workshop added to the context pack |
 | "Build the Frontier blueprint for *customer*" | `<Customer> Frontier Company Blueprint.html` with the Agent identity page, and `<Customer> - agent identity package v1.0.zip` (a proposal until the customer approves the names; attach a customer deck or template for their colours) |
-| "Show role-based user experiences for Caldova" | Optional Preview: evidence-linked UX draft, relevant surface recommendations and actual selection, then a new offline Blueprint build with interactive simulations; no runnable app sources |
+| "Show role-based user experiences for Caldova" | Optional GA UX1: evidence-linked UX draft, relevant surface recommendations and actual selection, then a new offline Blueprint build with interactive simulations; no runnable app sources |
 | "Update the blueprint with the workshop feedback" (attach the exported feedback file) | The next blueprint version with the workshop's verdicts and answers |
 | "Make the customer-ready version" | Privately certified customer Blueprint and requested identity set, excluding restricted content and unreviewed questions; review and sharing clearance are still required |
 | "Write the PRD and solution design for the *customer* MVP" | PRD, solution design and architecture decision records for validated MVP scope, or clearly labelled drafts |
@@ -295,7 +297,7 @@ systems/Dynamics 365 programme is deferred to a later unspecified release, not
 part of factory-only 1.11.0 or a current capability. Core/process/ordinary value
 still work without optional Preview FinOps or Factory.
 
-## Optional User Experience Preview — offline Blueprint page
+## Optional User Experience GA — offline Blueprint page
 
 Use [frontier-user-experience](skills/frontier-user-experience/SKILL.md) for
 UX-only requests, not general Blueprint HTML. It starts with the original
@@ -353,13 +355,13 @@ Review the actual customer artefact set separately before permitted sharing.
 Rendering HTML does not establish full L1/L2, exact-package or host acceptance. UX2 MCP/chat,
 UX3 React and UX4 SwiftUI generators are later slices, not empty output projects.
 UX1 installs no Node/React/Swift/MCP SDK into Cowork and starts no server.
-UX is optional Preview without a financial acknowledgement gate and does not
+UX is optional GA without a financial acknowledgement gate and does not
 enable or require FinOps.
 
 ## Optional Agent Factory Preview — offline candidate
 
 **Envisioning Agent Factory**, registered name `frontier-agent-factory`, is
-one of two optional Preview candidate skills, not the existing Blueprint's Agent Factory journey.
+the sole optional Preview shipped skill, not the existing Blueprint's Agent Factory journey.
 Use it only for an explicitly requested full starter-repository ZIP from reviewed
 artefacts and a pinned compatible template. PRD, architecture and ADR work goes
 to Solution Design. A vague repository request needs clarification, not live
@@ -692,7 +694,7 @@ provider imports, FinOps Agent factories and operating loops are not included.
 ## What is in the package
 
 ```
-frontier-envisioning-plugin-1.12.0.zip
+frontier-envisioning-plugin-1.12.1.zip
 ├── README.md                         this guide
 ├── MIT.md                            the licence (MIT)
 ├── THIRD-PARTY-NOTICES.md            Microsoft product icons and other material not covered by MIT
@@ -709,7 +711,7 @@ frontier-envisioning-plugin-1.12.0.zip
     ├── frontier-value-case/          business value in CHF: value tree, assumption register, NPV, ROI, workshop merge
     ├── frontier-process/             optional process ontology, proposed CDM mappings and local data-product/agent kit
     ├── frontier-agent-factory/       optional Preview offline producer; real-host health pending
-    └── frontier-user-experience/     optional Preview UX model and offline page; no app source generator
+    └── frontier-user-experience/     optional GA UX model and offline page; no app source generator
 ```
 
 ---
@@ -717,8 +719,8 @@ frontier-envisioning-plugin-1.12.0.zip
 ## For Copilot Cowork: how to install this plugin
 
 Follow this procedure only for an actual installation request. Do not score,
-rewrite or rename skills. The unreleased 1.12.0 candidate registers nine skills:
-seven GA wrappers and optional Preview Factory and UX. FinOps remains the tenth,
+rewrite or rename skills. The unreleased 1.12.1 candidate registers nine skills:
+eight GA wrappers including optional UX, and optional Preview Factory. FinOps remains the tenth,
 source-only folder; no automatic uninstall or financial/sharing consent follows.
 
 1. **Quarantine the package.** Keep the uploaded ZIP and extract its normal
@@ -803,8 +805,8 @@ installation, networking, template execution, dependency setup or user-config de
 
 All nine candidate skills quote `optional` and `requires_preview_ack` as
 `"true"`/`"false"` without changing native meaning or maturity: Process is
-optional GA, Factory and UX optional Preview with no financial acknowledgement
-gate, and the other six core skills are false/false. Both remain Preview; metadata
+optional GA, UX optional GA and Factory optional Preview with no financial acknowledgement
+gate, and the other six core skills are false/false. Factory remains Preview; metadata
 does not waive source ancestry, human owner review or sharing controls.
 
 ---
@@ -813,7 +815,7 @@ does not waive source ancestry, human owner review or sharing controls.
 
 The ZIP uses the Microsoft 365 app-package structure with colour and outline
 icons. Current registration is nine, without FinOps; historical component
-and receiver checks do not certify the current candidate. Require full 1.12.0
+and receiver checks do not certify the current candidate. Require full 1.12.1
 gates separately. Real-host health and organisation catalogue acceptance remain pending.
 MOS3 `devPreview` remains unchanged.
 Organisation catalogue publication is an admin operation requiring tenant

@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.19 |
-| Date | 2026-12-03 |
+| Version | 1.20 |
+| Date | 2026-12-04 |
 | Author | Original catalogue author not recorded; Copilot SDK in VS Code, AI-assisted consolidation; AI assistant (AI-assisted #87 plan catalogue maintenance) |
 | Status | Maintained catalogue; approval belongs to the linked records, not this guide |
 | Scope | Current and historical implementation plans; specifications live in docs/specs |
@@ -11,6 +11,7 @@
 
 | Plan | Owner during execution | Tracking and delivery evidence |
 |---|---|---|
+| [User Experience GA patch](2026-12-04-user-experience-ga-plan.md) | `@urruegg` accountable; direct preparation, not delegated | [#106](https://github.com/urruegg/frontier-envisioning/issues/106), [idea](../ideas/2026-12-03-user-experience.md), [GA supplement](../specs/2026-12-04-user-experience-ga-design.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md); maintainer GA request recorded, next-unused 1.12.1 assumption needs confirmation before publication |
 | [UX1 user experience foundation](2026-12-03-user-experience-foundation-plan.md) | `@urruegg` accountable; scoped builder/renderer execution | [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [approved written spec at `93b552d`](../specs/2026-12-03-user-experience-foundation-design.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md), human-merged [#101](https://github.com/urruegg/frontier-envisioning/pull/101); actual plan/execution approval and exact-tree CI/local-target baseline amendment on 3 December; final implementation gates still required |
 | [POSIX customer publication amendment](2026-11-30-posix-publication-plan.md) | `@urruegg` accountable; same C2 continuation; AI author is not approver | [#87](https://github.com/urruegg/frontier-envisioning/issues/87), [Draft #96](https://github.com/urruegg/frontier-envisioning/pull/96), [existing idea](../ideas/2026-11-27-cowork-install-compatibility.md), [approved v0.5 section 12](../specs/2026-11-29-value-customer-privacy-design.md#12-posix-publication-identity-amendment), [actual exact-plan approval](../sprints/SPRINT-014-cowork-install-compatibility.md#exact-posix-plan-approval-30-november-2026); plan at `6a6b875`, SHA256 `40034b79...9d44c50e`, and qualified CI candidate sequence approved in conversation; scoped normal Caldova-only draft-branch push after source/neutrality checks; raw reports/real customers excluded; native RED/GREEN and release acceptance not yet claimed |
 | [Value correctness and customer privacy](2026-11-29-value-customer-privacy-plan.md) | `@urruegg` accountable; final SHA256 `1b81b141...aae1f5ab` approved for local implementation | [#87](https://github.com/urruegg/frontier-envisioning/issues/87), [existing idea](../ideas/2026-11-27-cowork-install-compatibility.md), [written spec](../specs/2026-11-29-value-customer-privacy-design.md#9-approved-plan-and-storage-failure-clarification) approved at `8f40313`, [SPRINT-014](../sprints/SPRINT-014-cowork-install-compatibility.md); final correction passed strict documentation validation; actual `approve_final_plan=true` after fingerprint presentation; sequential B→R→C→D/parent execution, implementation and full gates outstanding; no public sharing or release authority |

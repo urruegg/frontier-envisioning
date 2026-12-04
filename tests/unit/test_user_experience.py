@@ -475,7 +475,7 @@ class UserExperiencePolicy(unittest.TestCase):
                     for gate, errors in (("repo", "\n".join(report.errors)), ("package", output.getvalue())):
                         for diagnostic in ("quoted true/false", "cache/temporary", "limit of 20"):
                             with self.subTest(gate=gate, diagnostic=diagnostic):
-                                self.assertEqual(diagnostic in errors, version in {"1.11.1", "1.12.0"})
+                                self.assertEqual(diagnostic in errors, version in {"1.11.1", "1.12.0", "1.12.1"})
 
     def test_finite_1120_extends_only_current_inventory(self):
         installer = load("plugin/install/prepare_install.py")
@@ -483,8 +483,25 @@ class UserExperiencePolicy(unittest.TestCase):
         shipped, retained = installer.FINITE_SKILLS["1.12.0"]
         self.assertEqual(shipped, installer.RELEASE_SKILLS_1111 | {"skills/frontier-user-experience"})
         self.assertEqual(retained, installer.RETAINED_SOURCE_1111)
-        self.assertNotIn("1.12.1", installer.FINITE_SKILLS)
+        self.assertNotIn("1.12.2", installer.FINITE_SKILLS)
         self.assertNotIn("skills/frontier-finops", shipped)
+
+    def test_finite_1121_keeps_the_same_nine_shipped_skills(self):
+        installer = load("plugin/install/prepare_install.py")
+        self.assertIn("1.12.1", installer.FINITE_SKILLS)
+        self.assertEqual(installer.FINITE_SKILLS["1.12.1"], installer.FINITE_SKILLS["1.12.0"])
+
+    def test_1121_ga_ux_contract_does_not_reclassify_released_preview(self):
+        lib = load("tools/fe_lib.py")
+        ga = {"version": "1.12.1", "maturity": "ga", "optional": True, "requires_preview_ack": False}
+        self.assertEqual(lib.maturity_errors("frontier-user-experience", ga), [])
+        for key, value in (("maturity", "preview"), ("optional", False), ("requires_preview_ack", True),
+                           ("optional", 1), ("requires_preview_ack", 0), ("version", "1.12.0")):
+            with self.subTest(key=key, value=value):
+                self.assertTrue(lib.maturity_errors("frontier-user-experience", dict(ga, **{key: value})))
+        self.assertEqual(lib.maturity_errors("frontier-user-experience", dict(
+            ga, version="1.12.0", maturity="preview")), [])
+        self.assertTrue(lib.maturity_errors("frontier-agent-factory", ga))
 
     def test_ux_is_explicit_optional_preview_without_financial_acknowledgement(self):
         lib = load("tools/fe_lib.py")

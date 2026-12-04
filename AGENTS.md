@@ -4,7 +4,7 @@ This file is for every coding agent working in this repository (GitHub Copilot i
 
 ## 1. What this repository is
 
-**Frontier Envisioning** is a Copilot Cowork plugin (MIT) used by Microsoft Innovation Hub solution engineers for Frontier solution envisioning and architecture design. The unreleased 1.12.0 development candidate registers nine skills: seven existing GA wrappers, including Business Value Case, plus optional Preview Envisioning Agent Factory and User Experience. UX1 implementation is governed by [#100](https://github.com/urruegg/frontier-envisioning/issues/100) and its approved specification/plan. Earlier [#81](https://github.com/urruegg/frontier-envisioning/issues/81) and #79 evidence remains historical, not proof of this new distribution or actual Cowork acceptance.
+**Frontier Envisioning** is a Copilot Cowork plugin (MIT) used by Microsoft Innovation Hub solution engineers for Frontier solution envisioning and architecture design. The unreleased 1.12.1 candidate registers nine skills: eight GA wrappers, including optional User Experience, plus optional Preview Envisioning Agent Factory. The maintainer's offline UX1 GA request and next-unused patch-version assumption are recorded in [#106](https://github.com/urruegg/frontier-envisioning/issues/106); published 1.12.0 remains immutable with its original Preview metadata. UX1 functional scope stays governed by [#100](https://github.com/urruegg/frontier-envisioning/issues/100) and its approved specification/plan. Earlier [#81](https://github.com/urruegg/frontier-envisioning/issues/81) and #79 evidence remains historical, not actual Cowork acceptance of the new candidate.
 
 | Skill | Purpose |
 |---|---|
@@ -16,7 +16,7 @@ This file is for every coding agent working in this repository (GitHub Copilot i
 | `frontier-value-case` | Business value case in CHF: value tree, assumption register, NPV, ROI |
 | `frontier-process` | Optional process/ontology design when requested: proposed CDM mappings, data products and local Fabric handover files |
 | `frontier-agent-factory` | Registered optional Preview candidate: Envisioning Agent Factory, an explicitly requested offline full starter-repository ZIP handover |
-| `frontier-user-experience` | Optional Preview UX1 candidate: evidence-linked role/scenario model and offline blueprint showcase; no MCP, React or SwiftUI source generator |
+| `frontier-user-experience` | Optional GA UX1 candidate: evidence-linked role/scenario model and offline blueprint showcase; no MCP, React or SwiftUI source generator |
 
 Core engagement/value/identity/blueprint/design/process work requires neither
 Factory, User Experience nor FinOps. Factory is not automatic after a PRD and starts no cost
@@ -32,7 +32,7 @@ separate. Installation does not acknowledge financial use.
 
 Ten source skill folders remain, including source-only `frontier-finops` and
 its regression tests. FinOps is not registered, copied or installed by the
-1.12.0 candidate, continuing the historical 1.11.0/1.11.1 boundary. Follow the [distribution boundary](plugin/README.md#finops-not-included-in-1110):
+1.12.1 candidate, continuing the historical 1.11.0/1.11.1/1.12.0 boundary. Follow the [distribution boundary](plugin/README.md#finops-not-included-in-1110):
 ordinary value and sourced cost assumptions remain supported with named budget
 gaps; missing costs are not zero. Preserve financial ancestry and owner-review
 refusals; unavailable financial operations fail explicitly. Factory remains

@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.22 |
-| Date | 2026-12-03 |
+| Version | 1.23 |
+| Date | 2026-12-04 |
 | Author | Copilot SDK in VS Code; AI-assisted maintenance; AI assistant (AI-assisted #87 planning catalogue maintenance) |
 | Status | Maintained catalogue; approval belongs to the linked records, not this guide |
 | Scope | Agreed behaviour, acceptance and constraints for new work packages |
@@ -11,6 +11,7 @@
 
 | Spec | Design state | Execution state |
 |---|---|---|
+| [User Experience GA designation](2026-12-04-user-experience-ga-design.md) | Explicit maintainer GA product request; functional UX1 scope unchanged; 1.12.1 preparation version assumed, not approval | [#106](https://github.com/urruegg/frontier-envisioning/issues/106), [idea](../ideas/2026-12-03-user-experience.md), [direct plan](../plans/2026-12-04-user-experience-ga-plan.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md); no delegated implementation or human-only action |
 | [UX1 foundation](2026-12-03-user-experience-foundation-design.md) | Written specification at `93b552d` approved on 3 December | [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [idea](../ideas/2026-12-03-user-experience.md), [draft plan](../plans/2026-12-03-user-experience-foundation-plan.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md); 1.12.0/P1 target, exact-plan review and readiness pending |
 | [Frontier User Experience](2026-12-03-user-experience-design.md) | Written umbrella specification at `106912e` approved on 3 December | [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [idea](../ideas/2026-12-03-user-experience.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md); UX1 plan drafted, later generator slices remain separate |
 | [Value correctness and customer privacy release fixes](2026-11-29-value-customer-privacy-design.md) | Written specification at `8f40313` and subsequent storage-failure clarification approved in conversation; local only | Existing [#87](https://github.com/urruegg/frontier-envisioning/issues/87), [idea](../ideas/2026-11-27-cowork-install-compatibility.md), [approved final plan](../plans/2026-11-29-value-customer-privacy-plan.md), [SPRINT-014](../sprints/SPRINT-014-cowork-install-compatibility.md) and [PR #96](https://github.com/urruegg/frontier-envisioning/pull/96) context; local sequential implementation authorised, not completed; public sharing and release remain separate |

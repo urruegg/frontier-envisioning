@@ -14,7 +14,7 @@ license: MIT
 metadata:
   category: productivity
   icon: Rocket
-  version: "1.12.0"
+  version: "1.12.1"
   plugin: frontier-envisioning
   maturity: ga
   optional: "false"
@@ -38,13 +38,13 @@ The Innovation Hub method for helping a customer see itself as a Frontier compan
 
 The full method, phases, gates and timings are in [references/method.md](references/method.md); the organisation model in [references/hairo-model.md](references/hairo-model.md).
 
-The 1.12.0 candidate registers nine skills: seven existing GA product wrappers,
-including Business Value Case, and optional Preview Agent Factory and User
-Experience. Ten source folders remain in the repository, including source-only FinOps.
+The 1.12.1 candidate registers nine skills: eight GA product wrappers,
+including Business Value Case and optional User Experience, and optional Preview Agent Factory.
+Ten source folders remain in the repository, including source-only FinOps.
 GA is the maintainer's designation, not result confidence,
 provider GA, release/deployment or public/IP clearance. Fabric ontology/agent/
 operations Preview and unverified mappings remain explicit.
-**Unreleased development build 1.12.0.** Build metadata is not publication evidence.
+**Unreleased development build 1.12.1.** Build metadata is not publication evidence.
 Agent identity branding is not
 Entra identity provisioning; HubWorks is controlled source integration, not
 an assumed runtime loader.
@@ -82,7 +82,7 @@ User: "Prepare the Frontier envisioning for Caldova, workshop on 12 November"
 - Process ontology only: use frontier-process instead.
 - Only gathering or refreshing context: use frontier-context-discovery instead
 - Only building, updating or customer-proofing the blueprint HTML: use frontier-blueprint instead
-- Only role-based UX modelling, surface recommendations or the UX showcase: use optional Preview [frontier-user-experience](../frontier-user-experience/SKILL.md)
+- Only role-based UX modelling, surface recommendations or the UX showcase: use optional GA [frontier-user-experience](../frontier-user-experience/SKILL.md)
 - Only the PRD, solution design or ADRs: use frontier-solution-design instead
 - Only agent names/icons or branding review: use frontier-agent-identity instead
 - Explicit reviewed full starter-repository ZIP handover: use optional Preview [frontier-agent-factory](../frontier-agent-factory/SKILL.md); it is not an app code generator and never auto-runs after a PRD
@@ -118,7 +118,7 @@ add **frontier-value-case** (V1) with `--value value.json`, without FinOps.
 Offer **frontier-process** when process/ontology work is requested; add
 `--ontology ontology.json` and retain its mapping and Fabric Preview gaps.
 
-Offer optional Preview **frontier-user-experience** only when UX is requested,
+Offer optional GA **frontier-user-experience** only when UX is requested,
 not for every engagement or default Caldova demo. Follow its evidence → new
 draft → authored role/scenario/action contracts → relevant surface
 recommendations → actual user selection → fresh audience build → real
