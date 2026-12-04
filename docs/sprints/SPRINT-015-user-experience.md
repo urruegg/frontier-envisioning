@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1 |
+| Version | 0.2 |
 | Date | 2026-12-03 |
 | Author | AI assistant using Copilot SDK in VS Code; AI-assisted linked planning and approval attribution |
-| Status | UX1 written specification approved; implementation plan awaiting review; not Ready |
+| Status | UX1 plan and measured baseline amendment approved; scoped execution authorised; no protected labels inferred |
 | Scope | UX1 foundation planning for 1.12.0/P1; later MCP/chat, React and SwiftUI generators remain separate |
 | References | [Catalogue](README.md), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [Idea](../ideas/2026-12-03-user-experience.md), [Approved UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [Draft UX1 plan](../plans/2026-12-03-user-experience-foundation-plan.md), [Draft PR #101](https://github.com/urruegg/frontier-envisioning/pull/101) |
 
@@ -17,13 +17,42 @@ by this planning record.
 
 | Issue | Idea | Spec | Plan | Owner | Dependencies | State | PR/evidence |
 |---|---|---|---|---|---|---|---|
-| [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100) | [Role-based user experience](../ideas/2026-12-03-user-experience.md) | [UX1 written specification](../specs/2026-12-03-user-experience-foundation-design.md), approved at `93b552d` | [Draft implementation plan](../plans/2026-12-03-user-experience-foundation-plan.md) | `@urruegg` accountable | Actual baseline failure resolution, exact-plan approval, genuine readiness and proposed maturity confirmation | Draft plan review; not Ready; do not implement | [#101](https://github.com/urruegg/frontier-envisioning/pull/101); actual approval selections below |
+| [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100) | [Role-based user experience](../ideas/2026-12-03-user-experience.md) | [UX1 written specification](../specs/2026-12-03-user-experience-foundation-design.md), approved at `93b552d` | [Approved implementation plan](../plans/2026-12-03-user-experience-foundation-plan.md) | `@urruegg` accountable | Approved measured Task 0 amendment; ordered test-first tasks and reviews | Scoped execution authorised; no product change yet; protected labels absent | Human-merged [#101](https://github.com/urruegg/frontier-envisioning/pull/101); actual current approval below |
+
+## Current execution approval and Task 0, 3 December
+
+At 18:09 +01:00 the human stated **"pr is approved you can proceed"**.
+This approves the unchanged plan from `12a45ae`, including optional Preview UX,
+not UX2-UX4 or protected actions. PR #101 was human-merged at `b635860`;
+its CI head `7556dfd` has the same source tree
+`8e99b97a0e3da80bc7019bcc99040ffb71a0edc7`.
+
+The human then selected `use-exact-tree-ci-baseline`: accept the successful
+full CI on that exact source and the actual local preservation target
+(14 tests, 23 subtests) as the execution baseline. Final full local L1/L2
+remain required. Read-only inspection verifies protected main with required
+pull-request/status rules. Protected readiness/approval labels are absent;
+no label or formal independent approval is invented.
+
+The local Python 3.14 historical catalogue mismatch is not fixed or certified.
+It passes unchanged on supported Python 3.11.9. The full local 3.11 attempt
+passed 1,198 tests/4,117 subtests (21 skips), all 87 self-tests and build stages,
+then failed seven existing DOM UTF-8 parity cases. Explicit process-local
+UTF-8 settings remove the Windows stdin decoding mismatch: all 28 tests in
+that affected DOM file pass unchanged. No source, expected hash or assertion
+was altered. The earlier failed full run remains recorded as failed.
+
+Execution branch `feat/100-user-experience` reuses the clean isolated worktree
+at merged `b635860`; the original dirty worktree and design branch are
+preserved. Use the isolated supported runtime and explicit UTF-8/no-bytecode
+settings recorded in the plan. No version bump or product change has occurred
+at this Task 0 checkpoint.
 
 UX2 MCP/chat, UX3 React and UX4 SwiftUI remain scoped in umbrella #99. They
 have no invented child IDs or approval. Create their own real issues,
 specifications and plans when those slices enter design.
 
-## Actual human decisions
+## Earlier planning decisions
 
 On 3 December the human selected HTML plus code, synthetic mocks with adapters,
 recommendation then confirmation and a shared UX model. They replaced the
@@ -38,9 +67,10 @@ Teams SDK Preview path.
 `93b552d8d4b76691638c97396e27058f7930042b` and requested a plan only,
 explicitly not implementation.
 
-No plan approval, execution-method choice, Ready decision, protected label,
-independent review, release or deployment is inferred. Proposed optional
-Preview product maturity is a plan-review decision, not an approved label.
+At that earlier checkpoint no plan approval or execution was inferred.
+The actual later approval and amended baseline above supersede the planning
+blocker, not the protected labels, release/deployment or independent-review
+boundaries.
 
 ## Baseline and actual verification
 
@@ -62,6 +92,7 @@ one failure in 36.80 seconds. Raw logs remain outside Git; #101 contains the
 actual attempt summary and qualification. Expected hashes and source were
 not changed to make the gate appear green.
 
-The plan's Task 0 blocks execution until the genuine baseline cause,
-readiness and exact plan are resolved. No unrequested raster fix, weakening
-of retained evidence or dependency audit fix is part of UX1 planning.
+At that planning checkpoint Task 0 blocked execution. The later actual
+approval and amended measured baseline above clear that start gate.
+No unrequested raster fix, weakening of retained evidence or dependency
+audit fix is part of UX1.
