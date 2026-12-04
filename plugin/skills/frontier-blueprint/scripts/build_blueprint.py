@@ -1108,6 +1108,15 @@ def main(argv=None) -> int:
             return user_experience_error(error)
     else:
         bp.setdefault("meta", {})["audience"] = "internal"
+        if ux_requested:
+            # Original audiences were validated above. Change only the retained
+            # output copy, then revalidate against its resolved Blueprint audience.
+            try:
+                retained = copy.deepcopy(bp["user_experience"])
+                retained["meta"]["audience"] = "internal"
+                bp["user_experience"] = user_experience_library().normalise(retained, bp, publish=True)
+            except (ValueError, KeyError, TypeError) as error:
+                return user_experience_error(error)
     # Final models are derived from the scrubbed sources.
     fill_risks(bp, rep)
     fill_prd(bp, rep)

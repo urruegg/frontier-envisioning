@@ -343,6 +343,88 @@ class UserExperienceBuild(unittest.TestCase):
                                 self.assertEqual(final["user_experience"], model)
                                 self.assertEqual(self.report(out)["user_experience"]["ux_status"], "retained")
 
+    def test_customer_to_internal_round_trip_is_canonical_across_actual_build_outputs(self):
+        save(self.source, dict(self.bp, user_experience=self.model))
+        originals = {path: path.read_bytes() for path in (self.source, self.authored)}
+        customer_out = self.root / "projected-customer"
+        result = self.invoke(False, customer_out)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        customer_path = customer_out / "blueprint.normalized.json"
+        originals[customer_path] = customer_path.read_bytes()
+        customer = json.loads(originals[customer_path])
+        self.assertEqual(customer["meta"]["audience"], "customer")
+        self.assertEqual(customer["user_experience"]["meta"]["audience"], "customer")
+        self.assertEqual([row["id"] for row in customer["user_experience"]["scenarios"]], ["UXS-public"])
+        self.assert_private_free(self.tree(customer_out), result.stdout + result.stderr)
+        expected = copy.deepcopy(customer["user_experience"])
+        expected["meta"]["audience"] = "internal"
+        for wrapper in (False, True):
+            with self.subTest(wrapper=wrapper):
+                self.source = customer_path
+                out = self.root / f"internal-round-trip-{wrapper}"
+                result = self.invoke(wrapper, out, audience="internal")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                canonical = out / "blueprint.normalized.json"
+                raw = canonical.read_bytes()
+                document = json.loads(raw)
+                self.assertEqual(document["meta"]["audience"], "internal")
+                self.assertEqual(document["user_experience"]["meta"]["audience"], "internal")
+                self.assertEqual(document["user_experience"], expected)
+                html = next(out.glob("*.html")).read_text(encoding="utf-8")
+                embedded = html.partition('<script type="application/json" id="bp-data">')[2].partition("</script>")[0]
+                self.assertTrue(embedded)
+                self.assertEqual(json.loads(embedded), document)
+                report = self.report(out)
+                self.assertEqual(report["audience"], "internal")
+                self.assertEqual(report["user_experience"]["audience"], "internal")
+                self.assertEqual(report["user_experience"]["ux_status"], "retained")
+                if wrapper:
+                    self.assertEqual(json.loads((out / "user-experience/user-experience.normalized.json").read_bytes()),
+                                     expected)
+                    self.assertEqual(json.loads((out / "user-experience/report.json").read_bytes()),
+                                     report["user_experience"])
+                    summary = json.loads(result.stdout)
+                else:
+                    summary = json.loads(result.stdout.splitlines()[-1])
+                self.assertEqual(summary["user_experience"], report["user_experience"])
+                self.assert_private_free(self.tree(out), result.stdout + result.stderr)
+                # Re-enter original-input validation using the actual emitted
+                # canonical file, not just a helper on a repaired in-memory copy.
+                self.source = canonical
+                next_out = self.root / f"next-canonical-{wrapper}"
+                result = self.invoke(wrapper, next_out, audience="internal")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(canonical.read_bytes(), raw)
+                self.assertEqual(json.loads((next_out / "blueprint.normalized.json").read_bytes())["user_experience"],
+                                 expected)
+        self.assertEqual({path: path.read_bytes() for path in originals}, originals)
+
+    def test_audience_round_trip_never_repairs_an_original_audience_mismatch(self):
+        save(self.source, dict(self.bp, user_experience=self.model))
+        originals = {path: path.read_bytes() for path in (self.source, self.authored)}
+        customer_out = self.root / "mismatch-control-customer"
+        result = self.invoke(False, customer_out)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        customer_path = customer_out / "blueprint.normalized.json"
+        originals[customer_path] = customer_path.read_bytes()
+        customer = json.loads(originals[customer_path])
+        for wrapper in (False, True):
+            for source_audience, model_audience in (("customer", "internal"), ("internal", "customer")):
+                for requested in ("internal", "customer"):
+                    with self.subTest(wrapper=wrapper, source=source_audience, requested=requested):
+                        invalid = copy.deepcopy(customer)
+                        invalid["meta"]["audience"] = source_audience
+                        invalid["user_experience"]["meta"]["audience"] = model_audience
+                        self.source = self.root / f"mismatch-{wrapper}-{source_audience}-{requested}.json"
+                        save(self.source, invalid)
+                        before = self.source.read_bytes()
+                        out = self.root / f"refused-{wrapper}-{source_audience}-{requested}"
+                        result = self.invoke(wrapper, out, audience=requested)
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertFalse(out.exists())
+                        self.assertEqual(self.source.read_bytes(), before)
+        self.assertEqual({path: path.read_bytes() for path in originals}, originals)
+
     def test_requested_missing_sibling_errors_but_never_publishes_notes_as_success(self):
                 shutil.rmtree(self.skills / "frontier-user-experience")
                 for wrapper in (False, True):
