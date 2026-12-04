@@ -4,11 +4,18 @@ Releases of the Frontier Envisioning plugin. Engineering changes to the reposito
 
 ## 1.12.0 — unreleased
 
-- **User Experience model checkpoint (#100).** Optional Preview data contract,
-  exact persona bindings, strict reference/action/selection validation and
-  deterministic new draft seeding. The synthetic Caldova example is not consent.
-  Projection, CLIs, Blueprint integration, previews and app generators are not
-  implemented at this checkpoint.
+- **User Experience foundation, in development (#100).** Optional Preview
+  contract with exact persona bindings, strict reference/action/selection
+  validation, deterministic new drafts and audience-safe model CLIs. Customer
+  projection follows original source ancestry; new output destinations and
+  last-published completion reports distinguish failed partial publication.
+  The synthetic Caldova example is not consent. Blueprint integration and
+  previews are not complete at this checkpoint; app generators remain later
+  work.
+- **Finite 1.12.0 raster profile.** The measured Identity output retains all
+  205 non-raster input hashes and verifies the 223 historical assets before
+  restoration. Earlier profiles and release records are unchanged; unnamed
+  future versions remain refused.
 
 ## 1.11.1 — unreleased
 
