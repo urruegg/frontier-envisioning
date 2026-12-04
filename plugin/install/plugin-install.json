@@ -57,7 +57,7 @@
     "scripts/seed_blueprint.py": "dd89bd36e9031d0dad916998fba91592676fc819fe094d3f6e65bd9fe0ef3261",
     "scripts/workflow.py": "354b70925f3db24f6a5a2ff03d32d612dab56c3d68a90d1ee82ade35e02605bc",
     "templates/blueprint-defaults.json": "d4276a5ed090db2ba53b333bd3900a1beba8a44e45b2916f7838225ba61f7c97",
-    "templates/frontier-blueprint-template.html": "6fe86788eed0964fe6cc7a6621bcddbb07220e9d9e07f79642cfe2e7a5bd064c",
+    "templates/frontier-blueprint-template.html": "1829e0d1803330316c3176685a1af84096052062a3a5c2c865ec7c3697ab79f0",
     "templates/product-icons.json": "2526d3563ca4214ece1e00fdeb553438e6f6938491d0da2f102e73705c88fd92"
    },
    "maturity": "ga",
