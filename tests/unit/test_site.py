@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import base64
+import contextlib
 import hashlib
+import io
 import json
 import os
 import subprocess
@@ -35,8 +37,57 @@ def fake_demo(root: Path) -> Path:
 
 
 class BuildSite(unittest.TestCase):
+    def test_explicit_ux_fixture_has_own_csp_and_is_not_a_default_page(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            demo = fake_demo(root)
+            ux = root / "ux"
+            ux.mkdir()
+            page = PAGE.replace('console.log("hi");', 'console.log("ux");')
+            source = ux / fe_lib.DEMO_HTML_NAME
+            source.write_text(page, encoding="utf-8")
+            out = root / "site"
+            try:
+                build_site.build(out, demo, "entra", TENANT, ux_demo=ux)
+            except TypeError as error:
+                self.fail(f"explicit UX site support missing: {error}")
+            self.assertEqual((out / "blueprint-user-experience.html").read_text(encoding="utf-8"), page)
+            config = json.loads((out / "staticwebapp.config.json").read_bytes())
+            routes = {route["route"]: route for route in config["routes"]}
+            route = routes["/blueprint-user-experience.html"]
+            self.assertEqual(route["headers"]["Content-Security-Policy"], build_site.csp_for(page))
+            self.assertNotEqual(route["headers"]["Content-Security-Policy"],
+                                routes["/blueprint.html"]["headers"]["Content-Security-Policy"])
+            self.assertEqual(route["allowedRoles"], ["authenticated"])
+            self.assertNotIn("blueprint-user-experience", (out / "index.html").read_text(encoding="utf-8"))
+            before = {p.relative_to(out): p.read_bytes() for p in out.rglob("*") if p.is_file()}
+            source.unlink()
+            with self.assertRaises(SystemExit):
+                build_site.build(out, demo, "none", None, ux_demo=ux)
+            self.assertEqual({p.relative_to(out): p.read_bytes() for p in out.rglob("*") if p.is_file()}, before)
+            default = root / "default"
+            build_site.build(default, demo, "none", None)
+            self.assertFalse((default / "blueprint-user-experience.html").exists())
+
+    def test_ux_site_cli_requires_an_explicit_nonempty_argument(self):
+        with mock.patch.dict(os.environ, {"FRONTIER_UX_DEMO": "not-selected"}), \
+                mock.patch.object(build_site, "build", return_value={}) as build, \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(build_site.main([]), 0)
+            self.assertIsNone(build.call_args.kwargs.get("ux_demo"))
+            try:
+                code = build_site.main(["--ux-demo", "chosen-ux"])
+            except SystemExit as error:
+                code = error.code
+            self.assertEqual(code, 0)
+            self.assertEqual(build.call_args.kwargs["ux_demo"], Path("chosen-ux"))
+            build.reset_mock()
+            with self.assertRaises(SystemExit):
+                build_site.main(["--ux-demo", ""])
+            build.assert_not_called()
+
     def test_consumed_fixture_output_overlap_refuses_before_writes(self):
-        for kind in ("core", "preview", "baseline"):
+        for kind in ("core", "preview", "baseline", "ux"):
             for relation in ("equal", "fixture-inside-output", "output-inside-fixture"):
                 with self.subTest(kind=kind, relation=relation), tempfile.TemporaryDirectory() as tmp:
                     root = Path(tmp) / "controlled"

@@ -9,6 +9,7 @@
 Output:
   index.html                 landing page (site/index.html with version, date and commit filled in)
   blueprint.html             the Caldova blueprint (from build/demo)
+  blueprint-user-experience.html  only with an explicitly supplied UX test fixture
   identity-catalogue.html    the agent identity catalogue (from build/demo)
   blueprint-preview.html    only when an explicit developer Preview fixture is supplied
   blueprint-baseline.html   only when an explicit synthetic baseline fixture is supplied
@@ -81,11 +82,11 @@ def commit_id() -> str:
 
 
 def build(out: Path, demo: Path, auth: str, tenant: str | None, *, preview_demo: Path | None = None,
-          baseline_demo: Path | None = None) -> dict:
+          baseline_demo: Path | None = None, ux_demo: Path | None = None) -> dict:
     if auth == "entra" and not (tenant and GUID.match(tenant)):
         raise SystemExit("--auth entra needs --tenant-id (a GUID) or SITE_AUTH_TENANT_ID")
     destination = out.resolve()
-    for fixture in (demo, preview_demo, baseline_demo):
+    for fixture in (demo, preview_demo, baseline_demo, ux_demo):
         if fixture is not None:
             source = fixture.resolve()
             if destination == source or destination in source.parents or source in destination.parents:
@@ -100,11 +101,12 @@ def build(out: Path, demo: Path, auth: str, tenant: str | None, *, preview_demo:
         if not need.exists():
             raise SystemExit(f"missing {need} - run: python tools/dev.py demo")
     optional_pages = {}
-    for name, fixture in (("blueprint-preview.html", preview_demo), ("blueprint-baseline.html", baseline_demo)):
+    for name, fixture in (("blueprint-preview.html", preview_demo), ("blueprint-baseline.html", baseline_demo),
+                          ("blueprint-user-experience.html", ux_demo)):
         if fixture is not None:
             fixture_html = fixture / DEMO_HTML_NAME
             if not fixture_html.is_file():
-                raise SystemExit(f"missing {fixture_html} - build the explicitly acknowledged Preview fixture first")
+                raise SystemExit(f"missing {fixture_html} - build the explicitly requested fixture first")
             page = fixture_html.read_text(encoding="utf-8")
             csp_for(page)  # preflight before replacing an existing site
             optional_pages[name] = page
@@ -160,12 +162,16 @@ def main(argv=None) -> int:
     ap.add_argument("--preview-demo", default=os.environ.get("FRONTIER_PREVIEW_DEMO"),
                     help="explicit developer Preview fixture; omitted by default")
     ap.add_argument("--baseline-demo", help="explicit synthetic baseline test fixture; omitted by default")
+    ap.add_argument("--ux-demo", help="explicit synthetic UX test fixture; omitted by default")
     ap.add_argument("--auth", choices=("none", "entra"), default=os.environ.get("SITE_AUTH_MODE") or "none")
     ap.add_argument("--tenant-id", default=os.environ.get("SITE_AUTH_TENANT_ID"))
     a = ap.parse_args(argv)
+    if a.ux_demo is not None and not a.ux_demo.strip():
+        raise SystemExit("--ux-demo needs a nonempty explicit fixture path")
     print(json.dumps(build(Path(a.out), Path(a.demo), a.auth, a.tenant_id,
                            preview_demo=Path(a.preview_demo) if a.preview_demo else None,
-                           baseline_demo=Path(a.baseline_demo) if a.baseline_demo else None), indent=1))
+                           baseline_demo=Path(a.baseline_demo) if a.baseline_demo else None,
+                           ux_demo=Path(a.ux_demo) if a.ux_demo is not None else None), indent=1))
     return 0
 
 

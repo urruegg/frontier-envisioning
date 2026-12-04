@@ -2,22 +2,55 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.2 |
-| Date | 2026-12-03 |
+| Version | 0.3 |
+| Date | 2026-12-04 |
 | Author | AI assistant using Copilot SDK in VS Code; AI-assisted linked planning and approval attribution |
-| Status | UX1 plan and measured baseline amendment approved; scoped execution authorised; no protected labels inferred |
-| Scope | UX1 foundation planning for 1.12.0/P1; later MCP/chat, React and SwiftUI generators remain separate |
-| References | [Catalogue](README.md), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [Idea](../ideas/2026-12-03-user-experience.md), [Approved UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [Draft UX1 plan](../plans/2026-12-03-user-experience-foundation-plan.md), [Draft PR #101](https://github.com/urruegg/frontier-envisioning/pull/101) |
+| Status | UX1 implementation/component verification recorded; final reviewed-head gates and maintainer sign-off required; no protected labels inferred |
+| Scope | UX1 foundation for 1.12.0/P1; later MCP/chat, React and SwiftUI generators remain separate |
+| References | [Catalogue](README.md), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [Idea](../ideas/2026-12-03-user-experience.md), [Approved UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [Approved UX1 plan](../plans/2026-12-03-user-experience-foundation-plan.md), [Merged planning PR #101](https://github.com/urruegg/frontier-envisioning/pull/101) |
 
 ## Outcome and work item
 
-Prepare the optional shared UX model and offline blueprint page as the first
-bounded slice. No code, version bump, generated output or runtime is changed
-by this planning record.
+Implement the optional shared UX model and offline blueprint page as the first
+bounded slice. The planning history below remains separate from the actual
+implementation checkpoint. This is not host acceptance or release approval.
 
 | Issue | Idea | Spec | Plan | Owner | Dependencies | State | PR/evidence |
 |---|---|---|---|---|---|---|---|
-| [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100) | [Role-based user experience](../ideas/2026-12-03-user-experience.md) | [UX1 written specification](../specs/2026-12-03-user-experience-foundation-design.md), approved at `93b552d` | [Approved implementation plan](../plans/2026-12-03-user-experience-foundation-plan.md) | `@urruegg` accountable | Approved measured Task 0 amendment; ordered test-first tasks and reviews | Scoped execution authorised; no product change yet; protected labels absent | Human-merged [#101](https://github.com/urruegg/frontier-envisioning/pull/101); actual current approval below |
+| [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100) | [Role-based user experience](../ideas/2026-12-03-user-experience.md) | [UX1 written specification](../specs/2026-12-03-user-experience-foundation-design.md), approved at `93b552d` | [Approved implementation plan](../plans/2026-12-03-user-experience-foundation-plan.md) | `@urruegg` accountable | Approved measured Task 0 amendment; ordered test-first tasks and reviews | Implemented for review; whole final gates and implementation sign-off required; protected labels absent | Human-merged planning [#101](https://github.com/urruegg/frontier-envisioning/pull/101); source-qualified component checkpoint below |
+
+## Implementation checkpoint, 4 December
+
+The sanctioned bump introduced unreleased 1.12.0 before product edits. No
+published bytes, earlier raster profiles or release records were changed.
+Builders and renderer specialists implemented bounded tasks; the parent
+performed direct specification/quality reviews and independent focused checks.
+The original dirty worktree remains untouched.
+
+| Component | Source/evidence at this checkpoint |
+|---|---|
+| Strict schema, deterministic seed and registration | `9316988`; parent target: 45 tests and 209 subtests passed |
+| Projection, model CLIs and safe extent/publication | `b1f1c1e`, `a326869`; parent target: 21 tests and 143 subtests passed, one physical-symlink privilege skip |
+| Blueprint integration and original-ancestry/publication corrections | `552580c`, `ec3b346`; parent review regressions: three tests and 17 subtests passed |
+| Finite new-version raster proof | `fc9c2f9`; 57 tests and 137 subtests passed; all 205 inputs verified and 223 assets restored |
+| Requested-only page, four families and local interaction states | `9f7faf4`; parent: all 14 DOM cases passed; desktop and narrow dark/tablet captures inspected |
+| Explicit demo/site/runner and extracted-source self-test wiring | Genuine failing regressions preceded implementation; fixture/site target: 32 tests and 35 subtests passed; complete extracted self-test file: two tests passed |
+| Real hosted browser proof | Full-PNG UX build and its own CSP; both light/dark tests passed without retries, including 20 surface/device/width/theme axe, reflow and screenshot combinations |
+| Final procedure/installer/fixture component check | `python tools/dev.py package` and `python tools/dev.py docs --strict` passed; distribution, installer, demo, site and fixture selector: 63 tests and 229 subtests passed |
+
+These are component results, not a whole final L1/L2 claim. The first bounded
+Playwright selector used path separators as a regex and matched no tests;
+the filename selector above then ran both tests. Ruff passed; ESLint reported
+zero errors and six existing warnings. The physical-symlink skip does not
+replace hard-link, input-preservation or existing-output cases.
+
+The implementation PR must record the reviewed source head, full final
+`python tools/dev.py check` summary, whole browser result, exact package,
+same-path repeated-output proof and real screenshots. Actual Cowork discovery,
+saves, equality, sync and routing remain separate human/host checks; none is
+claimed here. Source generators and real Copilot/Teams/React/SwiftUI execution
+are outside UX1. #8 was found closed; protected legacy-routing instructions
+are not edited or treated as fresh evidence.
 
 ## Current execution approval and Task 0, 3 December
 

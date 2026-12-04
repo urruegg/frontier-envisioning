@@ -16,7 +16,7 @@
    "name": "frontier-envisioning",
    "folder": "skills/frontier-envisioning",
    "files": {
-    "SKILL.md": "7bd818eb14345da47e11d77c54895abf884a59568b4f1593aeb84aa102cc1458",
+    "SKILL.md": "b12540b72c885a27667a5dd1ced139b35f4e9c30c2aed6a38d5e29832531cebf",
     "references/hairo-model.md": "0d06a2ab5f1c1ef1e8db4d6354aedf907ea6a7048b81c1595bced230000e8bfb",
     "references/method.md": "de66966a96e7fb60401bd19857ed39f54f082264ba92e69c4832a9b23a19ede7"
    },
@@ -44,7 +44,7 @@
    "name": "frontier-blueprint",
    "folder": "skills/frontier-blueprint",
    "files": {
-    "SKILL.md": "56f1bc3f269451fe0bb56db9cad098165e3917fdc5f490b905fdaa13fcd0a7ae",
+    "SKILL.md": "f1360c998dcf77f52baa65d8462d7d781ee0fbaec6d44c4655c78af23426348e",
     "examples/caldova-blueprint.json": "6005c5ecd4aa089a6b6af72a0bc7777054bd1fd545bf0ce78009682f44462f4a",
     "references/authoring-guide.md": "dee2fab505334af2dd75e911b6b10e09fb1ab973bc3b020baa9091a625a5a317",
     "references/blueprint-schema.md": "96f6dc32c91aa59134a37a7bf6e854877a9645579b9dfcca3a75f6448835a1ab",
@@ -57,7 +57,7 @@
     "scripts/seed_blueprint.py": "dd89bd36e9031d0dad916998fba91592676fc819fe094d3f6e65bd9fe0ef3261",
     "scripts/workflow.py": "354b70925f3db24f6a5a2ff03d32d612dab56c3d68a90d1ee82ade35e02605bc",
     "templates/blueprint-defaults.json": "d4276a5ed090db2ba53b333bd3900a1beba8a44e45b2916f7838225ba61f7c97",
-    "templates/frontier-blueprint-template.html": "1829e0d1803330316c3176685a1af84096052062a3a5c2c865ec7c3697ab79f0",
+    "templates/frontier-blueprint-template.html": "b8bfe729facfc9be59f9ac674f624b3d0910b15a791bc1bb8b7571605e05826e",
     "templates/product-icons.json": "2526d3563ca4214ece1e00fdeb553438e6f6938491d0da2f102e73705c88fd92"
    },
    "maturity": "ga",
@@ -170,9 +170,9 @@
    "name": "frontier-user-experience",
    "folder": "skills/frontier-user-experience",
    "files": {
-    "SKILL.md": "1cbfa851666c5f106e340ec6829ba0ba76de67d2c548da07149937568fef0227",
-    "examples/caldova-user-experience.json": "7033c63133f166e7bc870bb3be090015d5eed32441faa44823aa6f6725f5aee7",
-    "references/user-experience-method.md": "34229db8bc743894e134bfd53bb402cb7333c140cfb2914b393581748958c08d",
+    "SKILL.md": "c682807bc25683130517561ca11e5ae7306118c92e78c2d3fe2633d2d0b359a4",
+    "examples/caldova-user-experience.json": "62503f5ae90e49d1d6d53556c8a8261fd83823d13c44df48a4467f18bb5c5eb4",
+    "references/user-experience-method.md": "37d5a330a1f48d9bc5dbe9ec32abe07b79ce369eba831ec89bbf31874572552b",
     "scripts/apply_user_experience.py": "0b21d5553a37d35a037cb4b4b2cee672b6b231512710499310acdf69b902d6fc",
     "scripts/seed_user_experience.py": "4fbe41a929b4a70346c9768c3f32e07105d92f42d2ed8034c4437e7efd9718b2",
     "scripts/user_experience_lib.py": "2d4f2f8e25261ca0777fb1efc022940741077265db8f06303fd27e3f080b5d75",

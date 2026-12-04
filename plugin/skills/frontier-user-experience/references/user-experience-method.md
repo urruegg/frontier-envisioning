@@ -1,9 +1,15 @@
 # User experience model method
 
-This optional Preview checkpoint validates and projects business data offline.
-The existing Blueprint builders can embed the model; the specialised showcase
-page is subsequent UX1 work. It cannot invoke tools or create app projects.
+*UX1 method maintenance: AI assistant, AI-assisted, 4 December 2026; original authorship retained.*
+
+This optional 1.12.0 Preview validates and projects business data and renders
+an interactive offline User Experience page through the existing Blueprint
+builders. It cannot invoke tools or create app projects. Local generation
+does not establish exact-package or actual host acceptance.
 All Caldova examples are synthetic; their stored decisions are not consent.
+Follow the [skill procedure](../SKILL.md) for evidence, new draft, authored
+contracts, recommendations, actual selection, fresh build, inspection and
+separate sharing review. Never invent systems, roles, permissions, facts or actions.
 
 ## Contract
 
@@ -34,8 +40,9 @@ journey. Orchestrator IDs are supported. Each role binds that scenario journey.
 non-empty `gaps`). Every cited evidence ID must exist. Child recommendation and
 action sources may be empty: their ancestry still includes scenario, role,
 bound personas and business references. Hypotheses remain hypotheses.
-Public-looking children never clear internal parent restrictions. Export only
-the apply CLI's projected customer bundle, never the authored source model.
+Public-looking children never clear internal parent restrictions. Share only
+projected customer artefacts from apply/Blueprint after separate review, never
+the authored source model.
 
 ## Selection and actions
 
@@ -48,6 +55,9 @@ An action has `id`, `label`, `kind`, `description`, `agent_id`,
 `permission_requirements[]`, `requires_confirmation`, `primary`, `src[]`, and
 optional `proposed_tool` plain explanatory text. Action IDs are scenario-local.
 Kinds are `inspect` and `propose-change`; change proposals require confirmation.
+Inspect opens information without changing business data or recording a
+simulated change. Review of a change and its separate confirmation precede
+any explicitly simulated result; neither executes a business action.
 Booleans are actual JSON booleans, not strings or integers. The agent participates
 in the scenario. Selected chat surfaces allow at most two primary actions.
 No invocation URLs, arbitrary HTML, executable fields or expressions are part
@@ -59,6 +69,68 @@ Sources require titles and HTTPS URLs without credentials. Source dates and
 support labels are authored guidance, not fresh network or tenant verification.
 The example's Copilot/Teams guidance is dated 3 December 2026; app targets are
 proposals, not generated or tested React/SwiftUI applications.
+
+## Experience families and dated guidance
+
+Recommend only relevant surfaces per role/scenario, with rationale, evidence
+and explicit gaps. Present that matrix for actual user selection before
+authoring `selected`. Seed creates neither selection nor an implicit merge.
+Role/surface selectors and model flags are design lenses, not permissions,
+ownership, approval or tenant evidence.
+
+| Surface | Implemented offline presentation | Host/design boundary |
+|---|---|---|
+| `m365-copilot` | Work/enterprise conversation with a compact task-focused MCP App simulation and expanded review | "Premium" means work/enterprise Microsoft 365 Copilot, not the consumer product or assured licensing. Verify licence, tenant policy and actual host capabilities separately. |
+| `teams` | Conversation with the same task's MCP-widget simulation and host-specific expanded review | Persistent Preview qualifier. The documented Teams SDK bridge is separate from Copilot integration; Studio-to-Teams publication is not a supported MCP Apps widget path in the dated guidance. |
+| `react-control-plane` | Separate role work queue, scenario details, recommendation and evidence/review workspace | Fluent UI React design target, not a running React app or generated project. Full-app navigation belongs here, not inside chat widgets. |
+| `ios-native` | Distinct iPhone compact task navigation and iPad split-layout modes | Native-style HTML simulation targeting SwiftUI patterns, not SwiftUI execution, Apple support certification or an app project. |
+
+Public guidance was checked in the shared design on **3 December 2026**, not
+re-fetched for this maintenance. Availability can change; these are dated
+sources, not tenant tests or blanket Apple/Microsoft support claims:
+
+- [Add MCP apps to declarative agents in Microsoft 365 Copilot](https://learn.microsoft.com/plugins/plugin-mcp-apps).
+- [Copilot MCP Apps UX guidelines](https://learn.microsoft.com/plugins/plugin-mcp-apps-ui-guidelines).
+- [Send HTML widgets](https://learn.microsoft.com/microsoftteams/platform/html-widgets/send-html-widgets)
+  and [Serve MCP-generated HTML widgets](https://learn.microsoft.com/microsoftteams/platform/html-widgets/serve-html-widgets):
+  separate Teams SDK Preview path, with experimental APIs.
+- [Teams HTML widget UX guidelines](https://learn.microsoft.com/microsoftteams/platform/html-widgets/ux-guidelines).
+- [Use MCP apps in Copilot Studio](https://learn.microsoft.com/microsoft-copilot-studio/agents-experience/mcp-apps):
+  retain its Studio-to-Teams limitation.
+- [Fluent UI React v9](https://react.fluentui.dev/): official control-plane
+  design guidance, not proof of generated React sources.
+- [SwiftUI](https://developer.apple.com/swiftui/): native design target, not
+  certification of these HTML previews.
+
+Keep conversation primary and each inline widget focused on one task, with at
+most two primary actions. Keep role, surface and device controls outside it.
+Do not nest chat inputs, global navigation or unrelated workflows inside a
+widget. Copilot and Teams expanded views are host-specific, not interchangeable
+APIs. A missing required host capability is unavailable, not silently replaced
+with an Adaptive Card or a claimed live integration.
+
+## Inspecting the offline page
+
+The route is `#/user-experience`, in Design after Agent identity and before
+Target architecture, only when selected valid data survives. The page has
+actual role, scenario and surface controls and visible evidence, design-gap,
+permission-requirement and host qualifiers. Its four specialised presentations
+are simulations, not embedded Copilot/Teams/React/SwiftUI runtimes.
+
+Inspect the intent, named agent and recommendation; open evidence and review
+the proposed action. A change requires a separate confirmation with cancel
+before a locally simulated result. Inspect-only does not apply changes.
+The `normal`, `loading`, `empty`, `error` and `denied` states are labelled
+synthetic fixtures, not observed service responses. Loading/empty/denied
+states disable change actions; error recovery returns to the normal simulation
+without retrying a service. Reset or role/scenario/surface/device lens changes
+clear confirmation and simulated results; no stale hidden selection is approval.
+No new localStorage consent, business-verdict storage, network or tool calls
+are introduced.
+
+Open the actual generated HTML locally and inspect both controls and the
+audience report. An inspection is not final gate completion, real-host
+acceptance or sharing clearance.
 
 ## Draft versus publication readiness
 
@@ -77,8 +149,8 @@ not publication. Neither function writes files or makes network calls.
 ## Model CLIs and projection boundary
 
 ```text
-python scripts/seed_user_experience.py --blueprint blueprint.normalized.json --out user-experience.draft.json
-python scripts/apply_user_experience.py --blueprint blueprint.normalized.json --model user-experience.json --out-dir ux-output --audience customer
+python scripts/seed_user_experience.py --blueprint blueprint.normalized.json --out user-experience.authored.json
+python scripts/apply_user_experience.py --blueprint blueprint.normalized.json --model user-experience.authored.json --out-dir ux-applied --audience customer
 ```
 
 Seed writes a **new** authored draft only. Its JSON summary has `status=draft`
@@ -129,9 +201,9 @@ diagnostic text are copied into customer reports.
 If every selected UX scenario/surface is withheld, the pure API returns `None`;
 apply succeeds with `status=ok, ux_status=withheld`, omits the UX block and writes
 only `blueprint.json` and `report.json`. The source was valid; this is a privacy
-result, not a malformed or publishable empty model. Its report has
-`scope=unavailable`, null counts/gaps/selected surfaces and one generic withheld
-warning. Null means the original extent is not disclosed, **not** that the
+result, not a malformed or publishable empty model or complete showcase.
+Its report has `scope=unavailable`, null counts/gaps/selected surfaces and one
+generic withheld warning. Null means the original extent is not disclosed, **not** that the
 original model had zero records or gaps. Original restricted terms
 are checked again after attachment. Customer output containing local absolute
 paths is refused, including paths in shared UX metadata. These conservative
@@ -176,14 +248,31 @@ The skill has the seven intended source files.
 
 The standalone `build_blueprint.py` accepts embedded `user_experience`, with
 its existing output/audience arguments; it has no separate UX source flag.
-The wrapper accepts one optional explicit argument:
+The wrapper accepts one optional explicit argument. Preferred route: the
+**original canonical Blueprint without embedded UX**, plus the external
+authored model:
 
 ```text
-python ../frontier-blueprint/scripts/build_with_identity.py --data blueprint.json --user-experience user-experience.json --out-dir ux-build --audience customer --no-png --save-normalized ux-build/blueprint.normalized.json --report ux-build/build-report.json
+python ../frontier-blueprint/scripts/build_with_identity.py --data blueprint.normalized.json --user-experience user-experience.authored.json --out-dir ux-build --audience customer --save-normalized ux-build/blueprint.normalized.json --report ux-build/build-report.json
 ```
 
-Choose either embedded UX or that explicit source, not both. A missing block
-preserves ordinary core behaviour without importing the optional sibling.
+Alternative after the apply command above: **applied Blueprint alone**, without
+the external-model flag:
+
+```text
+python ../frontier-blueprint/scripts/build_with_identity.py --data ux-applied/blueprint.json --out-dir ux-build-from-applied --audience customer --save-normalized ux-build-from-applied/blueprint.normalized.json --report ux-build-from-applied/build-report.json
+```
+
+Both use ordinary identity defaults. Identity is a branding proposal, not
+Entra provisioning; an SVG-only development build would not establish PNG or
+release acceptance. Use `--audience internal` only for internal outputs and
+choose new destinations for either audience.
+
+Choose either embedded UX or that explicit source, not both. If apply withheld
+all UX, the applied Blueprint builds core-only; keep its apply report to
+explain the privacy result rather than claiming a requested showcase was made.
+A missing block preserves ordinary core behaviour without importing the
+optional sibling.
 Present null, empty or incorrectly typed UX is malformed, not absence.
 An explicitly empty wrapper model path is likewise a refused request, not absence.
 Unavailable requested validation is a nonzero error, never a successful note.
@@ -198,9 +287,9 @@ lost private sources. Financial and process original-source refusals remain.
 
 Every wrapper UX request, including internal output, uses private staging and
 requires new destinations. All requested components must validate before
-publication. The final allowlist adds `user-experience/report.json` and
-`user-experience/user-experience.normalized.json` only for retained UX. The
-latter is audience-projected data, not a copy of the author file.
+publication. The final allowlist adds `user-experience/report.json` and, only
+for retained UX, `user-experience/user-experience.normalized.json`. The latter
+is audience-projected data, not a copy of the author file.
 Customer certification checks actual embedded HTML data, copied Blueprint
 JSON, the retained-model sidecar and report against original ancestry.
 
@@ -209,8 +298,8 @@ the same `status`, `audience`, `ux_status`, `scope`, `counts`, `gaps`,
 `selected_surfaces` and `warnings` extent as the UX completion report.
 Only retained scope is counted. An all-withheld result has no UX block or model
 sidecar and unavailable original extent; it is not absent input, invalid input
-or a completed full showcase. The specialised renderer page is not implemented
-by this build-boundary checkpoint.
+or a completed full showcase. Retained selected data drives the implemented
+conditional page and controls described above.
 
 For UX customer builds, root reports omit `out` and `normalized` host-local
 paths. The wrapper stdout receipt's `html` is an artifact filename relative to
@@ -236,3 +325,10 @@ a late publication failure may leave only a newly reserved partial destination
 with no success receipt. Do not infer completion, delete caller directories,
 reuse partial outputs or force publication. Identity/value/process products
 keep their existing contracts and remain optional when not requested.
+
+Review the actual customer artefact set, embedded data and downloads separately
+before permitted sharing; do not export the authored model or raw evidence.
+Projection and design selection grant no content/IP clearance or authority.
+UX2 MCP/chat sources, UX3 React and UX4 SwiftUI remain later slices, not empty
+projects to return as success. UX1 installs no Node/React/Swift/MCP SDK into
+Cowork and starts no server. Requested unavailable capabilities fail explicitly.

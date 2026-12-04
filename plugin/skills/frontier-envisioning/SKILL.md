@@ -27,27 +27,29 @@ metadata:
 
 *1.11.0 distribution/routing maintenance: Copilot AI-assisted, 26 November 2026.*
 
+*UX1 body routing/procedure maintenance: AI assistant, AI-assisted, 4 December 2026; original authorship retained.*
+
 The Innovation Hub method for helping a customer see itself as a Frontier company: **human-led, agent-operated**. It coordinates the skills over an engagement and keeps every artefact tied to evidence:
 
 1. **Discover** with **frontier-context-discovery**: Work IQ (meetings, transcripts, mail, chats, files) and public sources become a cited context pack.
-2. **Hypothesise** with **frontier-blueprint** in four parts. Vision: Overview with Microsoft's digital feedback loop, Org model, Blueprint, Journeys (including Agent Factory), Use cases and PRD. Design: Agents, Agent identity, Target architecture and IT readiness, plus Ontology when requested. Build: Roadmap and Plan. Workshops: Attendees, Discovery, Risks and Evidence. FinOps is not bundled.
+2. **Hypothesise** with **frontier-blueprint** in four parts. Vision: Overview with Microsoft's digital feedback loop, Org model, Blueprint, Journeys (including Agent Factory), Use cases and PRD. Design: Agents, Agent identity, optional User Experience simulations when requested, Target architecture and IT readiness, plus Ontology when requested. Build: Roadmap and Plan. Workshops: Attendees, Discovery, Risks and Evidence. FinOps is not bundled.
 3. **Validate** in the workshop: the blueprint is presented and corrected live; notes and verdicts are exported and merged.
 4. **Design** with **frontier-solution-design**: scaffold the agreed MVP PRD from the same canonical Python model as the page, then solution design and ADRs grounded in Microsoft's Frontier architecture guidance.
 
 The full method, phases, gates and timings are in [references/method.md](references/method.md); the organisation model in [references/hairo-model.md](references/hairo-model.md).
 
-Eight skills are bundled: seven existing GA product wrappers, including
-Business Value Case, and optional Preview Agent Factory. Nine source folders
-remain in the repository, including source-only FinOps.
+The 1.12.0 candidate registers nine skills: seven existing GA product wrappers,
+including Business Value Case, and optional Preview Agent Factory and User
+Experience. Ten source folders remain in the repository, including source-only FinOps.
 GA is the maintainer's designation, not result confidence,
 provider GA, release/deployment or public/IP clearance. Fabric ontology/agent/
 operations Preview and unverified mappings remain explicit.
-**Unreleased development build 1.11.0.** Build metadata is not publication evidence.
+**Unreleased development build 1.12.0.** Build metadata is not publication evidence.
 Agent identity branding is not
 Entra identity provisioning; HubWorks is controlled source integration, not
 an assumed runtime loader.
 
-For 1.11.0, follow the [FinOps distribution boundary](references/method.md#finops-not-included-in-1110).
+For this release, follow the [FinOps distribution boundary](references/method.md#finops-not-included-in-1110).
 FinOps is not bundled. Continue ordinary non-FinOps work with explicit budget
 gaps; do not invoke an absent skill or reuse derived financial figures.
 
@@ -60,7 +62,8 @@ User: "Prepare the Frontier envisioning for Caldova, workshop on 12 November"
 3. frontier-blueprint: seed, write the hypothesis, build with the identity kit -> Caldova Frontier Company Blueprint.html + agent identity package (proposal)
 3b. frontier-value-case: value case from ordinary evidence/assumptions, without FinOps (gate V1); missing cost/budget evidence stays open
 3c. If requested, frontier-process: process ontology and local design/import files (Fabric Preview caveats retained)
-3d. Name missing budget evidence and its owner; explicitly refuse unavailable FinOps operations, without blocking ordinary sourced cost assumptions
+3d. Only if UX is requested, frontier-user-experience: evidence-linked role/scenario draft, recommendations, actual surface selection, new audience build and offline control/report inspection
+3e. Name missing budget evidence and its owner; explicitly refuse unavailable FinOps operations, without blocking ordinary sourced cost assumptions
 4. Prepare: customer version, agenda, ten key questions
 5. Save the engagement folder; reply with phase, gates and next actions in a short table
 ```
@@ -79,8 +82,10 @@ User: "Prepare the Frontier envisioning for Caldova, workshop on 12 November"
 - Process ontology only: use frontier-process instead.
 - Only gathering or refreshing context: use frontier-context-discovery instead
 - Only building, updating or customer-proofing the blueprint HTML: use frontier-blueprint instead
+- Only role-based UX modelling, surface recommendations or the UX showcase: use optional Preview [frontier-user-experience](../frontier-user-experience/SKILL.md)
 - Only the PRD, solution design or ADRs: use frontier-solution-design instead
-- Explicit full starter-repository ZIP handover: use optional Preview [frontier-agent-factory](../frontier-agent-factory/SKILL.md); never auto-run it after a PRD
+- Only agent names/icons or branding review: use frontier-agent-identity instead
+- Explicit reviewed full starter-repository ZIP handover: use optional Preview [frontier-agent-factory](../frontier-agent-factory/SKILL.md); it is not an app code generator and never auto-runs after a PRD
 - A general question about Microsoft's agent architecture with no customer: answer directly
 - Scheduling the workshop or sending invitations: calendar skills
 
@@ -112,6 +117,24 @@ kit (a proposal until Gate E). When evidence holds volumes and handling times,
 add **frontier-value-case** (V1) with `--value value.json`, without FinOps.
 Offer **frontier-process** when process/ontology work is requested; add
 `--ontology ontology.json` and retain its mapping and Fabric Preview gaps.
+
+Offer optional Preview **frontier-user-experience** only when UX is requested,
+not for every engagement or default Caldova demo. Follow its evidence → new
+draft → authored role/scenario/action contracts → relevant surface
+recommendations → actual user selection → fresh audience build → real
+HTML/report inspection → separate sharing review procedure.
+Use the original canonical Blueprint with external authored UX, or an already
+applied embedded-UX Blueprint without the external flag, never both.
+Preserve stable UX IDs, exact persona bindings and canonical agent references.
+
+The resulting conditional page offers offline Copilot/Teams task-focused MCP
+App simulations, a separate role control plane and iPhone/iPad native-style
+modes, not runnable apps. "Premium" means work/enterprise Microsoft 365 Copilot,
+not consumer licensing assurance. Teams Preview/bridge and Studio-to-Teams
+limitations remain explicit. Role selectors and design decisions prove no
+permissions, ownership, approval or tenant state. UX2 MCP/chat, UX3 React and
+UX4 SwiftUI source generation are unavailable; no SDKs are installed into Cowork.
+Rendering HTML does not establish full L1/L2, exact-package or actual host acceptance.
 
 FinOps is not required for draft workshops, ordinary value, identity, blueprint,
 design or optional process work. Name financial gaps and their real owners;
@@ -208,7 +231,8 @@ After final reviewed design, offer the optional Preview
 [Agent Factory handover](../frontier-agent-factory/SKILL.md) only for an explicit
 starter-repository ZIP request. It preserves reviewed files; it does not
 re-scaffold them or trigger costs, remote creation, tenant work or deployment.
-Core work does not require either optional extension.
+Core work does not require Factory or User Experience, and neither starts
+FinOps cost operations.
 
 ### Step 6a: Ordinary value review (V2)
 Merge ordinary value verdicts and rebuild without FinOps. V2 requires the five
@@ -291,6 +315,10 @@ not a 1.11.0 operation or new financial result; preserve any existing provenance
 
 - Where the engagement stands (phase, versions) and what was produced in this turn, by file name.
 - A short table of gate results: gate, pass or missing items, owner.
+- For requested UX, distinguish retained offline simulations from all-withheld
+  privacy output, which has no UX page/model sidecar and unavailable original
+  extent. Report retained-only counts, gaps, surfaces and warnings, not a
+  complete showcase or actual host acceptance.
 - The next two actions, with owners, as bullets.
 
 ## Guardrails
@@ -310,6 +338,11 @@ not a 1.11.0 operation or new financial result; preserve any existing provenance
 
 ## Failure handling
 
+- Requested UX missing/malformed or validation unavailable must fail explicitly;
+  absent unrequested UX preserves core. Use safe diagnostic codes and guidance,
+  not raw private values/paths. On `PUBLICATION_INCOMPLETE`, inspect and retain
+  the reserved new destination, then choose another new one; no success claim,
+  delete, force, overwrite or rollback.
 - If a phase skill fails a gate: stop the chain, report the gate and what is missing, and offer to continue with the gap documented.
 - If the engagement folder belongs to another customer or version: ask which one to continue before writing anything.
 - If no Work IQ evidence is found: continue only with the user's agreement and flag the blueprint as "secondary sources only".

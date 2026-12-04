@@ -171,6 +171,64 @@ def installed_run(script: Path, argv: list[str], work: Path) -> subprocess.Compl
                           env=env, capture_output=True, text=True, encoding="utf-8", timeout=120)
 
 
+def user_experience_checks(package: Path, work: Path, check) -> None:
+    """Execute extracted UX sources in isolation; not Cowork save or UI acceptance."""
+    skills = package / "skills"
+    sample = skills / "frontier-blueprint/examples/caldova-blueprint.json"
+    model = skills / "frontier-user-experience/examples/caldova-user-experience.json"
+    before = {path: path.read_bytes() for path in (sample, model)}
+    target = work / "user-experience"
+    target.mkdir()
+
+    def cli(skill, script, *arguments):
+        return installed_run(skills / skill / "scripts" / script, list(map(str, arguments)), work)
+
+    base = target / "original.normalized.json"
+    result = cli("frontier-blueprint", "build_blueprint.py", "--data", sample,
+                 "--save-normalized", base, "--no-product-icons")
+    valid = result.returncode == 0 and base.is_file()
+    check("installed UX establishes canonical Blueprint source", valid, result.stderr[-300:])
+    if not valid:
+        return
+    draft = target / "draft.json"
+    result = cli("frontier-user-experience", "seed_user_experience.py",
+                 "--blueprint", base, "--out", draft)
+    if result.returncode or not draft.is_file():
+        check("installed UX seeds an explicit new draft", False, result.stderr[-300:])
+        return
+    seeded = json.loads(draft.read_bytes())
+    check("installed UX seeds no actions or selected consent",
+          json.loads(result.stdout).get("status") == "draft"
+          and not any(row["decision"] == "selected" for row in seeded["surface_recommendations"])
+          and all(not row["actions"] for row in seeded["scenarios"]))
+    inventories = []
+    for name in ("applied", "repeated"):
+        out = target / name
+        result = cli("frontier-user-experience", "apply_user_experience.py",
+                     "--blueprint", base, "--model", model, "--out-dir", out, "--audience", "internal")
+        valid = result.returncode == 0 and (out / "report.json").is_file()
+        check("installed UX applies selected audience model: " + name, valid, result.stderr[-300:])
+        if not valid:
+            return
+        inventories.append({p.name: p.read_bytes() for p in out.iterdir() if p.is_file()})
+    check("installed UX repeats identical model bundle bytes", inventories[0] == inventories[1])
+    html = target / "showcase.html"
+    result = cli("frontier-blueprint", "build_blueprint.py",
+                 "--data", target / "applied/blueprint.json", "--out", html, "--no-product-icons")
+    valid = result.returncode == 0 and html.is_file()
+    if not valid:
+        check("installed UX emits actual embedded model data", False, result.stderr[-300:])
+        return
+    match = re.search(r'<script[^>]+id="bp-data"[^>]*>(.*?)</script>',
+                      html.read_text(encoding="utf-8"), re.S)
+    data = json.loads(match[1]) if match else {}
+    check("installed UX emits actual embedded model data",
+          data.get("user_experience", {}).get("schema") == "frontier-user-experience/1.0"
+          and json.loads(inventories[0]["report.json"]).get("ux_status") == "retained")
+    check("installed UX preserves its original example inputs",
+          before == {path: path.read_bytes() for path in before})
+
+
 def baseline_cli_checks(package: Path, work: Path, check) -> None:
     """Prove retained FinOps source CLI behaviour, not FinOps-free installed capability."""
     skills = package / "skills"
@@ -372,6 +430,8 @@ def installed_core_check(package: Path, work: Path, check) -> None:
     skills = package / "skills"
     check("installed package already excludes FinOps", not (skills / "frontier-finops").exists())
     shutil.rmtree(skills / "frontier-agent-factory")
+    shutil.rmtree(skills / "frontier-user-experience")
+    check("installed core does not require optional UX", not (skills / "frontier-user-experience").exists())
     sample = skills / "frontier-blueprint/examples/caldova-blueprint.json"
     value = skills / "frontier-value-case/examples/caldova-value.json"
     example = skills / "frontier-process/examples/caldova-ontology.json"
@@ -795,10 +855,11 @@ def main() -> int:
             expected = json.loads((ROOT / "plugin/package/manifest.json").read_text(encoding="utf-8"))["agentSkills"]
             installed = plan.get("skills", [])
             factory = next((x for x in installed if x.get("name") == "frontier-agent-factory"), {})
+            ux = next((x for x in installed if x.get("name") == "frontier-user-experience"), {})
             check("install check passes on the packaged candidate",
                   code == 0 and plan.get("verified")
                   and plan.get("package_verified") is True and plan.get("staged_verified") is True
-                  and len(plan.get("copy_calls", [])) == len(expected) == 8
+                  and len(plan.get("copy_calls", [])) == len(expected) == 9
                   and all(x["status"] == "new" for x in installed)
                   and sum(x.get("maturity") == "ga" for x in installed) == 7
                   and not any(x.get("name") == "frontier-finops" for x in installed)
@@ -806,9 +867,11 @@ def main() -> int:
                   and all(x.get("requires_preview_ack") is False for x in installed)
                   and factory.get("maturity") == "preview" and factory.get("optional") is True
                   and factory.get("requires_preview_ack") is False
+                  and ux.get("maturity") == "preview" and ux.get("optional") is True
+                  and ux.get("requires_preview_ack") is False
                   and "preview_acknowledged" not in plan, out[-300:] if code else "")
             check("whole draft sources and exact Identity total",
-                  code == 0 and len(installed) == 8
+                  code == 0 and len(installed) == 9
                   and all(row["source"] == "working/" + row["name"] for row in installed)
                   and all(row["destination"] == "skills/" + row["name"] for row in installed)
                   and next((row["files"] for row in installed
@@ -821,8 +884,8 @@ def main() -> int:
             check("staged verification leaves post-save installation and sync unknown",
                   code == 0 and plan.get("installation") == "not-verified"
                   and plan.get("onedrive_sync") == "not-verified", out[-300:])
-            check("eight installer plans are read-only",
-                  not list((t / "empty").iterdir()) and len(installed) == 8)
+            check("nine installer plans are read-only",
+                  not list((t / "empty").iterdir()) and len(installed) == 9)
             installed_work = t / "installed-cli"
             installed_work.mkdir()
             source_work = installed_work / "retained-finops-source"
@@ -832,6 +895,7 @@ def main() -> int:
                 lambda name, ok, detail="": check("retained FinOps source: " + name, ok, detail),
             )
             factory_cli_checks(t / "pkg", installed_work, check)
+            user_experience_checks(t / "pkg", installed_work, check)
             with open(t / "pkg/skills/frontier-blueprint/SKILL.md", "a", encoding="utf-8") as fh:
                 fh.write("\n<!-- altered -->\n")
             code, out = run(inst, ["--root", str(t / "pkg"), "--installed", str(t / "empty")])

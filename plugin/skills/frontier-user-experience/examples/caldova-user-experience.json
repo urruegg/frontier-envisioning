@@ -144,7 +144,7 @@
       "support": "documented",
       "checked_on": "2026-12-03",
       "sources": [{"title": "Add MCP apps to declarative agents in Microsoft 365 Copilot", "url": "https://learn.microsoft.com/plugins/plugin-mcp-apps"}],
-      "limitations": ["Dated documentation, not tenant-tested support. UX1 is offline model data only at this checkpoint."]
+      "limitations": ["Dated documentation, not tenant-tested support. UX1 is an offline HTML simulation, not a Copilot client."]
     },
     {
       "surface": "teams",
@@ -157,15 +157,18 @@
       "surface": "react-control-plane",
       "support": "design-target",
       "checked_on": "2026-12-03",
-      "sources": [{"title": "Copilot MCP Apps UX guidelines — boundary with full-app navigation", "url": "https://learn.microsoft.com/plugins/plugin-mcp-apps-ui-guidelines"}],
-      "limitations": ["Proposed full-app design target only. The source guides chat boundaries, not React compatibility."]
+      "sources": [
+        {"title": "Fluent UI React v9", "url": "https://react.fluentui.dev/"},
+        {"title": "Copilot MCP Apps UX guidelines — boundary with full-app navigation", "url": "https://learn.microsoft.com/plugins/plugin-mcp-apps-ui-guidelines"}
+      ],
+      "limitations": ["Fluent-aligned HTML design target only. No React runtime or source project is generated or certified."]
     },
     {
       "surface": "ios-native",
       "support": "design-target",
       "checked_on": "2026-12-03",
-      "sources": [{"title": "Copilot MCP Apps UX guidelines — boundary with native app design", "url": "https://learn.microsoft.com/plugins/plugin-mcp-apps-ui-guidelines"}],
-      "limitations": ["Proposed iPhone/iPad design target only. The source is not Apple support certification; no SwiftUI runtime is generated."]
+      "sources": [{"title": "Apple SwiftUI", "url": "https://developer.apple.com/swiftui/"}],
+      "limitations": ["Native-style HTML design target only. No SwiftUI runtime or project is generated; Xcode and device acceptance remain later work."]
     }
   ]
 }
