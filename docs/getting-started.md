@@ -6,21 +6,22 @@
 | Date | 2026-12-04 |
 | Author | Copilot; AI-assisted documentation |
 | Status | Maintained internal guide; not release or sharing approval |
-| Scope | Core-first use of the 1.12.0 package candidate, requested UX and retained source-only baseline history; document revision, not product version |
+| Scope | Core-first use of published 1.12.0, requested UX and retained source-only baseline history; document revision, not product version |
 | References | [Documentation](README.md), [Plugin guide](../plugin/README.md), [Gallery](demo/README.md), [UX illustrated guide](demo/user-experience.md), [Starter prompts](starter-prompts.md), [Issue #31](https://github.com/urruegg/frontier-envisioning/issues/31), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [Baseline #35](https://github.com/urruegg/frontier-envisioning/issues/35), [Guidance #39](https://github.com/urruegg/frontier-envisioning/issues/39), [Maintenance #82](https://github.com/urruegg/frontier-envisioning/issues/82), [UX documentation #104](https://github.com/urruegg/frontier-envisioning/issues/104) |
 
 Start with the fictitious example, then prepare a small, evidence-led workshop.
-The plugin is the **1.12.0 package candidate**, in the publicly visible
+The plugin is **[1.12.0](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.12.0)**,
+published on 4 December 2026, in the publicly visible
 [urruegg/frontier-envisioning](https://github.com/urruegg/frontier-envisioning)
 repository. Public visibility does not clear unchanged internally marked
 material; the intended private/internal policy discrepancy needs maintainer
-review. The candidate distributes nine skills: seven existing GA wrappers,
+review. The release distributes nine skills: seven existing GA wrappers,
 including Business Value Case, and optional Preview Envisioning Agent Factory
 and User Experience. Ten source folders remain, with FinOps source-only, not registered, copied or
 installed by this ZIP.
 Check [GitHub Releases](https://github.com/urruegg/frontier-envisioning/releases)
-for actual publication status; **1.12.0 was not yet published when checked on
-4 December 2026**. Published 1.11.1 is not this candidate. Build metadata is not publication.
+for actual downloads. Earlier 1.11.1 downloads do not include UX1.
+Published assets are immutable; use the exact version and checksum.
 You do not need to install it or deploy anything to inspect the example.
 
 ## Try the example without installing
@@ -64,18 +65,12 @@ This is engineering evidence, not proof of actual Cowork saves/sync, routing,
 tenant acceptance or publication. This repository-only guide update does not
 change the plugin ZIP.
 
-1. Obtain **`frontier-envisioning-plugin-1.12.0.zip`**, not the complete bundle.
-   **It is not yet a published download.** Until human publication, use a
-   maintainer-provided candidate, build from the checked-out 1.12.0 source
-   after [workstation setup](engineering/workstation-setup.md) with
-   `python tools/dev.py package` (output:
-   `dist/frontier-envisioning-plugin-1.12.0.zip`), or use the plugin ZIP inside
-   a matching successful CI run's `build-<commit>` artefact if retained.
-   Extract the outer CI artefact, but keep the plugin ZIP zipped.
-   The [release listing](https://github.com/urruegg/frontier-envisioning/releases)
-   offers earlier versions; do not substitute one for the candidate.
-   After publication, select the exact 1.12.0 release and verify
-   its checksums.
+1. Download **[frontier-envisioning-plugin-1.12.0.zip](https://github.com/urruegg/frontier-envisioning/releases/download/v1.12.0/frontier-envisioning-plugin-1.12.0.zip)**,
+   not a complete bundle or the repository source archive. Verify it against
+   the release's **[SHA256SUMS.txt](https://github.com/urruegg/frontier-envisioning/releases/download/v1.12.0/SHA256SUMS.txt)**.
+   Keep the plugin ZIP zipped. For local reproduction, use the matching
+   source after [workstation setup](engineering/workstation-setup.md) and
+   run `python tools/dev.py package`. A source/CI build is not a new release.
 2. Start a new Copilot Cowork chat, attach the ZIP and type
    **Install the Frontier PlugIn**.
 3. Review each approval prompt. The installer checks the package inventory;

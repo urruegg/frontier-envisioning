@@ -6,7 +6,7 @@
 | Date | 2026-12-04 |
 | Author | Urs Rüegg; Copilot AI-assisted maintenance |
 | Status | Maintained internal reader guide; not release approval |
-| Scope | Using and evaluating the 1.12.0 UX1 candidate; earlier value/customer and release evidence preserved; document revision, not product version |
+| Scope | Using the published 1.12.0 release and optional UX1 Preview; earlier value/customer and release evidence preserved; document revision, not product version |
 | References | [Documentation](docs/README.md), [Getting started](docs/getting-started.md), [Plugin guide](plugin/README.md), [Issue #31](https://github.com/urruegg/frontier-envisioning/issues/31), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [Issue #35](https://github.com/urruegg/frontier-envisioning/issues/35), [Maintenance #82](https://github.com/urruegg/frontier-envisioning/issues/82) |
 
 **Turn scoped business evidence into a Frontier Company Blueprint and a focused workshop.**
@@ -20,19 +20,20 @@ validated MVP for design handover.
 
 *UX1 reader guidance maintenance: AI assistant, AI-assisted, 4 December 2026; original authorship and historical evidence retained.*
 
-**1.12.0 is an unreleased development candidate.** It retains the offline
+**[1.12.0 was published on 4 December 2026](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.12.0).**
+It retains the offline
 Envisioning Agent Factory producer for an explicitly requested starter-repository
 handover and adds the optional User Experience model and interactive offline
 Blueprint page. Nine skills are registered: seven existing GA wrappers,
 including Business Value Case and optional Process, plus optional Preview
 Factory and UX. Ten source folders remain;
 FinOps is source-only, not registered, copied or installed in this Cowork ZIP.
-Require full L1/L2 and exact-package evidence for the reviewed candidate;
+The release ZIP matches the [verified merged-source package](https://github.com/urruegg/frontier-envisioning/pull/103#issuecomment-7413670196);
 actual host acceptance is a separate check.
 The [historical 1.11.1 checkpoint](docs/solution-design.md#cowork-1111-verification-checkpoint-28-november-2026)
 keeps partial native CI and later local fixes separate; full L1/L2, fresh CI,
 repeated package proof and rebuilt-ZIP host acceptance were not established by
-that note. Historical `7ad10f1` CI does not validate this candidate.
+that note. Historical `7ad10f1` CI does not validate this release.
 Published **1.11.1** (30 November 2026), **1.11.0** (27 November 2026)
 and earlier **1.10.0** evidence are unchanged. Check
 [GitHub Releases](https://github.com/urruegg/frontier-envisioning/releases)
@@ -82,9 +83,9 @@ Agent identity, Target architecture, requested Ontology and workshop views.*
 | Optional Envisioning Agent Factory Preview | Offline producer: full pinned starter-repository ZIP with reviewed ordinary files, preserved IDs and explicit intake gaps; local/reference-receiver checks completed, real-host health pending |
 | Optional User Experience Preview | Evidence-linked role/scenario model and selected interactive offline Blueprint page: Copilot/Teams task simulations, role control-plane workspace and iPhone/iPad native-style modes; no runnable app sources |
 
-### Candidate skill inventory
+### Skill inventory
 
-The 1.12.0 candidate registers **nine skills in the same plugin**: seven existing
+The 1.12.0 release registers **nine skills in the same plugin**: seven existing
 GA wrappers and optional Preview Factory and UX. UX1 is governed by the
 [approved foundation specification](docs/specs/2026-12-03-user-experience-foundation-design.md)
 and [approved plan](docs/plans/2026-12-03-user-experience-foundation-plan.md)
@@ -104,7 +105,7 @@ FinOps source and regression tests remain outside this distribution; see the
 | `frontier-agent-identity` | GA — proposed branding and identity kit |
 | `frontier-value-case` | GA — ordinary value evidence and assumptions |
 | `frontier-process` | GA — optional process/ontology proposals |
-| `frontier-agent-factory` | Registered optional Preview candidate — Envisioning Agent Factory |
+| `frontier-agent-factory` | Registered optional Preview — Envisioning Agent Factory |
 | `frontier-user-experience` | Registered optional Preview — evidence-linked UX model and selected offline page |
 
 ```mermaid
@@ -126,24 +127,18 @@ flowchart LR
 
 ## Install the plugin
 
-**The 1.12.0 download is not yet published.** Published 1.11.0 is a different,
-immutable package; the [release listing](https://github.com/urruegg/frontier-envisioning/releases)
-does not make the new candidate available.
-For pre-publication testing, use a maintainer-provided candidate, build from
-the approved checked-out 1.12.0 source after
-[workstation setup](docs/engineering/workstation-setup.md) with
-`python tools/dev.py package`, or obtain the plugin ZIP from a matching
-successful CI run's `build-<commit>` artefact if retained. The source-build
-output is `dist/frontier-envisioning-plugin-1.12.0.zip`.
-Upload only the exact verified `frontier-envisioning-plugin-1.12.0.zip` to
-Cowork, not the complete bundle or the outer CI artefact ZIP. After human publication, select the exact
-1.12.0 release rather than a generic latest download.
+Download **[frontier-envisioning-plugin-1.12.0.zip](https://github.com/urruegg/frontier-envisioning/releases/download/v1.12.0/frontier-envisioning-plugin-1.12.0.zip)**
+from the [exact 1.12.0 release](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.12.0)
+and verify its **[checksum](https://github.com/urruegg/frontier-envisioning/releases/download/v1.12.0/SHA256SUMS.txt)**.
+Upload only that plugin ZIP to Cowork, not the repository source archive,
+complete bundle or outer CI artefact ZIP. Keep the ZIP zipped.
 
-Earlier local package/installer/receiver checks and reviewed CI are
-recorded in the [plugin guide](plugin/README.md#engineering-evidence-and-remaining-checks).
-This guide maintenance changes package bytes: the maintainer must regenerate
-and verify the new ZIP before testing or publication. Earlier package hashes
-are not proof of that ZIP. Keep the ZIP zipped.
+The [merged-source handoff](https://github.com/urruegg/frontier-envisioning/pull/103#issuecomment-7413670196)
+records the matching package hash and actual engineering gates.
+This repository-only documentation update leaves the published plugin bytes
+unchanged. For local reproduction from matching source, follow
+[workstation setup](docs/engineering/workstation-setup.md) and run
+`python tools/dev.py package`; a local build is not a new release.
 In a new Copilot Cowork chat, attach it and type
 **Install the Frontier PlugIn**. Review the installation approval prompts.
 Start a new chat after sync. See the [packaged guide](plugin/README.md) for

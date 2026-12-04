@@ -38,9 +38,11 @@ previews do not execute the HTML. There is no hosted URL or tenant deployment
 to visit. This is one offline HTML file, not a custom application or live backend.
 
 The existing [manifest](manifest.json) records **plugin version 1.12.0**
-and HTML generation on **4 December 2026**. This is a package candidate,
-not evidence of published 1.12.0. Published 1.11.1 and earlier release
-evidence remain unchanged. The process correction's earlier evidence remains in
+and HTML generation on **4 December 2026**.
+[1.12.0 was published on that date](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.12.0);
+the example's metadata alone is not release or tenant-acceptance evidence.
+Published 1.11.1 and earlier records remain unchanged.
+The process correction's earlier evidence remains in
 [SPRINT-011](../sprints/SPRINT-011-process-grounding-and-optional-systems.md).
 Check
 [GitHub Releases](https://github.com/urruegg/frontier-envisioning/releases)
@@ -155,7 +157,7 @@ build and review the customer projection before permitted external sharing.
 
 ## Separate optional baseline exercise
 
-The 1.12.0 candidate distributes nine skills: seven existing GA wrappers,
+The 1.12.0 release distributes nine skills: seven existing GA wrappers,
 including Value Case, plus optional Preview Envisioning Agent Factory and UX.
 Ten source folders remain; FinOps is source-only, not registered, copied or
 installed by this ZIP. The HTML and ten images here stay **core-only**, with

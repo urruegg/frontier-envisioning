@@ -138,12 +138,13 @@ cancel and confirm a simulated proposal, and reset. Switch iPhone/iPad modes
 and try the labelled synthetic error/denied states. No service is contacted.
 Review the reports and embedded data separately before permitted sharing.
 
-As checked on **4 December 2026**, 1.12.0 is a verified package candidate,
-not a published GitHub release. The
+**[1.12.0 was published on 4 December 2026](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.12.0).**
+Use the [exact ZIP and checksum](../getting-started.md#install-in-copilot-cowork).
+The
 [merged-source build handoff](https://github.com/urruegg/frontier-envisioning/pull/103#issuecomment-7413670196)
-records the exact ZIP/checksum, full native gate and merged CI results.
-Check [GitHub Releases](https://github.com/urruegg/frontier-envisioning/releases)
-for actual publication; documentation and screenshots do not certify a later ZIP.
+records the matching package, full native gate and merged CI results.
+UX remains optional Preview within that release. Publication does not turn
+these concepts into live integrations or certify native/tenant acceptance.
 
 ## Capture provenance and reproduction
 

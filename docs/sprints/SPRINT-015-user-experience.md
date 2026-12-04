@@ -49,6 +49,17 @@ existing documentation contract target passed 30 tests and 357 subtests.
 The [new illustrated guide](../demo/user-experience.md) records provenance and
 the included/not-covered boundary. Final whole-gate evidence belongs in its PR.
 
+While this documentation follow-up was being verified, v1.12.0 was published
+at 14:25:57 UTC on 4 December. Read-only GitHub release/tag inspection verified
+the tag targets `158ded6` and the 859,948-byte plugin asset retains SHA-256
+`82b1cbb3ac6891ad83e8a767981088989f64a7cbdf47a285f54310608b20e74f`.
+The guide and entry points now link the actual release/ZIP/checksum instead
+of preserving newly stale unpublished-download instructions. Only prose
+changed; no immutable plugin bytes or publication settings were touched.
+This observed publication is not independent proof of native/tenant or
+manual Cowork acceptance. Strict docs and all 30 documentation contracts
+(357 subtests) passed again after the availability correction.
+
 ## Implementation checkpoint, 4 December
 
 The sanctioned bump introduced unreleased 1.12.0 before product edits. No
