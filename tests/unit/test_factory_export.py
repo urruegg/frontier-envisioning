@@ -17,6 +17,7 @@ from unittest import mock
 import zipfile
 
 from tests.factory_fixture import AT, F, approved, encode, prepare, save, zip_bytes
+from tests.unit._util import load
 from tests.unit.test_factory_privacy import projection
 
 CLI = F / "scripts/export_factory.py"
@@ -104,7 +105,7 @@ class Export(unittest.TestCase):
         self.assertEqual(self.f["out"].read_bytes(), first)
         self.assertEqual(summary["zip_sha256"], hashlib.sha256(first).hexdigest())
         self.assertEqual(summary["export_validation"], "passed")
-        self.assertEqual(summary["plugin_version"], "1.11.1")
+        self.assertEqual(summary["plugin_version"], load("tools/fe_lib.py").plugin_version())
         self.assertEqual(summary["receiver_validation"], "not-performed")
         self.assertEqual(summary["cowork_validation"], "not-performed")
         self.assertEqual(summary["tenant_readiness"], "not-assessed")

@@ -10,6 +10,7 @@ import unittest
 from unittest import mock
 
 from tests.factory_fixture import F, approved, encode, prepare
+from tests.unit._util import load
 
 
 def projection(test):
@@ -441,7 +442,7 @@ class Privacy(unittest.TestCase):
         fake = mock.Mock()
         with mock.patch.dict(sys.modules, {"canon": fake, "build_blueprint": fake}):
             with self.p.sibling("frontier-blueprint", "build_blueprint") as module:
-                self.assertEqual(module.PLUGIN_VERSION, "1.11.1")
+                self.assertEqual(module.PLUGIN_VERSION, load("tools/fe_lib.py").plugin_version())
                 self.assertIsNot(module, fake)
             self.assertIs(sys.modules["canon"], fake)
         self.assertEqual(sys.path, prior)
