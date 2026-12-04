@@ -15,7 +15,7 @@ import unittest
 from unittest import mock
 
 from tests.unit._util import ROOT, load
-from tests.unit.test_user_experience import UX_SCRIPTS, customer_fixtures
+from tests.unit.test_user_experience import SURFACES, UX_SCRIPTS, customer_fixtures
 
 
 def save(path, value):
@@ -65,6 +65,14 @@ class UserExperienceCLI(unittest.TestCase):
             summary, _ = self.call(cli, ["--blueprint", self.blueprint, "--out", out], ok=True)
             self.assertEqual(summary["status"], "draft")
             self.assertEqual(set(summary["missing"]), {"scope", "actions", "permissions"})
+            self.assertEqual(summary["scope"], "draft")
+            self.assertEqual(summary["counts"]["roles"], 2)
+            self.assertEqual(summary["counts"]["scenarios"], 2)
+            self.assertEqual(summary["counts"]["actions"], 0)
+            self.assertGreater(summary["counts"]["gaps"], 0)
+            self.assertEqual(summary["counts"]["gaps"], len(summary["gaps"]))
+            self.assertEqual(summary["selected_surfaces"], [])
+            self.assertTrue(summary["warnings"])
             raw = out.read_bytes()
             self.assertTrue(raw.endswith(b"\n"))
             self.assertNotIn(b"\r", raw)
@@ -152,8 +160,43 @@ class UserExperienceCLI(unittest.TestCase):
             save(self.blueprint, bp)
             self.call(cli, self.apply_args(self.root / ("bad-" + block)), ok=False)
 
+    def test_validation_errors_have_safe_actionable_reason_codes(self):
+        cli = self.cli("apply")
+        for case, category, code, hint in (
+            ("binding", "binding", "PERSONA_BINDING", "persona"),
+            ("agent", "reference", "BLUEPRINT_REFERENCE", "canonical"),
+            ("evidence", "reference", "BLUEPRINT_REFERENCE", "canonical"),
+            ("confirmation", "action-confirmation", "ACTION_CONFIRMATION_REQUIRED", "requires_confirmation"),
+        ):
+            with self.subTest(case=case):
+                model = copy.deepcopy(self.model)
+                if case == "binding":
+                    model["roles"][0]["persona_bindings"][0]["persona_role"] = (
+                        "PRIVATE-STALE-PERSONA-SENTINEL " + str(self.root))
+                elif case == "agent":
+                    model["scenarios"][0]["agent_ids"] = ["PRIVATE-AGENT-REFERENCE-SENTINEL"]
+                elif case == "evidence":
+                    model["roles"][0]["src"] = ["PRIVATE-EVIDENCE-REFERENCE-SENTINEL"]
+                else:
+                    model["scenarios"][0]["actions"][0].update(
+                        id="PRIVATE-ACTION-SENTINEL", kind="propose-change", requires_confirmation=False)
+                save(self.authored, model)
+                out = self.root / ("bad-" + case)
+                summary, text = self.call(cli, self.apply_args(out), ok=False)
+                self.assertEqual(summary["category"], category)
+                self.assertEqual(summary["code"], code)
+                self.assertIn(hint, summary["guidance"])
+                self.assertNotIn("PRIVATE-", text)
+                self.assertNotIn(str(self.root), text)
+                self.assertNotIn("UXR-1", text)
+                self.assertNotIn("UXS-1", text)
+                self.assertFalse(out.exists())
+
     def test_customer_partial_and_all_withheld_never_emit_private_children_or_author_model(self):
         cli = self.cli("apply")
+        self.model["roles"][0]["gaps"] = ["PRIVATE-ROLE-GAP-SENTINEL"]
+        self.model["scenarios"][0]["gaps"] = ["PRIVATE-SCENARIO-GAP-SENTINEL"]
+        save(self.authored, self.model)
         # Embedded authoring data must not enter the core projection (including future UX hooks).
         self.bp["user_experience"] = self.model
         save(self.blueprint, self.bp)
@@ -176,6 +219,23 @@ class UserExperienceCLI(unittest.TestCase):
                 self.assertEqual(summary["status"], "ok")
                 self.assertEqual(summary["ux_status"], "withheld" if all_withheld else "retained")
                 inventory = self.inventory(out)
+                self.assertEqual(json.loads(inventory["report.json"]), summary)
+                self.assertEqual(summary["scope"], "unavailable" if all_withheld else "retained")
+                if all_withheld:
+                    # Original scope is withheld, not silently reported as zero.
+                    self.assertIsNone(summary["counts"])
+                    self.assertIsNone(summary["gaps"])
+                    self.assertIsNone(summary["selected_surfaces"])
+                    self.assertEqual(len(summary["warnings"]), 1)
+                    self.assertIn("withheld", summary["warnings"][0])
+                else:
+                    self.assertEqual(summary["counts"], {
+                        "roles": 1, "scenarios": 1, "actions": 1,
+                        "surface_recommendations": 4, "host_profiles": 4, "gaps": 1,
+                    })
+                    self.assertEqual(summary["gaps"], ["Confirm the public workflow with its owner"])
+                    self.assertEqual(summary["selected_surfaces"], sorted(SURFACES))
+                    self.assertIn("Offline concept; no tenant verification", summary["warnings"])
                 self.assertEqual(set(inventory), {"blueprint.json", "report.json"} if all_withheld else {
                     "blueprint.json", "user-experience.normalized.json", "report.json"})
                 for name, raw in inventory.items():
@@ -193,7 +253,7 @@ class UserExperienceCLI(unittest.TestCase):
                     self.assertEqual((self.blueprint.read_bytes(), self.authored.read_bytes()), original)
         self.assertEqual(self.authored.read_bytes(), original[1])
 
-    def test_links_and_failed_staging_do_not_publish_or_damage_previous_files(self):
+    def test_failed_staging_does_not_publish_or_damage_previous_files(self):
         cli = self.cli("apply")
         original = (self.blueprint.read_bytes(), self.authored.read_bytes())
         destination = self.root / "out"
@@ -223,6 +283,45 @@ class UserExperienceCLI(unittest.TestCase):
         self.assertEqual(self.inventory(destination), {"previous-good.txt": b"untouched"})
         shutil.rmtree(destination)
         self.assertEqual((self.blueprint.read_bytes(), self.authored.read_bytes()), original)
+
+    def test_post_reservation_data_link_failure_has_no_success_receipt(self):
+        cli = self.cli("apply")
+        original = (self.blueprint.read_bytes(), self.authored.read_bytes())
+        previous = self.root / "previous"
+        previous.mkdir()
+        (previous / "report.json").write_bytes(b"previous-good")
+        destination = self.root / "partial"
+        linked, real_link = [], os.link
+
+        def fail_final_data(source, target):
+            linked.append(Path(target).name)
+            if Path(target).name == "user-experience.normalized.json":
+                raise OSError("PRIVATE-LINK-SENTINEL " + str(self.root))
+            return real_link(source, target)
+
+        with mock.patch.object(os, "link", side_effect=fail_final_data):
+            summary, text = self.call(cli, self.apply_args(destination), ok=False)
+        self.assertTrue(destination.is_dir())
+        self.assertFalse((destination / "report.json").exists(), "Incomplete data must have no ok receipt")
+        self.assertEqual(linked, ["blueprint.json", "user-experience.normalized.json"])
+        self.assertEqual(summary["category"], "publication")
+        self.assertEqual(summary["code"], "PUBLICATION_INCOMPLETE")
+        self.assertEqual(summary["publication_status"], "incomplete")
+        self.assertIs(summary["success_receipt"], False)
+        self.assertIn("new destination", summary["guidance"])
+        self.assertNotIn("PRIVATE-", text)
+        self.assertNotIn(str(self.root), text)
+        partial = self.inventory(destination)
+        self.assertEqual(set(partial), {"blueprint.json"})
+        self.assertNotIn(b"PRIVATE-", partial["blueprint.json"])
+        self.call(cli, self.apply_args(destination), ok=False)
+        self.assertEqual(self.inventory(destination), partial)
+        self.assertEqual(self.inventory(previous), {"report.json": b"previous-good"})
+        self.assertEqual((self.blueprint.read_bytes(), self.authored.read_bytes()), original)
+
+    def test_physical_symlink_aliases_are_refused(self):
+        cli = self.cli("apply")
+        destination = self.root / "out"
         alias = self.root / "alias"
         try:
             alias.symlink_to(self.root, target_is_directory=True)

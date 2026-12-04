@@ -82,7 +82,9 @@ python scripts/apply_user_experience.py --blueprint blueprint.normalized.json --
 
 Seed writes a **new** authored draft only. Its JSON summary has `status=draft`
 and named missing `scope`, `actions` and `permissions`. It does not overwrite or
-merge authored data, infer selection, or grant permission.
+merge authored data, infer selection, or grant permission. `scope=draft` counts
+describe only the new draft, with its named gaps and warnings, not readiness or
+consent. Empty drafts can legitimately have zero records and explicit gaps.
 
 Apply validates the source model against the **original** canonical blueprint
 before doing any projection. `--audience internal|customer` controls the detached
@@ -111,13 +113,25 @@ Successful apply writes only:
 
 - `blueprint.json`: detached audience-controlled blueprint, with retained UX.
 - `user-experience.normalized.json`: retained audience-controlled UX only.
-- `report.json`: `status`, `audience` and `ux_status`, without source diagnostics,
-  removed IDs, labels, source text or absolute input/staging paths.
+- `report.json`: the completion receipt, published **last**, with `status`,
+  `audience`, `ux_status`, `scope`, `counts`, `gaps`, `selected_surfaces` and
+  `warnings`. No raw source diagnostics, removed IDs, labels, source text or
+  absolute input/staging paths are copied.
+
+For `scope=retained`, counts cover roles, scenarios, actions, surface
+recommendations, host profiles and unique named gaps in the retained model.
+Gaps are de-duplicated in source order; selected surface IDs are unique and
+sorted. Warnings use retained host limitations and static guidance for retained
+hypotheses or missing actions. No original-input counts or core projector
+diagnostic text are copied into customer reports.
 
 If every selected UX scenario/surface is withheld, the pure API returns `None`;
 apply succeeds with `status=ok, ux_status=withheld`, omits the UX block and writes
 only `blueprint.json` and `report.json`. The source was valid; this is a privacy
-result, not a malformed or publishable empty model. Original restricted terms
+result, not a malformed or publishable empty model. Its report has
+`scope=unavailable`, null counts/gaps/selected surfaces and one generic withheld
+warning. Null means the original extent is not disclosed, **not** that the
+original model had zero records or gaps. Original restricted terms
 are checked again after attachment. Customer output containing local absolute
 paths is refused, including paths in shared UX metadata. These conservative
 checks also refuse known withheld-only IDs or payload echoed into shared
@@ -133,10 +147,27 @@ unsupported filesystems fail explicitly. Apply exclusively reserves a **new**
 output directory. There is no overwrite, arbitrary-directory ownership or
 rollback over caller files. A late I/O failure can leave a newly reserved
 partial bundle; do not consume it as success or retry into it. Preserve it for
-inspection and choose a new directory. No previous-good output is replaced.
+inspection and choose a new directory. A data-link failure leaves no `ok`
+report: `report.json` is linked only after every data file is present.
+The error has `category=publication`, `code=PUBLICATION_INCOMPLETE`,
+`publication_status=incomplete` and `success_receipt=false`. The producer never
+recursively removes or takes ownership of an arbitrary caller directory.
+No previous-good output is replaced.
 
 Expected filesystem, JSON and UX errors return nonzero with JSON stdout and
-non-private stderr. Unexpected programming errors propagate. Neither CLI writes
+non-private stderr. Each diagnostic has an allowlisted `category`, `code` and
+static helpful `guidance`; raw exception messages, identifiers and filenames
+are never printed by the CLI. In particular:
+
+| Code | Category | Author correction |
+|---|---|---|
+| `PERSONA_BINDING` | `binding` | Resolve exact domain ID plus persona role against the original blueprint; retain intended UX IDs. |
+| `BLUEPRINT_REFERENCE` | `reference` | Correct canonical blueprint/role/journey/use-case/agent/evidence references; do not substitute another entity. |
+| `ACTION_CONFIRMATION_REQUIRED` | `action-confirmation` | Author `requires_confirmation=true` for a change proposal or revise it; this is not consent or execution. |
+
+Other static categories cover model shape, JSON, paths, output conflicts,
+dependencies, projection and customer-text sharing review.
+Unexpected programming errors propagate. Neither CLI writes
 HTML, installs a dependency, contacts a service or executes model content.
 The skill now has the seven intended source files; Blueprint wrapper/page
 integration remains subsequent work.

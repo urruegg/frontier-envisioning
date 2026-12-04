@@ -152,7 +152,8 @@ def validate_customer_text(document, original_blueprint, *, model=None, projecte
             local_path.search(value) or any(term in value.casefold() for term in terms)
             or any(term.search(value.casefold()) for term in private_text)
         ):
-            raise UXError("customer: restricted text or local path; author sharing review required")
+            raise UXError("customer: restricted text or local path; author sharing review required",
+                          code="CUSTOMER_TEXT_REFUSED")
 
     check(document)
 

@@ -30,8 +30,8 @@ Never present the example's selections as real consent.
 2. For a **new** draft only, run:
    `python scripts/seed_user_experience.py --blueprint blueprint.normalized.json --out user-experience.draft.json`.
    The destination must not exist. Report `status=draft` and the named missing
-   scope, actions and permissions. This neither merges existing work nor selects
-   surfaces or grants consent.
+   scope, actions and permissions, plus the new draft's counts and gaps. This
+   neither merges existing work nor selects surfaces or grants consent.
 3. Preserve authored UX IDs and exact persona bindings. A renamed or ambiguous
    persona needs explicit author correction. Never merge a seed over authored
    data, fuzzy-match names, or assign core persona IDs.
@@ -46,12 +46,19 @@ Never present the example's selections as real consent.
 6. Success writes `blueprint.json`, `report.json` and, when UX survives,
    `user-experience.normalized.json`. `status=ok, ux_status=withheld` is a valid
    all-withheld privacy result: no UX block or model sidecar is emitted. It is
-   not an empty publishable UX model or a generated showcase.
+   not an empty publishable UX model or a generated showcase. Counts, gaps,
+   selected surfaces and warnings describe retained records only. Withheld
+   original extent is unavailable, not zero. The completion report is published
+   last, after all data files.
 7. On a nonzero exit, stop and preserve the original inputs. Expected errors
-   produce JSON stdout and a non-private stderr diagnostic. Do not repair
-   references, bypass a dependency refusal or overwrite previous-good output.
-   A publication I/O failure can leave a newly reserved partial directory; leave
-   it for inspection and select another destination, never reuse or force it.
+   produce JSON stdout with a safe category, reason code and static guidance,
+   plus a non-private stderr diagnostic. Use `PERSONA_BINDING`,
+   `BLUEPRINT_REFERENCE` or `ACTION_CONFIRMATION_REQUIRED` to guide an explicit
+   author correction, never an automatic rebind or consent claim.
+   Do not bypass a dependency refusal or overwrite previous-good output.
+   `PUBLICATION_INCOMPLETE` means a newly reserved directory may contain partial
+   data but has no success receipt. Leave it for inspection and select another
+   destination, never consume it as success, reuse it or force it.
 
 MCP/Copilot/Teams, React and SwiftUI projects are later work, not empty output
 projects to emit as success. Installation provides no authorisation, host

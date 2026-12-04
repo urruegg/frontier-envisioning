@@ -14,7 +14,11 @@ CHAT_SURFACES = frozenset({"m365-copilot", "teams"})
 
 
 class UXError(ValueError):
-    """Malformed UX data or unresolved blueprint references."""
+    """Malformed UX data; code selects a static CLI diagnostic, never private text."""
+
+    def __init__(self, message, *, code="INVALID_MODEL"):
+        super().__init__(message)
+        self.code = code
 
 
 def _object(value, path):
@@ -55,7 +59,7 @@ def _strings(value, path, *, unique=False):
     for item in value:
         _text(item, path)
     if unique and len(set(value)) != len(value):
-        raise UXError(f"{path}: duplicate reference")
+        raise UXError(f"{path}: duplicate reference", code="BLUEPRINT_REFERENCE")
     return value
 
 
@@ -71,7 +75,7 @@ def _index(rows, path, key="id"):
         _object(row, path)
         identifier = _identifier(row.get(key), f"{path}.{key}")
         if identifier in result:
-            raise UXError(f"{path}: duplicate {key} {identifier!r}")
+            raise UXError(f"{path}: duplicate {key} {identifier!r}", code="BLUEPRINT_REFERENCE")
         result[identifier] = row
     return result
 
@@ -79,7 +83,7 @@ def _index(rows, path, key="id"):
 def _sources(record, evidence, path):
     for source in _strings(record.get("src"), f"{path}.src", unique=True):
         if source not in evidence:
-            raise UXError(f"{path}: unknown evidence {source!r}")
+            raise UXError(f"{path}: unknown evidence {source!r}", code="BLUEPRINT_REFERENCE")
 
 
 def _provenance(record, evidence, path):
@@ -114,18 +118,18 @@ def _blueprint_indexes(blueprint):
                     team.append(agent)
         for agent_id, agent in _index(team, f"{journey_id}.agents").items():
             if agent_id in agents:
-                raise UXError(f"blueprint: duplicate agent id {agent_id!r}")
+                raise UXError(f"blueprint: duplicate agent id {agent_id!r}", code="BLUEPRINT_REFERENCE")
             agents[agent_id] = (journey_id, agent)
         for uc_id, uc in _index(journey.get("use_cases", []), f"{journey_id}.use_cases").items():
             if uc_id in use_cases:
-                raise UXError(f"blueprint: duplicate use case id {uc_id!r}")
+                raise UXError(f"blueprint: duplicate use case id {uc_id!r}", code="BLUEPRINT_REFERENCE")
             if uc.get("domain") != journey_id:
-                raise UXError(f"blueprint: use case {uc_id!r} belongs to another journey")
+                raise UXError(f"blueprint: use case {uc_id!r} belongs to another journey", code="BLUEPRINT_REFERENCE")
             use_cases[uc_id] = (journey_id, uc)
     for uc_id, uc in _index(blueprint.get("use_cases", []), "blueprint.use_cases").items():
         _identifier(uc.get("domain"), f"blueprint.use_cases.{uc_id}.domain")
         if uc_id in use_cases or uc.get("domain") not in journeys:
-            raise UXError(f"blueprint: duplicate or cross-linked use case {uc_id!r}")
+            raise UXError(f"blueprint: duplicate or cross-linked use case {uc_id!r}", code="BLUEPRINT_REFERENCE")
         use_cases[uc_id] = (uc["domain"], uc)
     return journeys, evidence, agents, use_cases, personas
 
@@ -143,7 +147,7 @@ def normalise(model: dict, blueprint: dict, *, publish: bool) -> dict:
     for key in ("blueprint_id", "title", "version"):
         _text(meta[key], f"meta.{key}")
     if meta["blueprint_id"] != blueprint["meta"]["id"]:
-        raise UXError("meta.blueprint_id: wrong blueprint")
+        raise UXError("meta.blueprint_id: wrong blueprint", code="BLUEPRINT_REFERENCE")
     _enum(meta["audience"], {"internal", "customer"}, "meta.audience")
     if "audience" in blueprint["meta"] and meta["audience"] != blueprint["meta"]["audience"]:
         raise UXError("meta.audience: must match the build-controlled blueprint audience")
@@ -159,14 +163,14 @@ def normalise(model: dict, blueprint: dict, *, publish: bool) -> dict:
         _provenance(role, evidence, path)
         bindings = _list(role["persona_bindings"], f"{path}.persona_bindings")
         if not bindings:
-            raise UXError(f"{path}: persona binding required")
+            raise UXError(f"{path}: persona binding required", code="PERSONA_BINDING")
         seen = set()
         for binding in bindings:
             _shape(binding, ("journey_id", "persona_role"), f"{path}.persona binding")
             pair = tuple(_text(binding[k], f"{path}.persona binding.{k}")
                          for k in ("journey_id", "persona_role"))
             if pair in seen or len(personas.get(pair, [])) != 1:
-                raise UXError(f"{path}: persona binding {pair!r} must resolve exactly once")
+                raise UXError(f"{path}: persona binding {pair!r} must resolve exactly once", code="PERSONA_BINDING")
             seen.add(pair)
     for scenario_id, scenario in scenarios.items():
         path = f"scenario {scenario_id}"
@@ -182,11 +186,11 @@ def normalise(model: dict, blueprint: dict, *, publish: bool) -> dict:
         if role is None or journey_id not in journeys or not any(
             b["journey_id"] == journey_id for b in role["persona_bindings"]
         ):
-            raise UXError(f"{path}: unknown or cross-linked role/journey")
+            raise UXError(f"{path}: unknown or cross-linked role/journey", code="BLUEPRINT_REFERENCE")
         for key, index in (("use_case_ids", use_cases), ("agent_ids", agents)):
             for ref in _strings(scenario[key], f"{path}.{key}", unique=True):
                 if ref not in index or index[ref][0] != journey_id:
-                    raise UXError(f"{path}: unknown or cross-journey {key} reference {ref!r}")
+                    raise UXError(f"{path}: unknown or cross-journey {key} reference {ref!r}", code="BLUEPRINT_REFERENCE")
         if (not scenario["use_case_ids"] or not scenario["agent_ids"]) and not scenario["gaps"]:
             raise UXError(f"{path}: incomplete scope needs named gaps")
         recommendation = scenario["recommendation"]
@@ -208,9 +212,9 @@ def normalise(model: dict, blueprint: dict, *, publish: bool) -> dict:
                 if type(action[key]) is not bool:
                     raise UXError(f"{apath}.{key}: expected a boolean")
             if action["kind"] == "propose-change" and action["requires_confirmation"] is not True:
-                raise UXError(f"{apath}: propose-change requires confirmation")
+                raise UXError(f"{apath}: propose-change requires confirmation", code="ACTION_CONFIRMATION_REQUIRED")
             if action["agent_id"] not in scenario["agent_ids"]:
-                raise UXError(f"{apath}: agent must participate in this scenario")
+                raise UXError(f"{apath}: agent must participate in this scenario", code="BLUEPRINT_REFERENCE")
             _strings(action["permission_requirements"], f"{apath}.permission_requirements")
             _sources(action, evidence, apath)
             if "proposed_tool" in action:
@@ -259,7 +263,7 @@ def normalise(model: dict, blueprint: dict, *, publish: bool) -> dict:
         scenario = scenarios.get(selection["scenario_id"])
         pair = (selection["scenario_id"], selection["surface"])
         if scenario is None or pair in pairs:
-            raise UXError(f"{path}: unknown scenario or duplicate scenario/surface pair")
+            raise UXError(f"{path}: unknown scenario or duplicate scenario/surface pair", code="BLUEPRINT_REFERENCE")
         pairs.add(pair)
         if selection["decision"] == "selected":
             selected.append(selection)
@@ -269,7 +273,7 @@ def normalise(model: dict, blueprint: dict, *, publish: bool) -> dict:
                 raise UXError(f"{path}: selected chat preview has more than two primary actions")
             if publish and (not scenario["use_case_ids"] or not scenario["agent_ids"]
                             or selection["surface"] not in profiles):
-                raise UXError(f"{path}: selected scenario needs use cases, agents and a host profile")
+                raise UXError(f"{path}: selected scenario needs use cases, agents and a host profile", code="BLUEPRINT_REFERENCE")
     if publish and not selected:
         raise UXError("publish: at least one valid selected scenario/surface is required")
     if not publish and (not roles or not scenarios) and not meta.get("gaps"):
@@ -297,7 +301,7 @@ def seed_draft(blueprint: dict) -> dict:
     }
     for (journey_id, label), matches in sorted(personas.items()):
         if len(matches) != 1:
-            raise UXError(f"seed: persona binding {(journey_id, label)!r} must resolve exactly once")
+            raise UXError(f"seed: persona binding {(journey_id, label)!r} must resolve exactly once", code="PERSONA_BINDING")
         persona = matches[0]
         # Do not treat unsourced prose as sourced goals or infer sources from another persona.
         if "src" not in persona:

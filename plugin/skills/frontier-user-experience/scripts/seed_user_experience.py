@@ -16,11 +16,43 @@ from user_experience_lib import UXError, seed_draft  # noqa: E402
 
 class Parser(argparse.ArgumentParser):
     def error(self, _message):
-        raise UXError("usage: supply the documented fixed arguments")
+        raise UXError("usage: supply the documented fixed arguments", code="USAGE")
 
 
 def encoded(value):
     return (json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
+
+
+def model_extent(model):
+    """Describe only the supplied audience-safe model, never its original extent."""
+    if model is None:
+        return {
+            "scope": "unavailable", "counts": None, "gaps": None, "selected_surfaces": None,
+            "warnings": ["UX content was withheld for customer sharing; original scope and gaps are unavailable."],
+        }
+    records = model["roles"] + model["scenarios"] + model["surface_recommendations"]
+    gaps = list(dict.fromkeys([
+        *model["meta"].get("gaps", []),
+        *(gap for record in records for gap in record["gaps"]),
+    ]))
+    actions = sum(len(scenario["actions"]) for scenario in model["scenarios"])
+    warnings = [limitation for profile in model["host_profiles"] for limitation in profile["limitations"]]
+    if any(record["provenance"] == "hypothesis" for record in records):
+        warnings.append("Retained hypotheses and named gaps still require evidence and owner review.")
+    if model["scenarios"] and not actions:
+        warnings.append("No actions are authored for these scenarios; none have been inferred.")
+    return {
+        "scope": "retained",
+        "counts": {
+            "roles": len(model["roles"]), "scenarios": len(model["scenarios"]), "actions": actions,
+            "surface_recommendations": len(model["surface_recommendations"]),
+            "host_profiles": len(model["host_profiles"]), "gaps": len(gaps),
+        },
+        "gaps": gaps,
+        "selected_surfaces": sorted({row["surface"] for row in model["surface_recommendations"]
+                                     if row["decision"] == "selected"}),
+        "warnings": list(dict.fromkeys(warnings)),
+    }
 
 
 def plain_path(value, *, missing=False):
@@ -29,7 +61,7 @@ def plain_path(value, *, missing=False):
     path = Path(raw).absolute()
     if ("\x00" in raw or raw.replace("\\", "/").startswith("//") or ".." in path.parts
             or any(":" in p or p.endswith((" ", ".")) for p in path.parts[1:])):
-        raise UXError("path: use an ordinary local path")
+        raise UXError("path: use an ordinary local path", code="PATH_REFUSED")
     for current in [*reversed(path.parents), path]:
         try:
             info = current.lstat()
@@ -40,7 +72,7 @@ def plain_path(value, *, missing=False):
         if (stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400
                 or (current != path and not stat.S_ISDIR(info.st_mode))
                 or not (stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode))):
-            raise UXError("path: links and nonordinary file types are not supported")
+            raise UXError("path: links and nonordinary file types are not supported", code="PATH_REFUSED")
     return path
 
 
@@ -50,9 +82,9 @@ def output_path(value, inputs):
     for source in inputs:
         other = source.as_posix().casefold()
         if key == other or key.startswith(other + "/") or other.startswith(key + "/"):
-            raise UXError("output: must not overlap an input")
+            raise UXError("output: must not overlap an input", code="OUTPUT_REFUSED")
     if os.path.lexists(path):
-        raise UXError("output: destination already exists; choose a NEW destination")
+        raise UXError("output: destination already exists; choose a NEW destination", code="OUTPUT_REFUSED")
     return path
 
 
@@ -60,43 +92,90 @@ def read_json(value):
     path = plain_path(value)
     info = path.lstat()
     if not stat.S_ISREG(info.st_mode):
-        raise UXError("input: expected an ordinary JSON file")
+        raise UXError("input: expected an ordinary JSON file", code="PATH_REFUSED")
 
     def unique(pairs):
         result = {}
         for key, item in pairs:
             if key in result:
-                raise UXError("input: duplicate JSON keys")
+                raise UXError("input: duplicate JSON keys", code="INVALID_JSON")
             result[key] = item
         return result
 
     def finite(_value):
-        raise UXError("input: nonfinite JSON")
+        raise UXError("input: nonfinite JSON", code="INVALID_JSON")
 
     with path.open("rb") as stream:
         if not os.path.samestat(info, os.fstat(stream.fileno())):
-            raise UXError("input: file changed during validation")
+            raise UXError("input: file changed during validation", code="IO_ERROR")
         document = json.loads(stream.read().decode("utf-8-sig"), object_pairs_hook=unique, parse_constant=finite)
     if not isinstance(document, dict):
-        raise UXError("input: expected a JSON object")
+        raise UXError("input: expected a JSON object", code="INVALID_JSON")
     return path, document
 
 
+DIAGNOSTICS = {
+    "INVALID_MODEL": ("validation", "UX model validation refused",
+                      "Correct schema fields, types, selection and named gaps in an internal working copy."),
+    "PERSONA_BINDING": ("binding", "UX persona binding refused",
+                        "Correct exact domain ID plus persona role against the original normalised blueprint; "
+                        "resolve missing or duplicate matches explicitly and preserve authored UX IDs."),
+    "BLUEPRINT_REFERENCE": ("reference", "UX canonical reference refused",
+                            "Correct canonical blueprint, role, journey, use-case, agent and evidence references "
+                            "against the original inputs; do not substitute another entity."),
+    "ACTION_CONFIRMATION_REQUIRED": ("action-confirmation", "UX change proposal needs confirmation",
+                                     "Author requires_confirmation=true for a propose-change action, or revise "
+                                     "the proposed action; this is design data, not consent or execution."),
+    "INVALID_JSON": ("input", "UX JSON input refused",
+                     "Use UTF-8 JSON objects with unique keys and finite values; preserve the original input."),
+    "IO_ERROR": ("input/output", "UX input/output operation refused",
+                 "Check file availability, stable inputs and local filesystem support; preserve previous outputs."),
+    "PATH_REFUSED": ("path", "UX path refused",
+                     "Use ordinary local files and an existing parent directory, without links, reparse points or aliases."),
+    "OUTPUT_REFUSED": ("output", "UX output destination refused",
+                       "Choose a new destination outside all inputs; do not reuse or overwrite existing files or directories."),
+    "USAGE": ("usage", "UX arguments refused",
+              "Use --help for the documented fixed arguments; no force, live or consent bypass is supported."),
+    "DEPENDENCY_UNAVAILABLE": ("dependency", "UX dependency unavailable",
+                               "Install the frontier-blueprint sibling and frontier-process when process content is requested."),
+    "PUBLICATION_INCOMPLETE": ("publication", "UX publication incomplete; partial data has no success receipt",
+                               "Preserve the reserved partial directory for inspection; choose a new destination."),
+    "BLUEPRINT_PROJECTION_REFUSED": ("projection", "UX Blueprint source projection refused",
+                                     "Review original Blueprint financial/process source validation; preserve "
+                                     "provenance and existing refusals. No financial permission is granted."),
+    "CUSTOMER_TEXT_REFUSED": ("privacy", "UX customer text refused",
+                              "Review sharing of restricted terms, local paths and copied withheld text in an internal working copy."),
+}
+
+
 def failure(error):
-    # Never echo exception strings: OS errors, JSON and UX paths can contain private text.
-    if isinstance(error, DependencyError):
-        message = ("UX dependency unavailable; install the frontier-blueprint sibling and "
-                   "frontier-process when process content is requested")
+    # Only the allowlisted code selects output. Never echo exception strings,
+    # IDs, schema error paths, filenames or caller-supplied diagnostic metadata.
+    if isinstance(error, PublicationError):
+        code = "PUBLICATION_INCOMPLETE"
+    elif isinstance(error, DependencyError):
+        code = "DEPENDENCY_UNAVAILABLE"
+    elif isinstance(error, (json.JSONDecodeError, UnicodeError)):
+        code = "INVALID_JSON"
+    elif isinstance(error, OSError):
+        code = "IO_ERROR"
     else:
-        category = "input/output" if isinstance(error, (OSError, UnicodeError)) else "validation"
-        message = f"UX {category} refused; check inputs and select a new ordinary destination"
-    print(json.dumps({"status": "error", "error": message}))
-    print(message, file=sys.stderr)
+        code = error.code if error.code in DIAGNOSTICS else "INVALID_MODEL"
+    category, message, guidance = DIAGNOSTICS[code]
+    details = {"status": "error", "category": category, "code": code, "error": message, "guidance": guidance}
+    if code == "PUBLICATION_INCOMPLETE":
+        details.update(publication_status="incomplete", success_receipt=False)
+    print(json.dumps(details))
+    print(f"{code}: {message}. {guidance}", file=sys.stderr)
     return 2
 
 
 class DependencyError(UXError):
     """A requested installed sibling capability is unavailable."""
+
+
+class PublicationError(UXError):
+    """Reservation succeeded, but data/receipt publication did not complete."""
 
 
 def publish_files(destination, products, inputs, *, directory):
@@ -115,12 +194,17 @@ def publish_files(destination, products, inputs, *, directory):
         output_path(destination, inputs)
         if directory:
             destination.mkdir(mode=0o700)
-            identity = destination.stat()
-            for name in products:
-                plain_path(destination)
-                if not os.path.samestat(identity, destination.stat()):
-                    raise UXError("output: reserved directory changed")
-                os.link(stage / name, destination / name)
+            try:
+                identity = destination.stat()
+                # The receipt is the last exclusive atomic link, never a promise
+                # made before all data files are present.
+                for name in sorted(products, key=lambda name: (name == "report.json", name)):
+                    plain_path(destination)
+                    if not os.path.samestat(identity, destination.stat()):
+                        raise UXError("output: reserved directory changed")
+                    os.link(stage / name, destination / name)
+            except (OSError, UXError) as error:
+                raise PublicationError("publication incomplete") from error
         else:
             os.link(stage / next(iter(products)), destination)
 
@@ -137,7 +221,10 @@ def main(argv=None) -> int:
         publish_files(out, {"draft.json": encoded(draft)}, [source], directory=False)
     except (OSError, UnicodeError, json.JSONDecodeError, UXError) as error:
         return failure(error)
-    print(json.dumps({"status": "draft", "missing": {
+    summary = model_extent(draft)
+    summary["scope"] = "draft"
+    summary["warnings"].append("New authored draft only; no user surface selection or permission grant is inferred.")
+    print(json.dumps({**summary, "status": "draft", "missing": {
         "scope": "Confirm use cases, agents and user surface selection.",
         "actions": "Author proposed actions; none inferred.",
         "permissions": "Owner review of integration requirements is missing; no grants inferred.",

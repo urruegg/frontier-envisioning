@@ -10,7 +10,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from seed_user_experience import (  # noqa: E402
-    DependencyError, Parser, encoded, failure, output_path, publish_files, read_json,
+    DependencyError, Parser, encoded, failure, model_extent, output_path, publish_files, read_json,
 )
 from user_experience_lib import UXError, normalise  # noqa: E402
 from user_experience_projection import project_customer, validate_customer_text  # noqa: E402
@@ -52,9 +52,9 @@ def apply(model, original, audience, core):
         if audience == "customer":
             base = core.customer_version(base, report)
     except ValueError as error:
-        raise UXError("blueprint: source projection refused") from error
+        raise UXError("blueprint: source projection refused", code="BLUEPRINT_PROJECTION_REFUSED") from error
     if report.errors:
-        raise UXError("blueprint: customer projection refused")
+        raise UXError("blueprint: customer projection refused", code="BLUEPRINT_PROJECTION_REFUSED")
     base.setdefault("meta", {})["audience"] = audience
     if audience == "customer":
         retained = project_customer(checked, original, base)
@@ -66,7 +66,8 @@ def apply(model, original, audience, core):
     if audience == "customer":
         validate_customer_text(base, original, model=checked, projected_blueprint=base, retained=retained)
     summary = {"status": "ok", "audience": audience,
-               "ux_status": "withheld" if retained is None else "retained"}
+               "ux_status": "withheld" if retained is None else "retained",
+               **model_extent(retained)}
     return base, retained, summary
 
 
@@ -82,9 +83,10 @@ def main(argv=None) -> int:
         inputs = [bp_path, model_path]
         out = output_path(args.out_dir, inputs)
         base, retained, summary = apply(model, original, args.audience, blueprint_library())
-        products = {"blueprint.json": encoded(base), "report.json": encoded(summary)}
+        products = {"blueprint.json": encoded(base)}
         if retained is not None:
             products["user-experience.normalized.json"] = encoded(retained)
+        products["report.json"] = encoded(summary)
         publish_files(out, products, inputs, directory=True)
     except (OSError, UnicodeError, json.JSONDecodeError, UXError) as error:
         return failure(error)
