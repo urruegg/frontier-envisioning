@@ -12,6 +12,7 @@ Usage:
          [--audience internal|customer] [--html "<Customer> - Frontier Company Blueprint.html"]
          [--save-normalized blueprint.normalized.json] [--report build-report.json] [--no-png] [--no-identity]
          [--value value.json] [--finops finops.json]
+         [--user-experience user-experience.json]
 
 Steps (the identity steps run the frontier-agent-identity skill installed next to this skill):
   1. Brand: --brand as given, or the Office theme read from --theme; without either, the blueprint colours (flagged).
@@ -156,6 +157,14 @@ def agent_finops_flags(a):
 def agent_finops_preflight(a, data, *, acknowledge_finops_preview=False):
     lib = blueprint_library()
     bp = lib.read_document(data)
+    a._ux_requested = bool(getattr(a, "user_experience", None)) or "user_experience" in bp
+    if getattr(a, "user_experience", None):
+        if "user_experience" in bp:
+            raise ValueError("Ambiguous user experience sources; use embedded UX or --user-experience, not both")
+        # Preserve the authored model, including falsey malformed values. Do not
+        # validate raw agent names or scrub source ancestry before canonical IDs.
+        lib.user_experience_library()
+        bp["user_experience"] = lib.read_document(a.user_experience)
     blueprint_metadata(bp)
     lib.validate_ontology_routes(bp)
     ontology = None
@@ -186,6 +195,15 @@ def agent_finops_preflight(a, data, *, acknowledge_finops_preview=False):
     prepared = lib.agent_finops_preflight(bp, **common)
     if prepared is not None:
         prepared["value"] = value
+    if a._ux_requested:
+        # Core normalise detaches the UX-bearing source and normalises its base
+        # first. The ordinary no-UX wrapper continues to receive its raw source.
+        rep = lib.Report()
+        bp = lib.normalise(prepared["blueprint"] if prepared is not None else bp, rep)
+        if rep.errors:
+            raise ValueError("Requested user experience Blueprint source validation refused")
+        if prepared is not None:
+            prepared["blueprint"] = bp
     return lib, bp, prepared
 
 
@@ -272,8 +290,28 @@ def write_agent_finops(out, prepared, view, audience):
 
 def successor_inputs(a):
     return [getattr(a, name, None) for name in (
-        "data", "value", "ontology", "identity_config", "palette", "brand", "theme"
+        "data", "value", "ontology", "identity_config", "palette", "brand", "theme", "user_experience"
     )] + list(a.agent_finops) + list(a.agent_finops_review)
+
+
+def snapshot_user_experience_inputs(a, lib, bp, private_work):
+    """Pin all requested sources before building any component in private staging."""
+    documents = {}
+    for attribute in ("identity_config", "palette", "brand", "value", "finops", "ontology"):
+        source = getattr(a, attribute, None)
+        if source:
+            documents[attribute] = json.dumps(lib.read_document(source), ensure_ascii=False, allow_nan=False).encode("utf-8")
+    if a.theme:
+        documents["theme"] = Path(a.theme).read_bytes()
+    documents["data"] = json.dumps(bp, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    for attribute, content in documents.items():
+        suffix = Path(a.theme).suffix if attribute == "theme" else ".json"
+        path = private_work / (attribute + "-snapshot" + suffix)
+        path.write_bytes(content)
+        setattr(a, attribute, str(path))
+    # The validated model is now embedded in the pinned Blueprint. Later value
+    # preflights must not mistake the same invocation for two author sources.
+    a.user_experience = None
 
 
 def successor_output_preflight(a, inputs, html_name):
@@ -296,7 +334,8 @@ def publish_successor(a, lib, private_work, summary, inputs):
     Blueprint intermediates are projected separately AFTER financial validation.
     """
     stage, out = private_work / "artifacts", Path(a.out_dir)
-    customer = summary["agent_finops"]["audience"] == "customer"
+    customer = (summary.get("agent_finops") or {}).get("audience") == "customer"
+    ux_requested = "user_experience" in summary
     value_copy = stage / "value-finops" / "value-source.json"
     plan = []
     for path in sorted(stage.rglob("*")):
@@ -328,10 +367,28 @@ def publish_successor(a, lib, private_work, summary, inputs):
         if path.exists() or any(parent.exists() and not parent.is_dir() for parent in path.parents):
             raise ValueError("Agent FinOps publication destination exists or is unavailable; select new outputs")
     # No public directories or files exist before the entire plan is validated.
-    for path, content in plan:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("xb") as stream:
-            stream.write(content)
+    # UX requests reserve new outputs, never reuse a stale selected-label cache.
+    # Publish receipts last. An OS failure leaves an explicit partial publication,
+    # not a success or a rollback which deletes an arbitrary caller directory.
+    if ux_requested:
+        plan.sort(key=lambda item: 2 if a.report and item[0] == Path(a.report)
+                  else 1 if item[0].name == "report.json" else 0)
+    touching = False
+    try:
+        if ux_requested:
+            out.mkdir(parents=True, exist_ok=False)
+            touching = True
+        for path, content in plan:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("xb") as stream:
+                touching = True
+                stream.write(content)
+            if ux_requested and path.read_bytes() != content:
+                raise ValueError("Published UX component bytes differ")
+    except (OSError, ValueError):
+        if ux_requested and touching:
+            raise CustomerPublicationIncomplete("UX publication incomplete; preserve target") from None
+        raise
 
     def public_paths(value):
         if isinstance(value, dict):
@@ -1042,6 +1099,8 @@ def publish_customer(a, lib, private_work, summary, original, inputs):
         # The derivative DTO was produced AFTER authoritative source checks.
         # customer_version deliberately refuses to treat it as a new source.
         view = document.pop("agent_finops", None)
+        ux_present = "user_experience" in document
+        ux_view = document.pop("user_experience", None)
         if view is not None and (not isinstance(view, dict) or view.get("audience") != "customer"):
             raise ValueError("Customer financial projection metadata is inconsistent")
         report = lib.Report()
@@ -1050,6 +1109,20 @@ def publish_customer(a, lib, private_work, summary, original, inputs):
             raise ValueError("Customer intermediate projection refused")
         if view is not None:
             document["agent_finops"] = view
+        if ux_present:
+            # A staged DTO is not a new author source. Re-certify it against the
+            # ORIGINAL graph and this genuinely projected base, not its scrubbed
+            # citations. Never reintroduce raw UX into an identity/value copy.
+            if "user_experience" not in original:
+                raise ValueError("Unexpected customer user experience")
+            ux = lib.user_experience_library()
+            expected = ux.project_customer(original["user_experience"], original, document)
+            retained_matches = expected is not None and ux_view == expected
+            authored_matches = ux_view == original["user_experience"]
+            if not (retained_matches or (not already_customer and authored_matches)):
+                raise ValueError("Customer user experience projection is inconsistent")
+            if expected is not None:
+                document["user_experience"] = expected
         if not blueprint_agent_ids(document) <= allowed:
             raise ValueError("Customer Blueprint references an unknown agent")
         return json_bytes(document)
@@ -1066,6 +1139,20 @@ def publish_customer(a, lib, private_work, summary, original, inputs):
                 or not {row["id"] for row in document["agents"]} <= allowed):
             raise ValueError("Customer identity metadata or references are inconsistent")
         return document
+
+    if "user_experience" in summary:
+        # Certify the actual embedded DTO as well as the JSON sidecar. A copied
+        # private label or a stale selection must not escape in otherwise valid
+        # HTML simply because it has no longer got a private evidence citation.
+        embedded = re.findall(rb'^<script type="application/json" id="bp-data">(.*?)</script>',
+                              files[html_name], re.S | re.M)
+        if len(embedded) != 1:
+            raise ValueError("Customer Blueprint embedded data is missing or ambiguous")
+        document = json.loads(embedded[0])
+        if (("user_experience" in document) != ("user_experience" in projected)
+                or document.get("user_experience") != projected.get("user_experience")):
+            raise ValueError("Customer HTML user experience projection is inconsistent")
+        blueprint_bytes(embedded[0], already_customer=True)
 
     products = {html_name}
     identity = summary.get("identity")
@@ -1145,11 +1232,24 @@ def publish_customer(a, lib, private_work, summary, original, inputs):
             path = "ontology/" + name
             if path in files:
                 if name == "blueprint-ontology.json":
-                    files[path] = blueprint_bytes(files[path], already_customer=True)
+                    files[path] = blueprint_bytes(files[path], already_customer="user_experience" not in summary)
                 products.add(path)
     if summary.get("agent_finops"):
         for index in range(1, summary["agent_finops"]["records"] + 1):
             products.update(f"agent-finops/report-{index:03}.{ext}" for ext in ("json", "md"))
+    if "user_experience" in summary:
+        ux_report = lib.user_experience_report(projected, "customer")
+        if summary["user_experience"] != ux_report:
+            raise ValueError("Customer user experience report is inconsistent")
+        name = "user-experience/report.json"
+        if json.loads(files[name]) != ux_report:
+            raise ValueError("Customer user experience completion report is inconsistent")
+        products.add(name)
+        if "user_experience" in projected:
+            name = "user-experience/user-experience.normalized.json"
+            if json.loads(files[name]) != projected["user_experience"]:
+                raise ValueError("Customer user experience sidecar is inconsistent")
+            products.add(name)
     if set(files) - products - auxiliaries:
         raise ValueError("Unknown customer staging auxiliary file")
     # Unknown empty directories also fail, rather than being silently ignored.
@@ -1167,6 +1267,7 @@ def publish_customer(a, lib, private_work, summary, original, inputs):
     if a.report:
         plan.append((Path(a.report), json_bytes({
             "status": "ok", "audience": "customer", "out": str(out / html_name), "notice": notice,
+            **({"user_experience": summary["user_experience"]} if "user_experience" in summary else {}),
         })))
     public = {"html": str(out / html_name), "audience": "customer", "identity": None,
               "blueprint": {"status": "ok", "audience": "customer"}, "notes": [notice]}
@@ -1177,12 +1278,17 @@ def publish_customer(a, lib, private_work, summary, original, inputs):
         public["identity"].update(kit=kit, zip=archive_name, catalogue=kit + "/catalog.html", blueprint_data=bpi)
     if summary.get("agent_finops"):
         public["agent_finops"] = summary["agent_finops"]
+    if "user_experience" in summary:
+        public["user_experience"] = summary["user_experience"]
     if value:
         public["value_finops"] = {"folder": "value-finops", "value": None, "finops": None}
         public["value"] = {"status": "ok"}
     receipt = json.dumps(public, indent=1, ensure_ascii=False, allow_nan=False)
     check_customer_bytes("receipt", receipt.encode("utf-8"), ids, terms, private_roots)
     lib.agent_finops_output_paths(inputs, [path for path, _ in plan])
+    if "user_experience" in summary:
+        plan.sort(key=lambda item: 2 if a.report and item[0] == Path(a.report)
+                  else 1 if item[0].name == "report.json" else 0)
     for path, content in plan:
         check_customer_bytes(str(path), content, ids, terms, private_roots)
         customer_destination_links(path)
@@ -1389,6 +1495,15 @@ def build_ontology(a, data: Path, out: Path, summary: dict, *, preapplied: bool 
         # it with customer-scrubbed ontology here would launder private citations.
         # The standalone process artifacts above still use the requested audience.
         return data
+    if getattr(a, "_ux_requested", False) and audience == "customer":
+        # Standalone ontology products above are projected. Its apply intermediate
+        # must retain the original sources until final UX ancestry projection.
+        target = work / "blueprint-ontology.json"
+        code, _, _ = run(ONT_SCRIPTS / "apply_ontology.py", "--blueprint", data,
+                         "--ontology", a.ontology, "--out", target)
+        if code:
+            summary["ontology"]["status"] = "failed"
+        return target if not code else data
     target = work / "blueprint-ontology.json"
     with tempfile.TemporaryDirectory() as directory:
         if audience == "customer":
@@ -1432,12 +1547,15 @@ def main(argv=None) -> int:
     ap.add_argument("--finops", help="FinOps model (frontier-finops/1.0): the FinOps page")
     ap.add_argument("--acknowledge-finops-preview", action="store_true", help="explicit caller assertion for this one action chain, not approval")
     ap.add_argument("--ontology", help="process ontology (frontier-ontology/1.0): local model, Turtle and design artifacts")
+    ap.add_argument("--user-experience", help="optional selected UX model (frontier-user-experience/1.0); not a code generator")
     blueprint_library().agent_finops_arguments(ap)
     a = ap.parse_args(argv)
     customer = a.audience == "customer"
+    ux_requested = bool(a.user_experience)
     try:
         lib, bp, successor = agent_finops_preflight(
             a, Path(a.data), acknowledge_finops_preview=a.acknowledge_finops_preview)
+        ux_requested = a._ux_requested
         meta = blueprint_metadata(bp)
         audience = a.audience or str(meta.get("audience", "internal")).lower()
         customer = audience == "customer"
@@ -1449,6 +1567,15 @@ def main(argv=None) -> int:
         if customer:
             customer_output_preflight(a, inputs, html_name)
             a.audience = "customer"
+        elif ux_requested:
+            # Reuse the new-destination boundary, also for internal UX requests.
+            customer_output_preflight(a, inputs, html_name)
+            lib.agent_finops_output_paths(inputs, [
+                Path(a.out_dir) / html_name, a.save_normalized, a.report,
+                Path(a.out_dir) / "user-experience/user-experience.normalized.json",
+                Path(a.out_dir) / "user-experience/report.json",
+                *(agent_finops_destinations(Path(a.out_dir), successor, audience) if successor else []),
+            ])
         elif successor:
             html = Path(a.out_dir) / html_name
             destinations = agent_finops_destinations(Path(a.out_dir), successor, audience)
@@ -1459,13 +1586,17 @@ def main(argv=None) -> int:
                 raise ValueError("Agent FinOps output exists; select a new output directory")
         publication = copy.copy(a)
     except (OSError, ValueError, KeyError, TypeError, UnicodeError, IdentityError, OverflowError) as exc:
+        if ux_requested or getattr(a, "_ux_requested", False):
+            return blueprint_library().user_experience_error(exc)
         print("ERROR: Customer build failed; no success receipt; inspect target" if customer
               else f"ERROR: {exc}", file=sys.stderr)
         return 2
     try:
         with tempfile.TemporaryDirectory() as directory:
             private_work = Path(directory)
-            if successor or customer:
+            if ux_requested:
+                snapshot_user_experience_inputs(a, lib, bp, private_work)
+            if successor or customer or ux_requested:
                 output = io.StringIO()
                 with redirect_stdout(output):
                     code = build(a, bp, successor, lib, private_work)
@@ -1482,10 +1613,14 @@ def main(argv=None) -> int:
                 return 0
             return build(a, bp, successor, lib, private_work)
     except CustomerPublicationIncomplete:
-        print("ERROR: Customer publication incomplete; cleanup incomplete; preserve target/select new directory",
+        print("ERROR: UX publication incomplete; no success receipt; preserve target/select new directory"
+              if ux_requested else
+              "ERROR: Customer publication incomplete; cleanup incomplete; preserve target/select new directory",
               file=sys.stderr)
         return 2
-    except (OSError, ValueError, KeyError, TypeError, UnicodeError, IdentityError, zipfile.BadZipFile, OverflowError):
+    except (OSError, ValueError, KeyError, TypeError, UnicodeError, IdentityError, zipfile.BadZipFile, OverflowError) as error:
+        if ux_requested:
+            return lib.user_experience_error(error)
         if customer:
             print("ERROR: Customer build failed; no success receipt; inspect target", file=sys.stderr)
             return 2
@@ -1498,7 +1633,8 @@ def main(argv=None) -> int:
 def build(a, bp, successor, lib, private_work):
     meta = blueprint_metadata(bp)
     customer = (a.audience or str(meta.get("audience", "internal")).lower()) == "customer"
-    staged = bool(successor) or customer
+    ux_requested = getattr(a, "_ux_requested", False)
+    staged = bool(successor) or customer or ux_requested
     out = private_work / "artifacts" if staged else Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     short = str(meta.get("short") or str(meta.get("customer") or "Customer").split(" ")[0])
@@ -1550,7 +1686,7 @@ def build(a, bp, successor, lib, private_work):
             if staged:
                 raise ValueError("Requested identity component failed; no artifacts published") from None
             summary["notes"].append(f"Identity kit not built: {exc}. The blueprint was built without identity.")
-    if customer and (successor or a.value or a.finops or a.ontology):
+    if customer and (successor or a.value or a.finops or a.ontology or ux_requested):
         # Identity was derived ONLY from public agents. Financial validation,
         # receipts and process projection still need original rates, evidence,
         # privacy flags and ancestry.
@@ -1582,6 +1718,20 @@ def build(a, bp, successor, lib, private_work):
     code, so, err = run(HERE / "build_blueprint.py", *args)
     if staged and code:
         raise ValueError("Staged final Blueprint source validation/build refused")
+    if ux_requested:
+        final = lib.read_document(normalized)
+        ux_report = lib.read_document(report)["user_experience"]
+        if ux_report != lib.user_experience_report(final, "customer" if customer else "internal"):
+            raise ValueError("Final user experience report is inconsistent")
+        work = out / "user-experience"
+        work.mkdir()
+        if "user_experience" in final:
+            (work / "user-experience.normalized.json").write_text(
+                json.dumps(final["user_experience"], ensure_ascii=False, allow_nan=False, indent=1) + "\n",
+                encoding="utf-8", newline="\n")
+        (work / "report.json").write_text(json.dumps(ux_report, ensure_ascii=False, allow_nan=False, indent=1) + "\n",
+                                         encoding="utf-8", newline="\n")
+        summary["user_experience"] = ux_report
     if successor:
         try:
             final = lib.read_document(normalized)

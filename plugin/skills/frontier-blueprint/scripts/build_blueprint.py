@@ -56,6 +56,43 @@ DEFAULTS = Path(__file__).resolve().parent.parent / "templates" / "blueprint-def
 ICONS = Path(__file__).resolve().parent.parent / "templates" / "product-icons.json"
 PLUGIN_VERSION = "1.12.0"
 FIN_SCRIPTS = Path(__file__).resolve().parents[2] / "frontier-finops" / "scripts"
+UX_SCRIPTS = Path(__file__).resolve().parents[2] / "frontier-user-experience" / "scripts"
+
+
+def user_experience_library():
+    """Load only requested UX, from the installed sibling (never a fallback)."""
+    required = ("apply_user_experience", "seed_user_experience", "user_experience_lib",
+                "user_experience_projection")
+    if any(not (UX_SCRIPTS / f"{name}.py").is_file() for name in required):
+        raise ValueError("Requested user experience requires frontier-user-experience; install the complete sibling skill")
+    previous = sys.path[:]
+    try:
+        sys.path.insert(0, str(UX_SCRIPTS))
+        spec = importlib.util.spec_from_file_location("blueprint_ux", UX_SCRIPTS / "apply_user_experience.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+    except ImportError:
+        raise ValueError("Requested frontier-user-experience dependency is unavailable; reinstall the sibling skill") from None
+    finally:
+        sys.path[:] = previous
+
+
+def user_experience_report(bp, audience):
+    """Only call for an originally present/requested model; absence is distinct."""
+    retained = bp.get("user_experience")
+    return {"status": "ok", "audience": audience,
+            "ux_status": "withheld" if retained is None else "retained",
+            **user_experience_library().model_extent(retained)}
+
+
+def user_experience_error(error):
+    """Static UX diagnostics must never disclose authored paths/IDs or payload."""
+    if hasattr(error, "code"):
+        return user_experience_library().failure(error)
+    print("ERROR: Requested user experience build refused; check original Blueprint sources and "
+          "frontier-user-experience dependencies; no success receipt", file=sys.stderr)
+    return 2
 
 
 def agent_finops_arguments(parser):
@@ -466,6 +503,15 @@ def clean_attendees(bp: dict, rep: "Report") -> None:
 
 
 def normalise(bp: dict, rep: Report) -> dict:
+    if "user_experience" in bp:
+        ux = user_experience_library()
+        # Core normalisation is in-place. Keep its old no-UX contract, but never
+        # let generic mutation rewrite an authored UX reference or source graph.
+        base = copy.deepcopy(bp)
+        authored = base.pop("user_experience")
+        base = normalise(base, rep)
+        base["user_experience"] = ux.normalise(authored, base, publish=True)
+        return base
     if not validate_ontology_routes(bp, rep):
         return bp
     if "agent_finops" in bp:
@@ -858,6 +904,17 @@ def project_agent_references(original, projected, rep):
 
 
 def customer_version(bp: dict, rep: Report, *, _consumed_inputs=None) -> dict:
+    if "user_experience" in bp:
+        ux = user_experience_library()
+        original = normalise(bp, rep)
+        authored = original.pop("user_experience")
+        projected = customer_version(original, rep, _consumed_inputs=_consumed_inputs)
+        retained = ux.project_customer(authored, original, projected)
+        if retained is not None:
+            projected["user_experience"] = retained
+        ux.validate_customer_text(projected, original, model=authored,
+                                  projected_blueprint=projected, retained=retained)
+        return projected
     validate_ontology_routes(bp)
     if "agent_finops" in bp:
         raise ValueError("agent_finops is derivative; project authoritative sources before customer serialisation")
@@ -1000,6 +1057,7 @@ def main(argv=None) -> int:
     if not isinstance(bp, dict):
         print("ERROR: the blueprint must be a JSON object", file=sys.stderr)
         return 2
+    ux_requested = "user_experience" in bp
     try:
         audience = a.audience or str((bp.get("meta") or {}).get("audience", "internal")).lower()
         successor = agent_finops_preflight(
@@ -1023,7 +1081,12 @@ def main(argv=None) -> int:
             return 2
         if added:
             rep.removed.append("canon added: " + ", ".join(added))
-    bp = normalise(bp, rep)
+    try:
+        bp = normalise(bp, rep)
+    except (ValueError, KeyError, TypeError) as error:
+        if not ux_requested:
+            raise
+        return user_experience_error(error)
     if isinstance(bp.get("feedback_loop"), dict):
         try:
             consumed_inputs.append(a.defaults)
@@ -1037,7 +1100,12 @@ def main(argv=None) -> int:
         # Resolve bound content privacy while the original source still exists.
         # Scrubbing it first loses new flags and legacy provenance recovery.
         fill_risks(bp, rep)
-        bp = customer_version(bp, rep, _consumed_inputs=consumed_inputs)
+        try:
+            bp = customer_version(bp, rep, _consumed_inputs=consumed_inputs)
+        except (ValueError, KeyError, TypeError) as error:
+            if not ux_requested:
+                raise
+            return user_experience_error(error)
     else:
         bp.setdefault("meta", {})["audience"] = "internal"
     # Final models are derived from the scrubbed sources.
@@ -1052,10 +1120,14 @@ def main(argv=None) -> int:
         bp["agent_finops"] = successor["view"]
     if a.strict and rep.warnings:
         rep.errors += [f"(strict) {w}" for w in rep.warnings]
+    if ux_requested and rep.errors:
+        return user_experience_error(ValueError("Blueprint validation refused"))
 
     result = {"status": "error" if rep.errors else "ok", "audience": audience, "stats": stats(bp),
               "errors": rep.errors, "warnings": rep.warnings, "removed_for_customer": rep.removed}
-    if successor and audience == "customer":
+    if ux_requested:
+        result["user_experience"] = user_experience_report(bp, audience)
+    if (successor or ux_requested) and audience == "customer":
         # Ordinary diagnostic paths/IDs can identify removed private evidence.
         # Financial diagnostics remain in their safely projected report DTOs.
         for key in ("errors", "warnings", "removed_for_customer"):
@@ -1093,7 +1165,8 @@ def main(argv=None) -> int:
         print("ERROR:", e)
     for w in result["warnings"]:
         print("WARN:", w)
-    print(json.dumps({k: result[k] for k in ("status", "audience", "stats")}, ensure_ascii=False))
+    print(json.dumps({k: result[k] for k in ("status", "audience", "stats", "user_experience")
+                      if k in result}, ensure_ascii=False))
     return 1 if rep.errors else 0
 
 

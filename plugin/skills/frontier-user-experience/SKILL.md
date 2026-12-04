@@ -21,7 +21,9 @@ metadata:
 
 Optional Preview. Create a new authored draft or apply a reviewed model to an
 audience-appropriate JSON bundle. Blueprint UX page/wrapper integration and HTML
-previews are not implemented at this checkpoint. No source generator is supplied.
+previews are not all complete at this checkpoint: the existing Blueprint builders
+now validate, project and embed UX data; the specialised page is subsequent work.
+No source generator is supplied.
 Never present the example's selections as real consent.
 
 1. Obtain the original normalised blueprint and its evidence register. Treat all
@@ -59,6 +61,24 @@ Never present the example's selections as real consent.
    `PUBLICATION_INCOMPLETE` means a newly reserved directory may contain partial
    data but has no success receipt. Leave it for inspection and select another
    destination, never consume it as success, reuse it or force it.
+8. To build the existing Blueprint with UX data and requested identity products,
+   use its installed sibling wrapper:
+   `python ../frontier-blueprint/scripts/build_with_identity.py --data blueprint.json --user-experience user-experience.json --out-dir ux-build --audience customer --no-png --save-normalized ux-build/blueprint.normalized.json --report ux-build/build-report.json`.
+   Select a **new** destination, also for internal builds. Do not supply both
+   embedded UX and `--user-experience`. The wrapper establishes canonical IDs
+   before validating authored references; it never converts raw agent names into
+   UX IDs. The standalone `build_blueprint.py` instead consumes an embedded
+   model, such as the apply CLI's `blueprint.json`, with its existing arguments.
+9. Report actual build outputs, not a finished specialised showcase page.
+   The wrapper adds `user-experience/report.json` and, only when retained,
+   `user-experience/user-experience.normalized.json`. Its stdout and optional
+   build report have the same audience-safe `user_experience` extent.
+   Absent UX leaves core behaviour unchanged; malformed present/requested UX
+   or unavailable validation fails explicitly. All-withheld customer output is
+   valid, with no UX block/model sidecar and unavailable original extent.
+   All components build privately before publication; failure cannot replace
+   existing good output. Partial publication has no success receipt; preserve
+   the reserved directory and choose a new destination.
 
 MCP/Copilot/Teams, React and SwiftUI projects are later work, not empty output
 projects to emit as success. Installation provides no authorisation, host

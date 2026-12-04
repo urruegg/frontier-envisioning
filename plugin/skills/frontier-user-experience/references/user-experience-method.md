@@ -1,7 +1,8 @@
 # User experience model method
 
 This optional Preview checkpoint validates and projects business data offline.
-It cannot render a showcase, invoke tools or create app projects.
+The existing Blueprint builders can embed the model; the specialised showcase
+page is subsequent UX1 work. It cannot invoke tools or create app projects.
 All Caldova examples are synthetic; their stored decisions are not consent.
 
 ## Contract
@@ -93,7 +94,7 @@ with its original blueprint fails validation.
 
 For customer output, apply loads the installed sibling Blueprint projector and
 passes it a detached blueprint **without** its embedded `user_experience`.
-This avoids re-entering the future Blueprint UX hook. Financial and process
+This avoids re-entering the Blueprint UX hook. Financial and process
 provenance stay intact and their existing refusals remain in force. Requested
 but unavailable dependencies fail; there is no network or repository-tool
 fallback, financial acknowledgement flag or consent bypass.
@@ -169,5 +170,49 @@ Other static categories cover model shape, JSON, paths, output conflicts,
 dependencies, projection and customer-text sharing review.
 Unexpected programming errors propagate. Neither CLI writes
 HTML, installs a dependency, contacts a service or executes model content.
-The skill now has the seven intended source files; Blueprint wrapper/page
-integration remains subsequent work.
+The skill has the seven intended source files.
+
+## Blueprint build boundary
+
+The standalone `build_blueprint.py` accepts embedded `user_experience`, with
+its existing output/audience arguments; it has no separate UX source flag.
+The wrapper accepts one optional explicit argument:
+
+```text
+python ../frontier-blueprint/scripts/build_with_identity.py --data blueprint.json --user-experience user-experience.json --out-dir ux-build --audience customer --no-png --save-normalized ux-build/blueprint.normalized.json --report ux-build/build-report.json
+```
+
+Choose either embedded UX or that explicit source, not both. A missing block
+preserves ordinary core behaviour without importing the optional sibling.
+Present null, empty or incorrectly typed UX is malformed, not absence.
+Unavailable requested validation is a nonzero error, never a successful note.
+No additional UI interpreter, server or code-export flags are supplied.
+
+The build preserves authored UX separately, normalises a detached Blueprint
+base first to establish canonical IDs, then validates the unchanged model.
+Authored IDs and exact persona bindings are not repaired. Customer identity
+seeding uses public content, while final UX projection still uses original
+normalised ancestry; it must not validate against a seed which has already
+lost private sources. Financial and process original-source refusals remain.
+
+Every wrapper UX request, including internal output, uses private staging and
+requires new destinations. All requested components must validate before
+publication. The final allowlist adds `user-experience/report.json` and
+`user-experience/user-experience.normalized.json` only for retained UX. The
+latter is audience-projected data, not a copy of the author file.
+Customer certification checks actual embedded HTML data, copied Blueprint
+JSON, the retained-model sidecar and report against original ancestry.
+
+The optional build report and wrapper stdout include `user_experience` with
+the same `status`, `audience`, `ux_status`, `scope`, `counts`, `gaps`,
+`selected_surfaces` and `warnings` extent as the UX completion report.
+Only retained scope is counted. An all-withheld result has no UX block or model
+sidecar and unavailable original extent; it is not absent input, invalid input
+or a completed full showcase. The specialised renderer page is not implemented
+by this build-boundary checkpoint.
+
+Data files precede completion reports. Failure preserves existing good outputs;
+a late publication failure may leave only a newly reserved partial destination
+with no success receipt. Do not infer completion, delete caller directories,
+reuse partial outputs or force publication. Identity/value/process products
+keep their existing contracts and remain optional when not requested.

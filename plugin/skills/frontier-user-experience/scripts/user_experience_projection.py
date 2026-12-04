@@ -136,7 +136,9 @@ def validate_customer_text(document, original_blueprint, *, model=None, projecte
         for value in sorted(withheld - public)
     ]
     local_path = re.compile(
-        r"\bfile://|(?<![\w+.-])[A-Za-z]:[\\/]|\\\\[^\\\s]+\\|(?<![\w:/])/(?!/)[\w.-]+(?:/[^\s]*)?",
+        # A closing placeholder in a relative identity template such as
+        # bots/<schemaname>/bot.xml is not the start of an absolute POSIX path.
+        r"\bfile://|(?<![\w+.-])[A-Za-z]:[\\/]|\\\\[^\\\s]+\\|(?<![\w:/>])/(?!/)[\w.-]+(?:/[^\s]*)?",
         re.IGNORECASE,
     )
 

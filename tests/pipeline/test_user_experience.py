@@ -22,7 +22,7 @@ def save(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
-class UserExperienceCLI(unittest.TestCase):
+class _UserExperienceCLITests:
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -191,6 +191,412 @@ class UserExperienceCLI(unittest.TestCase):
                 self.assertNotIn("UXR-1", text)
                 self.assertNotIn("UXS-1", text)
                 self.assertFalse(out.exists())
+
+
+class UserExperienceBuild(unittest.TestCase):
+    """Run the real builders from an installed sibling tree, not helper mocks."""
+
+    def setUp(self):
+                temporary = tempfile.TemporaryDirectory()
+                self.addCleanup(temporary.cleanup)
+                self.root = Path(temporary.name)
+                self.skills = self.root / "installed/skills"
+                for skill in ("frontier-blueprint", "frontier-user-experience", "frontier-agent-identity",
+                              "frontier-process", "frontier-value-case"):
+                    shutil.copytree(ROOT / "plugin/skills" / skill, self.skills / skill,
+                                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+                self.bp, self.model = customer_fixtures()
+                self.bp["schema"] = "frontier-blueprint/1.0"
+                self.bp["meta"].update(customer="Caldova Industrial AG", short="Caldova")
+                for domain in self.bp["domains"]:
+                    domain["name"] = "Procurement" if domain["id"] == "D1" else "Operations"
+                    for case in domain["use_cases"]:
+                        case["name"] = "Review requests"
+                # Core creates this canonical ID. UX must never accept its raw name as ID.
+                self.bp["domains"][0]["orchestrator"].pop("id")
+                for scenario in self.model["scenarios"]:
+                    scenario["agent_ids"] = ["D1-LEAD"]
+                    scenario["actions"][0]["agent_id"] = "D1-LEAD"
+                self.source = self.root / "source.json"
+                self.authored = self.root / "author.json"
+                save(self.source, self.bp)
+                save(self.authored, self.model)
+
+    def invoke(self, wrapper, out, *, explicit=False, audience="customer", identity=False, extra=()):
+                args = ["--data", self.source, "--audience", audience, "--report", out / "build-report.json",
+                        "--save-normalized", out / "blueprint.normalized.json"]
+                if wrapper:
+                    args += ["--out-dir", out, "--no-png"]
+                    if not identity:
+                        args.append("--no-identity")
+                    if explicit:
+                        args += ["--user-experience", self.authored]
+                else:
+                    args += ["--out", out / "blueprint.html", "--no-product-icons"]
+                script = self.skills / "frontier-blueprint/scripts" / (
+                    "build_with_identity.py" if wrapper else "build_blueprint.py")
+                return subprocess.run(
+                    [sys.executable, "-I", "-B", str(script), *map(str, [*args, *extra])],
+                    cwd=self.root, env=dict(os.environ, PYTHONPATH="", PYTHONNOUSERSITE="1"),
+                    capture_output=True, text=True, encoding="utf-8", timeout=120)
+
+    def tree(self, out):
+                return {p.relative_to(out).as_posix(): p.read_bytes() for p in out.rglob("*") if p.is_file()}
+
+    def report(self, out):
+                return json.loads((out / "build-report.json").read_bytes())
+
+    def assert_private_free(self, files, text):
+                for name, raw in files.items():
+                    with self.subTest(file=name):
+                        self.assertNotIn(b"PRIVATE-", raw)
+                        self.assertNotIn(b"UXR-1", raw)
+                        self.assertNotIn(b"UXS-1", raw)
+                        self.assertNotIn(b'"E2"', raw)
+                        if name.endswith(".zip"):
+                            import zipfile
+                            with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+                                for member in archive.namelist():
+                                    self.assertNotIn(b"PRIVATE-", archive.read(member))
+                                    self.assertNotIn(b"UXS-1", archive.read(member))
+                self.assertNotIn("PRIVATE-", text)
+                self.assertNotIn("UXS-1", text)
+
+    def test_absence_does_not_require_optional_sibling_or_change_core_bytes(self):
+                # Preserve the existing no-UX wrapper's canonical-input contract.
+                bp = copy.deepcopy(self.bp)
+                bp["domains"][0]["orchestrator"]["id"] = "D1-LEAD"
+                save(self.source, bp)
+                for wrapper in (False, True):
+                    with self.subTest(wrapper=wrapper):
+                        first = self.root / f"old-{wrapper}"
+                        result = self.invoke(wrapper, first)
+                        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                        self.assertNotIn("user_experience", self.report(first))
+                        sibling = self.skills / "frontier-user-experience"
+                        hidden = sibling.with_name("uninstalled")
+                        sibling.rename(hidden)
+                        try:
+                            second = self.root / f"absent-{wrapper}"
+                            result = self.invoke(wrapper, second)
+                            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                            self.assertEqual((first / "blueprint.normalized.json").read_bytes(),
+                                             (second / "blueprint.normalized.json").read_bytes())
+                            self.assertEqual(next(first.glob("*.html")).read_bytes(), next(second.glob("*.html")).read_bytes())
+                        finally:
+                            hidden.rename(sibling)
+
+    def test_malformed_embedded_presence_refuses_and_preserves_every_previous_byte(self):
+                for wrapper in (False, True):
+                    good = self.root / f"good-{wrapper}"
+                    result = self.invoke(wrapper, good, audience="internal")
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    before = self.tree(good)
+                    for invalid in (None, {}, [], "", False, 0, "PRIVATE-INVALID-SENTINEL"):
+                        with self.subTest(wrapper=wrapper, invalid=invalid):
+                            save(self.source, dict(self.bp, user_experience=invalid))
+                            source_before = self.source.read_bytes()
+                            result = self.invoke(wrapper, good, audience="internal")
+                            self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                            self.assertNotIn("PRIVATE-", result.stdout + result.stderr)
+                            self.assertEqual(self.tree(good), before)
+                            self.assertEqual(self.source.read_bytes(), source_before)
+                    save(self.source, self.bp)
+
+    def test_canonical_agent_ids_are_established_before_validation_not_rebound_from_names(self):
+                for wrapper in (False, True):
+                    for raw_name in (False, True):
+                        with self.subTest(wrapper=wrapper, raw_name=raw_name):
+                            model = copy.deepcopy(self.model)
+                            if raw_name:
+                                model["scenarios"][0]["agent_ids"] = ["Lead"]
+                                model["scenarios"][0]["actions"][0]["agent_id"] = "Lead"
+                            save(self.authored, model)
+                            save(self.source, self.bp if wrapper else dict(self.bp, user_experience=model))
+                            before = (self.source.read_bytes(), self.authored.read_bytes())
+                            out = self.root / f"canonical-{wrapper}-{raw_name}"
+                            result = self.invoke(wrapper, out, explicit=wrapper, audience="internal")
+                            self.assertEqual(result.returncode == 0, not raw_name, result.stdout + result.stderr)
+                            self.assertEqual((self.source.read_bytes(), self.authored.read_bytes()), before)
+                            if raw_name:
+                                self.assertFalse(out.exists())
+                            else:
+                                final = json.loads((out / "blueprint.normalized.json").read_bytes())
+                                self.assertEqual(final["user_experience"], model)
+                                self.assertEqual(self.report(out)["user_experience"]["ux_status"], "retained")
+
+    def test_requested_missing_sibling_errors_but_never_publishes_notes_as_success(self):
+                shutil.rmtree(self.skills / "frontier-user-experience")
+                for wrapper in (False, True):
+                    save(self.source, self.bp if wrapper else dict(self.bp, user_experience=self.model))
+                    out = self.root / f"missing-{wrapper}"
+                    result = self.invoke(wrapper, out, explicit=wrapper, audience="internal")
+                    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn("frontier-user-experience", result.stderr)
+                    self.assertFalse(out.exists())
+
+    def test_customer_original_ancestry_covers_html_json_reports_copies_and_withheld_extent(self):
+                for wrapper, explicit in ((False, False), (True, False), (True, True)):
+                    for withheld in (False, True):
+                        with self.subTest(wrapper=wrapper, explicit=explicit, withheld=withheld):
+                            bp = copy.deepcopy(self.bp)
+                            if withheld:
+                                bp["domains"][0]["personas"][1]["src"] = ["E2"]
+                            if not explicit:
+                                bp["user_experience"] = self.model
+                            save(self.source, bp)
+                            before = (self.source.read_bytes(), self.authored.read_bytes())
+                            out = self.root / f"customer-{wrapper}-{explicit}-{withheld}"
+                            result = self.invoke(wrapper, out, explicit=explicit)
+                            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                            self.assertEqual((self.source.read_bytes(), self.authored.read_bytes()), before)
+                            final = json.loads((out / "blueprint.normalized.json").read_bytes())
+                            self.assertEqual("user_experience" in final, not withheld)
+                            ux = self.report(out)["user_experience"]
+                            self.assertEqual(ux["ux_status"], "withheld" if withheld else "retained")
+                            self.assertEqual(ux["scope"], "unavailable" if withheld else "retained")
+                            if withheld:
+                                for key in ("counts", "gaps", "selected_surfaces"):
+                                    self.assertIsNone(ux[key])
+                                self.assertIn("withheld", ux["warnings"][0])
+                            else:
+                                self.assertEqual([s["id"] for s in final["user_experience"]["scenarios"]], ["UXS-public"])
+                                self.assertEqual(ux["counts"]["scenarios"], 1)
+                                self.assertEqual(ux["selected_surfaces"], sorted(SURFACES))
+                            if wrapper:
+                                sidecar = out / "user-experience/user-experience.normalized.json"
+                                self.assertEqual(sidecar.exists(), not withheld)
+                                if not withheld:
+                                    self.assertEqual(json.loads(sidecar.read_bytes()), final["user_experience"])
+                                self.assertEqual(json.loads((out / "user-experience/report.json").read_bytes()), ux)
+                                summary = json.loads(result.stdout)
+                                self.assertEqual(summary["user_experience"], ux)
+                            self.assert_private_free(self.tree(out), result.stdout + result.stderr)
+
+    def test_explicit_ux_composes_with_real_identity_process_and_ordinary_value(self):
+                # A long sentinel avoids accidental two-byte matches in required PNG
+                # payloads under the existing secondary identity ZIP byte scan.
+                bp = copy.deepcopy(self.bp)
+                bp["evidence"][1]["id"] = "UX-PRIVATE-SOURCE-SENTINEL"
+                bp["domains"][0]["personas"][0]["src"] = ["UX-PRIVATE-SOURCE-SENTINEL"]
+                save(self.source, bp)
+                ontology = {
+                    "schema": "frontier-ontology/1.0", "meta": {"short": "Caldova"},
+                    "namespaces": [{"id": "core"}],
+                    "entity_types": [{"id": "Request", "namespace": "core", "key": ["requestId"],
+                                      "properties": [{"name": "requestId", "type": "string"}]}],
+                    "sources": [], "relationship_types": [], "data_agents": [], "rules": [],
+                }
+                process, value = self.root / "process.json", self.root / "value.json"
+                save(process, ontology)
+                value_source = ROOT / "plugin/skills/frontier-value-case/examples/caldova-value.json"
+                save(value, json.loads(value_source.read_text(encoding="utf-8")))
+                before = {p: p.read_bytes() for p in (self.source, self.authored, process, value)}
+                for audience in ("internal", "customer"):
+                    with self.subTest(audience=audience):
+                        out = self.root / f"composed-{audience}"
+                        result = self.invoke(True, out, explicit=True, audience=audience, identity=True,
+                                             extra=["--ontology", process, "--value", value])
+                        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                        final = json.loads((out / "blueprint.normalized.json").read_bytes())
+                        for block in ("identity", "ontology", "value_case", "user_experience"):
+                            self.assertIn(block, final)
+                        self.assertEqual(self.report(out)["user_experience"]["ux_status"], "retained")
+                        self.assertTrue(list(out.rglob("*.zip")))
+                        self.assertTrue((out / "ontology/ontology.normalized.json").is_file())
+                        if audience == "customer":
+                            self.assert_private_free(self.tree(out), result.stdout + result.stderr)
+                self.assertEqual({p: p.read_bytes() for p in before}, before)
+
+    def test_explicit_ux_invalid_late_component_and_output_aliases_preserve_good_outputs(self):
+                good = self.root / "previous"
+                result = self.invoke(True, good, explicit=True, audience="internal")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                before = self.tree(good)
+                inputs = (self.source.read_bytes(), self.authored.read_bytes())
+                save(self.authored, dict(self.model, scenarios=[]))
+                for out in (good, self.root / "invalid"):
+                    result = self.invoke(True, out, explicit=True, audience="internal", identity=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(self.tree(good), before)
+                self.assertFalse((self.root / "invalid").exists())
+                save(self.authored, self.model)
+                # Actual installed late component failure, after identity work in staging.
+                script = self.skills / "frontier-process/scripts/build_ontology.py"
+                reached = self.root / "late-reached.txt"
+                script.write_text(
+                    "from pathlib import Path\n"
+                    f"Path({str(reached)!r}).write_bytes(b'late component reached')\n"
+                    "raise SystemExit(2)\n", encoding="utf-8")
+                process = self.root / "process.json"
+                save(process, {"schema": "frontier-ontology/1.0", "entity_types": []})
+                for out in (good, self.root / "late-failure"):
+                    result = self.invoke(True, out, explicit=True, audience="internal", identity=True,
+                                         extra=["--ontology", process])
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(self.tree(good), before)
+                self.assertFalse((self.root / "late-failure").exists())
+                self.assertEqual(reached.read_bytes(), b"late component reached")
+                for target in (self.authored, self.root / "author.json" / "child.json",
+                               self.root / "AUTHOR.JSON"):
+                    result = self.invoke(True, self.root / "alias", explicit=True, audience="internal",
+                                         extra=["--save-normalized", target])
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertFalse((self.root / "alias").exists())
+                self.assertEqual((self.source.read_bytes(), self.authored.read_bytes()), inputs)
+
+    def test_internal_publication_failure_has_no_early_completion_report_or_success_receipt(self):
+                wrapper = load(str(self.skills / "frontier-blueprint/scripts/build_with_identity.py"))
+                out = self.root / "partial"
+                report = out / "build-report.json"
+                real_open = Path.open
+
+                def fail_receipt(path, mode="r", *args, **kwargs):
+                    if path == out / "user-experience/report.json" and mode == "xb":
+                        raise OSError("PRIVATE-PUBLICATION-SENTINEL")
+                    return real_open(path, mode, *args, **kwargs)
+
+                stdout, stderr = io.StringIO(), io.StringIO()
+                with mock.patch.object(Path, "open", new=fail_receipt), \
+                        contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                    code = wrapper.main(list(map(str, [
+                        "--data", self.source, "--out-dir", out, "--audience", "internal",
+                        "--user-experience", self.authored, "--no-identity", "--report", report,
+                    ])))
+                self.assertNotEqual(code, 0)
+                self.assertIn("publication incomplete", stderr.getvalue().lower())
+                self.assertNotIn("PRIVATE-", stdout.getvalue() + stderr.getvalue())
+                self.assertNotIn('"status": "ok"', stdout.getvalue())
+                self.assertFalse(report.exists())
+                self.assertFalse((out / "user-experience/report.json").exists())
+                self.assertTrue((out / "user-experience/user-experience.normalized.json").is_file())
+
+    def test_customer_certification_refuses_tampered_ux_html_sidecar_and_report_before_publication(self):
+                wrapper = load(str(self.skills / "frontier-blueprint/scripts/build_with_identity.py"))
+                publish = wrapper.publish_customer
+                for component in ("html", "sidecar", "report"):
+                    out = self.root / ("tampered-" + component)
+
+                    def tamper(a, lib, private_work, summary, original, inputs):
+                        stage = private_work / "artifacts"
+                        if component == "html":
+                            path = stage / summary["html_name"]
+                            raw = path.read_bytes()
+                            self.assertIn(b"Find the right channel", raw)
+                            path.write_bytes(raw.replace(b"Find the right channel", b"PRIVATE-CHILD-SENTINEL"))
+                        else:
+                            name = "report.json" if component == "report" else "user-experience.normalized.json"
+                            path = stage / "user-experience" / name
+                            document = json.loads(path.read_bytes())
+                            if component == "report":
+                                document["warnings"] = ["PRIVATE-CHILD-SENTINEL"]
+                            else:
+                                document["meta"]["title"] = "PRIVATE-CHILD-SENTINEL"
+                            save(path, document)
+                        return publish(a, lib, private_work, summary, original, inputs)
+
+                    stdout, stderr = io.StringIO(), io.StringIO()
+                    with self.subTest(component=component), \
+                            mock.patch.object(wrapper, "publish_customer", side_effect=tamper), \
+                            contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                        code = wrapper.main(list(map(str, [
+                            "--data", self.source, "--out-dir", out, "--audience", "customer",
+                            "--user-experience", self.authored, "--no-identity",
+                        ])))
+                        self.assertNotEqual(code, 0)
+                        self.assertFalse(out.exists())
+                        self.assertNotIn("PRIVATE-", stdout.getvalue() + stderr.getvalue())
+
+    def test_all_withheld_cannot_bless_malformed_present_ux_in_a_copied_blueprint(self):
+        wrapper = load(str(self.skills / "frontier-blueprint/scripts/build_with_identity.py"))
+        publish = wrapper.publish_customer
+        bp = copy.deepcopy(self.bp)
+        bp["domains"][0]["personas"][1]["src"] = ["E2"]
+        save(self.source, bp)
+        process = self.root / "process.json"
+        save(process, {
+            "schema": "frontier-ontology/1.0", "meta": {"short": "Caldova"},
+            "namespaces": [{"id": "core"}],
+            "entity_types": [{"id": "Request", "namespace": "core", "key": ["requestId"],
+                                      "properties": [{"name": "requestId", "type": "string"}]}],
+        })
+        out = self.root / "malformed-copy"
+        good = self.root / "withheld-process"
+        result = self.invoke(True, good, explicit=True, extra=["--ontology", process])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assert_private_free(self.tree(good), result.stdout + result.stderr)
+
+        def tamper(a, lib, private_work, summary, original, inputs):
+            self.assertEqual(summary["user_experience"]["ux_status"], "withheld")
+            path = private_work / "artifacts/ontology/blueprint-ontology.json"
+            document = json.loads(path.read_bytes())
+            self.assertIn("user_experience", document)
+            document["user_experience"] = None
+            save(path, document)
+            return publish(a, lib, private_work, summary, original, inputs)
+
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with mock.patch.object(wrapper, "publish_customer", side_effect=tamper), \
+                        contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            code = wrapper.main(list(map(str, [
+                        "--data", self.source, "--out-dir", out, "--audience", "customer",
+                        "--user-experience", self.authored, "--ontology", process, "--no-identity",
+            ])))
+        self.assertNotEqual(code, 0)
+        self.assertFalse(out.exists())
+
+    def test_explicit_ux_preserves_financial_source_refusal_and_supported_cache_rebuild(self):
+        from tests.unit.test_finops_baseline import DAY, example
+
+        # Optional source-only finance capability is installed only for this
+        # compatibility test; synthetic examples grant no financial permission.
+        shutil.copytree(ROOT / "plugin/skills/frontier-finops", self.skills / "frontier-finops",
+                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        save(self.source, json.loads((ROOT / "plugin/skills/frontier-blueprint/examples/caldova-blueprint.json")
+                                    .read_text(encoding="utf-8")))
+        save(self.authored, json.loads((ROOT / UX_SCRIPTS).parent.joinpath("examples/caldova-user-experience.json")
+                                      .read_text(encoding="utf-8")))
+        financial = self.root / "baseline.json"
+        save(financial, example())
+        common = ["--agent-finops", financial, "--as-of", DAY.isoformat()]
+        refused = self.root / "unacknowledged"
+        result = self.invoke(True, refused, explicit=True, audience="internal", extra=common)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(refused.exists())
+        first = self.root / "financial-first"
+        result = self.invoke(True, first, explicit=True, audience="internal",
+                             extra=[*common, "--acknowledge-finops-preview"])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        final = json.loads((first / "blueprint.normalized.json").read_bytes())
+        self.assertIn("agent_finops", final)
+        save(self.source, final)
+        before = (self.source.read_bytes(), self.authored.read_bytes(), financial.read_bytes())
+        second = self.root / "financial-rebuilt"
+        result = self.invoke(True, second, audience="internal",
+                             extra=[*common, "--acknowledge-finops-preview"])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        rebuilt = json.loads((second / "blueprint.normalized.json").read_bytes())
+        self.assertEqual(rebuilt["user_experience"], final["user_experience"])
+        self.assertIn("agent_finops", rebuilt)
+        self.assertEqual((self.source.read_bytes(), self.authored.read_bytes(), financial.read_bytes()), before)
+
+
+class UserExperienceCLI(_UserExperienceCLITests, unittest.TestCase):
+    def test_customer_text_accepts_relative_identity_template_but_refuses_absolute_paths(self):
+        cli = self.cli("apply")
+        # Real identity-kit rule, not a local filesystem path.
+        self.bp["identity"] = {
+            "rules": [{"text": "bots/<schemaname>/bot.xml with <name> and <iconbase64>"}],
+        }
+        save(self.blueprint, self.bp)
+        summary, _ = self.call(cli, self.apply_args(self.root / "relative"), ok=True)
+        self.assertEqual(summary["ux_status"], "retained")
+        for value in ("/private/context.txt", "Source (/private/context.txt)",
+                      'Source "/private/context.txt"', "Source='/private/context.txt'"):
+            self.bp["identity"]["rules"][0]["text"] = value
+            save(self.blueprint, self.bp)
+            self.call(cli, self.apply_args(self.root / "absolute"), ok=False)
+            self.assertFalse((self.root / "absolute").exists())
 
     def test_customer_partial_and_all_withheld_never_emit_private_children_or_author_model(self):
         cli = self.cli("apply")
