@@ -1,7 +1,7 @@
 # User experience model method
 
-This optional Preview checkpoint validates business data offline. It cannot
-project customer content, render a showcase, invoke tools or create app projects.
+This optional Preview checkpoint validates and projects business data offline.
+It cannot render a showcase, invoke tools or create app projects.
 All Caldova examples are synthetic; their stored decisions are not consent.
 
 ## Contract
@@ -33,8 +33,8 @@ journey. Orchestrator IDs are supported. Each role binds that scenario journey.
 non-empty `gaps`). Every cited evidence ID must exist. Child recommendation and
 action sources may be empty: their ancestry still includes scenario, role,
 bound personas and business references. Hypotheses remain hypotheses.
-Public-looking children never clear internal parent restrictions. Until the
-later projection boundary is implemented, do not export the model to customers.
+Public-looking children never clear internal parent restrictions. Export only
+the apply CLI's projected customer bundle, never the authored source model.
 
 ## Selection and actions
 
@@ -73,7 +73,70 @@ An empty seed has explicit `meta.gaps`.
 use cases, participating agents and a dated host profile. This is a model check,
 not publication. Neither function writes files or makes network calls.
 
-The intended complete skill inventory has seven files: SKILL, library,
-projection module, seed CLI, apply CLI, this reference and the example.
-Only four exist at this checkpoint. The remaining files, operational procedure,
-audience-safe outputs and renderer integration belong to subsequent tasks.
+## Model CLIs and projection boundary
+
+```text
+python scripts/seed_user_experience.py --blueprint blueprint.normalized.json --out user-experience.draft.json
+python scripts/apply_user_experience.py --blueprint blueprint.normalized.json --model user-experience.json --out-dir ux-output --audience customer
+```
+
+Seed writes a **new** authored draft only. Its JSON summary has `status=draft`
+and named missing `scope`, `actions` and `permissions`. It does not overwrite or
+merge authored data, infer selection, or grant permission.
+
+Apply validates the source model against the **original** canonical blueprint
+before doing any projection. `--audience internal|customer` controls the detached
+result; `meta.audience` is not a sharing grant. A source audience inconsistent
+with its original blueprint fails validation.
+
+For customer output, apply loads the installed sibling Blueprint projector and
+passes it a detached blueprint **without** its embedded `user_experience`.
+This avoids re-entering the future Blueprint UX hook. Financial and process
+provenance stay intact and their existing refusals remain in force. Requested
+but unavailable dependencies fail; there is no network or repository-tool
+fallback, financial acknowledgement flag or consent bypass.
+
+`project_customer(model, original_blueprint, projected_blueprint)` performs no
+file writes. It evaluates source closure, bound personas and referenced
+domains/use cases/agents using the original graph. Projected entity presence
+and restrictions must also agree. Private or unresolved ancestry, including
+source cycles and private agents cross-linked from required use cases, withholds
+the dependent UX. Removing a public citation cannot clear a private parent.
+Optional private actions are removed without substituting another action.
+Selected surviving scenarios retain their authored IDs and hypotheses.
+Roles, scenarios, selections and host profiles are pruned to the selected graph,
+then revalidated against the projected blueprint with customer audience set.
+
+Successful apply writes only:
+
+- `blueprint.json`: detached audience-controlled blueprint, with retained UX.
+- `user-experience.normalized.json`: retained audience-controlled UX only.
+- `report.json`: `status`, `audience` and `ux_status`, without source diagnostics,
+  removed IDs, labels, source text or absolute input/staging paths.
+
+If every selected UX scenario/surface is withheld, the pure API returns `None`;
+apply succeeds with `status=ok, ux_status=withheld`, omits the UX block and writes
+only `blueprint.json` and `report.json`. The source was valid; this is a privacy
+result, not a malformed or publishable empty model. Original restricted terms
+are checked again after attachment. Customer output containing local absolute
+paths is refused, including paths in shared UX metadata. These conservative
+checks also refuse known withheld-only IDs or payload echoed into shared
+metadata/host prose; independently sourced public records can share ordinary
+text. They do not certify semantic DLP or sharing clearance.
+
+Inputs and existing outputs are read-only. Both CLIs reject overlapping or
+portable case-alias paths, links/reparse points, unexpected file types and
+existing destinations. The destination's parent must already exist. All JSON
+is deterministic UTF-8 with LF, staged privately before publication. Files are
+published atomically and exclusively using local filesystem hard links;
+unsupported filesystems fail explicitly. Apply exclusively reserves a **new**
+output directory. There is no overwrite, arbitrary-directory ownership or
+rollback over caller files. A late I/O failure can leave a newly reserved
+partial bundle; do not consume it as success or retry into it. Preserve it for
+inspection and choose a new directory. No previous-good output is replaced.
+
+Expected filesystem, JSON and UX errors return nonzero with JSON stdout and
+non-private stderr. Unexpected programming errors propagate. Neither CLI writes
+HTML, installs a dependency, contacts a service or executes model content.
+The skill now has the seven intended source files; Blueprint wrapper/page
+integration remains subsequent work.

@@ -6,6 +6,7 @@ import contextlib
 import io
 import json
 import shutil
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -15,6 +16,7 @@ from tests.unit._util import ROOT, load
 
 SCRIPT = "plugin/skills/frontier-user-experience/scripts/user_experience_lib.py"
 SURFACES = ("m365-copilot", "teams", "react-control-plane", "ios-native")
+UX_SCRIPTS = "plugin/skills/frontier-user-experience/scripts"
 
 
 def fixtures():
@@ -81,6 +83,38 @@ def fixtures():
         } for index, surface in enumerate(SURFACES)],
     }
     return blueprint, model
+
+
+def customer_fixtures():
+    """Keep a public scenario beside a public-looking child of an internal persona."""
+    bp, model = fixtures()
+    bp["domains"][0]["personas"][0]["role"] = "PRIVATE-PERSONA-SENTINEL"
+    bp["evidence"][1]["title"] = "PRIVATE-SOURCE-SENTINEL"
+    bp["evidence"][1]["url"] = "C:\\private\\PRIVATE-PATH-SENTINEL.txt"
+    role = model["roles"][0]
+    role["persona_bindings"][0]["persona_role"] = "PRIVATE-PERSONA-SENTINEL"
+    role["label"] = "PRIVATE-ROLE-SENTINEL"
+    scenario = model["scenarios"][0]
+    scenario["title"] = "PRIVATE-CHILD-SENTINEL"
+    scenario["recommendation"]["summary"] = "PRIVATE-RECOMMENDATION-SENTINEL"
+    scenario["actions"][0]["description"] = "PRIVATE-ACTION-SENTINEL"
+    public_role = copy.deepcopy(role)
+    public_role.update(id="UXR-public", label="Requester")
+    public_role["persona_bindings"][0]["persona_role"] = "Requester"
+    public_scenario = copy.deepcopy(scenario)
+    public_scenario.update(
+        id="UXS-public", role_id="UXR-public", title="Find the right channel",
+        provenance="hypothesis", gaps=["Confirm the public workflow with its owner"],
+    )
+    public_scenario["recommendation"]["summary"] = "Review the public brief"
+    public_scenario["actions"][0]["description"] = "Inspect public context"
+    model["roles"].append(public_role)
+    model["scenarios"].append(public_scenario)
+    model["surface_recommendations"] += [
+        dict(row, id=row["id"] + "-public", scenario_id="UXS-public")
+        for row in model["surface_recommendations"][:]
+    ]
+    return bp, model
 
 
 class UserExperience(unittest.TestCase):
@@ -305,6 +339,104 @@ class UserExperience(unittest.TestCase):
         self.assertEqual({r["surface"] for r in result["surface_recommendations"]
                           if r["decision"] == "selected"}, set(SURFACES))
         self.assertEqual({s["provenance"] for s in result["scenarios"]}, {"evidence", "hypothesis"})
+
+    def projection(self):
+        path = ROOT / UX_SCRIPTS / "user_experience_projection.py"
+        self.assertTrue(path.is_file(), "Task 2 customer projection is not implemented")
+        with mock.patch.object(sys, "path", [str(path.parent), *sys.path]):
+            return load(str(path)).project_customer
+
+    def test_public_child_cannot_recover_private_role_or_persona_ancestry(self):
+        project = self.projection()
+        builder = load("plugin/skills/frontier-blueprint/scripts/build_blueprint.py")
+        cases = (
+            "persona", "role source", "scenario source", "recommendation source",
+            "selection source", "domain internal", "domain visibility", "persona internal",
+            "agent visibility", "use case internal", "cross-linked private agent",
+            "unknown original source", "public source with private parent",
+            "public source with unknown parent", "source cycle", "mixed public/private sources",
+        )
+        for case in cases:
+            with self.subTest(case=case):
+                bp, model = fixtures()
+                domain = bp["domains"][0]
+                if case != "persona":
+                    domain["personas"][0]["src"] = ["E1"]
+                if case == "role source":
+                    model["roles"][0]["src"] = ["E2"]
+                elif case == "scenario source":
+                    model["scenarios"][0]["src"] = ["E2"]
+                elif case == "recommendation source":
+                    model["scenarios"][0]["recommendation"]["src"] = ["E2"]
+                elif case == "selection source":
+                    for row in model["surface_recommendations"]:
+                        row["src"] = ["E2"]
+                elif case == "domain internal":
+                    domain["internal"] = True
+                elif case == "domain visibility":
+                    domain["visibility"] = "internal"
+                elif case == "persona internal":
+                    domain["personas"][0]["internal"] = True
+                elif case == "agent visibility":
+                    domain["orchestrator"]["visibility"] = "internal"
+                elif case == "use case internal":
+                    domain["use_cases"][0]["internal"] = True
+                elif case == "cross-linked private agent":
+                    domain["agents"][0]["internal"] = True
+                    domain["use_cases"][0]["agents"] = ["AG2"]
+                elif case == "unknown original source":
+                    domain["personas"][0]["src"] = ["absent"]
+                elif case.startswith("public source with"):
+                    bp["evidence"][0]["src"] = ["E2" if "private" in case else "absent"]
+                elif case == "source cycle":
+                    bp["evidence"][0]["src"] = ["E1"]
+                elif case == "mixed public/private sources":
+                    domain["personas"][0]["src"] = ["E1", "E2"]
+                before = copy.deepcopy((bp, model))
+                projected = builder.customer_version(copy.deepcopy(bp), builder.Report())
+                projected_before = copy.deepcopy(projected)
+                self.assertIsNone(project(model, bp, projected))
+                self.assertEqual((bp, model), before)
+                self.assertEqual(projected, projected_before)
+        # A detached projected entity is not allowed to introduce unknown ancestry.
+        for entity in ("persona", "domain", "agent", "use case"):
+            with self.subTest(projected_entity=entity):
+                bp, model = fixtures()
+                bp["domains"][0]["personas"][0]["src"] = ["E1"]
+                projected = builder.customer_version(copy.deepcopy(bp), builder.Report())
+                domain = projected["domains"][0]
+                target = {"persona": domain["personas"][0], "domain": domain,
+                          "agent": domain["orchestrator"], "use case": domain["use_cases"][0]}[entity]
+                target["src"] = ["unresolved-after-projection"]
+                self.assertIsNone(project(model, bp, projected))
+
+    def test_projection_prunes_orphans_and_reports_all_withheld_without_ids(self):
+        project = self.projection()
+        builder = load("plugin/skills/frontier-blueprint/scripts/build_blueprint.py")
+        bp, model = customer_fixtures()
+        optional = copy.deepcopy(model["scenarios"][1]["actions"][0])
+        optional.update(id="PRIVATE-OPTIONAL-SENTINEL", description="PRIVATE-OPTIONAL-TEXT", src=["E2"])
+        model["scenarios"][1]["actions"].append(optional)
+        before = copy.deepcopy((bp, model))
+        projected = builder.customer_version(copy.deepcopy(bp), builder.Report())
+        result = project(model, bp, projected)
+        self.assertEqual([r["id"] for r in result["roles"]], ["UXR-public"])
+        self.assertEqual([s["id"] for s in result["scenarios"]], ["UXS-public"])
+        self.assertEqual([a["id"] for a in result["scenarios"][0]["actions"]], ["inspect"])
+        self.assertEqual(result["scenarios"][0]["provenance"], "hypothesis")
+        self.assertEqual(result["meta"]["audience"], "customer")
+        self.assertNotIn("PRIVATE-", json.dumps(result))
+        self.ux.normalise(result, projected, publish=True)
+        result["roles"][0]["label"] = "Detached"
+        self.assertEqual((bp, model), before)
+        # A required original agent disappearing is not repaired by another agent.
+        projected["domains"][0].pop("orchestrator")
+        self.assertIsNone(project(model, bp, projected))
+        # Losing all selected surfaces also prunes roles, scenarios and profiles.
+        for row in model["surface_recommendations"]:
+            if row["scenario_id"] == "UXS-public":
+                row["decision"] = "proposed"
+        self.assertIsNone(project(model, bp, builder.customer_version(copy.deepcopy(bp), builder.Report())))
 
 
 class UserExperiencePolicy(unittest.TestCase):

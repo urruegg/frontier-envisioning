@@ -170,10 +170,13 @@
    "name": "frontier-user-experience",
    "folder": "skills/frontier-user-experience",
    "files": {
-    "SKILL.md": "a5f1b6f8ec95870e8a69b99c85f8622ca70f6fd0b90c0d23ce79581c8946adb7",
+    "SKILL.md": "550e7548f0a11c3d26b3f5e6b912fdc895134586cd861c2c2bab74cd829503b8",
     "examples/caldova-user-experience.json": "7033c63133f166e7bc870bb3be090015d5eed32441faa44823aa6f6725f5aee7",
-    "references/user-experience-method.md": "c6bef3588ea10bbfee55216a12c2d4fc88f4c55c77c15c9de4e8f6c7e267eae8",
-    "scripts/user_experience_lib.py": "814b1222935a0cb44abd5f84aafe3685af388d340385fef671cf2302cbd265cc"
+    "references/user-experience-method.md": "3d9bc5b18098ef8a54d114f5c52df5e467175b826b30184a1dedc6bafc3f7b28",
+    "scripts/apply_user_experience.py": "8437b893bba7391004a4afb4500b941e02e0f6074a0821c3ee05c4af79e930f4",
+    "scripts/seed_user_experience.py": "7ffb5099e88d32fb2afb968b13e1e3d338bf04db886664fa9afe0a0ae69320f0",
+    "scripts/user_experience_lib.py": "814b1222935a0cb44abd5f84aafe3685af388d340385fef671cf2302cbd265cc",
+    "scripts/user_experience_projection.py": "c9f3255b44e6f1c16ce30f1b9cf19a8ac3f9e728b94dacf7174a856c258769b8"
    },
    "maturity": "preview",
    "optional": true,
