@@ -2,25 +2,26 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.6 |
-| Date | 2026-11-27 |
+| Version | 0.7 |
+| Date | 2026-12-04 |
 | Author | Copilot; AI-assisted documentation |
 | Status | Maintained internal guide; not release or sharing approval |
-| Scope | Core-first use of the unreleased 1.11.0 candidate and retained source-only baseline history; document revision, not product version |
-| References | [Documentation](README.md), [Plugin guide](../plugin/README.md), [Gallery](demo/README.md), [Starter prompts](starter-prompts.md), [Issue #31](https://github.com/urruegg/frontier-envisioning/issues/31), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [Baseline #35](https://github.com/urruegg/frontier-envisioning/issues/35), [Guidance #39](https://github.com/urruegg/frontier-envisioning/issues/39), [Maintenance #82](https://github.com/urruegg/frontier-envisioning/issues/82) |
+| Scope | Core-first use of published 1.12.0, requested UX and retained source-only baseline history; document revision, not product version |
+| References | [Documentation](README.md), [Plugin guide](../plugin/README.md), [Gallery](demo/README.md), [UX illustrated guide](demo/user-experience.md), [Starter prompts](starter-prompts.md), [Issue #31](https://github.com/urruegg/frontier-envisioning/issues/31), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [Baseline #35](https://github.com/urruegg/frontier-envisioning/issues/35), [Guidance #39](https://github.com/urruegg/frontier-envisioning/issues/39), [Maintenance #82](https://github.com/urruegg/frontier-envisioning/issues/82), [UX documentation #104](https://github.com/urruegg/frontier-envisioning/issues/104) |
 
 Start with the fictitious example, then prepare a small, evidence-led workshop.
-The plugin is the **unreleased 1.11.0 development candidate**, in the publicly visible
+The plugin is **[1.12.0](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.12.0)**,
+published on 4 December 2026, in the publicly visible
 [urruegg/frontier-envisioning](https://github.com/urruegg/frontier-envisioning)
 repository. Public visibility does not clear unchanged internally marked
 material; the intended private/internal policy discrepancy needs maintainer
-review. The candidate distributes eight skills: seven existing GA wrappers,
-including Business Value Case, and optional Preview Envisioning Agent Factory.
-Nine source folders remain, with FinOps source-only, not registered, copied or
+review. The release distributes nine skills: seven existing GA wrappers,
+including Business Value Case, and optional Preview Envisioning Agent Factory
+and User Experience. Ten source folders remain, with FinOps source-only, not registered, copied or
 installed by this ZIP.
 Check [GitHub Releases](https://github.com/urruegg/frontier-envisioning/releases)
-for actual publication status; **the 1.11.0 download is not yet published**.
-Older release downloads are not this candidate. Build metadata is not publication.
+for actual downloads. Earlier 1.11.1 downloads do not include UX1.
+Published assets are immutable; use the exact version and checksum.
 You do not need to install it or deploy anything to inspect the example.
 
 ## Try the example without installing
@@ -46,37 +47,35 @@ the sample's Ontology is not a request to add it to every engagement.
 Use the gallery's [manifest](demo/manifest.json) for the actual captured version
 and provenance; this guide's version is not a new capture receipt.
 
+For the new optional page, see the
+[User Experience guide](demo/user-experience.md): a dedicated Playwright image
+for Copilot, Teams, control plane, iPhone and iPad, with explicit limitations.
+The core download above **has no UX page**. Request and build UX separately;
+it is not added automatically to every workshop.
+
 Notes and verdicts are local browser working state until exported. Use the
 Discovery feedback export and give that file back to Cowork to merge and rebuild;
 do not assume edits update the original source or a shared tenant service.
 
 ## Install in Copilot Cowork
 
-Recorded local evidence covers completed package/installer/receiver and full
-L1/L2 checks, with reviewed `7ad10f1` CI in the
-[plugin guide](../plugin/README.md#engineering-evidence-and-remaining-checks).
-Fresh real-host health under open
-[#81](https://github.com/urruegg/frontier-envisioning/issues/81) and official
-publication remain pending. These guide edits change package bytes; the parent
-must regenerate and verify the new ZIP before testing or publication.
+The [merged-source 1.12.0 handoff](https://github.com/urruegg/frontier-envisioning/pull/103#issuecomment-7413670196)
+records the exact verified ZIP/checksum, complete native L1 and merged CI L1/L2.
+This is engineering evidence, not proof of actual Cowork saves/sync, routing,
+tenant acceptance or publication. This repository-only guide update does not
+change the plugin ZIP.
 
-1. Obtain **`frontier-envisioning-plugin-1.11.0.zip`**, not the complete bundle.
-   **It is not yet a published download.** Until human publication, use a
-   maintainer-provided candidate, build from the checked-out 1.11.0 source
-   after [workstation setup](engineering/workstation-setup.md) with
-   `python tools/dev.py package` (output:
-   `dist/frontier-envisioning-plugin-1.11.0.zip`), or use the plugin ZIP inside
-   a matching successful CI run's `build-<commit>` artefact if retained.
-   Extract the outer CI artefact, but keep the plugin ZIP zipped.
-   The [release listing](https://github.com/urruegg/frontier-envisioning/releases)
-   may offer an older classic FinOps build; do not substitute it for the
-   candidate. After publication, select the exact 1.11.0 release and verify
-   its checksums.
+1. Download **[frontier-envisioning-plugin-1.12.0.zip](https://github.com/urruegg/frontier-envisioning/releases/download/v1.12.0/frontier-envisioning-plugin-1.12.0.zip)**,
+   not a complete bundle or the repository source archive. Verify it against
+   the release's **[SHA256SUMS.txt](https://github.com/urruegg/frontier-envisioning/releases/download/v1.12.0/SHA256SUMS.txt)**.
+   Keep the plugin ZIP zipped. For local reproduction, use the matching
+   source after [workstation setup](engineering/workstation-setup.md) and
+   run `python tools/dev.py package`. A source/CI build is not a new release.
 2. Start a new Copilot Cowork chat, attach the ZIP and type
    **Install the Frontier PlugIn**.
 3. Review each approval prompt. The installer checks the package inventory;
-   verify that all **eight skills** are reported: seven existing GA wrappers,
-   including Value Case, and optional Preview Factory, with no FinOps copy.
+   verify that all **nine skills** are reported: seven existing GA wrappers,
+   including Value Case, and optional Preview Factory and UX, with no FinOps copy.
 4. After the skill copies and OneDrive sync succeed, start a new chat. Try:
 
    > Build the Frontier blueprint demo for Caldova. Use synthetic data only;
@@ -91,6 +90,23 @@ package check does not prove an actual Cowork install, tenant publication or
 successful sync.
 If a required tool is unavailable, report it and use the documented manual
 handoff rather than claiming success.
+
+### Request the optional User Experience page
+
+Ask Cowork to use the collected Blueprint/evidence to recommend relevant
+role/scenario surfaces, then wait for your actual selection before building
+new audience outputs. For example:
+
+> Propose user experiences for these roles. Explain the evidence and gaps,
+> recommend suitable surfaces, and ask me to choose. Build the optional
+> offline User Experience page with simulated actions only.
+
+Open the generated HTML locally and choose **Design > User Experience**.
+The [five-image guide](demo/user-experience.md) explains the controls and
+the difference between the Copilot/Teams widget, role workspace and
+iPhone/iPad modes. No live MCP integration, React project or SwiftUI app
+is generated. Missing evidence remains a gap; a selected role or confirmation
+is not permission to act in a business system.
 
 ## Prepare a real workshop safely
 
@@ -151,15 +167,21 @@ is allowed only after a healthy, complete lookup finds no stable release.
 The offline CLI performs no network, template execution, remote creation or
 tenant deployment and adds no runtime or finance calculator.
 
+**User Experience Preview:** requested-only offline simulations of selected
+role/scenario surfaces, with evidence, review/confirmation and reset. The
+[illustrated scope and exclusions](demo/user-experience.md#what-is-not-covered)
+separate concepts from live integration, source generation and native/tenant
+certification. Core workshops do not require UX.
+
 ### Optional versioned FinOps baseline
 
-**Legacy/source-only exercise — unavailable in the 1.11.0 ZIP.**
+**Legacy/source-only exercise — unavailable in the 1.12.0 ZIP.**
 The retained source procedure below is not an installed candidate workflow.
 Use ordinary Value Case and sourced cost assumptions without FinOps, preserving
 sources and named budget gaps; missing costs are not zero or verified ROI.
 An explicitly requested FinOps operation must report that it is unavailable,
 not invoke an absent skill or separately copy retained source as part of
-1.11.0 installation.
+1.12.0 installation.
 
 In the retained protocol, FinOps stays **off by default**. Before cost work,
 show the
@@ -181,7 +203,7 @@ legacy-derived value retains its Preview provenance.
 The retained source protocol for explicitly requested baseline work is the
 [versioned baseline procedure](../plugin/skills/frontier-finops/SKILL.md#quick-start--requested-versioned-baseline)
 and [complete offline contract](../plugin/skills/frontier-finops/references/agent-finops-baseline.md),
-not automatic legacy conversion or a runnable 1.11.0 ZIP procedure:
+not automatic legacy conversion or a runnable 1.12.0 ZIP procedure:
 
 1. Agree the existing agent IDs, business outcome, business/technical/finance
    owners, scope, measurement, assumptions, exclusions, risks and guardrails.

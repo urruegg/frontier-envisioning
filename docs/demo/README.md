@@ -2,17 +2,33 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.7 |
-| Date | 2026-11-27 |
+| Version | 0.8 |
+| Date | 2026-12-04 |
 | Author | Copilot; AI-assisted documentation |
 | Status | Maintained internal example; not deployment or release evidence |
-| Scope | Offline core sample, ten viewport captures and regeneration; document revision, not product or capture version |
-| References | [Documentation](../README.md), [Getting started](../getting-started.md), [Starter prompts](../starter-prompts.md), [Issue #31](https://github.com/urruegg/frontier-envisioning/issues/31), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [Baseline #35](https://github.com/urruegg/frontier-envisioning/issues/35), [Gallery #41](https://github.com/urruegg/frontier-envisioning/issues/41), [SPRINT-008](../sprints/SPRINT-008-caldova-gallery-extension.md), [Maintenance #82](https://github.com/urruegg/frontier-envisioning/issues/82) |
+| Scope | Offline core sample and ten captures, with a separate five-image UX guide; document revision, not product or capture version |
+| References | [Documentation](../README.md), [Getting started](../getting-started.md), [UX illustrated guide](user-experience.md), [Starter prompts](../starter-prompts.md), [Issue #31](https://github.com/urruegg/frontier-envisioning/issues/31), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [Baseline #35](https://github.com/urruegg/frontier-envisioning/issues/35), [Gallery #41](https://github.com/urruegg/frontier-envisioning/issues/41), [SPRINT-008](../sprints/SPRINT-008-caldova-gallery-extension.md), [Maintenance #82](https://github.com/urruegg/frontier-envisioning/issues/82), [UX documentation #104](https://github.com/urruegg/frontier-envisioning/issues/104) |
 
 See what the standard Frontier Company Blueprint produces before installing
 the plugin. **Caldova Industrial AG is fictitious.** All business details,
 people, evidence and value hypotheses are synthetic and illustrative, not
 real engagement data or deployed capabilities.
+
+## New: User Experience illustrated guide
+
+The optional 1.12.0 UX page has its own
+[five-image guide](user-experience.md): a dedicated Playwright image for
+[Microsoft 365 Copilot](user-experience.md#1-microsoft-365-copilot-a-compact-mcp-app-concept),
+[Teams Preview](user-experience.md#2-microsoft-teams-a-separate-preview-widget-concept),
+[the role control plane](user-experience.md#3-fluent-aligned-role-control-plane),
+[iPhone](user-experience.md#4-iphone-a-compact-native-style-task) and
+[iPad](user-experience.md#5-ipad-a-distinct-split-view-workspace).
+It explains the new interactions and what is not covered.
+
+These are offline design simulations, not live MCP/Teams integration or
+generated React/SwiftUI projects. **The core HTML below has no UX page.**
+Request UX separately using the guide; the existing ten core captures and
+their generated manifest remain separate.
 
 ## Open the interactive example
 
@@ -21,10 +37,12 @@ download and open the file locally in **Edge or Chrome**. GitHub and OneDrive
 previews do not execute the HTML. There is no hosted URL or tenant deployment
 to visit. This is one offline HTML file, not a custom application or live backend.
 
-The published **1.10.0** baseline remains historical. The existing
-[manifest](manifest.json) records **plugin version 1.11.0** and HTML generation
-on **26 November 2026**. This is the unreleased candidate, not a published
-1.11.0 download. The process correction's earlier evidence remains in
+The existing [manifest](manifest.json) records **plugin version 1.12.0**
+and HTML generation on **4 December 2026**.
+[1.12.0 was published on that date](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.12.0);
+the example's metadata alone is not release or tenant-acceptance evidence.
+Published 1.11.1 and earlier records remain unchanged.
+The process correction's earlier evidence remains in
 [SPRINT-011](../sprints/SPRINT-011-process-grounding-and-optional-systems.md).
 Check
 [GitHub Releases](https://github.com/urruegg/frontier-envisioning/releases)
@@ -32,7 +50,7 @@ for actual publication status; this example is not publication evidence. The gal
 retains its core example scope: identity, ordinary value and explicitly
 requested Ontology, with 17 route identities and no FinOps data.
 The retained legacy/source-only FinOps Preview profile is unavailable in the
-1.11.0 ZIP, not a hidden cost estimate in this sample. Read the actual captured version and hashes from
+1.12.0 ZIP, not a hidden cost estimate in this sample. Read the actual captured version and hashes from
 the [manifest](manifest.json), not this guide's heading.
 
 ## Overview
@@ -139,14 +157,14 @@ build and review the customer projection before permitted external sharing.
 
 ## Separate optional baseline exercise
 
-The 1.11.0 candidate distributes eight skills: seven existing GA wrappers,
-including Value Case, plus optional Preview Envisioning Agent Factory.
-Nine source folders remain; FinOps is source-only, not registered, copied or
+The 1.12.0 release distributes nine skills: seven existing GA wrappers,
+including Value Case, plus optional Preview Envisioning Agent Factory and UX.
+Ten source folders remain; FinOps is source-only, not registered, copied or
 installed by this ZIP. The HTML and ten images here stay **core-only**, with
 explicitly requested ontology; ordinary value and identity need neither Factory
-nor FinOps.
+nor UX nor FinOps.
 
-**Legacy/source-only exercise — unavailable in the 1.11.0 ZIP.**
+**Legacy/source-only exercise — unavailable in the 1.12.0 ZIP.**
 The retained [awareness-first starter](../starter-prompts.md#optional-follow-up-versioned-agent-baseline),
 [versioned FinOps procedure](../../plugin/skills/frontier-finops/SKILL.md#quick-start--requested-versioned-baseline)
 and [complete offline contract](../../plugin/skills/frontier-finops/references/agent-finops-baseline.md)
