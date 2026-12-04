@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.14 |
+| Version | 0.15 |
 | Date | 2026-12-04 |
 | Author | Urs Rüegg; Copilot AI-assisted maintenance |
 | Status | Maintained internal reader guide; not release approval |
@@ -33,8 +33,8 @@ The [historical 1.11.1 checkpoint](docs/solution-design.md#cowork-1111-verificat
 keeps partial native CI and later local fixes separate; full L1/L2, fresh CI,
 repeated package proof and rebuilt-ZIP host acceptance were not established by
 that note. Historical `7ad10f1` CI does not validate this candidate.
-Published **1.11.0** (27 November 2026) and earlier **1.10.0** evidence are
-unchanged. Check
+Published **1.11.1** (30 November 2026), **1.11.0** (27 November 2026)
+and earlier **1.10.0** evidence are unchanged. Check
 [GitHub Releases](https://github.com/urruegg/frontier-envisioning/releases)
 for actual publication and downloads; candidate metadata is not publication.
 The repository is publicly visible. That visibility does not clear unchanged
@@ -54,7 +54,11 @@ Maintainer: [@urruegg](https://github.com/urruegg) · [Maintainer profile (Linke
 3. **Use it in Cowork:** follow [getting started](docs/getting-started.md), then
    adapt a [starter prompt](docs/starter-prompts.md).
 
-The curated core demo/gallery default is unchanged. For UX, explicitly request
+**New in 1.12.0:** [User Experience illustrated guide](docs/demo/user-experience.md)
+has a dedicated Playwright image for **Copilot, Teams, control plane, iPhone
+and iPad**, plus what changed and what is not covered.
+These are offline simulations, not live integrations or app source generators.
+The curated core demo/gallery default is unchanged. Explicitly request
 [role-based user experiences](plugin/README.md#optional-user-experience-preview--offline-blueprint-page);
 the procedure needs an authored model and actual surface selection, not an
 automatic extra page on every demo.

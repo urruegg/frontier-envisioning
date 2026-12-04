@@ -2,12 +2,12 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.5 |
+| Version | 0.6 |
 | Date | 2026-12-04 |
 | Author | AI assistant using Copilot SDK in VS Code; AI-assisted linked planning and approval attribution |
-| Status | UX1 implementation/component verification recorded; final reviewed-head gates and maintainer sign-off required; no protected labels inferred |
+| Status | UX1 human-merged; #104 illustrated guide in verification; no host/release acceptance or protected labels inferred |
 | Scope | UX1 foundation for 1.12.0/P1; later MCP/chat, React and SwiftUI generators remain separate |
-| References | [Catalogue](README.md), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [Idea](../ideas/2026-12-03-user-experience.md), [Approved UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [Approved UX1 plan](../plans/2026-12-03-user-experience-foundation-plan.md), [Merged planning PR #101](https://github.com/urruegg/frontier-envisioning/pull/101), [Implementation draft PR #103](https://github.com/urruegg/frontier-envisioning/pull/103) |
+| References | [Catalogue](README.md), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [UX documentation #104](https://github.com/urruegg/frontier-envisioning/issues/104), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [Idea](../ideas/2026-12-03-user-experience.md), [Approved UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [Approved UX1 plan](../plans/2026-12-03-user-experience-foundation-plan.md), [Merged planning PR #101](https://github.com/urruegg/frontier-envisioning/pull/101), [Implementation PR #103](https://github.com/urruegg/frontier-envisioning/pull/103) |
 
 ## Outcome and work item
 
@@ -17,7 +17,37 @@ implementation checkpoint. This is not host acceptance or release approval.
 
 | Issue | Idea | Spec | Plan | Owner | Dependencies | State | PR/evidence |
 |---|---|---|---|---|---|---|---|
-| [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100) | [Role-based user experience](../ideas/2026-12-03-user-experience.md) | [UX1 written specification](../specs/2026-12-03-user-experience-foundation-design.md), approved at `93b552d` | [Approved implementation plan](../plans/2026-12-03-user-experience-foundation-plan.md) | `@urruegg` accountable | Approved measured Task 0 amendment; ordered test-first tasks and reviews | Implemented for review; whole final gates and implementation sign-off required; protected labels absent | [Implementation draft #103](https://github.com/urruegg/frontier-envisioning/pull/103); human-merged planning [#101](https://github.com/urruegg/frontier-envisioning/pull/101); source-qualified checkpoints below |
+| [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100) | [Role-based user experience](../ideas/2026-12-03-user-experience.md) | [UX1 written specification](../specs/2026-12-03-user-experience-foundation-design.md), approved at `93b552d` | [Approved implementation plan](../plans/2026-12-03-user-experience-foundation-plan.md) | `@urruegg` accountable | Approved measured Task 0 amendment; ordered test-first tasks and reviews | Human-merged; complete native and merged CI gates passed; protected labels not inferred | [Implementation #103](https://github.com/urruegg/frontier-envisioning/pull/103), [exact merged-source handoff](https://github.com/urruegg/frontier-envisioning/pull/103#issuecomment-7413670196); human-merged planning [#101](https://github.com/urruegg/frontier-envisioning/pull/101); historical checkpoints below |
+| [UX documentation #104](https://github.com/urruegg/frontier-envisioning/issues/104) | [Role-based user experience](../ideas/2026-12-03-user-experience.md) | [Approved UX1 scope](../specs/2026-12-03-user-experience-foundation-design.md) | [Documentation and screenshot tasks 7-8](../plans/2026-12-03-user-experience-foundation-plan.md) | `@urruegg` accountable | Existing UX1 implementation, synthetic Caldova fixture and actual Playwright captures | Directly requested documentation-only follow-up; no protected Ready label inferred | Current human request on 4 December: explain changes/exclusions and include a dedicated image per experience; real issue #104; no delegated implementation |
+
+## Documentation follow-up, 4 December
+
+The human merged #103 at `158ded6`; its source tree equals tested `a8cc5b6`.
+The full merged-source native check/package and automatic L1/L2 passed.
+The [package handoff](https://github.com/urruegg/frontier-envisioning/pull/103#issuecomment-7413670196)
+records actual commands, the unchanged ZIP hash and manual/publication limits.
+The earlier implementation checkpoints below retain their original scope.
+
+The human then requested updated user documentation and Playwright images,
+explicitly a dedicated image for each experience. #104 is bounded to a guide,
+five real images (Copilot, Teams, control plane, iPhone and iPad), entry links
+and directly stale current-version guidance. It reuses the approved UX1
+documentation/screenshot tasks; it introduces no product requirement or
+delegated implementation. No new design approval or protected label is
+inferred. The plugin, core generated HTML/ten captures and release records
+remain unchanged. Strict documentation, actual image provenance/link checks
+and the full gate must be recorded in the follow-up PR, not assumed.
+
+The existing real-CSP UX Playwright selector passed both tests without retries
+on the unchanged product: all five surface/device cases in both themes and
+at 1440px/320px. Five separate light 1440px full-page captures were copied
+byte-for-byte, visually reviewed and linked with individual captions/alt text.
+They show Copilot, Teams Preview, the role control plane, iPhone and iPad;
+browser concepts are not native/tenant acceptance. Playwright 1.64.1 and
+Chromium 156.0.8078.4 were verified. Strict docs reported zero errors and the
+existing documentation contract target passed 30 tests and 357 subtests.
+The [new illustrated guide](../demo/user-experience.md) records provenance and
+the included/not-covered boundary. Final whole-gate evidence belongs in its PR.
 
 ## Implementation checkpoint, 4 December
 
