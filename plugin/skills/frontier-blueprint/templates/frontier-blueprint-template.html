@@ -7,6 +7,65 @@
 <meta name="generator" content="Frontier Envisioning plugin">
 <title>Frontier Company Blueprint</title>
 <style>
+/* Optional UX showcase: all frames reflow within the document, never a fixed device width. */
+.ux-showcase{min-width:0;overflow-wrap:anywhere}
+.ux-showcase h3{font-size:15px;margin:0 0 8px}
+.ux-showcase h4{font-size:13px;margin:14px 0 4px}
+.ux-showcase p{margin:8px 0}
+.ux-notice{border:2px solid var(--warn);border-radius:8px;padding:14px;background:var(--warn-soft);margin-block:14px}
+.ux-controls{display:flex;flex-wrap:wrap;gap:12px;padding:14px 0}
+.ux-control{flex:1 1 190px;min-width:0}
+.ux-control label{display:block;font-weight:700;margin-bottom:5px}
+.ux-control select{width:100%;max-width:100%;min-height:44px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px}
+.ux-card{min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:16px;margin-block:12px}
+.ux-card a{color:var(--accent-text)}
+.ux-card ul{padding-inline-start:18px}
+.ux-design-context{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+.ux-design-context .ux-card{margin-top:0}
+.ux-provenance{border-top:1px solid var(--line-soft);padding-block:4px}
+.ux-chat-layout{display:grid;grid-template-columns:minmax(0,1.3fr);gap:12px;align-items:start}
+.ux-chat-layout:has(.ux-card){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.ux-conversation{min-width:0;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:16px}
+.ux-host-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.ux-host-bar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5}
+.ux-host-bar span{color:var(--muted)}
+.ux-user-intent{background:var(--accent-soft);border-radius:10px;padding:12px;max-width:90%;margin-inline-start:auto!important}
+.ux-inline-widget{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-block:16px;max-width:620px}
+.ux-eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.ux-goal{color:var(--ink-2)}
+.ux-agent-row,.ux-actions{display:flex;flex-wrap:wrap;gap:8px;margin-block:14px 6px}
+.ux-agent{max-width:100%;white-space:normal}
+.ux-agent img{width:28px;height:28px;object-fit:contain;flex:none}
+.ux-actions button{min-height:28px}
+.ux-actions button:disabled{background:var(--chip);color:var(--muted);border-color:var(--line);cursor:not-allowed}
+.ux-placeholder{min-height:120px;border:1px dashed var(--line);border-radius:8px;padding:12px}
+.ux-result{background:var(--ok-soft);border:2px solid var(--ok);border-radius:8px;padding:16px;margin-block:16px}
+.ux-review-content{overflow-wrap:anywhere;min-width:0}
+.ux-review-content .ux-actions button{white-space:normal}
+.ux-workspace{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) minmax(0,1fr);gap:16px;background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:16px}
+.ux-workspace > .ux-host-bar{grid-column:1/-1}
+.ux-work-queue,.ux-task-nav{min-width:0;display:flex;flex-direction:column;gap:8px;align-self:start}
+.ux-work-queue button,.ux-task-nav button{white-space:normal}
+.ux-work-queue [aria-pressed=true],.ux-task-nav [aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent-text)}
+.ux-work-details,.ux-work-evidence{min-width:0;background:var(--panel);border-radius:6px;padding:12px}
+.ux-work-review{border-top:1px solid var(--line);margin-top:16px}
+.ux-native{border:3px solid var(--ink-2);background:var(--panel);padding:18px;border-radius:26px;margin:16px auto;max-width:100%;min-width:0}
+.ux-iphone{width:390px}
+.ux-ipad{width:980px}
+.ux-native-notice{font-size:12px;color:var(--muted)}
+.ux-compact-view .ux-task-nav{border-bottom:1px solid var(--line);padding-block:10px;margin-bottom:16px}
+.ux-split-view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:18px}
+.ux-split-view .ux-task-nav{background:var(--chip);border-radius:8px;padding:12px}
+.ux-native-detail{min-width:0}
+@media(max-width:900px){
+  .ux-workspace,.ux-chat-layout:has(.ux-card){grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+  .ux-split-view{grid-template-columns:minmax(0,1fr)}
+  .ux-native,.ux-conversation,.ux-inline-widget{padding:10px}
+  .ux-user-intent{max-width:100%}
+}
+
 :root{
   color-scheme: light;
   --accent:#0F6CBD; --accent-on:#FFFFFF; --accent-text:#0F5AA6; --accent-soft:#EAF2FB; --accent-line:#B5D0EE;
@@ -1240,6 +1299,15 @@ function idTeam(){
   return out;
 }
 function hasIdentity(){ return !!IDN || idTeam().length > 0; }
+/* Optional model is validated/projected by the build boundary, not interpreted as UI code. */
+var UX = BP.user_experience && BP.user_experience.schema === "frontier-user-experience/1.0" ? BP.user_experience : null;
+function uxSelections(scenario){
+  return UX ? arr(UX.surface_recommendations).filter(function(f){ return f.decision === "selected" && (!scenario || f.scenario_id === scenario.id); }) : [];
+}
+function uxScenarios(role){
+  return UX ? arr(UX.scenarios).filter(function(sc){ return (!role || sc.role_id === role.id) && uxSelections(sc).length; }) : [];
+}
+function hasUserExperience(){ return !!UX && uxScenarios().length > 0; }
 function idEnvList(){ return IDN ? arr(IDN.environments).filter(function(x){ return x && x.name; }) : []; }
 function idEnvs(){
   var e = idEnvList();
@@ -1730,6 +1798,7 @@ ICON.prd = ICON.evidence;
 ICON.plan = ICON.blueprint;
 ICON.ontology = '<circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M8 8l3 7M16 8l-3 7M9 6h6"/>';
 ICON.risks = '<path d="M12 3L2 21h20zM12 9v5M12 17v1"/>';
+ICON["user-experience"] = '<rect x="3" y="3" width="18" height="14" rx="2"/><path d="M7 21h10M12 17v4M7 8h10M7 12h6"/>';
 function icon(k){ var sp = document.createElement("span"); sp.className = "ic-wrap"; sp.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICON[k] || "") + '</svg>'; return sp; }
 
 /* ---------------- views and state ---------------- */
@@ -1742,6 +1811,7 @@ var VIEWS = [
   {id:"prd", label:"PRD", part:"Vision", need:function(){ return !!(BP.prd && typeof BP.prd === "object" && !Array.isArray(BP.prd)); }},
   {id:"agents", label:"Agents", part:"Design"},
   {id:"identity", label:"Agent identity", part:"Design", need:function(){ return hasIdentity(); }},
+  {id:"user-experience", label:"User Experience", part:"Design", need:hasUserExperience},
   {id:"architecture", label:"Target architecture", part:"Design", need:function(){ return has(BP.architecture); }},
   {id:"ontology", label:"Ontology", part:"Design", need:function(){ return ontEnts().length > 0; }},
   {id:"readiness", label:"IT readiness", part:"Design", need:function(){ return !!(BP.it_readiness && typeof BP.it_readiness === "object"); }},
@@ -1767,6 +1837,7 @@ Object.keys(PART_DEF).forEach(function(k){
 var ORDER = VIEWS.filter(function(v){ return !v.need || v.need(); }).map(function(v){ return v.id; });
 function viewMeta(id){ for (var i = 0; i < VIEWS.length; i++) if (VIEWS[i].id === id) return VIEWS[i]; return VIEWS[0]; }
 var state = { view:"overview", flq:null, flPause:false, flPlay:false, d:0, agent:null, uc:null, archTab:null, lz:"P", lzLens:null, fstep:0, adrFilter:"all", adr:null, orgStage:3, orgDomain:null, labels:true, badges:true, discFilter:"all", planLane:"all", planMvp:false, riskSel:null, riskCat:"all", riskStatus:"active" };
+state.ux = {role:null, scenario:null, surface:null, device:"iphone", expanded:false, demo:"normal", review:null, outcome:null};
 var DOMAIN_VIEWS = ["blueprint","journeys","agents","discovery"];
 
 function readHash(){
@@ -5117,8 +5188,242 @@ function renderOntology(){
   return result;
 }
 
+/* ---------------- optional User Experience: offline design concepts ---------------- */
+var UX_SURFACES = {"m365-copilot":"Microsoft 365 Copilot", teams:"Teams · Preview", "react-control-plane":"React control plane", "ios-native":"Apple native-style"};
+function uxContext(){
+  var u = state.ux, first = uxScenarios()[0];
+  if (u.role === null && first) u.role = first.role_id;
+  var role = arr(UX.roles).find(function(r){ return r.id === u.role; });
+  var scenarios = uxScenarios(role), sc = scenarios.find(function(x){ return x.id === u.scenario; }) || scenarios[0];
+  /* An explicitly chosen role with no selected scenarios must remain empty. */
+  if (!role) sc = null;
+  u.scenario = sc ? sc.id : null;
+  var surfaces = sc ? uxSelections(sc) : [];
+  var surface = surfaces.find(function(f){ return f.surface === u.surface; }) || surfaces[0];
+  u.surface = surface ? surface.surface : null;
+  return {role:role, scenarios:scenarios, scenario:sc, surfaces:surfaces, surface:surface};
+}
+function uxChoose(field, value, focus){
+  var u = state.ux;
+  uxClear();
+  u[field] = value;
+  if (field === "role") u.scenario = null;
+  if (field === "role") u.surface = null;
+  if (field !== "demo") u.demo = "normal";
+  refreshControl(focus);
+}
+function uxClear(){
+  state.ux.review = null; state.ux.outcome = null; state.ux.expanded = false;
+  closeDrawer();
+  var body = document.getElementById("drawer-body");
+  if (body.querySelector("#ux-review,#ux-confirmation")) body.replaceChildren();
+}
+function uxSelect(id, label, options, value, field){
+  var control = h("select",{id:id,disabled:!options.length,onchange:function(e){ uxChoose(field,e.target.value,id); }},
+    options.length ? options.map(function(o){ return h("option",{value:o[0],selected:o[0] === value},o[1]); }) : h("option",{value:""},"None selected"));
+  return h("div",{class:"ux-control"},h("label",{for:id},label),control);
+}
+function uxAgent(id){
+  var a = AG[id];
+  return a ? h("button",{type:"button",class:"btn ux-agent",onclick:function(){ openAgent(id); }},idIcon(a),nameOf(a)) : null;
+}
+function uxRecommendation(sc){
+  if (state.ux.demo !== "normal") return h("div",{class:"ux-placeholder"},h("h3",null,sc.title),h("p",null,UX_DEMO[state.ux.demo]));
+  return h("div",{class:"ux-recommendation"},
+    h("h3",null,sc.title),h("p",{class:"ux-goal"},sc.goal),
+    h("h4",null,"Recommendation"),h("p",null,sc.recommendation.summary),
+    h("p",null,sc.recommendation.why),h("div",{class:"ux-agent-row"},arr(sc.agent_ids).map(uxAgent)));
+}
+function uxEvidence(c){
+  var sc = c.scenario, refs = [];
+  function collect(record){ srcList(record && record.src).forEach(function(id){ if (refs.indexOf(id) < 0) refs.push(id); }); }
+  [c.role,sc,sc.recommendation,c.surface].concat(arr(sc.actions)).forEach(collect);
+  arr(c.role.persona_bindings).forEach(function(b){
+    var d = D.find(function(x){ return x.id === b.journey_id; });
+    arr(d && d.personas).filter(function(p){ return p.role === b.persona_role; }).forEach(collect);
+  });
+  UCS.filter(function(uc){ return arr(sc.use_case_ids).indexOf(uc.id) >= 0; }).forEach(collect);
+  arr(sc.agent_ids).forEach(function(id){ collect(AG[id]); });
+  return h("section",{id:"ux-evidence",class:"ux-card","aria-label":"Supporting evidence"},
+    h("h3",null,"Supporting evidence"),evPills(refs) || h("p",null,"No direct citation; inherited hypothesis needs evidence."));
+}
+function uxGaps(c){
+  return h("section",{id:"ux-gaps",class:"ux-card","aria-label":"Provenance and design gaps"},
+    h("h3",null,"Provenance and design gaps"),
+    [["Role",c.role],["Scenario",c.scenario],["Surface",c.surface]].map(function(pair){
+      var r = pair[1];
+      return h("div",{class:"ux-provenance"},h("h4",null,pair[0] + " · " + (r.provenance === "hypothesis" ? "Hypothesis" : "Evidence-linked")),
+        arr(r.gaps).length ? ul(r.gaps) : h("p",null,"No authored gap; this is not validation."),evPills(r.src));
+    }),arr(UX.meta.gaps).length ? ul(UX.meta.gaps) : null);
+}
+function uxPermissions(sc){
+  return h("section",{id:"ux-permissions",class:"ux-card","aria-label":"Permission requirements"},
+    h("h3",null,"Permission requirements"),h("p",null,"Requirements only, not permission grants or business approval."),
+    arr(sc.actions).length ? arr(sc.actions).map(function(a){
+      return h("div",null,h("h4",null,a.label),arr(a.permission_requirements).length ? ul(a.permission_requirements) : h("p",null,"No requirements supplied; integration review is still needed."));
+    }) : h("p",null,"No actions supplied."));
+}
+function uxHost(surface){
+  var host = arr(UX.host_profiles).find(function(p){ return p.surface === surface; });
+  return h("section",{id:"ux-host-support",class:"ux-card","aria-label":"Dated host support"},
+    h("h3",null,"Host guidance · " + (UX_SURFACES[surface] || surface)),
+    host ? [
+      h("p",null,h("b",null,host.support), " · checked on " + host.checked_on),
+      ul(host.limitations),
+      h("ul",null,arr(host.sources).map(function(source){
+        return h("li",null,/^https:\/\//.test(source.url || "") ? h("a",{href:source.url,target:"_blank",rel:"noopener noreferrer"},source.title) : source.title);
+      }))
+    ] : h("p",null,"Host guidance unavailable; no support claim."),
+    h("p",{class:"note"},"Dated design guidance, not tenant verification, deployment or GA promotion."));
+}
+function uxActionButtons(sc, inline){
+  var firstChange = arr(sc.actions).find(function(a){ return a.kind === "propose-change" && (!inline || a.primary); });
+  return h("div",{class:"ux-actions"},arr(sc.actions).filter(function(a){ return !inline || a.primary; }).map(function(a,i){
+    var id = a === firstChange ? "ux-action-review" : "ux-action-" + i;
+    return h("button",{id:id,type:"button",class:"btn" + (a.primary ? " primary ux-primary-action" : ""),
+      disabled:state.ux.demo !== "normal" || !!state.ux.outcome,onclick:function(){ uxReview(sc,a,id); }},a.label);
+  }));
+}
+/* All transitions stay in memory. A review object is one bounded activation token;
+   detached/closed/previous confirmation controls cannot confirm a later review. */
+function uxReview(sc, action, trigger){
+  if (state.view !== "user-experience" || state.ux.demo !== "normal" || state.ux.outcome || state.ux.scenario !== sc.id) return;
+  var review = {scenario:sc.id, surface:state.ux.surface, action:action, trigger:trigger, step:"review"};
+  state.ux.review = review;
+  uxReviewDrawer(review);
+}
+function uxReviewActive(review){
+  return state.view === "user-experience" && state.ux.review === review && state.ux.demo === "normal" &&
+    state.ux.scenario === review.scenario && state.ux.surface === review.surface && drawer.classList.contains("open");
+}
+function uxCancel(review){
+  if (!uxReviewActive(review)) return;
+  uxClear();
+  refreshControl(review.trigger);
+}
+function uxReviewDrawer(review){
+  var a = review.action, confirming = review.step === "confirm";
+  var requiresConfirmation = a.kind === "propose-change" || a.requires_confirmation;
+  openDrawer(a.label,"Offline simulation · no business action",h("section",{id:confirming ? "ux-confirmation" : "ux-review",class:"ux-review-content"},
+    h("h3",null,confirming ? "Separate confirmation · simulation only" : "Review the proposed action"),
+    h("p",null,a.description),uxAgent(a.agent_id),
+    a.proposed_tool ? h("p",null,"Proposed tool (explanatory only): " + a.proposed_tool) : null,
+    h("h4",null,"Permission requirements · not grants"),arr(a.permission_requirements).length ? ul(a.permission_requirements) : h("p",null,"Integration permissions still need owner review."),
+    evPills(a.src),
+    h("p",null,confirming ? "Confirm only the local simulation of this proposal. No service is contacted, no requisition or business change is made, and no permission is granted." : "Reviewing does not create an outcome. A change proposal needs a separate confirmation; cancellation does nothing."),
+    h("div",{class:"ux-actions"},
+      requiresConfirmation ? h("button",{id:confirming ? "ux-confirm-action" : "ux-request-confirmation",type:"button",class:"btn primary",onclick:function(e){
+        if (!e.currentTarget.isConnected || !uxReviewActive(review)) return;
+        if (!confirming) {
+          review.step = "confirm"; uxReviewDrawer(review);
+          document.getElementById("ux-confirm-action").focus();
+          return;
+        }
+        if (review.step !== "confirm") return;
+        /* Invalidate before any DOM/focus work, including a queued double activation. */
+        state.ux.review = null;
+        closeDrawer(); document.getElementById("drawer-body").replaceChildren();
+        state.ux.outcome = a.label;
+        refreshControl("ux-simulated-outcome");
+      }},confirming ? "Confirm local simulation" : "Continue to separate confirmation") : null,
+      h("button",{id:"ux-cancel-action",type:"button",class:"btn",onclick:function(){ uxCancel(review); }},requiresConfirmation ? "Cancel — no change" : "Close inspection"))));
+}
+var UX_DEMO = {
+  normal:"Normal task presentation.",
+  loading:"Synthetic loading fixture. No request is in flight; change actions are unavailable.",
+  empty:"Synthetic empty fixture. No task recommendation is shown; change actions are unavailable.",
+  error:"Synthetic error fixture. Recovery returns to the normal simulation only; it does not retry a server.",
+  denied:"Synthetic denied fixture. This is not an observed permission decision; change actions are unavailable."
+};
+function uxDemoState(){
+  return h("div",{id:"ux-demo-status",class:"ux-card",role:"status"},
+    h("b",null,"Synthetic demo state · " + state.ux.demo),
+    h("p",null,"Not an observed service state. " + UX_DEMO[state.ux.demo]),
+    state.ux.demo === "error" ? h("button",{id:"ux-recover",type:"button",class:"btn",onclick:function(){ uxChoose("demo","normal","ux-demo-state"); }},"Return to normal simulation") : null);
+}
+function uxExpanded(sc, teams){
+  return h("aside",{id:"ux-expanded-review",class:"ux-card","aria-label":"Contextual expanded review"},
+    h("h3",null,teams ? "Teams · Preview · expanded task review" : "Copilot · expanded task review"),
+    h("p",null,"Context stays alongside the conversation; this is not full-app navigation."),
+    h("p",null,sc.recommendation.why),
+    arr(sc.actions).map(function(a){ return h("div",null,h("h4",null,a.label),h("p",null,a.description)); }),
+    h("button",{id:"ux-collapse",type:"button",class:"btn",onclick:function(){ state.ux.expanded = false; refreshControl("ux-expand"); }},"Close expanded review"));
+}
+function uxChat(sc, teams){
+  return h("div",{class:"ux-chat-layout"},
+    h("section",{class:"ux-conversation","aria-label":teams ? "Teams conversation concept" : "Copilot conversation concept"},
+      h("div",{class:"ux-host-bar"},icon(teams ? "agents" : "user-experience"),h("b",null,teams ? "Teams · Preview" : "Microsoft 365 Copilot"),h("span",null,"Conversation concept")),
+      h("p",{class:"ux-user-intent"},h("b",null,"User intent"),h("br"),sc.goal),
+      h("article",{class:"ux-inline-widget","aria-label":"Compact task-focused MCP App simulation"},
+        h("p",{class:"ux-eyebrow"},teams ? "MCP-widget simulation · Teams Preview" : "MCP App simulation · compact task"),
+        uxRecommendation(sc),uxActionButtons(sc,true)),
+      h("button",{id:"ux-expand",type:"button",class:"btn","aria-expanded":String(state.ux.expanded),"aria-controls":state.ux.expanded ? "ux-expanded-review" : null,onclick:function(){
+        state.ux.expanded = true; refreshControl("ux-collapse");
+      }},"Expand task review")),
+    state.ux.expanded ? uxExpanded(sc,teams) : null);
+}
+function uxQueue(c, cls){
+  return h("nav",{class:cls,"aria-label":"Role work queue"},h("h3",null,"Work queue"),
+    c.scenarios.map(function(sc,i){
+      var id = "ux-queue-" + i;
+      return h("button",{id:id,type:"button",class:"btn","data-scenario":sc.id,"aria-pressed":String(sc.id === c.scenario.id),onclick:function(){
+        uxChoose("scenario",sc.id,id);
+      }},sc.title);
+    }));
+}
+function uxWorkspace(c, evidence){
+  return h("div",{class:"ux-workspace"},h("div",{class:"ux-host-bar"},h("b",null,"Fluent-aligned role workspace · design concept"),"Not a running React app"),
+    uxQueue(c,"ux-work-queue"),
+    h("section",{class:"ux-work-details","aria-label":"Task details"},uxRecommendation(c.scenario)),
+    h("aside",{class:"ux-work-evidence","aria-label":"Evidence and review workspace"},
+      evidence,
+      h("div",{class:"ux-work-review"},h("h4",null,"Human review seam"),h("p",null,"A proposal is not an outcome. No business system is connected."),uxActionButtons(c.scenario,false))));
+}
+function uxNative(c){
+  var ipad = state.ux.device === "ipad";
+  return h("div",{class:"ux-native " + (ipad ? "ux-ipad" : "ux-iphone")},
+    h("div",{class:"ux-host-bar"},h("b",null,ipad ? "iPad · split-view concept" : "iPhone · compact task concept")),
+    h("p",{class:"ux-native-notice"},"Native-style HTML simulation, not running SwiftUI or a web app."),
+    h("div",{class:ipad ? "ux-split-view" : "ux-compact-view"},
+      uxQueue(c,"ux-task-nav"),h("section",{class:"ux-native-detail","aria-label":"Native-style task detail"},uxRecommendation(c.scenario),uxActionButtons(c.scenario,false))));
+}
+function renderUserExperience(){
+  var c = uxContext(), sc = c.scenario;
+  return [h("section",{class:"ux-showcase",onkeydown:function(e){ if (/^Arrow/.test(e.key)) e.stopPropagation(); }},
+    h("h2",{class:"sec"},"User Experience"),
+    h("p",{class:"lead"},UX.meta.title),
+    h("div",{id:"ux-notice",class:"ux-notice",role:"note"},
+      h("b",null,"Preview UX · Offline simulation"),
+      h("p",null,"Design concepts only. No MCP, tool or service calls. Stored selections are not consent or business approval."),
+      h("p",null,"Role selection is a demo lens, not access control. No generated MCP, React or SwiftUI project.")),
+    h("div",{class:"ux-controls","aria-label":"Showcase controls"},
+      uxSelect("ux-role","Demo role",arr(UX.roles).map(function(r){ return [r.id,r.label]; }),state.ux.role,"role"),
+      uxSelect("ux-scenario","Scenario",c.scenarios.map(function(s){ return [s.id,s.title]; }),state.ux.scenario,"scenario"),
+      uxSelect("ux-surface","Selected surface",c.surfaces.map(function(f){ return [f.surface,UX_SURFACES[f.surface]]; }),state.ux.surface,"surface"),
+      state.ux.surface === "ios-native" ? uxSelect("ux-device","Device concept",[["iphone","iPhone"],["ipad","iPad"]],state.ux.device,"device") : null,
+      uxSelect("ux-demo-state","Synthetic demo state",Object.keys(UX_DEMO).map(function(k){ return [k,k]; }),state.ux.demo,"demo")),
+    h("div",{class:"ux-actions"},h("button",{id:"ux-reset",type:"button",class:"btn",onclick:function(){
+      uxClear(); state.ux.demo = "normal"; refreshControl("ux-reset");
+    }},"Reset local simulation")),
+    uxDemoState(),
+    sc ? [
+      h("section",{class:"ux-card","aria-label":"Design context"},
+        h("h3",null,c.role.label),h("p",null,arr(c.role.persona_bindings).map(function(b){ return b.journey_id + " · " + b.persona_role; }).join("; ")),
+        h("p",null,"Journey " + sc.journey_id + " · " + arr(sc.use_case_ids).join(", ")),
+        h("p",null,c.surface.rationale),h("p",{class:"note"},"Selected in the supplied design model; not runtime consent.")),
+      uxHost(state.ux.surface),
+      h("section",{id:"ux-preview","data-surface":state.ux.surface,"aria-label":"Offline surface preview"},
+        state.ux.surface === "react-control-plane" ? uxWorkspace(c,uxEvidence(c)) : state.ux.surface === "ios-native" ? uxNative(c) : uxChat(sc,state.ux.surface === "teams")),
+      state.ux.outcome ? h("section",{id:"ux-simulated-outcome",class:"ux-result",role:"status",tabindex:"-1","aria-label":"Simulated result — no business change"},
+        h("h3",null,"Simulated result — no business change"),h("p",null,state.ux.outcome),
+        h("p",null,"Confirmed only in this offline demonstration. No service was called and nothing was created or changed. Reset to explore again.")) : null,
+      h("div",{class:"ux-design-context"},state.ux.surface !== "react-control-plane" ? uxEvidence(c) : null,uxGaps(c),uxPermissions(sc))
+    ] : h("p",{id:"ux-empty",class:"ux-card",role:"status"},"No selected scenario for this role. Select another demo role; no other role's data is substituted."))];
+}
+
 /* ---------------- render ---------------- */
 var RENDER = { overview:renderOverview, org:renderOrg, blueprint:renderBlueprint, journeys:function(){ var o = renderJourney(); return isFactory(dom()) ? o.concat(renderFactorySections()) : o; }, attendees:renderAttendees, readiness:renderReadiness, agents:renderAgents, identity:renderIdentity, architecture:renderArchitecture, usecases:renderUseCases, finops:renderFinops, discovery:renderDiscovery, roadmap:renderRoadmap, evidence:renderEvidence, prd:renderPrd, plan:renderPlan, risks:renderRisks, ontology:renderOntology };
+RENDER["user-experience"] = renderUserExperience;
 function render(scrollTop){
   if (ORDER.indexOf(state.view) < 0) state.view = ORDER[0];
   if (state.d >= D.length) state.d = 0;

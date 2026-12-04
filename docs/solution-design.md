@@ -2,12 +2,103 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.16 |
-| Date | 2026-11-30 |
+| Version | 1.17 |
+| Date | 2026-12-04 |
 | Author | Urs Rüegg (original product document); Copilot (AI-assisted split, accessibility maintenance, selective intake, 1.9.1 prose and 1.9.2 candidate notes); AI assistant (1.10.0 candidate prose preparation); Copilot SDK (verification evidence); Copilot (AI-assisted #61 process correction prose); AI assistant (AI-assisted #70 release evidence guidance); Copilot (AI-assisted #78 Factory candidate prose); Copilot (AI-assisted #81 distribution/routing prose); AI assistant (AI-assisted #95 compatibility checkpoint) |
-| Status | 1.11.1 engineering verified and exact plugin accepted by the maintainer; release preparation, review/merge and publication remain separate; no formal GitHub approval implied |
-| Scope | Bounded 1.11.1 Cowork preflight, approved value/customer follow-on, Identity links and B.9 checkpoint; historical architecture, engineering evidence and inventory preserved |
+| Status | 1.12.0 UX1 architecture approved and implementation in progress; final gates/host acceptance pending; no formal GitHub approval implied; earlier evidence retained |
+| Scope | UX1 model, audience boundary, offline renderer and validation flow; historical architecture, engineering evidence and inventory preserved |
 | References | [Product requirements](prd.md), [Product context](prd.md#product-context-and-provenance), [Docs](README.md), [D2 plan](plans/2026-11-09-documentation-foundation-plan.md), [Layout amendment](specs/2026-11-10-documentation-layout-design.md), [1.7 intake plan](plans/2026-11-10-handover-1.7-intake-plan.md), [SPRINT-004](sprints/SPRINT-004-handover-1.9-preview-finops.md), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [SPRINT-006](sprints/SPRINT-006-version-1.9.2.md), [Baseline spec](specs/2026-11-12-agent-finops-baseline-design.md), [SPRINT-007](sprints/SPRINT-007-agent-finops-baseline.md), [Correction spec](specs/2026-11-17-process-governance-sap-grounding-design.md), [Correction plan](plans/2026-11-17-process-governance-sap-grounding-plan.md), [SPRINT-011](sprints/SPRINT-011-process-grounding-and-optional-systems.md), [Prose #61](https://github.com/urruegg/frontier-envisioning/issues/61), [Release evidence spec](specs/2026-11-24-release-evidence-simplification-design.md), [Human adoption handover](engineering/release-evidence-adoption.md) |
+
+## 1.12.0 User Experience flow
+
+*AI-assisted design maintenance, 4 December 2026; this is the approved flow and
+in-progress implementation checkpoint, not a final verification claim.*
+
+The [UX1 specification](specs/2026-12-03-user-experience-foundation-design.md)
+and [approved plan](plans/2026-12-03-user-experience-foundation-plan.md)
+extend the existing optional-skill/Blueprint pattern for
+[#100](https://github.com/urruegg/frontier-envisioning/issues/100).
+Requirements [FR-0162–FR-0175](prd.md#1120-user-experience-foundation) own the
+outcome; [SPRINT-015](sprints/SPRINT-015-user-experience.md) owns actual execution
+and gate evidence. No new runtime application platform or tenant loader is added.
+
+### Model and generation boundary
+
+`frontier-user-experience/1.0` owns UX roles, scenario/action contracts,
+surface recommendations, evidence/gaps and dated host profiles.
+Stable UX IDs bind to exact existing journey/persona pairs; they do not
+migrate core persona IDs or turn role selection into access control.
+The procedure obtains the user's actual design selection before authoring
+selected surfaces. Stored selection data is not identity or business approval.
+
+The implemented model CLIs create a new authored draft or apply a validated
+model to a detached audience bundle. The intended explicit wrapper input is
+`--user-experience`; wrapper/page integration is still in progress at this
+checkpoint. Draft input is not automatically copied into customer output.
+
+The integration flow is:
+
+1. Retain the original authored UX and original source ancestry.
+2. Normalise a detached core blueprint without UX to establish canonical
+   business/agent IDs; validate UX against that original normalised base.
+3. For customer output, calculate the genuine public base and resolve UX
+   role/persona/domain/use-case/agent/source ancestry before generic scrubbing.
+4. Derive identity from permitted public inputs while retaining original
+   ancestry privately for final source projection; do not validate private
+   source claims against a previously scrubbed identity seed.
+5. Revalidate/attach only retained UX; if all selected content is withheld,
+   omit its block/route and report the privacy result without original extent.
+6. Render through `src/renderer` and the generated existing template.
+   The route follows Agent identity and is absent on older UX-free data.
+7. Certify the intended audience files in private staging and publish to an
+   allowed new destination. A completion receipt follows all data files;
+   a partial failed target is not reused or silently labelled successful.
+
+The standalone model bundle contains Blueprint JSON, retained normalised UX
+JSON and a report. A successful all-withheld bundle contains no UX sidecar.
+Reports describe only retained counts/gaps/surfaces/warnings or explicitly
+unavailable extent, never original private IDs, copied text or local paths.
+Actionable allowlisted error codes avoid echoing raw exception payloads.
+
+### Offline interaction boundary
+
+The page provides role/scenario/surface controls outside the chat previews.
+Copilot and Teams show task-focused MCP App simulations rather than Adaptive
+Cards; the Teams Preview bridge is distinct from Studio publication.
+The React control-plane concept may show a full role work queue; inline chat
+widgets must not embed it or duplicate a chat input. Apple modes show compact
+iPhone and adaptive iPad concepts, not running SwiftUI.
+
+Review/cancel/confirm/result and loading/empty/error/denied states are local
+simulation state. Reset/switch clears it; no new localStorage consent,
+background service call or business action is introduced. Existing renderer
+escaping, focus, drawer, light/dark and strict hashed-CSP patterns remain.
+Required browser evidence includes actual keyboard flows and 320px reflow,
+not screenshots alone or accessibility certification.
+
+MCP tools and widgets in an HTML concept do not constitute an MCP server or
+host integration. UX2/UX3/UX4 source projects and tenant/native-toolchain tests
+remain separate. Generation stays offline and standard-library-only; no SDK
+or runtime dependency is installed into Cowork.
+
+### Distribution and verification boundary
+
+The finite 1.12.0 distribution adds only UX to the 1.11.1 shipped set.
+There are nine registered skills and ten source folders, with FinOps retained
+source-only. Preview UX requires no financial acknowledgement; this does not
+relax any existing financial/Factory contract or imply provider GA.
+The new skill's seven planned files fit the twenty-extra-file budget; actual
+staged/package checks, not the planned count, establish compliance.
+
+The measured 1.12.0 raster profile retains all 205 existing generated Identity
+input hashes and checks 223 historical assets before restoration. Its exact
+version is named; older profiles/releases and unknown future-version refusal
+remain unchanged. This is not a golden-archive copy or final release proof.
+
+The human-approved Task 0 baseline amendment and runtime/UTF-8 observations
+remain source-qualified in the plan/sprint. Final full local L1/L2 and
+source/package evidence are still required after integration. Earlier B.9
+results below keep their original source, scope and outstanding human checks.
 
 ## 1.11.1 read-only Cowork preflight
 

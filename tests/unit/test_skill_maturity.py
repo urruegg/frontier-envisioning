@@ -14,6 +14,28 @@ from tests.unit._util import ROOT, load
 
 
 class SkillMaturity(unittest.TestCase):
+    def historical_1111(self, plugin):
+        """Keep old distribution assertions on an explicit old inventory, not HEAD."""
+        manifest_path = plugin / "package/manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        version = manifest["version"]
+        manifest["version"] = "1.11.1"
+        manifest["agentSkills"] = [
+            row for row in manifest["agentSkills"]
+            if row["folder"] != "skills/frontier-user-experience"
+        ]
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8", newline="\n")
+        ux = plugin / "skills/frontier-user-experience"
+        if ux.exists():
+            shutil.rmtree(ux)
+        path = plugin / ".claude-plugin/plugin.json"
+        metadata = json.loads(path.read_text(encoding="utf-8"))
+        metadata["version"] = "1.11.1"
+        path.write_text(json.dumps(metadata), encoding="utf-8", newline="\n")
+        for path in (plugin / "skills").glob("*/SKILL.md"):
+            path.write_text(path.read_text(encoding="utf-8").replace(
+                f'  version: "{version}"', '  version: "1.11.1"'), encoding="utf-8", newline="\n")
+
     def test_shipped_raw_booleans_are_quoted_with_unchanged_typed_values(self):
         lib = load("tools/fe_lib.py")
         installer = load("plugin/install/prepare_install.py")
@@ -84,6 +106,7 @@ class SkillMaturity(unittest.TestCase):
             root = Path(directory)
             plugin = root / "plugin"
             shutil.copytree(ROOT / "plugin", plugin)
+            self.historical_1111(plugin)
             (root / "tools").mkdir()
             shutil.copyfile(ROOT / "tools/zip_stream.py", root / "tools/zip_stream.py")
             manifest_path = plugin / "package/manifest.json"
@@ -143,6 +166,7 @@ class SkillMaturity(unittest.TestCase):
             root = Path(directory)
             plugin = root / "plugin"
             shutil.copytree(ROOT / "plugin", plugin)
+            self.historical_1111(plugin)
             path = plugin / "package/manifest.json"
             manifest = json.loads(path.read_text(encoding="utf-8"))
             manifest["agentSkills"] = [
@@ -202,17 +226,19 @@ class SkillMaturity(unittest.TestCase):
             self.assertIs(fields["optional"], True)
             self.assertIs(fields["requires_preview_ack"], True)
 
-    def test_nine_skill_product_maturity_is_explicit(self):
+    def test_current_skill_product_maturity_is_explicit(self):
         read = load("tools/fe_lib.py").frontmatter
         skills = sorted((ROOT / "plugin/skills").glob("*/SKILL.md"))
         manifest = json.loads((ROOT / "plugin/package/manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(skills), 9)
+        self.assertEqual(len(skills), 10)
         registered = {Path(row["folder"]).name for row in manifest["agentSkills"]}
-        self.assertEqual(len(registered), 8)
+        self.assertEqual(len(registered), 9)
         self.assertEqual({p.parent.name for p in skills} - {"frontier-finops"}, registered)
         for path in skills:
             fields = read(path.read_text(encoding="utf-8"))
-            expected = "preview" if path.parent.name in {"frontier-finops", "frontier-agent-factory"} else "ga"
+            expected = "preview" if path.parent.name in {
+                "frontier-finops", "frontier-agent-factory", "frontier-user-experience",
+            } else "ga"
             self.assertEqual(fields.get("metadata.maturity"), expected, path.parent.name)
 
     def test_factory_is_optional_preview_without_a_cost_ack_gate(self):

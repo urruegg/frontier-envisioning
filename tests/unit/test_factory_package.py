@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Urs Rüegg
 # SPDX-License-Identifier: MIT
-"""Exercise the exact eight-skill distribution, never a repository CLI substitute."""
+"""Exercise the exact nine-skill distribution, never a repository CLI substitute."""
 import contextlib
 import copy
 import hashlib
@@ -18,6 +18,8 @@ import zipfile
 
 from tests.factory_fixture import F, encode, prepare, save, zip_bytes
 from tests.unit._util import load
+
+CURRENT_VERSION = load("tools/fe_lib.py").plugin_version()
 
 
 def isolated_env():
@@ -37,7 +39,7 @@ def build_candidate(root):
             code = package.main(["--dist", str(root / folder)])
         if code:
             raise AssertionError(output.getvalue())
-        candidates.append((root / folder / "frontier-envisioning-plugin-1.11.1.zip").read_bytes())
+        candidates.append((root / folder / f"frontier-envisioning-plugin-{CURRENT_VERSION}.zip").read_bytes())
     if candidates[0] != candidates[1]:
         raise AssertionError("Independent candidate builds differ")
     installed = root / "installed"
@@ -120,8 +122,8 @@ class FactoryPackage(unittest.TestCase):
             self.assertEqual(prepared.returncode, 0, prepared.stdout + prepared.stderr)
             staged_plan = json.loads(prepared.stdout)
             self.assertIs(staged_plan["staged_verified"], True)
-            self.assertEqual(len(staged_plan["skills"]), 8)
-            self.assertEqual(len(staged_plan["copy_calls"]), 8)
+            self.assertEqual(len(staged_plan["skills"]), 9)
+            self.assertEqual(len(staged_plan["copy_calls"]), 9)
             # Local copy simulation for links, not a Cowork save or receipt.
             for skill in staged_plan["skills"]:
                 self.assertEqual(skill["source"], "working/" + skill["name"])
@@ -177,21 +179,21 @@ class FactoryPackage(unittest.TestCase):
                 self.assertEqual(report["copy_calls"], [])
                 self.assertFalse((root / "empty").exists())
 
-    def test_exact_package_registers_eight_skills(self):
+    def test_exact_package_registers_nine_skills(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             installed, raw = build_candidate(root)
             with zipfile.ZipFile(io.BytesIO(raw)) as archive:
                 manifest = json.loads(archive.read("manifest.json"))
                 inventory = json.loads(archive.read("install/plugin-install.json"))
-                self.assertEqual(manifest["version"], "1.11.1")
+                self.assertEqual(manifest["version"], CURRENT_VERSION)
                 self.assertEqual(inventory["version"], manifest["version"])
                 self.assertEqual(inventory["schema"], "frontier-plugin-install/1.0")
-                self.assertEqual(len(manifest["agentSkills"]), 8)
-                self.assertEqual(len(inventory["skills"]), 8)
+                self.assertEqual(len(manifest["agentSkills"]), 9)
+                self.assertEqual(len(inventory["skills"]), 9)
                 folders = {row["folder"] for row in inventory["skills"]}
                 self.assertEqual(folders, {row["folder"] for row in manifest["agentSkills"]})
-                self.assertEqual(folders, load("plugin/install/prepare_install.py").RELEASE_SKILLS_1111)
+                self.assertEqual(folders, load("plugin/install/prepare_install.py").RELEASE_SKILLS_1120)
                 names = archive.namelist()
                 self.assertEqual(len(names), len(set(names)))
                 expected = {
@@ -215,6 +217,7 @@ class FactoryPackage(unittest.TestCase):
                 self.assertFalse(any(name.startswith("skills/frontier-finops/") for name in names))
                 self.assertIn("skills/frontier-value-case/SKILL.md", names)
                 self.assertIn("skills/frontier-agent-factory/SKILL.md", names)
+                self.assertIn("skills/frontier-user-experience/SKILL.md", names)
 
     def test_exact_extracted_package_staged_contract_has_no_source_fallback(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -242,7 +245,7 @@ class FactoryPackage(unittest.TestCase):
             self.assertIs(report["staged_verified"], False)
             self.assertEqual(report["copy_calls"], [])
             self.assertEqual(report["problems"], [])
-            self.assertEqual(len(report["skills"]), 8)
+            self.assertEqual(len(report["skills"]), 9)
             self.assertEqual(before, {
                 path: path.read_bytes() if path.is_file() else None for path in root.rglob("*")
             })
@@ -266,8 +269,8 @@ class FactoryPackage(unittest.TestCase):
             self.assertIs(verified["package_verified"], True)
             self.assertIs(verified["staged_verified"], True)
             self.assertEqual(verified["problems"], [])
-            self.assertEqual(len(verified["skills"]), 8)
-            self.assertEqual(len(verified["copy_calls"]), 8)
+            self.assertEqual(len(verified["skills"]), 9)
+            self.assertEqual(len(verified["copy_calls"]), 9)
             for row, call in zip(verified["skills"], verified["copy_calls"]):
                 self.assertEqual(row["source"], "working/" + row["name"])
                 self.assertEqual(row["destination"], "skills/" + row["name"])
@@ -331,10 +334,10 @@ class FactoryPackage(unittest.TestCase):
             self.assertIs(report["package_verified"], True)
             self.assertIs(report["staged_verified"], False)
             self.assertEqual(report["copy_calls"], [])
-            self.assertEqual(len(report["skills"]), 8)
+            self.assertEqual(len(report["skills"]), 9)
             for row in report["skills"]:
                 self.assertEqual(row["status"], "reinstall")
-                self.assertEqual(row["installed_version"], "1.11.1")
+                self.assertEqual(row["installed_version"], CURRENT_VERSION)
                 self.assertIs(row["installed_equal"], True)
                 self.assertEqual(row["installed_problems"], [])
                 self.assertIsNone(row["source"])
@@ -358,11 +361,11 @@ class FactoryPackage(unittest.TestCase):
             self.assertIs(plan["package_verified"], True)
             self.assertIs(plan["staged_verified"], False)
             self.assertEqual(plan["copy_calls"], [])
-            self.assertEqual(len(plan["skills"]), 8)
+            self.assertEqual(len(plan["skills"]), 9)
             self.assertEqual(sum(row["maturity"] == "ga" for row in plan["skills"]), 7)
             previews = {row["name"]: row["requires_preview_ack"]
                         for row in plan["skills"] if row["maturity"] == "preview"}
-            self.assertEqual(previews, {"frontier-agent-factory": False})
+            self.assertEqual(previews, {"frontier-agent-factory": False, "frontier-user-experience": False})
             self.assertEqual(list(empty.iterdir()), [])
             self.assertNotIn("preview_acknowledged", plan)
             self.assertIn("not GA", plan["preview_notice"])

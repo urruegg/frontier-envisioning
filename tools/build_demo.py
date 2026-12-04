@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Urs Rüegg
 # SPDX-License-Identifier: MIT
-"""Build the core Caldova demo, or an explicitly acknowledged FinOps Preview variant.
+"""Build the core Caldova demo, explicit offline UX, or acknowledged FinOps Preview.
 
   python tools/build_demo.py [--out build/demo] [--no-png]
          [--with-finops-preview | --with-finops-baseline] [--acknowledge-finops-preview]
+         [--user-experience <selected-model.json>]
 
 Runs the plugin's one-step build (frontier-blueprint/scripts/build_with_identity.py) on the Caldova
 examples with the reviewed identity config/palette, value case and process ontology.
 FinOps is omitted by default. Identity inputs retain verified historical provenance;
 the current blueprint's feature data is not a claim of original 1.4.0 reproduction.
 Text is written as LF, and identity ZIP entries use stable ordering and Unix creator metadata.
-Received baselines and finite 1.6.1/1.7.1/1.9.1/1.9.2 profiles use verified frozen rasters guarded by every
+Received baselines and explicitly named development profiles use verified frozen rasters guarded by every
 version-approved non-raster input. Current identity output is verified against its own release
 record after rebuilding and canonicalising, separately from historical raster provenance.
 Other versions require successful card/visual conversion; --no-png is an explicitly SVG-only
@@ -19,6 +20,9 @@ development variant, not release reproduction. Full wrapper evidence is saved as
 For released versions, the FinOps rate-age calculation uses the recorded release date rather
 than the wall clock. The plugin's explicit --today input is used; verification hashes are unchanged.
 Caldova Industrial AG is fictitious.
+The UX variant requires a selected model and an unused isolated destination;
+it never replaces core/financial fixtures or acknowledges a financial operation.
+Synthetic fixture selection is not real design, sharing or business approval.
 """
 from __future__ import annotations
 
@@ -100,13 +104,21 @@ def build_at_release_date(out: Path, summary: dict, day: str, *, acknowledge_fin
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", help="output folder (core: build/demo; baseline: build/demo-agent-finops-preview)")
+    ap.add_argument("--out", help="output folder (core: build/demo; UX: NEW build/demo-user-experience)")
     ap.add_argument("--no-png", action="store_true", help="skip PNG copies (faster; the identity zip then differs from the release)")
     modes = ap.add_mutually_exclusive_group()
     modes.add_argument("--with-finops-preview", action="store_true", help="explicitly build the legacy Preview cost demo")
     modes.add_argument("--with-finops-baseline", action="store_true", help="explicitly build the synthetic agent baseline fixture")
+    modes.add_argument("--user-experience", help="explicit selected UX model; uses a NEW isolated output, without financial acknowledgement")
     ap.add_argument("--acknowledge-finops-preview", action="store_true", help="acknowledge non-GA grounding/model limits for this invocation")
     a = ap.parse_args(argv)
+    ux_requested = a.user_experience is not None
+    ux_model = None
+    if ux_requested:
+        if not a.user_experience.strip() or not Path(a.user_experience).is_file():
+            print("ERROR: --user-experience needs an existing model file")
+            return 2
+        ux_model = Path(a.user_experience).resolve()
     preview = a.with_finops_preview or a.with_finops_baseline
     if a.acknowledge_finops_preview and not preview:
         print("ERROR: Preview acknowledgement requires --with-finops-preview or --with-finops-baseline")
@@ -131,13 +143,21 @@ def main(argv=None) -> int:
             print("ERROR: the synthetic baseline fixture needs its explicit authored as_of date")
             return 2
     frozen_profile = not a.no_png and plugin_version() in demo_raster.SUPPORTED_VERSIONS | demo_raster.PREVIEW_VERSIONS
-    out = (Path(a.out) if a.out else (ROOT / "build/demo-agent-finops-preview" if a.with_finops_baseline else DEMO_DIR)).resolve()
+    default = (ROOT / "build/demo-user-experience" if ux_requested else
+               ROOT / "build/demo-agent-finops-preview" if a.with_finops_baseline else DEMO_DIR)
+    out = (Path(a.out) if a.out else default).resolve()
+    if ux_requested:
+        reserved = (DEMO_DIR.resolve(), (ROOT / "build/demo-finops-preview").resolve(),
+                    (ROOT / "build/demo-agent-finops-preview").resolve())
+        if out.exists() or any(out == path or out in path.parents or path in out.parents for path in reserved):
+            print("ERROR: UX fixture needs a NEW output isolated from core and financial fixtures")
+            return 2
     if a.with_finops_baseline:
         reserved = (DEMO_DIR.resolve(), (ROOT / "build/demo-finops-preview").resolve())
         if any(out == path or out in path.parents or path in out.parents for path in reserved):
             print("ERROR: the baseline fixture must not replace or nest inside the core or legacy Preview fixture")
             return 2
-    if out.exists():
+    if out.exists() and not ux_requested:
         shutil.rmtree(out)
     cmd = [sys.executable, "-B", str(SKILLS / "frontier-blueprint/scripts/build_with_identity.py"),
            "--out-dir", str(out), "--html", DEMO_HTML_NAME]
@@ -147,6 +167,8 @@ def main(argv=None) -> int:
         if key == "agent-finops" and not a.with_finops_baseline:
             continue
         cmd += [f"--{key}", str(path)]
+    if ux_requested:
+        cmd += ["--user-experience", str(ux_model)]
     if as_of is not None:
         cmd += ["--as-of", as_of]
     if preview:
@@ -163,7 +185,13 @@ def main(argv=None) -> int:
         print("ERROR: demo wrapper did not return a JSON summary")
         return 1
     summary = json.loads(proc.stdout[i:])
-    summary["profile"] = "agent-finops-preview" if a.with_finops_baseline else "finops-preview" if a.with_finops_preview else "core"
+    summary["profile"] = ("user-experience" if ux_requested else
+                          "agent-finops-preview" if a.with_finops_baseline else
+                          "finops-preview" if a.with_finops_preview else "core")
+    if ux_requested and (not isinstance(summary.get("user_experience"), dict)
+                         or summary["user_experience"].get("ux_status") != "retained"):
+        print("ERROR: the explicit UX demo did not produce its selected model")
+        return 1
     if not preview and ((summary.get("value_finops") or {}).get("finops") or "agent_finops" in summary):
         print("ERROR: the core demo unexpectedly produced optional FinOps results")
         return 1

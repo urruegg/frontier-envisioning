@@ -3,14 +3,14 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1 |
+| Version | 0.2 |
 | Date | 2026-12-03 |
 | Author | AI assistant using Copilot SDK in VS Code; AI-assisted planning from approved written specifications |
-| Status | Draft for human review; not approved, not Ready; do not implement |
+| Status | Plan and Task 0 baseline amendment approved in conversation; scoped execution authorised |
 | Scope | UX1 #100 only; 1.12.0/P1 planning target; UX2-UX4 generators excluded |
 | References | [Catalogue](README.md), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [Idea](../ideas/2026-12-03-user-experience.md), [Approved UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [Umbrella design](../specs/2026-12-03-user-experience-design.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md), [Draft PR #101](https://github.com/urruegg/frontier-envisioning/pull/101) |
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task after explicit human plan approval and verified readiness. Steps use checkbox (`- [ ]`) syntax for tracking. No execution method has been selected.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Scoped builder/renderer handoffs are available in this harness. Preserve the actual approval and amended baseline evidence below; no protected permission or independent human review is implied.
 
 **Goal:** Add the optional evidence-linked UX model and a complete offline User Experience page for the four agreed experience families.
 
@@ -24,12 +24,16 @@ The human approved the umbrella specification at `106912e` and the written
 UX1 specification at `93b552d8d4b76691638c97396e27058f7930042b`.
 The latter decision was `approve-ux1-and-plan`: **draft the implementation
 plan; do not implement**. They selected 1.12.0, P1 and UX-owned role IDs.
-This plan has no approval or execution authorisation.
+That statement describes the original planning checkpoint. On 3 December at
+18:09 +01:00, the human stated **"pr is approved you can proceed"**.
+PR #101 was human-merged at `b6358605b47227dbfeb7a0aa2db00f96081d49c1`;
+the plan content is unchanged from the reviewed `12a45ae` version. This is
+actual conversational plan/execution approval, not a formal self-approval,
+protected-label change or authority for the later generator slices.
 
-Accountable owner: `@urruegg`. Proposed initial product designation:
-**optional Preview**, without a financial acknowledgement gate. This is a
-proposed plan choice for human confirmation, not an already accepted maturity
-designation. Teams provider Preview remains separately visible.
+Accountable owner: `@urruegg`. The approved plan's initial product designation
+is **optional Preview**, without a financial acknowledgement gate. Teams
+provider Preview remains separately visible.
 
 The existing identity-kit preservation test fails before any UX product edit:
 
@@ -43,11 +47,42 @@ The earlier shared-Python import collision was removed with isolated local
 dependencies, but this mismatch remains. The second full gate was stopped
 after reporting that failure; it is not a completed passing run.
 
-**Stop at Task 0 until the actual baseline cause is resolved and readiness and
-this exact plan are approved.** Do not change expected hashes, immutable
+**Do not bypass Task 0.** Its measured environment correction and explicit
+human baseline amendment are recorded below. Do not change expected hashes, immutable
 release records, version or test coverage to bypass the mismatch. A repair
 outside UX1 needs separately agreed scope. Closed #8 and historical prose
 do not themselves prove or disprove current governance readiness.
+
+### Current Task 0 evidence and approved amendment
+
+The original-kit comparison passes unchanged on Python 3.11.9, while the
+earlier Python 3.14 run fails. Use the supported 3.11 environment, not a
+modified hash/profile. The required local target passed 14 tests and 23
+subtests. An actual full local attempt then passed 1,198 tests and 4,117
+subtests, with 21 explicit skips, all 87 self-tests, package/demo/documentation
+drift; its DOM stage failed seven existing UTF-8 parity checks. Explicit
+process-local `PYTHONUTF8=1` and `PYTHONIOENCODING=utf-8` fixed the Windows
+stdin mismatch: all 28 cases in the affected DOM file pass unchanged.
+That initial full attempt remains failed, not retrospectively green.
+
+The human selected **`use-exact-tree-ci-baseline`**: accept #101's successful
+complete L1/L2/IaC/CodeQL CI and the passing local target as the execution
+baseline rather than duplicate the complete local baseline again. CI head
+`7556dfd4efa5ba8217d58de867d962fd0f23218c` and merged main `b635860` have
+the identical source tree `8e99b97a0e3da80bc7019bcc99040ffb71a0edc7`.
+The observed local DOM mismatch and its passing environment-only correction
+remain explicit additional evidence. Final full local L1 and browser gates
+after implementation are still mandatory; this amendment does not waive them.
+
+Main is protected with pull-request and required-status rules. #100's protected
+readiness/approval labels are absent and have not been applied or inferred.
+The owner's execution instruction, linked work package and amended measured
+baseline govern this scope, not a fictitious label-field change.
+
+For every command, use the isolated Python 3.11 environment, remove inherited
+`PYTHONHOME` in that process, root `PYTHONPATH` at this worktree, and set
+`PYTHONDONTWRITEBYTECODE=1`, `PYTHONNOUSERSITE=1`, `PYTHONUTF8=1`,
+`PYTHONIOENCODING=utf-8`. No global environment configuration changes.
 
 ## File responsibilities and boundaries
 
@@ -99,29 +134,25 @@ Tests:
 
 **Files:** no product edits. Record approved readiness in the linked sprint.
 
-- [ ] **0.1:** Obtain actual human approval of this completed plan, its
+- [x] **0.1:** Obtain actual human approval of this completed plan, its
   optional Preview proposal and the chosen execution method. Verify readiness
   separately; never apply `status:ready` or `approved:*`.
-- [ ] **0.2:** Read current `AGENTS.md` and applicable plugin, renderer,
+- [x] **0.2:** Read current `AGENTS.md` and applicable plugin, renderer,
   Python-tools, documentation and any affected hosting instructions.
   Start a new `feat/100-user-experience` worktree from the agreed integration
   base; preserve this documentation branch and unrelated user changes.
-- [ ] **0.3:** Reproduce the named identity-kit failure under an isolated,
+- [x] **0.3:** Reproduce the named identity-kit failure under an isolated,
   pinned environment. Compare actual generated catalogue bytes with the
   recorded input profile and source provenance; do not assume the cause is
   line endings, Python version or a stale fixture. Stop for separate repair
   scope if necessary.
-- [ ] **0.4:** After the real repair/environment correction, run:
-
-  ```powershell
-  python -m pytest -q tests\unit\test_cowork_identity.py tests\unit\test_demo_raster_1111.py
-  python tools\dev.py check
-  ```
-
-  Expected: targeted tests pass and complete L1 ends `ALL GATES PASSED`.
-  Retain any earlier failure separately. An interrupted or skipped check
-  is not baseline clearance.
-- [ ] **0.5:** Check actual main, #100 and release/tag state read-only:
+- [x] **0.4 — Actual human amendment:** Use the verified identical-tree
+  complete CI and passing required local target as the execution baseline,
+  with the environment-only DOM correction recorded above. The original
+  full local baseline attempt remains failed, not reclassified. Do not
+  repeat it as a new start gate; Task 8 still requires fresh complete local
+  L1 and browser gates after implementation.
+- [x] **0.5:** Check actual main, #100 and release/tag state read-only:
 
   ```powershell
   git --no-pager status --short
@@ -592,7 +623,7 @@ names and complete file/command references before this plan is approved.
 All checkboxes are deliberately unchecked; snippets and expected results are
 instructions, not claims that code/tests exist or passed.
 
-After human plan approval and genuine Task 0 readiness, offer either
-subagent-driven execution with fresh bounded workers and ordered reviews, or
-inline execution with checkpoints. The human has not selected either.
-Until those gates, **stop: planning only**.
+The actual plan approval and amended Task 0 baseline are recorded above.
+Proceed through the scoped tasks with the available builder/renderer handoffs
+and ordered reviews; this is a harness choice, not independent human approval
+or new permission. Do not extend execution to UX2-UX4 or any human-only action.

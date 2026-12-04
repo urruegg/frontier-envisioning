@@ -14,7 +14,7 @@ license: MIT
 metadata:
   category: productivity
   icon: Organization
-  version: "1.11.1"
+  version: "1.12.0"
   plugin: frontier-envisioning
   maturity: ga
   optional: "false"
@@ -29,6 +29,8 @@ metadata:
 
 *1.11.1 value/customer correctness maintenance: AI assistant, AI-assisted, 30 November 2026; original authorship retained.*
 
+*UX1 body routing/procedure maintenance: AI assistant, AI-assisted, 4 December 2026; original authorship retained.*
+
 Produces a single, self-contained HTML file a solution engineer can present and work in during the envisioning workshop. It follows the Innovation Hub method: the customer's business context (from **frontier-context-discovery**) becomes a hypothesis of how the company, or one function, could run human-led and agent-operated, grounded in Microsoft's Frontier guidance. The workshop validates it live; the exported feedback is merged into the next version.
 
 The HTML follows the Innovation Hub journey; optional data determines the view set:
@@ -36,20 +38,20 @@ The HTML follows the Innovation Hub journey; optional data determines the view s
 | Part | Views |
 |---|---|
 | **1 Vision** | Overview (Frontier phase ladder and **digital feedback loop** through Microsoft IQ) · Org model (HAIRO) · Blueprint · Journeys, including **Agent Factory** (DevSecOps, handover checks, build steps, evaluations) · Use cases (problem/provenance, value, feasibility and matrix) · **PRD** (MVP requirements, Markdown download, scope verdict) |
-| **2 Design** | Agents (trigger canvas, Copilot Studio-style workflow, seven declarations, role profile) · Agent identity · Target architecture (**Landing zone**, Layers and integrations, Flows, **Decisions/ADRs**) · **IT readiness** · optional **Ontology** |
+| **2 Design** | Agents (trigger canvas, Copilot Studio-style workflow, seven declarations, role profile) · Agent identity · optional **User Experience** (offline simulations) · Target architecture (**Landing zone**, Layers and integrations, Flows, **Decisions/ADRs**) · **IT readiness** · optional **Ontology** |
 | **3 Build** | Roadmap and MVP candidates · **Plan** (factory journey lanes, stages, phases, WIP limits, CSV handover); retained FinOps view is source-compatibility reference only |
 | **4 Workshops** | **Attendees** (sessions and evidenced contributions) · Discovery questions and live notes · **Risks** (register, heat map, ratings) · Evidence register |
 
 Agent identity icons mark agents everywhere; Microsoft product icons mark products, design areas and factory tools (only the icons used are embedded).
 
 Part labels and descriptions can be overridden with `parts`.
-**Unreleased development build 1.11.0.** Build metadata is not publication evidence.
+**Unreleased development build 1.12.0.** Build metadata is not publication evidence.
 Seven non-FinOps skills are GA product wrappers, not a guarantee of
 result confidence, provider GA, release/deployment or external/IP clearance.
 Fabric ontology/agent/operations features remain Preview with dated source and
 mapping gaps; MOS3 `devPreview` remains a separate packaging protocol.
 
-For 1.11.0, follow the [FinOps distribution boundary](../frontier-envisioning/references/method.md#finops-not-included-in-1110).
+For this release, follow the [FinOps distribution boundary](../frontier-envisioning/references/method.md#finops-not-included-in-1110).
 FinOps is not bundled. Continue ordinary non-FinOps work with explicit budget
 gaps; do not invoke an absent skill or reuse derived financial figures.
 
@@ -77,6 +79,48 @@ Add ordinary `--value value.json` without FinOps when requested. For process
 work, use **frontier-process** and `--ontology ontology.json`. Neither requires
 FinOps. Explicitly refuse unavailable FinOps operations under the
 [distribution boundary](../frontier-envisioning/references/method.md#finops-not-included-in-1110).
+
+### Requested User Experience Preview
+
+Route UX-only requests to optional Preview
+[frontier-user-experience](../frontier-user-experience/SKILL.md) for evidence,
+new draft, authored role/scenario/action contracts, relevant surface
+recommendations and actual user selection. General Blueprint HTML remains
+here. Context gathering belongs to Context Discovery, PRD/design to Solution
+Design, names/icons to Identity and ordinary value to Value Case. Factory is
+only an explicitly requested reviewed full starter-repository ZIP producer,
+not an app code generator.
+
+Offer UX only when requested, not automatically for an engagement or demo.
+After selection, build using the **original canonical Blueprint without
+embedded UX plus the external authored model**:
+
+```text
+python scripts/build_with_identity.py --data blueprint.normalized.json --user-experience user-experience.authored.json --out-dir ux-build --audience customer --save-normalized ux-build/blueprint.normalized.json --report ux-build/build-report.json
+```
+
+Alternatively use an already applied `ux-applied/blueprint.json` alone, with
+no `--user-experience`. Never supply both sources. Choose new UX destinations
+for either audience; standalone rendering of embedded UX also needs fresh
+requested output files. Ordinary no-UX behaviour is unchanged.
+
+Retained selected data adds `#/user-experience` after Agent identity and before
+Target architecture: role/scenario/surface controls, Copilot and Teams
+task-focused MCP App simulations, a separate role control-plane workspace,
+and iPhone/iPad native-style modes. Review, separate confirmation and simulated
+result are local only; inspect-only changes no business data. Role selectors
+and design flags grant no permissions, ownership, approval or tenant evidence.
+Teams Preview and its separate bridge remain distinct from unsupported
+Studio-to-Teams widget publication. UX2 MCP/chat, UX3 React and UX4 SwiftUI
+source generators are unavailable; no SDKs are installed into Cowork.
+
+Read the [UX method](../frontier-user-experience/references/user-experience-method.md)
+for outputs, dated host guidance and inspection. Rendering HTML does not imply
+full L1/L2, exact-package or actual host acceptance.
+Customer projection still requires separate review before permitted sharing.
+UX has no financial acknowledgement gate and does not enable FinOps.
+
+### Retained financial source compatibility
 
 **Source-compatibility reference — not runnable in 1.11.0.**
 The retained financial protocol requires the full Preview notice and actual
@@ -171,10 +215,12 @@ readiness. Do not start a cost operation merely because a handover gap exists.
 
 ## When NOT to Use
 
+- UX-only modelling, surface recommendations or the UX showcase: use **frontier-user-experience**; this skill remains the general Blueprint HTML builder
 - Gathering or refreshing the customer's context: use **frontier-context-discovery** first
 - PRD, solution design, ADRs or a design repository: use **frontier-solution-design**
 - Reviewing, rebranding or approving agent names, or stamping them into solutions: use **frontier-agent-identity**
 - Business value/ROI: **frontier-value-case**; FinOps cost modelling/financial guardrails are unavailable in this release, not routed to an installed skill
+- Explicit reviewed full starter-repository ZIP handover: **frontier-agent-factory**, not an application generator or automatic next step
 - A generic slide or one-pager: use the pptx or document skills
 - A plain HTML page without the blueprint method: use the html skill
 
@@ -187,6 +233,8 @@ This curated demo requests process but not FinOps. If the optional process modul
 is absent, state that gap and omit `--ontology`; do not claim the Ontology output.
 Publish the HTML, identity ZIP and catalogue after review. Caldova Industrial AG
 is fictitious.
+Keep this core demo unchanged. Add UX only for an explicit UX request with an
+authored, selected model and a new destination, following the UX procedure.
 
 **Source-compatibility reference — not runnable in 1.11.0:** the retained
 legacy Preview demo needs the full awareness gate
@@ -303,6 +351,9 @@ live billing/provider imports or cloud deployment.
 - IT readiness: open preparation items with their owners, and the decisions still to take.
 - PRD: scope/status and Markdown download; Plan: next steps and CSV handover;
   Risks: top scores, owners and unresolved evidence; Attendees: evidence gaps.
+- Requested UX: actual HTML/report filenames, retained selected surfaces and
+  named gaps; distinguish a retained simulation from all-withheld privacy
+  output. No UX block/page/model sidecar means no complete UX showcase.
 - Presenting tips: open the file in Edge or Chrome (OneDrive preview does not run it); arrow keys move between views; the Overview's feedback loop animates (pause button; it stays still when the device asks for reduced motion), select an area to see its signals, actions and outcomes; on an agent, the workflow starts as an overview (switch to the designer row, zoom, select a node for its properties, select a node type in Add to highlight it); the Org model reveals layers step by step; notes and validations are saved in the browser and exported from Discovery.
 
 ## Guardrails
@@ -341,6 +392,14 @@ live billing/provider imports or cloud deployment.
 
 ## Failure handling
 
+- Requested UX missing/malformed or its validator unavailable: fail explicitly,
+  not a successful core-only fallback. Absent unrequested UX preserves core.
+  An all-withheld customer projection is a valid privacy result with unavailable
+  original extent, not zero records or a complete showcase. Report retained-only
+  counts/gaps/surfaces/warnings and use safe diagnostic codes, never raw private
+  values or paths. `PUBLICATION_INCOMPLETE` has no success receipt: inspect the
+  reserved new output, preserve it and choose a new destination; no delete,
+  force, overwrite or rollback.
 - If `build_blueprint.py` reports an ERROR: fix the named field (duplicate id, missing customer, invalid logo) and rebuild; never hand-edit the HTML output.
 - If many WARN lines name unknown stage agents: align stage `agent` names exactly with agent `name` values.
 - If the customer build fails because of restricted content: classify the whole record under the existing visibility policy or correct its authored content and rebuild into new safe targets. Do not remove citations/ancestry or automatically rewrite substrings to defeat certification.
@@ -366,7 +425,7 @@ live billing/provider imports or cloud deployment.
 - `scripts/seed_blueprint.py` — context pack to blueprint seed
 - `scripts/build_blueprint.py` — validate, normalise, customer version, render
 - `scripts/build_with_identity.py` — core blueprint/identity, ordinary `--value`,
-  optional `--ontology`; source-compatibility reference only, not runnable
+  optional `--ontology` and requested `--user-experience`; source-compatibility reference only, not runnable
   financial instructions in 1.11.0: successor `--agent-finops`/
   `--agent-finops-review` with explicit date/scope, or separate legacy `--finops`;
   cost work requires current confirmation and `--acknowledge-finops-preview`

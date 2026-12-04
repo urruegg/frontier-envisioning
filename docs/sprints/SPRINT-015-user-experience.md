@@ -2,28 +2,154 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1 |
-| Date | 2026-12-03 |
+| Version | 0.5 |
+| Date | 2026-12-04 |
 | Author | AI assistant using Copilot SDK in VS Code; AI-assisted linked planning and approval attribution |
-| Status | UX1 written specification approved; implementation plan awaiting review; not Ready |
-| Scope | UX1 foundation planning for 1.12.0/P1; later MCP/chat, React and SwiftUI generators remain separate |
-| References | [Catalogue](README.md), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [Idea](../ideas/2026-12-03-user-experience.md), [Approved UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [Draft UX1 plan](../plans/2026-12-03-user-experience-foundation-plan.md), [Draft PR #101](https://github.com/urruegg/frontier-envisioning/pull/101) |
+| Status | UX1 implementation/component verification recorded; final reviewed-head gates and maintainer sign-off required; no protected labels inferred |
+| Scope | UX1 foundation for 1.12.0/P1; later MCP/chat, React and SwiftUI generators remain separate |
+| References | [Catalogue](README.md), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [Idea](../ideas/2026-12-03-user-experience.md), [Approved UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [Approved UX1 plan](../plans/2026-12-03-user-experience-foundation-plan.md), [Merged planning PR #101](https://github.com/urruegg/frontier-envisioning/pull/101), [Implementation draft PR #103](https://github.com/urruegg/frontier-envisioning/pull/103) |
 
 ## Outcome and work item
 
-Prepare the optional shared UX model and offline blueprint page as the first
-bounded slice. No code, version bump, generated output or runtime is changed
-by this planning record.
+Implement the optional shared UX model and offline blueprint page as the first
+bounded slice. The planning history below remains separate from the actual
+implementation checkpoint. This is not host acceptance or release approval.
 
 | Issue | Idea | Spec | Plan | Owner | Dependencies | State | PR/evidence |
 |---|---|---|---|---|---|---|---|
-| [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100) | [Role-based user experience](../ideas/2026-12-03-user-experience.md) | [UX1 written specification](../specs/2026-12-03-user-experience-foundation-design.md), approved at `93b552d` | [Draft implementation plan](../plans/2026-12-03-user-experience-foundation-plan.md) | `@urruegg` accountable | Actual baseline failure resolution, exact-plan approval, genuine readiness and proposed maturity confirmation | Draft plan review; not Ready; do not implement | [#101](https://github.com/urruegg/frontier-envisioning/pull/101); actual approval selections below |
+| [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100) | [Role-based user experience](../ideas/2026-12-03-user-experience.md) | [UX1 written specification](../specs/2026-12-03-user-experience-foundation-design.md), approved at `93b552d` | [Approved implementation plan](../plans/2026-12-03-user-experience-foundation-plan.md) | `@urruegg` accountable | Approved measured Task 0 amendment; ordered test-first tasks and reviews | Implemented for review; whole final gates and implementation sign-off required; protected labels absent | [Implementation draft #103](https://github.com/urruegg/frontier-envisioning/pull/103); human-merged planning [#101](https://github.com/urruegg/frontier-envisioning/pull/101); source-qualified checkpoints below |
+
+## Implementation checkpoint, 4 December
+
+The sanctioned bump introduced unreleased 1.12.0 before product edits. No
+published bytes, earlier raster profiles or release records were changed.
+Builders and renderer specialists implemented bounded tasks; the parent
+performed direct specification/quality reviews and independent focused checks.
+The original dirty worktree remains untouched.
+
+| Component | Source/evidence at this checkpoint |
+|---|---|
+| Strict schema, deterministic seed and registration | `9316988`; parent target: 45 tests and 209 subtests passed |
+| Projection, model CLIs and safe extent/publication | `b1f1c1e`, `a326869`; parent target: 21 tests and 143 subtests passed, one physical-symlink privilege skip |
+| Blueprint integration and original-ancestry/publication corrections | `552580c`, `ec3b346`; parent review regressions: three tests and 17 subtests passed |
+| Finite new-version raster proof | `fc9c2f9`; 57 tests and 137 subtests passed; all 205 inputs verified and 223 assets restored |
+| Requested-only page, four families and local interaction states | `9f7faf4`; parent: all 14 DOM cases passed; desktop and narrow dark/tablet captures inspected |
+| Explicit demo/site/runner and extracted-source self-test wiring | Genuine failing regressions preceded implementation; fixture/site target: 32 tests and 35 subtests passed; complete extracted self-test file: two tests passed |
+| Real hosted browser proof | Full-PNG UX build and its own CSP; both light/dark tests passed without retries, including 20 surface/device/width/theme axe, reflow and screenshot combinations |
+| Final procedure/installer/fixture component check | `python tools/dev.py package` and `python tools/dev.py docs --strict` passed; distribution, installer, demo, site and fixture selector: 63 tests and 229 subtests passed |
+
+These are component results, not a whole final L1/L2 claim. The first bounded
+Playwright selector used path separators as a regex and matched no tests;
+the filename selector above then ran both tests. Ruff passed; ESLint reported
+zero errors and six existing warnings. The physical-symlink skip does not
+replace hard-link, input-preservation or existing-output cases.
+
+The implementation PR must record the reviewed source head, full final
+`python tools/dev.py check` summary, whole browser result, exact package,
+same-path repeated-output proof and real screenshots. Actual Cowork discovery,
+saves, equality, sync and routing remain separate human/host checks; none is
+claimed here. Source generators and real Copilot/Teams/React/SwiftUI execution
+are outside UX1. #8 was found closed; protected legacy-routing instructions
+are not edited or treated as fresh evidence.
+
+### Final review and sharing checkpoints
+
+The full-branch review of `b635860...046634b` found one material audience
+round-trip defect: customer UX rebuilt as internal could retain customer UX
+metadata inside an internal Blueprint. The parent stopped the first final L1
+run after its successful L0/docs/neutrality stages so the defect could be fixed
+test-first. That stopped run is not a passed full gate. The implementation
+handoff must identify the correction, fresh whole gates and reviewed head.
+
+Correction `3649047` validates original audiences first, then aligns only a
+detached retained UX output and revalidates it against the resolved Blueprint.
+The actual standalone/wrapper regressions first failed, then passed:
+two tests and 21 subtests. The parent independently repeated that selector:
+two tests and 21 subtests passed. The new cases check emitted HTML/JSON,
+sidecar/report consistency, unchanged inputs, next canonical-input acceptance
+and refusal of malformed original audience mismatches. Adjacent worker checks
+reported 17 tests and 175 subtests passed. The package was regenerated after
+the correction; subsequent whole-gate and exact-package evidence belongs to
+the implementation PR, not the stopped attempt.
+The same read-only reviewer examined the correction and regressions, confirmed
+the finding resolved and found no material new issue. This clears that code
+blocker, not final gates, human sign-off or formal approval.
+
+The first implementation CI run,
+[47313691447](https://github.com/urruegg/frontier-envisioning/actions/runs/47313691447),
+at `bdb06a4` failed: 16 failed, 1,243 passed, 12 skipped, three errors and
+4,477 subtests passed. IaC and separate CodeQL passed; L2 was skipped, not run.
+Its failures exposed stale current-version Factory fixtures, old runner mocks
+without UX and a missing portable input-case-alias check in the wrapper.
+The parent stopped the concurrent local whole run before changing source.
+
+Current Factory fixture migration `d1d78c0` first reproduced 12 failures and
+three errors, then passed all 53 tests and 92 subtests across its three files.
+Historical fixtures and finite registration/validation checks remain intact.
+The parent reproduced the three runner failures before updating their
+deterministic UX fixture expectations. The wrapper now reuses the same
+case-folded input-overlap guard as the model CLIs/standalone publisher,
+without changing no-UX behaviour or weakening the Linux regression.
+Related native UX/runner checks passed 51 tests and 327 subtests, with one
+physical-symlink privilege skip; Ruff passed. Fresh Linux CI and final local
+whole L1/L2 remain required on the corrected frozen head.
+
+The next CI run,
+[47319223276](https://github.com/urruegg/frontier-envisioning/actions/runs/47319223276),
+at `4b10985` passed all 1,260 tests and 4,487 subtests, with 12 platform/explicit
+integration skips and one expected archive-fixture warning. All 95 self-tests,
+packaging and the full-PNG core demo passed. The gate then correctly refused
+the stale tracked documentation-demo fingerprint; L2 remained skipped.
+The parent stopped the concurrent local attempt before regenerating outputs.
+`python tools/dev.py docs-demo` rebuilt the core HTML and captured all ten real
+documentation views. Its fresh-core drift check passed; the ten PNGs remained
+byte-identical. Only the generated HTML/manifest required an update. The
+curated default stays core-only, not an automatic UX showcase. Fresh final
+whole gates must include this regenerated source snapshot.
+
+Read-only GitHub inspection found public visibility. Before any feature push,
+the parent requested a specific sharing decision. The human selected
+**"Public sharing of these customer-neutral UX1 code/docs changes is authorised"**
+and stated **"it's approved and we got the approval written"**.
+This is actual current source-sharing authorisation; the external written
+record was not independently inspected. It is not implementation sign-off,
+blanket clearance of internally marked material or permission to change
+repository visibility, settings, releases or deployment.
+
+## Current execution approval and Task 0, 3 December
+
+At 18:09 +01:00 the human stated **"pr is approved you can proceed"**.
+This approves the unchanged plan from `12a45ae`, including optional Preview UX,
+not UX2-UX4 or protected actions. PR #101 was human-merged at `b635860`;
+its CI head `7556dfd` has the same source tree
+`8e99b97a0e3da80bc7019bcc99040ffb71a0edc7`.
+
+The human then selected `use-exact-tree-ci-baseline`: accept the successful
+full CI on that exact source and the actual local preservation target
+(14 tests, 23 subtests) as the execution baseline. Final full local L1/L2
+remain required. Read-only inspection verifies protected main with required
+pull-request/status rules. Protected readiness/approval labels are absent;
+no label or formal independent approval is invented.
+
+The local Python 3.14 historical catalogue mismatch is not fixed or certified.
+It passes unchanged on supported Python 3.11.9. The full local 3.11 attempt
+passed 1,198 tests/4,117 subtests (21 skips), all 87 self-tests and build stages,
+then failed seven existing DOM UTF-8 parity cases. Explicit process-local
+UTF-8 settings remove the Windows stdin decoding mismatch: all 28 tests in
+that affected DOM file pass unchanged. No source, expected hash or assertion
+was altered. The earlier failed full run remains recorded as failed.
+
+Execution branch `feat/100-user-experience` reuses the clean isolated worktree
+at merged `b635860`; the original dirty worktree and design branch are
+preserved. Use the isolated supported runtime and explicit UTF-8/no-bytecode
+settings recorded in the plan. No version bump or product change has occurred
+at this Task 0 checkpoint.
 
 UX2 MCP/chat, UX3 React and UX4 SwiftUI remain scoped in umbrella #99. They
 have no invented child IDs or approval. Create their own real issues,
 specifications and plans when those slices enter design.
 
-## Actual human decisions
+## Earlier planning decisions
 
 On 3 December the human selected HTML plus code, synthetic mocks with adapters,
 recommendation then confirmation and a shared UX model. They replaced the
@@ -38,9 +164,10 @@ Teams SDK Preview path.
 `93b552d8d4b76691638c97396e27058f7930042b` and requested a plan only,
 explicitly not implementation.
 
-No plan approval, execution-method choice, Ready decision, protected label,
-independent review, release or deployment is inferred. Proposed optional
-Preview product maturity is a plan-review decision, not an approved label.
+At that earlier checkpoint no plan approval or execution was inferred.
+The actual later approval and amended baseline above supersede the planning
+blocker, not the protected labels, release/deployment or independent-review
+boundaries.
 
 ## Baseline and actual verification
 
@@ -62,6 +189,7 @@ one failure in 36.80 seconds. Raw logs remain outside Git; #101 contains the
 actual attempt summary and qualification. Expected hashes and source were
 not changed to make the gate appear green.
 
-The plan's Task 0 blocks execution until the genuine baseline cause,
-readiness and exact plan are resolved. No unrequested raster fix, weakening
-of retained evidence or dependency audit fix is part of UX1 planning.
+At that planning checkpoint Task 0 blocked execution. The later actual
+approval and amended measured baseline above clear that start gate.
+No unrequested raster fix, weakening of retained evidence or dependency
+audit fix is part of UX1.

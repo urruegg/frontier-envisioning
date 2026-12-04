@@ -38,8 +38,8 @@ class CoworkInstall(unittest.TestCase):
             skill = root / "skills" / name
             skill.mkdir(parents=True)
             fields = {
-                "maturity": "preview" if name == "frontier-agent-factory" else "ga",
-                "optional": name in {"frontier-agent-factory", "frontier-process"},
+                "maturity": "preview" if name in {"frontier-agent-factory", "frontier-user-experience"} else "ga",
+                "optional": name in {"frontier-agent-factory", "frontier-process", "frontier-user-experience"},
                 "requires_preview_ack": False,
             }
             text = f'---\nname: {name}\nmetadata:\n  version: "{version}"\n'
@@ -67,6 +67,30 @@ class CoworkInstall(unittest.TestCase):
             "version": version, "agentSkills": [{"folder": row["folder"]} for row in rows],
         })
         return spec
+
+    def test_1120_adds_only_optional_preview_ux_without_financial_acknowledgement(self):
+        self.names = (*self.names, "frontier-user-experience")
+        self.package = self.base / "ux-package"
+        spec = self.make_package(self.package, version="1.12.0")
+        code, result = self.invoke()
+        self.assertEqual(code, 0, result)
+        self.assertEqual(len(result["skills"]), 9)
+        ux = next(row for row in result["skills"] if row["name"] == "frontier-user-experience")
+        self.assertEqual(ux["maturity"], "preview")
+        self.assertIs(ux["optional"], True)
+        self.assertIs(ux["requires_preview_ack"], False)
+        self.assertNotIn("frontier-finops", {row["name"] for row in result["skills"]})
+        self.assertEqual(result["copy_calls"], [])
+        row = spec["skills"][-1]
+        for key, value in (("optional", False), ("requires_preview_ack", True),
+                           ("optional", 1), ("requires_preview_ack", 0), ("maturity", "ga")):
+            with self.subTest(key=key, value=value):
+                changed = dict(row, **{key: value})
+                spec["skills"][-1] = changed
+                self.write_json(self.package / "install/plugin-install.json", spec)
+                code, result = self.invoke()
+                self.assert_rejected(code, result, "current UX must")
+        spec["skills"][-1] = row
 
     def write_json(self, path, value):
         path.write_text(json.dumps(value), encoding="utf-8", newline="\n")

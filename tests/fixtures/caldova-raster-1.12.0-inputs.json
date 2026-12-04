@@ -1,0 +1,9 @@
+{
+  "schema": "frontier-demo-current-inputs/1.0",
+  "version": "1.12.0",
+  "base_profile_sha256": "46d37eef1a55f8655c4d09447b6335e39ec3b356621186339404c813ecfa5d15",
+  "inputs": {
+    "catalog.html": "5eb2902c5ec2e03c3c2d33a883a375347afd3913e89527fb4c22723d9672d63c",
+    "scripts/identity_docs.py": "0a1bbd6db47b537d182357463200a753bed8fc51881bd0790f76ad1072ab9429"
+  }
+}

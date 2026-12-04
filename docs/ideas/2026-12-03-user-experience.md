@@ -2,12 +2,12 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.3 |
-| Date | 2026-12-03 |
+| Version | 0.4 |
+| Date | 2026-12-04 |
 | Author | AI assistant using Copilot SDK in VS Code; AI-assisted intake from human decisions |
-| Status | Umbrella at 106912e and UX1 at 93b552d approved; draft plan review pending; not Ready |
+| Status | Umbrella/UX1 and execution plan approved; UX1 implementation review; no protected Ready label inferred |
 | Scope | Evidence-led user experience showcase and synthetic-data MCP, React and SwiftUI starter sources |
-| References | [Catalogue](README.md), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [Design](../specs/2026-12-03-user-experience-design.md), [UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [Draft UX1 plan](../plans/2026-12-03-user-experience-foundation-plan.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md) |
+| References | [Catalogue](README.md), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [Design](../specs/2026-12-03-user-experience-design.md), [UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [Approved UX1 plan](../plans/2026-12-03-user-experience-foundation-plan.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md) |
 
 ## Problem and outcome
 
@@ -56,7 +56,10 @@ development target 1.12.0/P1 and requested a separate UX1 specification before
 planning. The conversational UX1 refinement was approved with UX-owned stable
 role IDs bound to existing personas. Real child #100 tracks the foundation.
 The later `approve-ux1-and-plan` response approved written UX1 at `93b552d`.
-Its draft implementation plan now awaits review; no product execution was
-requested. Baseline failure resolution, exact-plan approval, validation
-environments and actual readiness remain separate. No schedule, Ready status,
-protected label or release permission is inferred.
+At that earlier checkpoint the draft plan awaited review and no execution
+was requested. The human subsequently approved proceeding after planning
+PR #101, then approved the measured Task 0 baseline amendment. The actual
+decisions and source-qualified implementation evidence are recorded in
+[SPRINT-015](../sprints/SPRINT-015-user-experience.md). UX1 now includes the
+offline model/page; UX2-UX4 remain future slices. No schedule, protected Ready
+label, release permission or implementation sign-off is inferred.

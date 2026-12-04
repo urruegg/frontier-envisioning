@@ -2,14 +2,14 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1 |
-| Date | 2026-11-09 |
+| Version | 0.2 |
+| Date | 2026-12-04 |
 | Author | Original author not recorded; Copilot AI-assisted maintenance |
 | Status | Maintained; approval not inferred |
 | Scope | Renderer source guide; document revision, not product version |
 | References | [Documentation](../../docs/README.md), [Renderer instructions](../../.github/instructions/renderer.instructions.md), [Testing strategy](../../docs/engineering/testing-strategy.md) |
 
-Sources of the Frontier Company Blueprint HTML: `skeleton.html` (page shell with the `/*__CSS__*/` and `/*__JS__*/` slots and the JSON data island), `template.css` and `template.js` (17 available core routes, including Ontology after Target architecture; optional FinOps adds an eighteenth route). `python tools/dev.py template` assembles them into `plugin/skills/frontier-blueprint/templates/frontier-blueprint-template.html`, which `build_blueprint.py` fills with a blueprint's data. Rules: `.github/instructions/renderer.instructions.md`.
+Sources of the Frontier Company Blueprint HTML: `skeleton.html` (page shell with the `/*__CSS__*/` and `/*__JS__*/` slots and the JSON data island), `template.css` and `template.js` (17 available core routes, including Ontology after Target architecture; optional FinOps and User Experience each add a route). `python tools/dev.py template` assembles them into `plugin/skills/frontier-blueprint/templates/frontier-blueprint-template.html`, which `build_blueprint.py` fills with a blueprint's data. Rules: `.github/instructions/renderer.instructions.md`.
 
 The optional `parts` labels/descriptions override navigation copy without changing route IDs. PRD requirements use the embedded shared Python model's IDs; the Markdown download does not renumber them. Plan derives stages from the existing Agent Factory checks and supports journey/MVP filtering. Its CSV is a handover format requiring destination field mapping, not a native Azure Boards or GitHub Projects import. WIP limits are advisory, not approval.
 
@@ -24,3 +24,45 @@ Portfolio provenance includes its actual contributing cases, even if the FinOps 
 The shared case-value resolver supports both flat `business_value` and `business_value.results`. Every value presentation (including PRD Markdown), case/portfolio provenance and NPV sensitivity uses that selection; markers and linked assumptions from either layer remain ancestry regardless of GA/cached-ack claims. Nested financial fields are authoritative, so missing nested amounts never recover stale outer financial fields. Independent outer benefits/metadata and public nested results remain usable.
 
 Run `python tools/dev.py template demo dom` and `python tools/dev.py site e2e`. Core and explicit technical-ack Preview fixtures have separate real hosting CSP hashes; viewer acknowledgement is deliberately exercised by tests, not inferred from that fixture metadata. Feature regressions and actual Markdown/CSV/feedback downloads live in the `handover-17` tests; ontology byte-stream downloads, feedback, transient gates and light/dark/reflow coverage live in the `ontology-preview` tests. Browser tests attach light/dark screenshots at 1440px and 320px. Package/full release gates remain a separate handover step.
+
+## Optional Preview User Experience
+
+The `user-experience` route follows identity in Design. It requires the
+build-validated `frontier-user-experience/1.0` model in `user_experience`.
+Only `decision: selected` surfaces create previews. Initial selection follows
+scenario source order; a role without a selected scenario shows an empty state.
+Role selection is a demo lens, never access control. Identity names/icons and
+evidence drawers reuse the existing Blueprint helpers.
+
+The outer shell owns `#ux-role`, `#ux-scenario`, `#ux-surface`, the native-only
+`#ux-device` (`iphone`/`ipad`) and `#ux-demo-state`. The latter offers synthetic
+`normal`, `loading`, `empty`, `error` and `denied` fixtures, not observed service
+states. Host guidance, dates, limitations, provenance/gaps and permission
+requirements stay outside the compact chat widgets. Copilot and Teams have
+contextual expanded reviews; Teams stays Preview. The role workspace and
+native-style phone/tablet frames are HTML design concepts, not running apps.
+
+The first visible change proposal uses `#ux-action-review`; other actions
+keep their model labels. Review opens the existing modal drawer. Only
+`#ux-request-confirmation` advances to separate `#ux-confirm-action`;
+`#ux-cancel-action` changes nothing. Confirmation creates one labelled
+`#ux-simulated-outcome`, never a tool/service call. Reset (`#ux-reset`) or a
+lens/state change discards review and outcome. All simulation state is bounded
+in memory; there is no new localStorage consent, verdict or telemetry.
+
+`tests/dom/user-experience.test.mjs` requires **explicit** `BLUEPRINT_UX_HTML`
+pointing to actual freshly built UX HTML. It never falls back to core demo HTML.
+For a manual fixture, build a normalised base with `build_blueprint.py`,
+then pass it to the sibling `build_with_identity.py --user-experience` with
+the curated synthetic example. Each UX render needs a new, unused ignored
+build directory; do not overwrite previous output. `--no-png` is a development
+shortcut, not final PNG proof. Regenerate the template before rebuilding the
+fixture, then run `node --test tests/dom/user-experience.test.mjs` with that
+environment variable. No-UX compatibility is tested by deleting the block from
+the **new** built HTML, not by loading a stale core template.
+
+The explicit demo helper also accepts
+`python tools/build_demo.py --user-experience plugin/skills/frontier-user-experience/examples/caldova-user-experience.json --out build/ux-demo-check --no-png`.
+Choose a fresh `--out` for every build. It adds identity, process and ordinary
+value context without enabling financial Preview data. Point `BLUEPRINT_UX_HTML`
+at its `Frontier Company Blueprint - Template (Caldova sample).html`.

@@ -32,6 +32,72 @@ class StopAtInvocation(Exception):
 
 
 class DemoProfiles(unittest.TestCase):
+    def test_explicit_ux_command_is_nonfinancial_and_keeps_core_inputs(self):
+        module = load("tools/build_demo.py")
+        model = module.SKILLS / "frontier-user-experience/examples/caldova-user-experience.json"
+        command = self.capture(["--user-experience", str(model)])
+        self.assertEqual(command[command.index("--user-experience") + 1], str(model))
+        for key in ("data", "value", "ontology", "identity-config", "palette"):
+            self.assertEqual(command[command.index("--" + key) + 1], str(module.EXAMPLES[key]))
+        for flag in ("--finops", "--agent-finops", "--acknowledge-finops-preview"):
+            self.assertNotIn(flag, command)
+
+    def test_ux_fixture_refuses_existing_reserved_missing_or_mixed_inputs_before_cleanup(self):
+        module = load("tools/build_demo.py")
+        model = module.SKILLS / "frontier-user-experience/examples/caldova-user-experience.json"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            core = root / "core"
+            cases = (
+                (root / "existing", ["--user-experience", str(model)], True),
+                (core / "nested", ["--user-experience", str(model)], False),
+                (root / "empty", ["--user-experience", ""], False),
+                (root / "missing", ["--user-experience", str(root / "absent.json")], False),
+                (root / "mixed", ["--user-experience", str(model), "--with-finops-preview"], False),
+            )
+            for out, flags, existing in cases:
+                with self.subTest(out=out, existing=existing):
+                    if existing:
+                        out.mkdir()
+                        (out / "keep").write_bytes(b"untouched")
+                    with mock.patch.object(module, "DEMO_DIR", core), \
+                            mock.patch.object(module.subprocess, "run") as run, \
+                            mock.patch.object(module.shutil, "rmtree") as remove, \
+                            contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                        try:
+                            code = module.main(["--out", str(out), *flags])
+                        except SystemExit as error:
+                            code = error.code
+                    self.assertEqual(code, 2)
+                    run.assert_not_called()
+                    remove.assert_not_called()
+                    self.assertEqual((out / "keep").read_bytes() if existing else out.exists(),
+                                     b"untouched" if existing else False)
+
+    def test_real_ux_fixture_contains_selected_model_without_financial_enablement(self):
+        module = load("tools/build_demo.py")
+        model = module.SKILLS / "frontier-user-experience/examples/caldova-user-experience.json"
+        before = {path: path.read_bytes() for path in [*module.EXAMPLES.values(), model]}
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
+            out = Path(directory) / "ux"
+            try:
+                code = module.main(["--out", str(out), "--no-png", "--user-experience", str(model)])
+            except SystemExit as error:
+                code = error.code
+            self.assertEqual(code, 0)
+            report = json.loads((out / "build-report.json").read_bytes())
+            self.assertEqual((report["profile"], report["status"]), ("user-experience", "built"))
+            self.assertEqual(report["user_experience"]["ux_status"], "retained")
+            html = (out / module.DEMO_HTML_NAME).read_text(encoding="utf-8")
+            data = json.loads(re.search(r'<script[^>]+id="bp-data"[^>]*>(.*?)</script>', html, re.S)[1])
+            self.assertEqual(data["user_experience"]["schema"], "frontier-user-experience/1.0")
+            self.assertEqual({row["surface"] for row in data["user_experience"]["surface_recommendations"]
+                              if row["decision"] == "selected"},
+                             {"m365-copilot", "teams", "react-control-plane", "ios-native"})
+            self.assertNotIn("finops", data)
+            self.assertNotIn("agent_finops", data)
+        self.assertEqual({path: path.read_bytes() for path in before}, before)
+
     def capture(self, arguments, *, default_output=False):
         module = load("tools/build_demo.py")
         with tempfile.TemporaryDirectory() as directory, \

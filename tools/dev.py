@@ -40,11 +40,12 @@ import platform
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fe_lib import BUILD, DEMO_DIR, DEMO_HTML_NAME, DIST, PLUGIN, ROOT, call_main, load_module, run, tracked_files, which  # noqa: E402
+from fe_lib import BUILD, DEMO_DIR, DEMO_HTML_NAME, DIST, PLUGIN, ROOT, SKILLS, call_main, load_module, run, tracked_files, which  # noqa: E402
 
 TOOLS = ROOT / "tools"
 STRICT = False
@@ -238,6 +239,19 @@ def prepare_baseline_fixture() -> Path:
     return baseline
 
 
+def prepare_user_experience_fixture() -> Path:
+    """Build selected synthetic UX into a fresh output, never the default core."""
+    BUILD.mkdir(parents=True, exist_ok=True)
+    root = Path(tempfile.mkdtemp(prefix="demo-user-experience-", dir=BUILD))
+    fixture = root / "demo"
+    if tool("build_demo", [
+        "--out", str(fixture), "--user-experience",
+        str(SKILLS / "frontier-user-experience/examples/caldova-user-experience.json"),
+    ]):
+        raise GateFailure("explicit User Experience test fixture failed")
+    return fixture
+
+
 @step("DOM tests (happy-dom)")
 def cmd_dom():
     if not which("node"):
@@ -248,11 +262,13 @@ def cmd_dom():
         cmd_demo()
     preview = prepare_preview_fixture()
     baseline = prepare_baseline_fixture()
+    ux = prepare_user_experience_fixture()
     files = [str(p.relative_to(ROOT)) for p in sorted((ROOT / "tests" / "dom").glob("*.test.mjs"))]
     if run(["node", "--test", *files], env={
         "BLUEPRINT_HTML": str(DEMO_DIR / DEMO_HTML_NAME),
         "BLUEPRINT_PREVIEW_HTML": str(preview / DEMO_HTML_NAME),
         "BLUEPRINT_BASELINE_HTML": str(baseline / DEMO_HTML_NAME),
+        "BLUEPRINT_UX_HTML": str(ux / DEMO_HTML_NAME),
     }):
         raise GateFailure("DOM tests failed")
 
@@ -277,16 +293,18 @@ def cmd_e2e():
         cmd_demo()
     preview = prepare_preview_fixture()
     baseline = prepare_baseline_fixture()
+    ux = prepare_user_experience_fixture()
     test_site = BUILD / "site-e2e"
     if tool("build_site", [
         "--out", str(test_site), "--preview-demo", str(preview),
-        "--baseline-demo", str(baseline), "--auth", "none",
+        "--baseline-demo", str(baseline), "--ux-demo", str(ux), "--auth", "none",
     ]):
         raise GateFailure("isolated browser-test site build")
     cli = ROOT / "node_modules" / "@playwright" / "test" / "cli.js"
     cmd = ["node", str(cli), "test"] if cli.exists() else [npx() or "npx", "playwright", "test"]
     if run(cmd, env={**browser_env(), "FRONTIER_SITE_DIR": str(test_site),
-                     "BLUEPRINT_BASELINE_HTML": str(baseline / DEMO_HTML_NAME)}):
+                     "BLUEPRINT_BASELINE_HTML": str(baseline / DEMO_HTML_NAME),
+                     "BLUEPRINT_UX_HTML": str(ux / DEMO_HTML_NAME)}):
         raise GateFailure("browser tests failed")
 
 

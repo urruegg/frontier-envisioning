@@ -15,6 +15,8 @@ unavailable financial validation is an explicit error, never zero costs.
 Every field is optional unless marked required. Missing fields render as "To be confirmed". Unknown fields are kept but not shown. `src` is always a list of evidence ids.
 Financial inputs and generated reports follow the stricter contracts below;
 optional Blueprint fields never supply default prices, quantities or approval.
+The optional `user_experience` model also follows its strict versioned contract,
+not the unknown-field or missing-field defaults.
 
 ## parts (four-part journey; optional views)
 
@@ -24,6 +26,58 @@ Build: Roadmap, Plan, optional Preview FinOps. Workshops: Attendees, Discovery, 
 Views whose optional data is absent may be hidden; existing routes remain usable.
 `parts` overrides labels and one-line purposes:
 `{"vision": {"label": "Part 1 · Vision", "desc": "…"}, "design": {"label": "Part 2 · Design", "desc": "…"}, "build": {"label": "Part 3 · Build", "desc": "…"}, "workshops": {"label": "Part 4 · Workshops", "desc": "…"}}`.
+
+## user_experience (optional Preview model; 1.12.0 candidate)
+
+`user_experience` embeds a complete `frontier-user-experience/1.0` model.
+See the [UX model contract](../../frontier-user-experience/references/user-experience-method.md).
+The standalone builder consumes embedded UX only. The wrapper also accepts
+exactly `--user-experience user-experience.json`; choose either that source or
+an embedded model, never both. This adds no code generator or executable UI
+interpreter. Specialised showcase rendering is subsequent UX1 work.
+An explicitly empty `--user-experience` path is a refused request, not absence.
+
+Absence preserves core behaviour and does not load the optional sibling.
+Present malformed data, including null or empty values, or a missing requested
+`frontier-user-experience` sibling fails before publication. The builder first
+normalises a detached base without UX, then checks the unchanged authored model
+against canonical agent/use-case/domain IDs and exact persona bindings.
+Raw agent names are not UX IDs and are never silently rebound.
+
+Customer projection uses the original normalised source graph before generic
+scrubbing, then revalidates surviving UX against the projected base. A public
+child cannot clear a private parent. If every selected scenario is withheld,
+the Blueprint has no UX block and the report has `ux_status=withheld`,
+`scope=unavailable` and null counts/gaps/selected surfaces, not zero original
+scope or a completed showcase.
+
+Any wrapper UX build uses private staging and requires new destinations,
+including for internal output. It publishes only after all requested components
+validate: HTML, optional identity/process/value products, and
+`user-experience/report.json`, plus
+`user-experience/user-experience.normalized.json` only when UX survives.
+`--save-normalized` and `--report` retain their existing purpose; the build report
+and stdout include an audience-safe `user_experience` extent. No authored UX
+source is copied as a sidecar. Reports are published after data files; a partial
+publication returns nonzero with no success receipt and is left for inspection,
+never rolled back over caller files or reused. Existing good outputs and all
+inputs remain read-only.
+
+Standalone builds with present UX also require **every** requested output file
+to be new, for both audiences, even if projection withholds all UX. Ordinary
+parent directories may be created; links/reparse points are refused. All bytes
+are staged before publication, then completed files are atomically linked
+exclusively and the report is linked last. A race or late failure cannot replace
+previous-good bytes. Partial new data may remain without a success receipt;
+there is no force flag or deletion/rollback of caller files. Standalone no-UX
+overwrite behaviour is unchanged.
+
+For UX customer builds, root build reports omit host-local `out` and `normalized`
+fields. The wrapper stdout receipt's `html` is an artifact filename relative to
+the requested output directory, not an absolute local path. UX extents and
+relative identity/product references retain their documented shape. Caller
+locations remain invocation arguments, not shareable metadata. Internal and
+no-UX report interfaces are unchanged.
 
 ## meta (required: customer)
 

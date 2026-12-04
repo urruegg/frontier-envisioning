@@ -2,6 +2,25 @@
 
 Releases of the Frontier Envisioning plugin. Engineering changes to the repository are recorded in the pull requests.
 
+## 1.12.0 — unreleased
+
+- **User Experience foundation (#100).** Optional Preview
+  contract with exact persona bindings, strict reference/action/selection
+  validation, deterministic new drafts and audience-safe model CLIs. Customer
+  projection follows original source ancestry; new output destinations and
+  last-published completion reports distinguish failed partial publication.
+  Adds a requested-only Blueprint page with role/scenario selection, Copilot
+  and Teams MCP App simulations, a Fluent-aligned role control plane and
+  distinct iPhone/iPad native-style modes. Review, separate confirmation and
+  reset remain local simulations. Real-CSP accessibility/browser fixtures and
+  extracted-package self-tests cover the new path without changing core demos.
+  The synthetic Caldova example is not consent. Live integrations and
+  MCP/React/SwiftUI app generators remain later work.
+- **Finite 1.12.0 raster profile.** The measured Identity output retains all
+  205 non-raster input hashes and verifies the 223 historical assets before
+  restoration. Earlier profiles and release records are unchanged; unnamed
+  future versions remain refused.
+
 ## 1.11.1 — unreleased
 
 Release preparation, 30 November 2026: engineering gates passed at

@@ -42,7 +42,7 @@ from urllib.parse import unquote
 from check_repo import FORBIDDEN_FILES, SECRET_PATTERNS
 from fe_lib import (
     frontmatter as read_frontmatter, is_text, maturity_errors, maturity_fields,
-    skill_file_errors, skill_inventory_errors,
+    quoted_metadata_errors, skill_file_errors, skill_inventory_errors,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -164,8 +164,9 @@ def main(argv=None) -> int:
         if fm.get("version") != version:
             errors.append(f"{f}: metadata version {fm.get('version')!r} is not the release version {version}")
         errors.extend(maturity_errors(Path(f).name, fm))
-        if version == "1.11.1" and f in folders:
+        if version in {"1.11.1", "1.12.0"} and f in folders:
             base = PLUGIN / f
+            errors.extend(f"{f}: {error}" for error in quoted_metadata_errors(smd.read_text(encoding="utf-8")))
             files = {p.relative_to(base).as_posix(): sha256_bytes(p.read_bytes())
                      for p in files_under(base)}
             errors.extend(skill_file_errors(base, files, f))

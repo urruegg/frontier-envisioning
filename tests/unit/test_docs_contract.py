@@ -250,6 +250,32 @@ class ProductDocumentSplit(unittest.TestCase):
             "prd.md": "## NEXT 1.11.1 Cowork compatibility",
             "solution-design.md": "## 1.11.1 read-only Cowork preflight",
         }
+        ux_markers = {
+            "prd.md": "## 1.12.0 User Experience foundation",
+            "solution-design.md": "## 1.12.0 User Experience flow",
+        }
+        ux = tuple(self.headings(scoped[name]).count(start) for name, start in ux_markers.items())
+        self.assertIn(ux, ((0, 0), (1, 1)), "UX1 needs one exact paired boundary")
+        if ux == (1, 1):
+            permitted = {f"FR-{i:04d}" for i in range(162, 176)} | {
+                f"AC-{i:03d}" for i in range(65, 79)
+            }
+            for name, start in ux_markers.items():
+                text = scoped[name]
+                self.assertEqual(self.headings(text)[1], start, "UX1 must be the top addition")
+                prefix, rest = text.split(start, 1)
+                end = cowork_markers[name]
+                self.assertEqual(rest.count(end), 1, "UX1 must retain the exact 1.11.1 boundary")
+                addition, suffix = rest.split(end, 1)
+                identifiers = set(re.findall(r"\b(?:FR|NFR|AC|D|TD|ADR)-\d+\b", addition))
+                self.assertTrue(identifiers <= permitted, "UX1 contains an unapproved identifier")
+                if name == "prd.md":
+                    pairs = re.findall(r"(?m)^\| (FR-\d+) \| (AC-\d+) \|", addition)
+                    self.assertEqual(
+                        pairs, [(f"FR-{162 + i:04d}", f"AC-{65 + i:03d}") for i in range(14)],
+                        "UX1 must contain exactly its fourteen approved requirement/acceptance pairs",
+                    )
+                scoped[name] = prefix + end + suffix
         cowork = tuple(self.headings(scoped[name]).count(start)
                        for name, start in cowork_markers.items())
         self.assertIn(cowork, ((0, 0), (1, 1)), "1.11.1 additions need one explicit paired boundary")
@@ -490,12 +516,12 @@ class PreviewMaturityDocumentation(unittest.TestCase):
         self.assertIn("--acknowledge-finops-preview", text)
         self.assertTrue((ROOT / "plugin" / "skills" / "frontier-process" / "references" / "ontology-method.md").is_file())
 
-    def test_working_agreement_catalogue_names_all_eight_registered_skills(self) -> None:
+    def test_working_agreement_catalogue_names_all_nine_registered_skills(self) -> None:
         text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         names = set(re.findall(r"(?m)^\| `?(frontier-[a-z-]+)`? \|", text))
         manifest = json.loads((ROOT / "plugin/package/manifest.json").read_text(encoding="utf-8"))
         expected = {Path(row["folder"]).name for row in manifest["agentSkills"]}
-        self.assertEqual(len(expected), 8)
+        self.assertEqual(len(expected), 9)
         source_names = {path.parent.name for path in (ROOT / "plugin/skills").glob("*/SKILL.md")}
         self.assertEqual(expected, source_names - {"frontier-finops"})
         self.assertEqual(names, expected)
@@ -508,6 +534,38 @@ class ProductDocumentPreservationRegressions(unittest.TestCase):
     def setUp(self) -> None:
         self.contract = ProductDocumentSplit()
         self.contract.setUp()
+
+    def test_ux1120_is_exactly_paired_and_cannot_hide_historical_id_mutations(self):
+        verify = self.contract.test_original_identifiers_and_section_headings_are_retained
+        verify()
+        self.contract.test_substantive_original_section_content_is_unchanged()
+        original = dict(self.contract.documents)
+        markers = {
+            "prd.md": "## 1.12.0 User Experience foundation",
+            "solution-design.md": "## 1.12.0 User Experience flow",
+        }
+        for document, marker in markers.items():
+            for replacement in ("", marker.replace("1.12.0", "1.12.1"),
+                                marker + "\n\n" + marker, marker + "\n\nFR-9999"):
+                with self.subTest(document=document, replacement=replacement):
+                    self.contract.documents = {
+                        **original, document: original[document].replace(marker, replacement, 1),
+                    }
+                    with self.assertRaises(AssertionError):
+                        verify()
+        for needle, replacement in (
+            ("| FR-0162 | AC-065 |", "| REMOVED | AC-065 |"),
+            ("## NEXT 1.11.1 Cowork compatibility",
+             "## NEXT 1.11.1 Cowork compatibility\n\nFR-0162"),
+            ("## A.1 Problem", "## A.1 Changed problem"),
+        ):
+            with self.subTest(historical_or_scope_mutation=replacement):
+                self.contract.documents = {
+                    **original, "prd.md": original["prd.md"].replace(needle, replacement, 1),
+                }
+                with self.assertRaises(AssertionError):
+                    verify()
+        self.contract.documents = original
 
     def test_1111_additions_are_bounded_and_preserve_original_hashes(self) -> None:
         self.contract.test_original_identifiers_and_section_headings_are_retained()
