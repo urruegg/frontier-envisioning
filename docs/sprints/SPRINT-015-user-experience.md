@@ -2,12 +2,12 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.3 |
+| Version | 0.4 |
 | Date | 2026-12-04 |
 | Author | AI assistant using Copilot SDK in VS Code; AI-assisted linked planning and approval attribution |
 | Status | UX1 implementation/component verification recorded; final reviewed-head gates and maintainer sign-off required; no protected labels inferred |
 | Scope | UX1 foundation for 1.12.0/P1; later MCP/chat, React and SwiftUI generators remain separate |
-| References | [Catalogue](README.md), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [Idea](../ideas/2026-12-03-user-experience.md), [Approved UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [Approved UX1 plan](../plans/2026-12-03-user-experience-foundation-plan.md), [Merged planning PR #101](https://github.com/urruegg/frontier-envisioning/pull/101) |
+| References | [Catalogue](README.md), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [Idea](../ideas/2026-12-03-user-experience.md), [Approved UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [Approved UX1 plan](../plans/2026-12-03-user-experience-foundation-plan.md), [Merged planning PR #101](https://github.com/urruegg/frontier-envisioning/pull/101), [Implementation draft PR #103](https://github.com/urruegg/frontier-envisioning/pull/103) |
 
 ## Outcome and work item
 
@@ -17,7 +17,7 @@ implementation checkpoint. This is not host acceptance or release approval.
 
 | Issue | Idea | Spec | Plan | Owner | Dependencies | State | PR/evidence |
 |---|---|---|---|---|---|---|---|
-| [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100) | [Role-based user experience](../ideas/2026-12-03-user-experience.md) | [UX1 written specification](../specs/2026-12-03-user-experience-foundation-design.md), approved at `93b552d` | [Approved implementation plan](../plans/2026-12-03-user-experience-foundation-plan.md) | `@urruegg` accountable | Approved measured Task 0 amendment; ordered test-first tasks and reviews | Implemented for review; whole final gates and implementation sign-off required; protected labels absent | Human-merged planning [#101](https://github.com/urruegg/frontier-envisioning/pull/101); source-qualified component checkpoint below |
+| [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100) | [Role-based user experience](../ideas/2026-12-03-user-experience.md) | [UX1 written specification](../specs/2026-12-03-user-experience-foundation-design.md), approved at `93b552d` | [Approved implementation plan](../plans/2026-12-03-user-experience-foundation-plan.md) | `@urruegg` accountable | Approved measured Task 0 amendment; ordered test-first tasks and reviews | Implemented for review; whole final gates and implementation sign-off required; protected labels absent | [Implementation draft #103](https://github.com/urruegg/frontier-envisioning/pull/103); human-merged planning [#101](https://github.com/urruegg/frontier-envisioning/pull/101); source-qualified checkpoints below |
 
 ## Implementation checkpoint, 4 December
 
@@ -74,6 +74,25 @@ the implementation PR, not the stopped attempt.
 The same read-only reviewer examined the correction and regressions, confirmed
 the finding resolved and found no material new issue. This clears that code
 blocker, not final gates, human sign-off or formal approval.
+
+The first implementation CI run,
+[47313691447](https://github.com/urruegg/frontier-envisioning/actions/runs/47313691447),
+at `bdb06a4` failed: 16 failed, 1,243 passed, 12 skipped, three errors and
+4,477 subtests passed. IaC and separate CodeQL passed; L2 was skipped, not run.
+Its failures exposed stale current-version Factory fixtures, old runner mocks
+without UX and a missing portable input-case-alias check in the wrapper.
+The parent stopped the concurrent local whole run before changing source.
+
+Current Factory fixture migration `d1d78c0` first reproduced 12 failures and
+three errors, then passed all 53 tests and 92 subtests across its three files.
+Historical fixtures and finite registration/validation checks remain intact.
+The parent reproduced the three runner failures before updating their
+deterministic UX fixture expectations. The wrapper now reuses the same
+case-folded input-overlap guard as the model CLIs/standalone publisher,
+without changing no-UX behaviour or weakening the Linux regression.
+Related native UX/runner checks passed 51 tests and 327 subtests, with one
+physical-symlink privilege skip; Ruff passed. Fresh Linux CI and final local
+whole L1/L2 remain required on the corrected frozen head.
 
 Read-only GitHub inspection found public visibility. Before any feature push,
 the parent requested a specific sharing decision. The human selected

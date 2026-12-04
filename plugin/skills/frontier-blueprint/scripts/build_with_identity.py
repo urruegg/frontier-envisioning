@@ -988,7 +988,13 @@ def customer_output_preflight(a, inputs, html_name):
     for source in (Path(p) for p in inputs if p):
         if source.resolve().is_relative_to(out.resolve()):
             raise ValueError("Customer output cannot contain an input")
-    blueprint_library().agent_finops_output_paths(inputs, targets)
+    lib = blueprint_library()
+    if getattr(a, "_ux_requested", False):
+        ux = lib.user_experience_library()
+        sources = [Path(source).resolve() for source in inputs if source]
+        for target in [out, *(Path(path) for path in targets if path)]:
+            ux.refuse_input_overlap(target.resolve(), sources)
+    lib.agent_finops_output_paths(inputs, targets)
     if any(Path(p).exists() or Path(p).is_symlink() for p in targets if p):
         raise ValueError("Customer output destination already exists")
 

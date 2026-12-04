@@ -77,13 +77,18 @@ def plain_path(value, *, missing=False):
     return path
 
 
-def output_path(value, inputs):
-    path = plain_path(value, missing=True)
+def refuse_input_overlap(path, inputs):
+    """Keep lexical input aliases portable across filesystem case rules."""
     key = path.as_posix().casefold()
     for source in inputs:
         other = source.as_posix().casefold()
         if key == other or key.startswith(other + "/") or other.startswith(key + "/"):
             raise UXError("output: must not overlap an input", code="OUTPUT_REFUSED")
+
+
+def output_path(value, inputs):
+    path = plain_path(value, missing=True)
+    refuse_input_overlap(path, inputs)
     if os.path.lexists(path):
         raise UXError("output: destination already exists; choose a NEW destination", code="OUTPUT_REFUSED")
     return path
@@ -187,7 +192,6 @@ def publish_paths(products, inputs, *, report=None):
     """
     plan = [(Path(path).absolute(), raw) for path, raw in products]
     sources = [Path(path).absolute() for path in inputs]
-    source_keys = [path.as_posix().casefold() for path in sources]
     keys = [path.as_posix().casefold() for path, _ in plan]
     if len(keys) != len(set(keys)) or any(
         key.startswith(other + "/") for key in keys for other in keys if key != other
@@ -195,10 +199,7 @@ def publish_paths(products, inputs, *, report=None):
         raise UXError("output: overlapping destinations", code="OUTPUT_REFUSED")
 
     def fresh(path):
-        key = path.as_posix().casefold()
-        if any(key == other or key.startswith(other + "/") or other.startswith(key + "/")
-               for other in source_keys):
-            raise UXError("output: overlaps an input", code="OUTPUT_REFUSED")
+        refuse_input_overlap(path, sources)
         if os.path.lexists(path):
             raise UXError("output: choose NEW destinations", code="OUTPUT_REFUSED")
         ancestor = path.parent

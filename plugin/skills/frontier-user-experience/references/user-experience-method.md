@@ -213,7 +213,9 @@ text. They do not certify semantic DLP or sharing clearance.
 
 Inputs and existing outputs are read-only. Both CLIs reject overlapping or
 portable case-alias paths, links/reparse points, unexpected file types and
-existing destinations. The destination's parent must already exist. All JSON
+existing destinations. UX Blueprint builds use the same portable input-alias
+boundary, including the wrapper, without changing ordinary no-UX builds.
+The model CLI destination's parent must already exist. All JSON
 is deterministic UTF-8 with LF, staged privately before publication. Files are
 published atomically and exclusively using local filesystem hard links;
 unsupported filesystems fail explicitly. Apply exclusively reserves a **new**

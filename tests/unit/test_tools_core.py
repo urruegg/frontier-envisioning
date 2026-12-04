@@ -388,17 +388,20 @@ class BrowserCache(unittest.TestCase):
 
     def test_e2e_passes_the_browser_cache(self):
         dev = load("tools/dev.py", "browser_cache_e2e")
+        ux = fe_lib.BUILD / "fixture-user-experience"
         with mock.patch.dict(os.environ, {}, clear=True), \
                 mock.patch.object(dev, "run", return_value=0) as run, \
                 mock.patch.object(dev, "node_modules", return_value=True), \
                 mock.patch.object(dev, "cmd_demo"), \
+                mock.patch.object(dev, "prepare_user_experience_fixture", return_value=ux), \
                 mock.patch.object(dev, "tool", return_value=0):
             dev.cmd_e2e()
         self.assertEqual(
             run.call_args.kwargs.get("env"),
             {"PLAYWRIGHT_BROWSERS_PATH": str(fe_lib.BUILD / "playwright-browsers"),
              "FRONTIER_SITE_DIR": str(fe_lib.BUILD / "site-e2e"),
-             "BLUEPRINT_BASELINE_HTML": str(fe_lib.BUILD / "demo-agent-finops-preview" / fe_lib.DEMO_HTML_NAME)},
+             "BLUEPRINT_BASELINE_HTML": str(fe_lib.BUILD / "demo-agent-finops-preview" / fe_lib.DEMO_HTML_NAME),
+             "BLUEPRINT_UX_HTML": str(ux / fe_lib.DEMO_HTML_NAME)},
         )
 
 
@@ -417,9 +420,11 @@ class PreviewGateFixtures(unittest.TestCase):
 
     def test_dom_prepares_explicit_preview_and_passes_both_fixtures(self):
         dev = load("tools/dev.py")
+        ux = fe_lib.BUILD / "fixture-user-experience"
         with mock.patch.object(dev, "which", return_value="node"), \
                 mock.patch.object(dev, "node_modules", return_value=True), \
                 mock.patch.object(dev, "cmd_demo"), \
+                mock.patch.object(dev, "prepare_user_experience_fixture", return_value=ux), \
                 mock.patch.object(dev, "tool", return_value=0) as tool, \
                 mock.patch.object(dev, "run", return_value=0) as run:
             dev.cmd_dom()
@@ -435,12 +440,15 @@ class PreviewGateFixtures(unittest.TestCase):
             "BLUEPRINT_HTML": str(fe_lib.DEMO_DIR / fe_lib.DEMO_HTML_NAME),
             "BLUEPRINT_PREVIEW_HTML": str(preview / fe_lib.DEMO_HTML_NAME),
             "BLUEPRINT_BASELINE_HTML": str(baseline / fe_lib.DEMO_HTML_NAME),
+            "BLUEPRINT_UX_HTML": str(ux / fe_lib.DEMO_HTML_NAME),
         })
 
     def test_e2e_prepares_an_isolated_site_with_both_real_csp_fixtures(self):
         dev = load("tools/dev.py")
+        ux = fe_lib.BUILD / "fixture-user-experience"
         with mock.patch.object(dev, "node_modules", return_value=True), \
                 mock.patch.object(dev, "cmd_demo"), \
+                mock.patch.object(dev, "prepare_user_experience_fixture", return_value=ux), \
                 mock.patch.object(dev, "tool", return_value=0) as tool, \
                 mock.patch.object(dev, "run", return_value=0) as run:
             dev.cmd_e2e()
@@ -451,7 +459,7 @@ class PreviewGateFixtures(unittest.TestCase):
         ])
         tool.assert_any_call("build_site", [
             "--out", str(fe_lib.BUILD / "site-e2e"), "--preview-demo", str(preview),
-            "--baseline-demo", str(baseline), "--auth", "none",
+            "--baseline-demo", str(baseline), "--ux-demo", str(ux), "--auth", "none",
         ])
         self.assertEqual(run.call_args.kwargs["env"]["FRONTIER_SITE_DIR"], str(fe_lib.BUILD / "site-e2e"))
 

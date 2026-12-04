@@ -11,7 +11,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from seed_user_experience import (  # noqa: E402
     DependencyError, Parser, encoded, failure, model_extent, output_path, publish_files,
-    publish_paths as publish_paths, read_json,
+    publish_paths as publish_paths, read_json, refuse_input_overlap as refuse_input_overlap,
 )
 from user_experience_lib import UXError, normalise  # noqa: E402
 from user_experience_projection import project_customer, validate_customer_text  # noqa: E402

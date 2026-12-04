@@ -49,7 +49,7 @@
     "references/authoring-guide.md": "dee2fab505334af2dd75e911b6b10e09fb1ab973bc3b020baa9091a625a5a317",
     "references/blueprint-schema.md": "96f6dc32c91aa59134a37a7bf6e854877a9645579b9dfcca3a75f6448835a1ab",
     "scripts/build_blueprint.py": "d250ab7e3e8c188e7c217fb49fad995e3feaba178c833f1d2586bfb3bb8aff69",
-    "scripts/build_with_identity.py": "6d48f3aa40c21278921b9a21fe1ab87c7873ba41d1be4003e0312d75898270c5",
+    "scripts/build_with_identity.py": "5a3f00e5c48ff54c43c37053e1519b6ad2337913800cfd01f17b31750d65e048",
     "scripts/canon.py": "025d8adad751805c6bd02d317c56332468176f323437a0824302f6b0b54880c9",
     "scripts/merge_feedback.py": "af300a6434e4ae2d5909c1e585aa9b0bcb33502a8aa8d8fcce970b0a61446b18",
     "scripts/prd_model.py": "a8105006d4a9ffd7698537716d98539cc9d9dc05a08c6b8256e07ab98abd5d97",
@@ -172,9 +172,9 @@
    "files": {
     "SKILL.md": "c682807bc25683130517561ca11e5ae7306118c92e78c2d3fe2633d2d0b359a4",
     "examples/caldova-user-experience.json": "62503f5ae90e49d1d6d53556c8a8261fd83823d13c44df48a4467f18bb5c5eb4",
-    "references/user-experience-method.md": "37d5a330a1f48d9bc5dbe9ec32abe07b79ce369eba831ec89bbf31874572552b",
-    "scripts/apply_user_experience.py": "0b21d5553a37d35a037cb4b4b2cee672b6b231512710499310acdf69b902d6fc",
-    "scripts/seed_user_experience.py": "4fbe41a929b4a70346c9768c3f32e07105d92f42d2ed8034c4437e7efd9718b2",
+    "references/user-experience-method.md": "bf3fb1491990775680ce8eca58810029441a390e1fa484ef7c9071de3e4e35f9",
+    "scripts/apply_user_experience.py": "5ef28751e99a341fadaa1bfa3097157ff8d4aa1a948d049ba7ea05f3b800e759",
+    "scripts/seed_user_experience.py": "d40b89d88e0fefca122775b954d3545ca269d891046705ed3b81539dd0238285",
     "scripts/user_experience_lib.py": "2d4f2f8e25261ca0777fb1efc022940741077265db8f06303fd27e3f080b5d75",
     "scripts/user_experience_projection.py": "5f15d3a9576c51de19cba87a44f9eaf2d52d06680b366c1ebf3cd5e92c93afde"
    },
