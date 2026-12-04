@@ -2,14 +2,35 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.17 |
+| Version | 1.18 |
 | Date | 2026-12-04 |
 | Author | Urs Rüegg (original product document); Copilot (AI-assisted split, accessibility maintenance, selective intake, 1.9.1 prose and 1.9.2 candidate notes); AI assistant (1.10.0 candidate prose preparation); Copilot SDK (verification evidence); Copilot (AI-assisted #61 process correction prose); AI assistant (AI-assisted #70 release evidence guidance); Copilot (AI-assisted #78 Factory candidate prose); Copilot (AI-assisted #81 distribution/routing prose); AI assistant (AI-assisted #95 compatibility checkpoint) |
-| Status | 1.12.0 UX1 architecture approved and implementation in progress; final gates/host acceptance pending; no formal GitHub approval implied; earlier evidence retained |
+| Status | Offline UX1 GA preparation at assumed 1.12.1; no formal GitHub approval implied; no architecture/runtime expansion or host acceptance implied; historical evidence retained |
 | Scope | UX1 model, audience boundary, offline renderer and validation flow; historical architecture, engineering evidence and inventory preserved |
 | References | [Product requirements](prd.md), [Product context](prd.md#product-context-and-provenance), [Docs](README.md), [D2 plan](plans/2026-11-09-documentation-foundation-plan.md), [Layout amendment](specs/2026-11-10-documentation-layout-design.md), [1.7 intake plan](plans/2026-11-10-handover-1.7-intake-plan.md), [SPRINT-004](sprints/SPRINT-004-handover-1.9-preview-finops.md), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [SPRINT-006](sprints/SPRINT-006-version-1.9.2.md), [Baseline spec](specs/2026-11-12-agent-finops-baseline-design.md), [SPRINT-007](sprints/SPRINT-007-agent-finops-baseline.md), [Correction spec](specs/2026-11-17-process-governance-sap-grounding-design.md), [Correction plan](plans/2026-11-17-process-governance-sap-grounding-plan.md), [SPRINT-011](sprints/SPRINT-011-process-grounding-and-optional-systems.md), [Prose #61](https://github.com/urruegg/frontier-envisioning/issues/61), [Release evidence spec](specs/2026-11-24-release-evidence-simplification-design.md), [Human adoption handover](engineering/release-evidence-adoption.md) |
 
 ## 1.12.0 User Experience flow
+
+### 1.12.1 GA designation flow
+
+The [GA supplement](specs/2026-12-04-user-experience-ga-design.md) and
+[direct plan](plans/2026-12-04-user-experience-ga-plan.md) record the actual
+maintainer request and next-unused patch-version assumption for
+[#106](https://github.com/urruegg/frontier-envisioning/issues/106).
+Only product maturity changes: exact 1.12.1 metadata/installer validation and
+the visible GA offline notice. UX schema, authored inputs, projection,
+confirmation/reset, dependencies and runtime behaviour stay unchanged.
+Historical 1.12.0 Preview validation and released bytes are preserved.
+
+Eight of nine shipped skills are GA, including optional UX; Factory remains
+optional Preview and FinOps stays source-only. The Teams host remains
+Preview. The legacy raster report's `preview` flag describes an unreleased
+archive without an authoritative release digest, not UX product maturity.
+The separate named 1.12.1 replay profile follows measured equality of all
+205 Identity inputs; old profiles/hashes remain intact. Verification under
+B.9 requires focused RED/GREEN, exact extracted package, full L1/L2, fresh
+core/UX captures and truthful manual/native/tenant gaps. No publication or
+host acceptance follows merely from the GA designation.
 
 *AI-assisted design maintenance, 4 December 2026; this is the approved flow and
 in-progress implementation checkpoint, not a final verification claim.*

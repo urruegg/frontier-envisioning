@@ -14,7 +14,7 @@ license: MIT
 metadata:
   category: productivity
   icon: Organization
-  version: "1.12.0"
+  version: "1.12.1"
   plugin: frontier-envisioning
   maturity: ga
   optional: "false"
@@ -45,9 +45,10 @@ The HTML follows the Innovation Hub journey; optional data determines the view s
 Agent identity icons mark agents everywhere; Microsoft product icons mark products, design areas and factory tools (only the icons used are embedded).
 
 Part labels and descriptions can be overridden with `parts`.
-**Unreleased development build 1.12.0.** Build metadata is not publication evidence.
-Seven non-FinOps skills are GA product wrappers, not a guarantee of
-result confidence, provider GA, release/deployment or external/IP clearance.
+**Unreleased development build 1.12.1.** Build metadata is not publication evidence.
+Eight non-FinOps skills, including optional UX, are GA product wrappers;
+Factory remains optional Preview. GA is not a guarantee of result confidence,
+provider GA, release/deployment or external/IP clearance.
 Fabric ontology/agent/operations features remain Preview with dated source and
 mapping gaps; MOS3 `devPreview` remains a separate packaging protocol.
 
@@ -80,9 +81,9 @@ work, use **frontier-process** and `--ontology ontology.json`. Neither requires
 FinOps. Explicitly refuse unavailable FinOps operations under the
 [distribution boundary](../frontier-envisioning/references/method.md#finops-not-included-in-1110).
 
-### Requested User Experience Preview
+### Requested User Experience GA
 
-Route UX-only requests to optional Preview
+Route UX-only requests to optional GA
 [frontier-user-experience](../frontier-user-experience/SKILL.md) for evidence,
 new draft, authored role/scenario/action contracts, relevant surface
 recommendations and actual user selection. General Blueprint HTML remains

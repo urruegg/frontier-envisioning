@@ -38,7 +38,9 @@ class CoworkInstall(unittest.TestCase):
             skill = root / "skills" / name
             skill.mkdir(parents=True)
             fields = {
-                "maturity": "preview" if name in {"frontier-agent-factory", "frontier-user-experience"} else "ga",
+                "maturity": ("ga" if name == "frontier-user-experience" and version == "1.12.1"
+                             else "preview" if name in {"frontier-agent-factory", "frontier-user-experience"}
+                             else "ga"),
                 "optional": name in {"frontier-agent-factory", "frontier-process", "frontier-user-experience"},
                 "requires_preview_ack": False,
             }
@@ -90,7 +92,36 @@ class CoworkInstall(unittest.TestCase):
                 self.write_json(self.package / "install/plugin-install.json", spec)
                 code, result = self.invoke()
                 self.assert_rejected(code, result, "current UX must")
+                self.assertIn("User Experience is optional Preview", result["preview_notice"])
         spec["skills"][-1] = row
+
+    def test_1121_promotes_only_optional_ux_and_retains_historical_preview_contract(self):
+        self.names = (*self.names, "frontier-user-experience")
+        self.package = self.base / "ga-package"
+        spec = self.make_package(self.package, version="1.12.1")
+        code, result = self.invoke()
+        self.assertEqual(code, 0, result)
+        self.assertEqual(len(result["skills"]), 9)
+        self.assertEqual(sum(row["maturity"] == "ga" for row in result["skills"]), 8)
+        ux = next(row for row in result["skills"] if row["name"] == "frontier-user-experience")
+        factory = next(row for row in result["skills"] if row["name"] == "frontier-agent-factory")
+        self.assertEqual(ux["maturity"], "ga")
+        self.assertIs(ux["optional"], True)
+        self.assertIs(ux["requires_preview_ack"], False)
+        self.assertEqual(factory["maturity"], "preview")
+        self.assertIn("User Experience is optional GA", result["preview_notice"])
+        self.assertNotIn("User Experience is optional Preview", result["preview_notice"])
+        self.assertEqual(result["copy_calls"], [])
+        row = spec["skills"][-1]
+        for key, value in (("maturity", "preview"), ("optional", False),
+                           ("requires_preview_ack", True), ("optional", 1),
+                           ("requires_preview_ack", 0)):
+            with self.subTest(key=key, value=value):
+                spec["skills"][-1] = dict(row, **{key: value})
+                self.write_json(self.package / "install/plugin-install.json", spec)
+                code, result = self.invoke()
+                self.assert_rejected(code, result, "current UX must")
+                self.assertIn("User Experience is optional GA", result["preview_notice"])
 
     def write_json(self, path, value):
         path.write_text(json.dumps(value), encoding="utf-8", newline="\n")

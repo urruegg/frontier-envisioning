@@ -96,7 +96,7 @@ class Cowork1111Raster(unittest.TestCase):
                 self.assertFalse((kit / "visuals/second.png").exists())
 
     def test_future_versions_cannot_inherit_replay_or_archive_exemption(self):
-        for version in ("1.11.2", "1.12.1"):
+        for version in ("1.11.2", "1.12.2"):
             with self.subTest(version=version), self.fixture() as (module, _, root, kit, profile, _):
                 with self.assertRaisesRegex(module.RasterProfileError, "not approved"):
                     module.replay(kit, profile, version=version)

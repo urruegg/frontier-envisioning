@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.7 |
+| Version | 0.8 |
 | Date | 2026-12-04 |
 | Author | Copilot; AI-assisted documentation |
 | Status | Maintained internal guide; not release or sharing approval |
@@ -23,6 +23,12 @@ Check [GitHub Releases](https://github.com/urruegg/frontier-envisioning/releases
 for actual downloads. Earlier 1.11.1 downloads do not include UX1.
 Published assets are immutable; use the exact version and checksum.
 You do not need to install it or deploy anything to inspect the example.
+
+**GA designation:** the maintainer has requested GA for the delivered offline
+UX1 skill. The unreleased **1.12.1 candidate** aligns that metadata/UI without
+rewriting published 1.12.0. Its next-unused patch version is an explicit
+preparation assumption. UX stays optional; Factory and the Teams host stay
+Preview. The installation steps below still identify the actual 1.12.0 release.
 
 ## Try the example without installing
 
@@ -167,7 +173,8 @@ is allowed only after a healthy, complete lookup finds no stable release.
 The offline CLI performs no network, template execution, remote creation or
 tenant deployment and adds no runtime or finance calculator.
 
-**User Experience Preview:** requested-only offline simulations of selected
+**User Experience:** GA designation is prepared in the 1.12.1 candidate;
+published 1.12.0 retains Preview metadata. Requested-only offline simulations of selected
 role/scenario surfaces, with evidence, review/confirmation and reset. The
 [illustrated scope and exclusions](demo/user-experience.md#what-is-not-covered)
 separate concepts from live integration, source generation and native/tenant

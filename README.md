@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.15 |
+| Version | 0.16 |
 | Date | 2026-12-04 |
 | Author | Urs Rüegg; Copilot AI-assisted maintenance |
 | Status | Maintained internal reader guide; not release approval |
-| Scope | Using the published 1.12.0 release and optional UX1 Preview; earlier value/customer and release evidence preserved; document revision, not product version |
+| Scope | Published 1.12.0 and the assumed 1.12.1 offline UX1 GA candidate; immutable release evidence preserved; document revision, not product version |
 | References | [Documentation](docs/README.md), [Getting started](docs/getting-started.md), [Plugin guide](plugin/README.md), [Issue #31](https://github.com/urruegg/frontier-envisioning/issues/31), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [Issue #35](https://github.com/urruegg/frontier-envisioning/issues/35), [Maintenance #82](https://github.com/urruegg/frontier-envisioning/issues/82) |
 
 **Turn scoped business evidence into a Frontier Company Blueprint and a focused workshop.**
@@ -30,6 +30,15 @@ Factory and UX. Ten source folders remain;
 FinOps is source-only, not registered, copied or installed in this Cowork ZIP.
 The release ZIP matches the [verified merged-source package](https://github.com/urruegg/frontier-envisioning/pull/103#issuecomment-7413670196);
 actual host acceptance is a separate check.
+
+**User Experience GA preparation:** the maintainer requested GA for the
+delivered offline UX1 scope. The unreleased **1.12.1 candidate** expresses
+that designation: **eight GA wrappers including optional UX**, plus optional
+Preview Factory. The next-unused patch version is an explicit preparation
+assumption pending confirmation before publication. Published 1.12.0 keeps
+its original UX Preview metadata and unchanged bytes. Teams host Preview,
+live-integration/source-generation exclusions and permission safeguards remain.
+See [#106](https://github.com/urruegg/frontier-envisioning/issues/106).
 The [historical 1.11.1 checkpoint](docs/solution-design.md#cowork-1111-verification-checkpoint-28-november-2026)
 keeps partial native CI and later local fixes separate; full L1/L2, fresh CI,
 repeated package proof and rebuilt-ZIP host acceptance were not established by
@@ -60,7 +69,7 @@ has a dedicated Playwright image for **Copilot, Teams, control plane, iPhone
 and iPad**, plus what changed and what is not covered.
 These are offline simulations, not live integrations or app source generators.
 The curated core demo/gallery default is unchanged. Explicitly request
-[role-based user experiences](plugin/README.md#optional-user-experience-preview--offline-blueprint-page);
+[role-based user experiences](plugin/README.md#optional-user-experience-ga--offline-blueprint-page);
 the procedure needs an authored model and actual surface selection, not an
 automatic extra page on every demo.
 
@@ -81,12 +90,13 @@ Agent identity, Target architecture, requested Ontology and workshop views.*
 | Agent identity proposal | Names, colours, icons and identity cards; branding, not Entra identity provisioning |
 | Value and design handover | Ordinary value evidence and assumptions; PRD, solution design, ADRs and IT readiness once MVP scope is validated, or clearly labelled drafts |
 | Optional Envisioning Agent Factory Preview | Offline producer: full pinned starter-repository ZIP with reviewed ordinary files, preserved IDs and explicit intake gaps; local/reference-receiver checks completed, real-host health pending |
-| Optional User Experience Preview | Evidence-linked role/scenario model and selected interactive offline Blueprint page: Copilot/Teams task simulations, role control-plane workspace and iPhone/iPad native-style modes; no runnable app sources |
+| Optional User Experience | GA designation prepared in 1.12.1 for the existing evidence-linked model/offline page; 1.12.0 metadata remains Preview; no runnable app sources |
 
 ### Skill inventory
 
 The 1.12.0 release registers **nine skills in the same plugin**: seven existing
-GA wrappers and optional Preview Factory and UX. UX1 is governed by the
+GA wrappers and optional Preview Factory and UX. The 1.12.1 candidate keeps
+those nine names and promotes only UX to GA. UX1 is governed by the
 [approved foundation specification](docs/specs/2026-12-03-user-experience-foundation-design.md)
 and [approved plan](docs/plans/2026-12-03-user-experience-foundation-plan.md)
 for [#100](https://github.com/urruegg/frontier-envisioning/issues/100);
@@ -106,7 +116,7 @@ FinOps source and regression tests remain outside this distribution; see the
 | `frontier-value-case` | GA — ordinary value evidence and assumptions |
 | `frontier-process` | GA — optional process/ontology proposals |
 | `frontier-agent-factory` | Registered optional Preview — Envisioning Agent Factory |
-| `frontier-user-experience` | Registered optional Preview — evidence-linked UX model and selected offline page |
+| `frontier-user-experience` | Optional GA in the 1.12.1 candidate; published 1.12.0 retains Preview metadata — evidence-linked model/offline page |
 
 ```mermaid
 flowchart LR

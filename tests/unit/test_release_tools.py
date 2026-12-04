@@ -126,6 +126,17 @@ class Bootstrap(unittest.TestCase):
 
 
 class ReleaseDocuments(unittest.TestCase):
+    def test_1121_bundle_describes_optional_ga_ux_without_promoting_factory_or_hosts(self):
+        bundle = load("tools/build_release.py")
+        notice = bundle.skill_notice("1.12.1")
+        self.assertIn("eight GA", notice)
+        self.assertIn("User Experience", notice)
+        self.assertIn("optional Preview Envisioning Agent Factory", notice)
+        self.assertIn("FinOps is not included", notice)
+        self.assertIn("offline", notice)
+        self.assertNotIn("optional Preview FinOps", notice)
+        self.assertIn(" ".join(notice.split()), " ".join(self.complete_bundle("1.12.1").split()))
+
     def test_1111_complete_bundle_uses_finite_factory_distribution_notice(self):
         bundle = load("tools/build_release.py")
         self.assertTrue(callable(getattr(bundle, "skill_notice", None)), "finite skill notice helper missing")

@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.8 |
+| Version | 0.9 |
 | Date | 2026-12-04 |
 | Author | Copilot; AI-assisted documentation |
 | Status | Maintained internal example; not deployment or release evidence |
@@ -24,6 +24,9 @@ The optional 1.12.0 UX page has its own
 [iPhone](user-experience.md#4-iphone-a-compact-native-style-task) and
 [iPad](user-experience.md#5-ipad-a-distinct-split-view-workspace).
 It explains the new interactions and what is not covered.
+The maintainer's GA designation for this existing offline scope is represented
+in the unreleased 1.12.1 candidate; the guide's refreshed images show that
+candidate. Published 1.12.0 keeps its original Preview metadata/bytes.
 
 These are offline design simulations, not live MCP/Teams integration or
 generated React/SwiftUI projects. **The core HTML below has no UX page.**
@@ -37,10 +40,11 @@ download and open the file locally in **Edge or Chrome**. GitHub and OneDrive
 previews do not execute the HTML. There is no hosted URL or tenant deployment
 to visit. This is one offline HTML file, not a custom application or live backend.
 
-The existing [manifest](manifest.json) records **plugin version 1.12.0**
-and HTML generation on **4 December 2026**.
-[1.12.0 was published on that date](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.12.0);
-the example's metadata alone is not release or tenant-acceptance evidence.
+The existing [manifest](manifest.json) records **plugin version 1.12.1**
+and HTML generation on **4 December 2026** for the unreleased GA candidate.
+[1.12.0 remains the published version](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.12.0);
+this regenerated candidate core example is not its immutable release asset.
+Example metadata alone is not publication or tenant-acceptance evidence.
 Published 1.11.1 and earlier records remain unchanged.
 The process correction's earlier evidence remains in
 [SPRINT-011](../sprints/SPRINT-011-process-grounding-and-optional-systems.md).

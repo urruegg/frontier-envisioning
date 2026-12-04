@@ -362,10 +362,10 @@ class FactoryPackage(unittest.TestCase):
             self.assertIs(plan["staged_verified"], False)
             self.assertEqual(plan["copy_calls"], [])
             self.assertEqual(len(plan["skills"]), 9)
-            self.assertEqual(sum(row["maturity"] == "ga" for row in plan["skills"]), 7)
+            self.assertEqual(sum(row["maturity"] == "ga" for row in plan["skills"]), 8)
             previews = {row["name"]: row["requires_preview_ack"]
                         for row in plan["skills"] if row["maturity"] == "preview"}
-            self.assertEqual(previews, {"frontier-agent-factory": False, "frontier-user-experience": False})
+            self.assertEqual(previews, {"frontier-agent-factory": False})
             self.assertEqual(list(empty.iterdir()), [])
             self.assertNotIn("preview_acknowledged", plan)
             self.assertIn("not GA", plan["preview_notice"])

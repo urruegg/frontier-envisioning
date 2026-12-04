@@ -4319,7 +4319,7 @@ function renderUserExperience(){
     h("h2",{class:"sec"},"User Experience"),
     h("p",{class:"lead"},UX.meta.title),
     h("div",{id:"ux-notice",class:"ux-notice",role:"note"},
-      h("b",null,"Preview UX · Offline simulation"),
+      h("b",null,"GA UX · Offline simulation"),
       h("p",null,"Design concepts only. No MCP, tool or service calls. Stored selections are not consent or business approval."),
       h("p",null,"Role selection is a demo lens, not access control. No generated MCP, React or SwiftUI project.")),
     h("div",{class:"ux-controls","aria-label":"Showcase controls"},

@@ -43,6 +43,8 @@ it("UX1 route joins Design immediately after identity; notice and dated host gui
     assert.deepEqual(routes(bp), [...core.slice(0, 8), "user-experience", ...core.slice(8)]);
     assert.equal(txt(q(bp, '#rail [data-view="user-experience"] span:last-child')), "User Experience");
     assert.match(txt(q(bp, "#ux-notice")), /offline simulation/i);
+    assert.match(txt(q(bp, "#ux-notice")), /GA UX/);
+    assert.doesNotMatch(txt(q(bp, "#ux-notice")), /Preview UX/);
     assert.match(txt(q(bp, "#ux-notice")), /not.*consent|not.*approval/i);
     assert.match(txt(bp.view()), /demo lens.*not access control/i);
     assert.match(txt(q(bp, "#ux-host-support")), /documented.*2026-12-03/i);

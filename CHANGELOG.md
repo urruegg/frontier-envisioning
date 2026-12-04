@@ -2,6 +2,20 @@
 
 Releases of the Frontier Envisioning plugin. Engineering changes to the repository are recorded in the pull requests.
 
+## 1.12.1 — unreleased
+
+- **User Experience GA designation (#106).** The maintainer promotes the
+  delivered offline UX1 model/showcase to GA. UX remains optional and does
+  not require financial acknowledgement; eight GA wrappers and optional
+  Preview Factory remain in the same nine-skill distribution. Teams host
+  Preview, simulation/permission safeguards and the absence of live
+  MCP/React/SwiftUI projects are unchanged.
+- **Immutable release and explicit preparation version.** Published 1.12.0
+  keeps its original bytes/Preview metadata. 1.12.1 is the assumed next
+  unused patch, prepared for maintainer confirmation, not publication.
+  The new finite package/installer and measured raster profiles preserve
+  historical validation, all 205 Identity inputs and 223 verified assets.
+
 ## 1.12.0 — unreleased
 
 - **User Experience foundation (#100).** Optional Preview

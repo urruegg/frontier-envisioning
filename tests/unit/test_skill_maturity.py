@@ -237,7 +237,7 @@ class SkillMaturity(unittest.TestCase):
         for path in skills:
             fields = read(path.read_text(encoding="utf-8"))
             expected = "preview" if path.parent.name in {
-                "frontier-finops", "frontier-agent-factory", "frontier-user-experience",
+                "frontier-finops", "frontier-agent-factory",
             } else "ga"
             self.assertEqual(fields.get("metadata.maturity"), expected, path.parent.name)
 
