@@ -1,0 +1,171 @@
+{
+  "schema": "frontier-user-experience/1.0",
+  "meta": {
+    "blueprint_id": "caldova-industrial-frontier",
+    "title": "Caldova synthetic user experience — not consent",
+    "version": "0.1",
+    "audience": "internal"
+  },
+  "roles": [
+    {
+      "id": "UXR-requester",
+      "label": "Purchase requester",
+      "persona_bindings": [{"journey_id": "D2", "persona_role": "Requester (any employee)"}],
+      "src": ["E06"],
+      "provenance": "evidence",
+      "gaps": []
+    },
+    {
+      "id": "UXR-sales",
+      "label": "Sales meeting preparation",
+      "persona_bindings": [{"journey_id": "D1", "persona_role": "Sales Representative"}],
+      "src": [],
+      "provenance": "hypothesis",
+      "gaps": ["Synthetic persona goal has no direct source citation; validate with its owner."]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "UXS-buy",
+      "role_id": "UXR-requester",
+      "journey_id": "D2",
+      "use_case_ids": ["UC05"],
+      "agent_ids": ["D2-A01", "D2-LEAD"],
+      "title": "Review a proposed buying channel",
+      "goal": "Get what is needed, quickly",
+      "recommendation": {
+        "summary": "Use a single front door to review the suggested channel.",
+        "why": "The synthetic E06 workshop identifies unclear buying channels.",
+        "src": ["E06"]
+      },
+      "actions": [
+        {
+          "id": "inspect-channel",
+          "label": "Review the channel",
+          "kind": "inspect",
+          "description": "Inspect the proposed channel and supporting evidence in an offline simulation.",
+          "agent_id": "D2-A01",
+          "permission_requirements": ["Future channel-matrix read access needs owner review; no grant is asserted."],
+          "requires_confirmation": false,
+          "primary": true,
+          "src": ["E06"]
+        },
+        {
+          "id": "propose-requisition",
+          "label": "Review a requisition proposal",
+          "kind": "propose-change",
+          "description": "Prepare a simulated proposal for separate human confirmation; no requisition is created.",
+          "agent_id": "D2-A01",
+          "permission_requirements": ["Future test-system requisition access requires platform-owner approval."],
+          "requires_confirmation": true,
+          "primary": true,
+          "src": ["E06"],
+          "proposed_tool": "A possible requisition proposal tool; explanatory only"
+        }
+      ],
+      "src": ["E06"],
+      "provenance": "evidence",
+      "gaps": []
+    },
+    {
+      "id": "UXS-brief",
+      "role_id": "UXR-sales",
+      "journey_id": "D1",
+      "use_case_ids": ["UC01"],
+      "agent_ids": ["D1-A02", "D1-LEAD"],
+      "title": "Inspect a meeting brief",
+      "goal": "More time with customers",
+      "recommendation": {
+        "summary": "Consider a native-style brief review before a meeting.",
+        "why": "A synthetic mobile design hypothesis, not a validated user preference.",
+        "src": ["E02"]
+      },
+      "actions": [{
+        "id": "inspect-brief",
+        "label": "Inspect the brief",
+        "kind": "inspect",
+        "description": "Review a synthetic account summary; no service is contacted.",
+        "agent_id": "D1-A02",
+        "permission_requirements": [],
+        "requires_confirmation": false,
+        "primary": true,
+        "src": ["E02"]
+      }],
+      "src": ["E02"],
+      "provenance": "hypothesis",
+      "gaps": ["Validate mobile demand, evidence sharing and permission requirements before integration."]
+    }
+  ],
+  "surface_recommendations": [
+    {
+      "id": "UXF-copilot",
+      "scenario_id": "UXS-buy",
+      "surface": "m365-copilot",
+      "rationale": "Synthetic selection fixture for the sourced one-front-door scenario; not real consent.",
+      "decision": "selected",
+      "src": ["E06"],
+      "provenance": "evidence",
+      "gaps": []
+    },
+    {
+      "id": "UXF-teams",
+      "scenario_id": "UXS-buy",
+      "surface": "teams",
+      "rationale": "Synthetic Teams Preview fixture, not installation or host verification.",
+      "decision": "selected",
+      "src": ["E06"],
+      "provenance": "evidence",
+      "gaps": []
+    },
+    {
+      "id": "UXF-react",
+      "scenario_id": "UXS-buy",
+      "surface": "react-control-plane",
+      "rationale": "Synthetic control-plane design target; no app project exists.",
+      "decision": "selected",
+      "src": [],
+      "provenance": "hypothesis",
+      "gaps": ["Confirm a work-queue need with the role owner."]
+    },
+    {
+      "id": "UXF-ios",
+      "scenario_id": "UXS-brief",
+      "surface": "ios-native",
+      "rationale": "Synthetic native-style design target; no SwiftUI project exists.",
+      "decision": "selected",
+      "src": [],
+      "provenance": "hypothesis",
+      "gaps": ["Confirm mobile use and a shareable account-brief source."]
+    }
+  ],
+  "host_profiles": [
+    {
+      "surface": "m365-copilot",
+      "support": "documented",
+      "checked_on": "2026-12-03",
+      "sources": [{"title": "Add MCP apps to declarative agents in Microsoft 365 Copilot", "url": "https://learn.microsoft.com/plugins/plugin-mcp-apps"}],
+      "limitations": ["Dated documentation, not tenant-tested support. UX1 is offline model data only at this checkpoint."]
+    },
+    {
+      "surface": "teams",
+      "support": "preview",
+      "checked_on": "2026-12-03",
+      "sources": [{"title": "Send HTML widgets", "url": "https://learn.microsoft.com/microsoftteams/platform/html-widgets/send-html-widgets"}],
+      "limitations": ["Teams SDK Preview is a separate host path; no Studio-to-Teams widget support or tenant verification is claimed."]
+    },
+    {
+      "surface": "react-control-plane",
+      "support": "design-target",
+      "checked_on": "2026-12-03",
+      "sources": [{"title": "Copilot MCP Apps UX guidelines — boundary with full-app navigation", "url": "https://learn.microsoft.com/plugins/plugin-mcp-apps-ui-guidelines"}],
+      "limitations": ["Proposed full-app design target only. The source guides chat boundaries, not React compatibility."]
+    },
+    {
+      "surface": "ios-native",
+      "support": "design-target",
+      "checked_on": "2026-12-03",
+      "sources": [{"title": "Copilot MCP Apps UX guidelines — boundary with native app design", "url": "https://learn.microsoft.com/plugins/plugin-mcp-apps-ui-guidelines"}],
+      "limitations": ["Proposed iPhone/iPad design target only. The source is not Apple support certification; no SwiftUI runtime is generated."]
+    }
+  ]
+}

@@ -2,6 +2,14 @@
 
 Releases of the Frontier Envisioning plugin. Engineering changes to the repository are recorded in the pull requests.
 
+## 1.12.0 — unreleased
+
+- **User Experience model checkpoint (#100).** Optional Preview data contract,
+  exact persona bindings, strict reference/action/selection validation and
+  deterministic new draft seeding. The synthetic Caldova example is not consent.
+  Projection, CLIs, Blueprint integration, previews and app generators are not
+  implemented at this checkpoint.
+
 ## 1.11.1 — unreleased
 
 Release preparation, 30 November 2026: engineering gates passed at

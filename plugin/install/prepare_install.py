@@ -55,9 +55,12 @@ RELEASE_SKILLS_1110 = frozenset("skills/" + name for name in (
 RETAINED_SOURCE_1110 = frozenset({"skills/frontier-finops"})
 RELEASE_SKILLS_1111 = RELEASE_SKILLS_1110
 RETAINED_SOURCE_1111 = RETAINED_SOURCE_1110
+RELEASE_SKILLS_1120 = RELEASE_SKILLS_1111 | frozenset({"skills/frontier-user-experience"})
+RETAINED_SOURCE_1120 = RETAINED_SOURCE_1111
 FINITE_SKILLS = {
     "1.11.0": (RELEASE_SKILLS_1110, RETAINED_SOURCE_1110),
     "1.11.1": (RELEASE_SKILLS_1111, RETAINED_SOURCE_1111),
+    "1.12.0": (RELEASE_SKILLS_1120, RETAINED_SOURCE_1120),
 }
 VERSION_PATTERN = re.compile(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}")
 NAME_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -398,13 +401,21 @@ def main(argv=None) -> int:
             or maturity.get("requires_preview_ack") is not False
         ):
             problems.append(f"package {base}: current Factory must be optional Preview without a cost acknowledgement gate")
-        if name not in {"frontier-finops", "frontier-agent-factory"} and (
+        if name == "frontier-user-experience" and (
+            maturity.get("maturity") != "preview"
+            or maturity.get("optional") is not True
+            or maturity.get("requires_preview_ack") is not False
+        ):
+            problems.append(f"package {base}: current UX must be optional Preview without a financial acknowledgement gate")
+        if name not in {"frontier-finops", "frontier-agent-factory", "frontier-user-experience"} and (
             maturity.get("maturity") != "ga"
             or type(maturity.get("optional")) is not bool
             or maturity.get("requires_preview_ack") is not False
         ):
             problems.append(f"package {base}: GA core must have explicit maturity and no Preview acknowledgement gate")
-        if version in FINITE_SKILLS and name not in {"frontier-finops", "frontier-agent-factory"}:
+        if version in FINITE_SKILLS and name not in {
+            "frontier-finops", "frontier-agent-factory", "frontier-user-experience",
+        }:
             if maturity.get("optional") is not (name == "frontier-process"):
                 problems.append(f"package {base}: optional must be {name == 'frontier-process'}")
         status, inst_ver, equal, installed_problems = compare_installed(installed_dir, name, version, files)
@@ -459,6 +470,11 @@ def main(argv=None) -> int:
         notices.append(
             "Envisioning Agent Factory is optional Preview, not GA. Installation grants no source-transfer, "
             "review, repository, tenant or deployment permission. Actual Cowork validation is not performed."
+        )
+    if any(s.get("name") == "frontier-user-experience" for s in skills_out):
+        notices.append(
+            "User Experience is optional Preview. Model validation is not a complete showcase, "
+            "tenant verification, sharing clearance or business-action permission."
         )
     result["preview_notice"] = " ".join(notices)
     if result["verified"]:

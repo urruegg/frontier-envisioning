@@ -14,7 +14,7 @@ license: MIT
 metadata:
   category: productivity
   icon: Rocket
-  version: "1.11.1"
+  version: "1.12.0"
   plugin: frontier-envisioning
   maturity: ga
   optional: "false"

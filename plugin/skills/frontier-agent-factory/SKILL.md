@@ -13,7 +13,7 @@ license: MIT
 metadata:
   category: productivity
   icon: Box
-  version: "1.11.1"
+  version: "1.12.0"
   plugin: frontier-envisioning
   maturity: preview
   optional: "true"

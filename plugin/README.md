@@ -1,6 +1,6 @@
 # Frontier Envisioning — plugin for Copilot Cowork
 
-**Version 1.11.1 · Unreleased development candidate · Microsoft Innovation Hub Switzerland · 28 November 2026**
+**Version 1.12.0 · Unreleased development candidate · Microsoft Innovation Hub Switzerland · 28 November 2026**
 
 *Guide maintenance: Copilot AI-assisted ([#82](https://github.com/urruegg/frontier-envisioning/issues/82)); AI assistant, AI-assisted compatibility maintenance ([#95](https://github.com/urruegg/frontier-envisioning/issues/95)); original authorship retained.*
 
@@ -23,8 +23,12 @@ but not published.** Build metadata alone is not evidence of publication.
 The installation procedure below is not evidence of actual Cowork installation,
 organisation catalogue publication or tenant deployment.
 
-The candidate registers **eight skills in this same plugin: seven existing GA
-wrappers, including Business Value Case, and optional Preview Envisioning Agent Factory**.
+The 1.12.0 model checkpoint registers **nine skills in this same plugin: seven
+existing GA wrappers, optional Preview Envisioning Agent Factory and optional
+Preview User Experience**. UX currently supplies strict model validation, a new
+draft seed API and synthetic data only. It has no CLI, audience projection,
+Blueprint UX integration, rendered preview or app generator yet. See the
+[checkpoint procedure](skills/frontier-user-experience/SKILL.md).
 The offline Factory producer, skill procedure and maturity/installer metadata
 are implemented. Current 1.11.1 focused code and reference-receiver checks
 passed; full L1/L2, current-head CI, the final rebuilt ZIP and fresh real-host
@@ -49,15 +53,17 @@ manifest `devPreview` is a separate, unchanged development packaging protocol.
 | `frontier-value-case` | GA — ordinary value evidence |
 | `frontier-process` | GA — optional process/ontology proposals |
 | `frontier-agent-factory` | Registered optional Preview — Envisioning Agent Factory; offline producer implemented |
+| `frontier-user-experience` | Registered optional Preview — model-only checkpoint; no customer publication or showcase yet |
 
 ## FinOps not included in 1.11.0
 
 **Current scope, 28 November 2026:** this retained notice also applies to the
-finite **1.11.1** distribution. Its historical heading and installed anchor
+finite **1.11.1 and 1.12.0** distributions. Its historical heading and installed anchor
 are unchanged.
 
-This Cowork ZIP contains eight skills: the seven existing GA wrappers,
+The 1.11.1 ZIP contains eight skills: the seven existing GA wrappers,
 including Business Value Case, plus optional Preview Envisioning Agent Factory.
+The 1.12.0 checkpoint adds the optional Preview UX model skill, for nine.
 The FinOps skill is not registered, copied or installed by this candidate.
 Its source and regression tests remain in the repository for later work.
 This exclusion does not remove an older FinOps copy from a user's configuration;
@@ -80,7 +86,7 @@ The [canonical installed notice](skills/frontier-envisioning/references/method.m
 is inside the copied `frontier-envisioning` skill. This package-facing summary
 remains in the ZIP; the skill-copy procedure does not install this root README.
 
-The repository retains nine source skill folders; only the eight listed above
+The repository retains ten source skill folders; only the nine listed above
 belong to this distribution. Factory remains optional Preview, not GA, and
 requires no blanket cost acknowledgement for ordinary non-financial work.
 
@@ -127,7 +133,7 @@ candidate only after its exact package and installer results are recorded.
 Earlier ZIP hashes do not verify it. Actual Cowork is unavailable to this
 assistant; discovery, installation, acquisition and export are not performed.
 
-1. **Obtain the exact candidate ZIP** `frontier-envisioning-plugin-1.11.1.zip`
+1. **Obtain the exact candidate ZIP** `frontier-envisioning-plugin-1.12.0.zip`
    only after the maintainer records its rebuilt-package checks. It is not yet
    a release download. Published 1.11.0 is a different, immutable package.
    A retained matching successful CI artefact may contain the plugin ZIP;
@@ -168,7 +174,7 @@ For a source build, use the existing
 [workstation setup](https://github.com/urruegg/frontier-envisioning/blob/main/docs/engineering/workstation-setup.md)
 on the approved 1.11.1 candidate checkout, then run `python tools/dev.py package`
 from the repository root. The output is
-`dist/frontier-envisioning-plugin-1.11.1.zip`; package generation alone is not
+`dist/frontier-envisioning-plugin-1.12.0.zip`; package generation alone is not
 full gate validation or real-host health acceptance.
 
 | To… | Do this |
@@ -616,7 +622,7 @@ provider imports, FinOps Agent factories and operating loops are not included.
 ## What is in the package
 
 ```
-frontier-envisioning-plugin-1.11.1.zip
+frontier-envisioning-plugin-1.12.0.zip
 ├── README.md                         this guide
 ├── MIT.md                            the licence (MIT)
 ├── THIRD-PARTY-NOTICES.md            Microsoft product icons and other material not covered by MIT
