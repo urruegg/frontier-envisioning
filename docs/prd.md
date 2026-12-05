@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.19 |
+| Version | 1.20 |
 | Date | 2026-12-05 |
 | Author | Urs Rüegg (original product document); Copilot (AI-assisted split, accessibility maintenance, selective intake, 1.9.1 prose and 1.9.2 candidate notes); AI assistant (1.10.0 candidate prose preparation); Copilot SDK (verification evidence); Copilot (AI-assisted #61 process correction prose); AI assistant (AI-assisted #70 release evidence guidance); Copilot (AI-assisted #78 Factory candidate prose); Copilot (AI-assisted #81 distribution/routing prose); AI assistant (AI-assisted #95 compatibility checkpoint) |
-| Status | Exact 1.12.2 plan human-approved; no formal GitHub approval implied; implementation and final candidate verification in progress; historical evidence retained |
+| Status | Exact 1.12.2 plan human-approved; no formal GitHub approval implied; implementation verified at 9d36b1c; human hand-off and historical evidence retained |
 | Scope | Repository wiki and nine-skill reference requirements; existing UX1, Factory, engineering/product requirements and history preserved |
 | References | [Solution design](solution-design.md), [Docs](README.md), [D2 plan](plans/2026-11-09-documentation-foundation-plan.md), [Layout amendment](specs/2026-11-10-documentation-layout-design.md), [1.7 intake plan](plans/2026-11-10-handover-1.7-intake-plan.md), [SPRINT-004](sprints/SPRINT-004-handover-1.9-preview-finops.md), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [SPRINT-006](sprints/SPRINT-006-version-1.9.2.md), [Baseline spec](specs/2026-11-12-agent-finops-baseline-design.md), [SPRINT-007](sprints/SPRINT-007-agent-finops-baseline.md), [Correction spec](specs/2026-11-17-process-governance-sap-grounding-design.md), [Correction plan](plans/2026-11-17-process-governance-sap-grounding-plan.md), [SPRINT-011](sprints/SPRINT-011-process-grounding-and-optional-systems.md), [Prose #61](https://github.com/urruegg/frontier-envisioning/issues/61), [Release evidence spec](specs/2026-11-24-release-evidence-simplification-design.md), [Human adoption handover](engineering/release-evidence-adoption.md) |
 
@@ -43,8 +43,11 @@ publication, tenant acceptance or brand/permission clearance.
 | W108-08 | Full new-feature L1/L2, strict docs, image/source/licence and exact package evidence recorded on the reviewed head. | Final PR/sprint evidence; real host and publication remain separate |
 
 The original fourteen UX1 requirement pairs below are not changed by this
-extension. Final new-feature results remain pending until recorded in the
-linked sprint and solution-design verification checkpoint.
+extension. All eight work-item acceptance criteria are met at `9d36b1c`,
+with actual source-qualified results in the
+[sprint closeout](sprints/SPRINT-016-wiki-skill-brandkit.md#implementation-and-verification-closeout)
+and solution-design verification checkpoint. Publication and actual host
+acceptance remain separate.
 
 ### 1.12.1 GA product designation
 

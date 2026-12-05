@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.5 |
+| Version | 0.6 |
 | Date | 2026-12-05 |
 | Author | AI assistant using Copilot SDK in VS Code; AI-assisted draft intake from the human request and read-only source inspection; AI assistant (formal planning and actual approval checkpoint) |
-| Status | Proposal and exact written plan approved on 5 December; implementation in progress; final verification pending |
+| Status | Approved implementation verified at 9d36b1c; documentation closeout and human hand-off; no publication implied |
 | Scope | Detailed versioned solution wiki, nine-skill identity reference assets and the requested 1.12.2 preparation |
 | References | [Catalogue](README.md), [Draft #108](https://github.com/urruegg/frontier-envisioning/issues/108), [Formal specification](../specs/2026-12-05-wiki-skill-brandkit-design.md), [Detailed plan](../plans/2026-12-05-wiki-skill-brandkit-plan.md), [SPRINT-016](../sprints/SPRINT-016-wiki-skill-brandkit.md), [Actual design approval](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7433777629), [Draft PR #109](https://github.com/urruegg/frontier-envisioning/pull/109), [Documentation](../README.md), [Product requirements](../prd.md), [Solution design](../solution-design.md), [Identity skill](../../plugin/skills/frontier-agent-identity/SKILL.md), [Delivery catalogue](../sprints/README.md) |
 
@@ -127,7 +127,8 @@ binds approval to `714a20c46b23c799cf2ff321a1678a5ad1546f99` and plan SHA256
 `effc9ea34471fb32be621062a498db431953fb92ae329600fa5f60c4193a2b74`.
 The earlier plan-approval blocker is resolved. The original frozen plan
 remains a planning snapshot; this receipt supplies the later human decision.
-Final feature, image and package evidence remains pending.
+Final source, image and package evidence is recorded in the
+[sprint closeout](../sprints/SPRINT-016-wiki-skill-brandkit.md#implementation-and-verification-closeout).
 
 [SPRINT-016](../sprints/SPRINT-016-wiki-skill-brandkit.md) now provides the
 real issue/idea/spec/plan/owner/acceptance links. Draft #109 is evidence,

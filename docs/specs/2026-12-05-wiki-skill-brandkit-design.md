@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.4 |
+| Version | 0.5 |
 | Date | 2026-12-05 |
 | Author | AI assistant; AI-assisted formalisation of the human-approved written proposal |
-| Status | Design and exact written plan approved on 5 December; implementation in progress; final verification pending |
+| Status | Approved implementation verified at 9d36b1c; human hand-off; no host, release or deployment approval implied |
 | Scope | Public customer-neutral repository wiki and separate current-source nine-skill identity reference; confirmed 1.12.2 preparation, not publication |
 | References | [Catalogue](README.md), [Issue #108](https://github.com/urruegg/frontier-envisioning/issues/108), [Idea](../ideas/2026-12-05-wiki-skill-brandkit.md), [Plan](../plans/2026-12-05-wiki-skill-brandkit-plan.md), [SPRINT-016](../sprints/SPRINT-016-wiki-skill-brandkit.md), [Draft PR #109](https://github.com/urruegg/frontier-envisioning/pull/109), [Actual design approval](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7433777629), [PRD](../prd.md), [Solution design](../solution-design.md), [ADR catalogue](../adr/README.md) |
 
@@ -335,6 +335,10 @@ acceptance. Native #102 parity requires isolated **Python 3.11**, not global
 No unresolved new product/brand decision is required for this approved
 bounded reference design. Exact plan approval is recorded in the execution
 receipt above; measurement and final verification remain real gates. If a requested different logo/palette, missing
+Those gates are now recorded against the frozen implementation in the
+[sprint closeout](../sprints/SPRINT-016-wiki-skill-brandkit.md#implementation-and-verification-closeout):
+all eight work-item acceptance criteria are met. This does not publish the
+candidate or approve its actual Cowork installation. If a requested different logo/palette, missing
 licence or failed input parity appears, stop the affected slice and ask the
 human rather than widen scope. Planning is not implementation, release or
 permission to alter protected controls.

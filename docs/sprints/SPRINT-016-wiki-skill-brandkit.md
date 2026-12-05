@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.4 |
+| Version | 0.5 |
 | Date | 2026-12-05 |
 | Author | AI assistant; AI-assisted documentation-only planning |
-| Status | Exact written plan approved; implementation started; final feature, image and package verification pending |
+| Status | Implementation verified at 9d36b1c in native L1/L2 and CI; human review, merge and publication remain separate |
 | Scope | Public customer-neutral repository wiki and separate nine-skill current-source identity reference; confirmed target 1.12.2 |
 | References | [Catalogue](README.md), [Issue #108](https://github.com/urruegg/frontier-envisioning/issues/108), [Idea](../ideas/2026-12-05-wiki-skill-brandkit.md), [Specification](../specs/2026-12-05-wiki-skill-brandkit-design.md), [Plan](../plans/2026-12-05-wiki-skill-brandkit-plan.md), [Draft PR #109](https://github.com/urruegg/frontier-envisioning/pull/109), [Design approval](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7433777629), [PRD](../prd.md), [Architecture and verification](../solution-design.md) |
 
@@ -15,7 +15,11 @@ Explain the solution through a useful repository wiki and a distinct,
 licence-evidenced illustration for each registered skill. `@urruegg` is the
 accountable owner; agent authorship is not approval.
 
-## Draft work items
+## Draft work items (initial implementation snapshot)
+
+These initial row states are retained as history. Current completion and
+acceptance evidence is in the
+[implementation closeout](#implementation-and-verification-closeout).
 
 | Issue | Idea | Spec | Plan | Owner | Dependencies | State | PR/evidence |
 |---|---|---|---|---|---|---|---|
@@ -115,3 +119,70 @@ The 08:41 parent checkpoint supersedes the earlier running-baseline state:
 the native run is complete with the actual results above. This factual
 update creates no implementation approval or acceptance and ran no commands
 in this planning worker.
+
+## Implementation and verification closeout
+
+The earlier planning checkpoints above remain dated history. The approved
+implementation is frozen at
+`9d36b1cfc4aa1f0ce5965f1685d419dd04a0c523` in
+[draft PR #109](https://github.com/urruegg/frontier-envisioning/pull/109).
+This closeout changes documentation only, not the tested source or package.
+
+| Acceptance | Actual result at the implementation cut |
+|---|---|
+| AC-W108-01 | Eighteen wiki pages: nine dedicated skill pages, seven guides and two catalogues; both reader entry points linked; topology and links passed. |
+| AC-W108-02 | Every page reviewed for routing, inputs, commands, outputs, Caldova examples, failures and limits; seven schemas and eighteen actual CLI/subcommand interfaces checked. |
+| AC-W108-03 | Customer-neutral technical prose; strict docs and neutrality passed; original product identifiers/hash fixtures and classifications preserved. |
+| AC-W108-04 | Nine distinct 192px SVG/PNG pairs, complete Fluent MIT notice and actual source/asset manifest; browser-decoded dimensions/pixels, nine unique PNG hashes and all SVG/PNG silhouette IoUs greater than 0.9; no external requests. |
+| AC-W108-05 | Complete Identity source/default/glyph/helper bytes and all ten native SKILL bodies preserved except sanctioned version lines; actual ZIP contains no wiki/reference assets and respects the existing budget. |
+| AC-W108-06 | Exact 1.12.2 finite policies passed: nine registered/eight GA, optional UX, Preview Factory, absent FinOps; historical 1.12.0 Preview and unknown-future refusal retained. |
+| AC-W108-07 | Actual 205/205 generated Identity inputs and 223/223 old PNG signatures/hashes verified before the new named profile; all 63 raster tests passed; old pins/releases unchanged. |
+| AC-W108-08 | Full native L1, sequential native L2, exact-source CI, docs, image/source/licence and repeated/extracted package proofs passed as qualified below. |
+
+Actual command evidence, not predicted counts:
+
+- `python tools/dev.py check` — **exit 0, ALL GATES PASSED**:
+  1,271 tests / 4,606 subtests, 22 qualified platform/explicit-integration
+  skips, plugin self-test and all 219 DOM tests passed.
+- `python tools/dev.py site e2e` — **exit 0, ALL GATES PASSED**:
+  all **79 browser tests passed**; a checked-free port and CI mode prevented
+  existing-server reuse. No retry/failure is reported.
+- [CI 47502933782](https://github.com/urruegg/frontier-envisioning/actions/runs/47502933782)
+  — full L1/L2/IaC passed at the same cut: 1,281 tests / 4,613 subtests,
+  12 qualified skips, 219 DOM and all 79 browser tests. The retained
+  overlapping-ZIP negative fixture accounts for its one warning.
+  [CodeQL 47502933752](https://github.com/urruegg/frontier-envisioning/actions/runs/47502933752)
+  passed.
+- Combined wiki/reference/candidate/document/raster selectors — **104 tests /
+  588 subtests passed**. Strict docs: **zero errors**, with no live
+  approval/permission inference.
+- Producer/checker and candidate code have actual RED/GREEN evidence;
+  the nested new-parent failure and duplicate fixture discovery were
+  corrected. The L1 reference test checks the actual tracked output.
+- Two independent reference builds match **all 22 tracked file bytes**.
+  Two independent package builds match every ZIP/checksum byte.
+- The actual **97-member ZIP** equals source; its own extracted `-S`
+  installer with no repository `PYTHONPATH` passed read-only preflight.
+  Two actual extracted customer builds at identical paths match **all
+  392 files**, including JSON/reports/identity ZIP; source/input bytes stayed
+  unchanged. This repeat is SVG-only, not substitute raster evidence.
+- The unmarked canonical example deliberately refused its E02-internal
+  horizon-plan reference. The positive repeat follows the existing
+  `CustomerPublication` fixture by classifying that whole block internal
+  in a temporary input copy. No canonical source or privacy guard changed.
+- `python tools/dev.py docs-demo` regenerated the ten current core captures.
+  The five prior GA UX images remain unchanged and retain their dated
+  provenance; the default gallery is still core-only.
+- Final read-only integration audit — **no material finding**. This is AI
+  review, not independent human approval.
+
+Candidate package: **860,567 bytes**, SHA256
+`96dc258ff8fc5c46379f51a7f0049888a24334950abb5973933260a546701b56`.
+The local candidate ZIP and `SHA256SUMS.txt` are available for human hand-off.
+The named input profile remains
+`baad5a8bf6a3073996ac657bfb194db1f5b10f855fcea52339fbf1d31a5ee0ea`.
+
+Actual Cowork installation/sync/tenant/native acceptance, source-sharing
+permission, maintainer sign-off/merge and publication are **not performed
+or implied**. Published 1.12.0 remains immutable. Protected instructions
+still name legacy routing; #8 closure does not prove reconciliation.

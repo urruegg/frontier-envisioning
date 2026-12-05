@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.19 |
+| Version | 1.20 |
 | Date | 2026-12-05 |
 | Author | Urs Rüegg (original product document); Copilot (AI-assisted split, accessibility maintenance, selective intake, 1.9.1 prose and 1.9.2 candidate notes); AI assistant (1.10.0 candidate prose preparation); Copilot SDK (verification evidence); Copilot (AI-assisted #61 process correction prose); AI assistant (AI-assisted #70 release evidence guidance); Copilot (AI-assisted #78 Factory candidate prose); Copilot (AI-assisted #81 distribution/routing prose); AI assistant (AI-assisted #95 compatibility checkpoint) |
-| Status | Exact 1.12.2 plan human-approved; no formal GitHub approval implied; implementation and final candidate verification in progress; historical evidence retained |
+| Status | Exact 1.12.2 plan human-approved; no formal GitHub approval implied; implementation verified at 9d36b1c; human hand-off and historical evidence retained |
 | Scope | Repository wiki/reference flow; existing UX1, privacy, runtime architecture and historical verification preserved |
 | References | [Product requirements](prd.md), [Product context](prd.md#product-context-and-provenance), [Docs](README.md), [D2 plan](plans/2026-11-09-documentation-foundation-plan.md), [Layout amendment](specs/2026-11-10-documentation-layout-design.md), [1.7 intake plan](plans/2026-11-10-handover-1.7-intake-plan.md), [SPRINT-004](sprints/SPRINT-004-handover-1.9-preview-finops.md), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [SPRINT-006](sprints/SPRINT-006-version-1.9.2.md), [Baseline spec](specs/2026-11-12-agent-finops-baseline-design.md), [SPRINT-007](sprints/SPRINT-007-agent-finops-baseline.md), [Correction spec](specs/2026-11-17-process-governance-sap-grounding-design.md), [Correction plan](plans/2026-11-17-process-governance-sap-grounding-plan.md), [SPRINT-011](sprints/SPRINT-011-process-grounding-and-optional-systems.md), [Prose #61](https://github.com/urruegg/frontier-envisioning/issues/61), [Release evidence spec](specs/2026-11-24-release-evidence-simplification-design.md), [Human adoption handover](engineering/release-evidence-adoption.md) |
 
@@ -1805,10 +1805,16 @@ written plan was human-approved at `714a20c`; actual execution is tracked in
 native baseline ended `ALL GATES PASSED` with 1,257 tests / 4,513 subtests,
 22 qualified skips and 219 DOM tests. Proposal CI passed full L1/L2 with all
 78 browser tests. These are baseline results, not new wiki/reference
-acceptance. Final new-feature L1/L2, strict docs, nine-image decoding,
-205/223 parity, source/licence checks and repeated/extracted package proof
-remain pending. No real host installation, sync, release or deployment is
-claimed by those engineering checks.
+acceptance. The later frozen `9d36b1c` implementation passed native full L1:
+1,271 tests / 4,606 subtests, 22 qualified skips and 219 DOM tests, ending
+`ALL GATES PASSED`. Sequential native L2 passed all 79 browser tests.
+Exact-source CI passed full L1/L2/IaC, 1,281 tests / 4,613 subtests,
+12 qualified skips and all 79 browsers. The
+[sprint closeout](sprints/SPRINT-016-wiki-skill-brandkit.md#implementation-and-verification-closeout)
+records strict docs, actual nine-image decoding, 205/223 parity,
+source/licence checks, byte-identical repeated references/packages and
+97-member extracted-source/392-file customer-output proof. No real host
+installation, sync, release or deployment follows from those checks.
 
 | Check | Tool | Result at release |
 |---|---|---|
