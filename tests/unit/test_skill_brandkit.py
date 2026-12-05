@@ -1,4 +1,4 @@
-"""Real-source contracts for the repository-only nine-skill reference (#108)."""
+"""Real-source and finite historical reference contracts (#108, #110)."""
 import copy
 import json
 import shutil
@@ -13,6 +13,19 @@ sys.path.insert(0, str(ROOT / "tools"))
 from fe_lib import call_main, load_module, sha256_bytes  # noqa: E402
 
 SCRIPTS = "plugin/skills/frontier-agent-identity/kit/scripts"
+OLD_NATIVE = {
+    "frontier-envisioning": "Rocket", "frontier-context-discovery": "DocumentSearch",
+    "frontier-blueprint": "Organization", "frontier-solution-design": "BranchFork",
+    "frontier-agent-identity": "PaintBrush", "frontier-value-case": "DataTrending",
+    "frontier-process": "DataUsage", "frontier-agent-factory": "Box",
+    "frontier-user-experience": "DesignIdeas",
+}
+OLD_GLYPHS = dict(zip(OLD_NATIVE, (
+    "rocket", "database-search", "organization", "plug-connected", "contact-card",
+    "data-trending", "task-list-ltr", "bot-add", "person-chat",
+), strict=True))
+CURRENT_NATIVE = dict(OLD_NATIVE, **{"frontier-workspace": "FolderOpen"})
+CURRENT_GLYPHS = dict(OLD_GLYPHS, **{"frontier-workspace": "folder-open"})
 
 
 class SkillBrandkit(unittest.TestCase):
@@ -20,40 +33,111 @@ class SkillBrandkit(unittest.TestCase):
     def setUpClass(cls):
         cls.module = load_module(ROOT / "tools/skill_brandkit.py", "brandkit_contract")
 
-    def source_copy(self, target):
+    def source_copy(self, target, *, version="1.13.0"):
+        self.assertTrue(callable(getattr(self.module, "native_for_version", None)),
+                        "finite version-aware native mapping is missing")
+        native = self.module.native_for_version(version)
         sources = [
-            "tools/fe_lib.py", "plugin/package/manifest.json",
+            "tools/fe_lib.py", "tools/skill_brandkit.py", "plugin/package/manifest.json",
             f"{SCRIPTS}/raster.py", f"{SCRIPTS}/identity_lib.py",
             self.module.GLYPH_PATH,
-            *(f"plugin/skills/{name}/SKILL.md" for name in self.module.NATIVE),
+            *(f"plugin/skills/{name}/SKILL.md" for name in native),
         ]
         for relative in sources:
             dest = target / relative
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / relative, dest)
+        if version != "1.13.0":
+            # Synthetic old policy fixture, not historical source reproduction.
+            path = target / "plugin/package/manifest.json"
+            product = json.loads(path.read_bytes())
+            product["version"] = version
+            product["agentSkills"] = [{"folder": f"skills/{name}"} for name in native]
+            path.write_bytes(self.module.json_bytes(product))
+            for name in native:
+                path = target / f"plugin/skills/{name}/SKILL.md"
+                text = path.read_text(encoding="utf-8")
+                path.write_text(text.replace('version: "1.13.0"', f'version: "{version}"', 1),
+                                encoding="utf-8", newline="\n")
+
+    def test_exact_finite_mapping_preserves_old_nine_and_refuses_unnamed_versions(self):
+        module = self.module
+        self.assertEqual(module.NATIVE, OLD_NATIVE)
+        self.assertEqual(module.GLYPHS, OLD_GLYPHS)
+        self.assertTrue(callable(getattr(module, "native_for_version", None)),
+                        "finite version-aware native mapping is missing")
+        self.assertTrue(callable(getattr(module, "glyphs_for_version", None)),
+                        "finite version-aware documentation mapping is missing")
+        for version in ("1.12.1", "1.12.2"):
+            self.assertEqual(module.native_for_version(version), OLD_NATIVE)
+            self.assertEqual(module.glyphs_for_version(version), OLD_GLYPHS)
+        self.assertEqual(module.native_for_version("1.13.0"), CURRENT_NATIVE)
+        self.assertEqual(module.glyphs_for_version("1.13.0"), CURRENT_GLYPHS)
+        for version in ("1.12.0", "1.12.3", "1.13.1", "2.0.0", None, ["1.13.0"], True):
+            for helper in (module.native_for_version, module.glyphs_for_version):
+                with self.subTest(version=version, helper=helper.__name__), self.assertRaises(ValueError):
+                    helper(version)
+        native = module.native_for_version("1.13.0")
+        native["frontier-workspace"] = "Unknown"
+        self.assertEqual(module.native_for_version("1.13.0"), CURRENT_NATIVE)
+
+    def test_synthetic_old_profiles_keep_nine_geometry_palette_and_manifest_shape(self):
+        module = self.module
+        current = module.expected_files()
+        for version in ("1.12.1", "1.12.2"):
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp) / "source"
+                self.source_copy(root, version=version)
+                files = module.expected_files(root)
+                manifest = json.loads(files["manifest.json"])
+                self.assertEqual(manifest["version"], version)
+                self.assertEqual(len(files), 22)
+                self.assertEqual([row["name"] for row in manifest["skills"]], list(OLD_NATIVE))
+                self.assertNotIn("additional_glyphs", manifest)
+                self.assertNotIn("tools/skill_brandkit.py", manifest["sources"])
+                self.assertEqual(manifest["source_baseline"]["revision"],
+                                 "a1479f5792877ed06ebbe69d50797b026b69caa2")
+                for name in OLD_NATIVE:
+                    for suffix in ("svg", "png"):
+                        asset = f"assets/{name}.{suffix}"
+                        self.assertEqual(files[asset], current[asset])
 
     def test_real_registered_sources_distinct_assets_and_exclusive_build(self):
         module = self.module
         self.assertEqual(module.check(ROOT, ROOT / "docs/brandkit"), [])
         expected = module.expected_files()
-        self.assertEqual(len(expected), 22)
-        self.assertEqual(expected, module.expected_files())
+        self.assertEqual(len(expected), 24)
         manifest = json.loads(expected["manifest.json"])
         self.assertEqual(manifest["schema"], "frontier-skill-brandkit/1.0")
-        self.assertEqual(manifest["version"], "1.12.2")
-        self.assertEqual([row["name"] for row in manifest["skills"]], list(module.NATIVE))
-        self.assertEqual(len({row["glyph"] for row in manifest["skills"]}), 9)
-        self.assertEqual(len({expected[row["svg"]["path"]] for row in manifest["skills"]}), 9)
-        self.assertEqual(len({expected[row["png"]["path"]] for row in manifest["skills"]}), 9)
+        self.assertEqual(manifest["version"], "1.13.0")
+        self.assertEqual([row["name"] for row in manifest["skills"]], list(CURRENT_NATIVE))
+        self.assertEqual(len({row["glyph"] for row in manifest["skills"]}), 10)
+        self.assertEqual(len({expected[row["svg"]["path"]] for row in manifest["skills"]}), 10)
+        self.assertEqual(len({expected[row["png"]["path"]] for row in manifest["skills"]}), 10)
+        self.assertEqual(manifest["source_baseline"]["revision"],
+                         "b397e96dbe8458a5892d497ff05c17aa9c52030b")
+        self.assertIn("tools/skill_brandkit.py", manifest["sources"])
+        self.assertEqual(manifest["additional_glyphs"]["folder-open"], {
+            "source_url": (
+                "https://raw.githubusercontent.com/microsoft/fluentui-system-icons/"
+                "91e52acae0cb84401d22a20e893a4b050218344d/assets/Folder%20Open/"
+                "SVG/ic_fluent_folder_open_24_filled.svg"
+            ),
+            "revision": "91e52acae0cb84401d22a20e893a4b050218344d",
+            "observed": "2026-12-05", "license": "MIT",
+            "path_sha256": sha256_bytes(module.FOLDER_OPEN_FILLED.encode("utf-8")),
+        })
+        self.assertEqual(sum(row["maturity"] == "ga" for row in manifest["skills"]), 8)
         for source, digest in manifest["sources"].items():
             self.assertEqual(sha256_bytes((ROOT / source).read_bytes()), digest)
         for row in manifest["skills"]:
             name = row["name"]
-            self.assertEqual(row["native_icon"], module.NATIVE[name])
-            self.assertEqual(row["glyph"], module.GLYPHS[name])
-            self.assertEqual(row["maturity"], "preview" if name == "frontier-agent-factory" else "ga")
+            self.assertEqual(row["native_icon"], CURRENT_NATIVE[name])
+            self.assertEqual(row["glyph"], CURRENT_GLYPHS[name])
+            self.assertEqual(row["maturity"],
+                             "preview" if name in {"frontier-agent-factory", "frontier-workspace"} else "ga")
             self.assertIs(row["optional"], name in {
-                "frontier-process", "frontier-agent-factory", "frontier-user-experience",
+                "frontier-process", "frontier-agent-factory", "frontier-user-experience", "frontier-workspace",
             })
             self.assertIs(row["requires_preview_ack"], False)
             for kind in ("svg", "png"):
@@ -78,6 +162,14 @@ class SkillBrandkit(unittest.TestCase):
             self.assertEqual(module.check(ROOT, out), [])
             before = {p.relative_to(out).as_posix(): p.read_bytes() for p in out.rglob("*") if p.is_file()}
             self.assertEqual(before, expected)
+            repeat = Path(temp) / "repeat"
+            module.build(ROOT, repeat)
+            repeated = {p.relative_to(repeat).as_posix(): p.read_bytes()
+                        for p in repeat.rglob("*") if p.is_file()}
+            tracked = {p.relative_to(ROOT / "docs/brandkit").as_posix(): p.read_bytes()
+                       for p in (ROOT / "docs/brandkit").rglob("*") if p.is_file()}
+            self.assertEqual(repeated, before)
+            self.assertEqual(before, tracked)
             with self.assertRaisesRegex(ValueError, " exists"):
                 module.build(ROOT, out)
             self.assertEqual(before, {
@@ -87,7 +179,8 @@ class SkillBrandkit(unittest.TestCase):
     def test_actual_glyph_data_errors_refuse_output_without_fallback(self):
         module = self.module
         original = json.loads((ROOT / module.GLYPH_PATH).read_bytes())
-        for change in ("missing", "source", "license", "grid", "empty", "injection", "number", "infinite", "blank"):
+        for change in ("missing", "source", "license", "source-url", "grid", "empty", "injection",
+                       "number", "infinite", "blank", "duplicate", "folder-duplicate"):
             with self.subTest(change=change), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp) / "source"
                 self.source_copy(root)
@@ -98,8 +191,14 @@ class SkillBrandkit(unittest.TestCase):
                     lib["glyphs"]["rocket"]["source"] = "unverified"
                 elif change == "license":
                     lib["sources"]["fluent"]["license"] = "unknown"
+                elif change == "source-url":
+                    lib["sources"]["fluent"]["url"] = "https://example.invalid/unverified"
                 elif change == "grid":
                     lib["viewBox"] = 25
+                elif change == "duplicate":
+                    lib["glyphs"]["person-chat"] = copy.deepcopy(lib["glyphs"]["rocket"])
+                elif change == "folder-duplicate":
+                    lib["glyphs"]["folder-open"] = copy.deepcopy(lib["glyphs"]["rocket"])
                 else:
                     lib["glyphs"]["rocket"]["filled"] = {
                         "empty": [], "injection": ['M0 0"><script/>'],
@@ -110,18 +209,37 @@ class SkillBrandkit(unittest.TestCase):
                 out = Path(temp) / "new" / "nested" / "output"
                 before = glyph_file.read_bytes()
                 with self.assertRaises(ValueError):
-                    module.render_assets(lib, root)
+                    module.render_assets(lib, root, version="1.13.0")
                 with self.assertRaises(ValueError):
                     module.build(root, out)
                 self.assertFalse(out.exists())
                 self.assertFalse((Path(temp) / "new").exists())
                 self.assertEqual(glyph_file.read_bytes(), before)
 
+    def test_current_folder_geometry_guards_and_trusted_helper_source_mismatch(self):
+        module = self.module
+        original = (ROOT / module.GLYPH_PATH).read_bytes()
+        for path in ("", 'M0 0"><script/>', "M0", "M0 0Z", "M1e309 0L1 1Z"):
+            with self.subTest(path=path), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp) / "source"
+                self.source_copy(root)
+                with mock.patch.object(module, "FOLDER_OPEN_FILLED", path), self.assertRaises(ValueError):
+                    module.build(root, Path(temp) / "new")
+                self.assertFalse((Path(temp) / "new").exists())
+                self.assertEqual((root / module.GLYPH_PATH).read_bytes(), original)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "source"
+            self.source_copy(root)
+            (root / f"{SCRIPTS}/raster.py").write_bytes(b"raise AssertionError('must never execute')")
+            with self.assertRaisesRegex(ValueError, "trusted repository helper"):
+                module.build(root, Path(temp) / "new")
+            self.assertFalse((Path(temp) / "new").exists())
+
     def test_actual_metadata_uses_shared_typed_guards_and_exact_native_icon(self):
         module = self.module
         name = "frontier-envisioning"
         text = (ROOT / f"plugin/skills/{name}/SKILL.md").read_text(encoding="utf-8")
-        fields = module.skill_metadata(text, name, "1.12.2")
+        fields = module.skill_metadata(text, name, "1.13.0")
         self.assertEqual(fields["native_icon"], "Rocket")
         self.assertEqual(fields["maturity"], "ga")
         self.assertIs(fields["optional"], False)
@@ -135,11 +253,24 @@ class SkillBrandkit(unittest.TestCase):
             ("icon: Rocket", "icon: Unknown"),
             ("  icon: Rocket", "  icon: Rocket\n  icon: Rocket"),
             ("  icon: Rocket\n", ""),
-            ('version: "1.12.2"', 'version: "0.0.0"'),
+            ('version: "1.13.0"', 'version: "0.0.0"'),
         ]
         for old, new in changes:
             with self.subTest(new=new), self.assertRaises(ValueError):
-                module.skill_metadata(text.replace(old, new, 1), name, "1.12.2")
+                module.skill_metadata(text.replace(old, new, 1), name, "1.13.0")
+        for name in ("frontier-agent-factory", "frontier-workspace"):
+            text = (ROOT / f"plugin/skills/{name}/SKILL.md").read_text(encoding="utf-8")
+            fields = module.skill_metadata(text, name, "1.13.0")
+            self.assertEqual(fields["maturity"], "preview")
+            self.assertIs(fields["optional"], True)
+            for old, new in (
+                ('optional: "true"', "optional: true"),
+                ('optional: "true"', 'optional: "false"'),
+                ("maturity: preview", "maturity: ga"),
+                ('requires_preview_ack: "false"', 'requires_preview_ack: "true"'),
+            ):
+                with self.subTest(name=name, new=new), self.assertRaises(ValueError):
+                    module.skill_metadata(text.replace(old, new, 1), name, "1.13.0")
 
     def test_cli_reports_expected_errors_but_does_not_mask_programmer_errors(self):
         module = self.module
@@ -182,7 +313,7 @@ class SkillBrandkit(unittest.TestCase):
                         path.unlink()
                     else:
                         path.write_bytes(original[path.relative_to(out)])
-        for change in ("oversize", "registration", "future", "version-type"):
+        for change in ("oversize", "registration", "order", "future", "unnamed", "version-type"):
             with self.subTest(change=change), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp) / "source"
                 self.source_copy(root)
@@ -193,8 +324,12 @@ class SkillBrandkit(unittest.TestCase):
                     manifest = json.loads(path.read_bytes())
                     if change == "registration":
                         manifest["agentSkills"][0]["folder"] = "skills/frontier-finops"
+                    elif change == "order":
+                        manifest["agentSkills"].reverse()
                     elif change == "future":
                         manifest["version"] = "1.12.3"
+                    elif change == "unnamed":
+                        manifest["version"] = "1.13.1"
                     else:
                         manifest["version"] = ["1.12.2"]
                     path.write_bytes(module.json_bytes(manifest))

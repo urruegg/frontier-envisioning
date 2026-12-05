@@ -2,9 +2,9 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.3 |
+| Version | 0.4 |
 | Date | 2026-12-05 |
-| Author | AI assistant; documentation-only planning |
+| Author | AI assistant; documentation-only planning and AI-assisted progress maintenance |
 | Status | Written plan and readiness approved; implementation in progress, no release approval inferred |
 | Scope | Two bounded M work packages plus parent-owned integration; target 1.13.0, no milestone or date commitment |
 | References | [Catalogue](README.md), [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [UX #111](https://github.com/urruegg/frontier-envisioning/issues/111), [Workspace #112](https://github.com/urruegg/frontier-envisioning/issues/112), [Idea](../ideas/2026-12-05-control-plane-workspace-1130.md), [UX spec](../specs/2026-12-05-control-plane-ux-design.md), [Workspace spec](../specs/2026-12-05-frontier-workspace-design.md), [Plan](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [Design receipt](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7437294301), [PRD](../prd.md), [Architecture/B.9](../solution-design.md), [Predecessor PR109](https://github.com/urruegg/frontier-envisioning/pull/109) |
@@ -179,3 +179,89 @@ Earlier captures are historical. This SVG-only focused evidence is not
 full-PNG reproduction or final package/whole L1/L2 acceptance. Physical-device
 safe areas, actual browser zoom, screen readers, older browser support and
 native certification remain qualified manual gaps.
+
+## Reference and current-guidance integration checkpoint
+
+Tasks 13–16 are implemented and independently cleared by spec review followed
+by quality review. The exact 1.13.0 reference has ten distinct licensed
+192px SVG/PNG pairs and 24 generated files; all 18 earlier image bytes remain
+unchanged. Two independently generated maps match tracked current bytes.
+Browser decoding verified ten rows, twenty images and ten distinct PNG pixel
+hashes, with minimum silhouette IoU 0.98385 and no external requests.
+
+Before the new named profile was written, actual generated inputs and canonical
+rasters passed all 205/223 byte-hash checks. The original recipe's pre-replay
+native PNG comparison was a flawed proxy: two native outline files differed
+only in invisible alpha-zero RGB bytes. The existing guarded canonical replay
+was exercised in an owned temporary copy, preserving every caller, non-PNG and
+historical byte. Only then was the new 1.13.0 fixture exclusively generated:
+`c0c298eaef2db4f5972869ac97c507a00c68ccf158d7fd109871671dedf9e416`.
+Actual 1.13.0 full-PNG builds also passed all 205/223 post-build hashes. No
+Identity producer, old fixture, release hash or future-version guard was changed.
+
+The current wiki has nineteen pages: ten skill guides, seven general guides and
+two catalogues. Procedures, explicit opt-in Workspace routing, the private
+record boundary, five-plane UX and covered/excluded capabilities match actual
+code. Both product documents retain their historical identifiers/hashes and
+fourteen UX1 pairs; CP13/WS13 are bounded, paired development tables.
+
+| Actual command/check | Result |
+|---|---|
+| Combined finite reference/raster selectors | Passed; 72 tests, no skips. Independent reviewers also verified the new full demo and generated maps. |
+| `python tools/dev.py docs --strict` | Passed; zero errors after the Workspace wiki links were resolved. |
+| `python -B -m unittest tests.unit.test_docs_contract tests.unit.test_wiki_108 tests.unit.test_skill_brandkit -q` | Passed; 40 tests, including original preservation contracts and current source hashes. |
+| `python tools/check_repo.py` | Passed; version 1.13.0, 809 files, zero errors, including routing-description limits. |
+| `python tools/dev.py template package demo docs-demo` | Passed after the first strict call detected and regenerated the stale install manifest. The current full-PNG core gallery has ten actual regenerated captures. |
+| Independent reference and guidance spec/quality reviews | Cleared after the two narrow evidence-attribution/current-demo corrections. Advisory AI reviews, not human approval or whole-release acceptance. |
+
+Eight dedicated UX PNGs match the actual focused renderer captures byte for
+byte: the five presentation images and compact-navigation/actions/role states.
+Their current provenance remains focused SVG-only evidence, distinct from the
+full-PNG core gallery. Final native whole L1, subsequent L2, final UX recapture,
+full repeated/extracted/customer-privacy package proof and current-head CI
+remain required before the candidate hand-off. No release or tenant acceptance
+is implied by these scoped results.
+
+## Reference and current-guidance checkpoint
+
+Parent reports Tasks 13–15 reference integration R1 spec and R2 quality reviews
+cleared with no findings. The 18 reference/policy files await a coherent commit
+because two new Workspace wiki links depend on Task 16. They are not edited by
+this prose unit. The actual 1.13.0 full demo verifies **205 inputs and 223
+canonical PNG bytes** after the existing reference replay in its own temporary
+location; 72 finite tests pass. Ten licensed 192px SVG/PNG pairs comprise the
+24-file reference output, with old 18 images unchanged. R2 checked 11 targets,
+all 205/223 bytes and two 24-file maps. These are advisory AI reviews and
+bounded evidence, not whole 1.13.0 acceptance or external/IP clearance.
+The existing canonical mechanism preserves old hashes/Identity producer;
+native alpha-zero RGB variance is qualified, not visual normalisation.
+
+Parent copied eight byte-identical unretouched PNGs from reviewed renderer
+`8037dbbae1cf928620581e830b13138ba859a76c` into `docs/images/user-experience`.
+The [guide](../demo/user-experience.md#capture-provenance-and-reproduction)
+records actual 5 December dimensions/hashes/template and Playwright/Chromium:
+five dedicated surfaces plus compact/actions and actual Sales/iPhone/DE.
+These focused explicit SVG-only captures are not final full-PNG whole L1/L2.
+No private references/screenshots/customer input or branding are imported.
+
+Task 16 now supplies the Workspace seven-heading command/raw-hash/private-output
+walkthrough and coupled current guidance. Wiki inventory is 19 Markdown pages:
+ten skills, seven guides and two catalogues. Paired CP13/WS13 tables remain
+inside the existing UX development regions, preserving original fourteen UX1
+pairs, historical identifiers, hashes and tables. AGENTS changes are section 1
+inventory only. The approved plan's exact `f1a0f36b…` bytes are not rewritten.
+
+Parent's focused Task 16 RED was **three selectors/four genuine assertion
+failures**: two absent paired H3s, current inventory-test expectation nine
+versus actual ten manifest entries, and the missing Workspace wiki page.
+The count assertion failed before the AGENTS names comparison.
+Prose/source/link-target review is not executable GREEN.
+Post-edit `python tools/dev.py docs --strict` and
+`python -B -m unittest tests.unit.test_wiki_108 tests.unit.test_docs_contract -v`
+are **not run by this prose author**; parent must also run whole preservation
+checks, ordered spec/quality review, sanctioned generation, final full-PNG
+native L1 then L2, repeat/extracted-package/CI and PR packaging.
+No old test totals are added, no whole gate claimed, no commit/push made here.
+Actual Cowork/tenant/native acceptance, human release/deployment and sharing
+clearance remain separate. #8 is CLOSED; protected routing is unverified,
+separate human reconciliation, not a reopened issue or delegation blocker.

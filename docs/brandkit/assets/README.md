@@ -6,13 +6,13 @@
 | Date | 2026-12-05 |
 | Author | AI-assisted generator |
 | Status | Reference; not brand approval or runtime acceptance |
-| Scope | Nine documentation illustrations outside the plugin |
+| Scope | Ten documentation illustrations outside the plugin |
 | References | [Wiki](../../wiki/README.md), [Manifest](../manifest.json), [Full MIT notice](../fluent-license.txt), [Assets](README.md) |
 
 Neutral documentation illustrations: black filled glyphs on white 192 × 192
 tiles, not a corporate palette or logo, customer identity kit, custom runtime
 icon loader or Entra provisioning. Native Cowork metadata stays unchanged.
-FinOps is source-only and absent from these nine registered-skill references.
+FinOps is source-only and absent from these ten registered-skill references.
 The manifest records the inspected base, not assets in that historical commit.
 
 Microsoft Fluent UI System Icons are MIT-licensed: Copyright (c) 2020 Microsoft
@@ -28,6 +28,8 @@ mappings below, not substitutions in native metadata. Factory uses Fluent
 bot-add, never the Frontier-original box. Rocket, Organization and DataTrending
 retain their concept through a named Fluent glyph; no unknown-icon fallback.
 
+Additional Folder Open path: [https://raw.githubusercontent.com/microsoft/fluentui-system-icons/91e52acae0cb84401d22a20e893a4b050218344d/assets/Folder%20Open/SVG/ic_fluent_folder_open_24_filled.svg](https://raw.githubusercontent.com/microsoft/fluentui-system-icons/91e52acae0cb84401d22a20e893a4b050218344d/assets/Folder%20Open/SVG/ic_fluent_folder_open_24_filled.svg), revision `91e52acae0cb84401d22a20e893a4b050218344d`, observed 2026-12-05; MIT. Workspace uses native FolderOpen and the separate documentation glyph folder-open.
+
 | Skill / semantic mapping | Native key (unchanged) | Documentation glyph | SVG | Actual PNG |
 |---|---|---|---|---|
 | [frontier-envisioning](../../wiki/skills/frontier-envisioning.md) — Start and orchestrate | `Rocket` | `rocket` | [SVG](frontier-envisioning.svg) | ![frontier-envisioning reference illustration](frontier-envisioning.png) |
@@ -39,5 +41,6 @@ retain their concept through a named Fluent glyph; no unknown-icon fallback.
 | [frontier-process](../../wiki/skills/frontier-process.md) — Process steps | `DataUsage` | `task-list-ltr` | [SVG](frontier-process.svg) | ![frontier-process reference illustration](frontier-process.png) |
 | [frontier-agent-factory](../../wiki/skills/frontier-agent-factory.md) — Agent starter handover | `Box` | `bot-add` | [SVG](frontier-agent-factory.svg) | ![frontier-agent-factory reference illustration](frontier-agent-factory.png) |
 | [frontier-user-experience](../../wiki/skills/frontier-user-experience.md) — Role and conversation experience | `DesignIdeas` | `person-chat` | [SVG](frontier-user-experience.svg) | ![frontier-user-experience reference illustration](frontier-user-experience.png) |
+| [frontier-workspace](../../wiki/skills/frontier-workspace.md) — Engagement workspace | `FolderOpen` | `folder-open` | [SVG](frontier-workspace.svg) | ![frontier-workspace reference illustration](frontier-workspace.png) |
 
 [Reference catalogue](../README.md) · [Manifest](../manifest.json) · [Full notice](../fluent-license.txt)

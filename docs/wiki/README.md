@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1 |
+| Version | 0.2 |
 | Date | 2026-12-05 |
 | Author | AI assistant; AI-assisted documentation |
 | Status | Maintained catalogue; no release or sharing approval |
@@ -10,8 +10,8 @@
 | References | [Documentation](../README.md), [PRD](../prd.md), [Solution design](../solution-design.md), [ADRs](../adr/README.md), [Issue #108](https://github.com/urruegg/frontier-envisioning/issues/108) |
 
 Turn authorised business evidence into a workshop hypothesis, reviewed MVP
-scope and a design handover. Start with the core method; request process,
-user experience or a full starter ZIP only when they serve the engagement.
+scope and a design handover. Start with the core method; add process,
+user experience, Workspace planning or a full starter ZIP only on explicit request.
 This wiki is guidance, not another installed skill or a runtime application.
 
 ## Choose a reader journey
@@ -28,7 +28,7 @@ This wiki is guidance, not another installed skill or a runtime application.
 
 ## Choose a skill
 
-The [nine-skill catalogue](skills/README.md) records routing, native icons,
+The [ten-skill catalogue](skills/README.md) records routing, native icons,
 maturity and optionality. Direct procedures:
 
 - [Envisioning](skills/frontier-envisioning.md): continue the engagement.
@@ -40,6 +40,9 @@ maturity and optionality. Direct procedures:
 - [Process](skills/frontier-process.md): propose requested ontology and data products.
 - [Agent Factory](skills/frontier-agent-factory.md): package an explicitly requested reviewed starter ZIP.
 - [User Experience](skills/frontier-user-experience.md): model and simulate selected role/scenario experiences.
+- [Workspace](skills/frontier-workspace.md): check explicit offline listings and propose internal layouts with a separate private record.
+
+Exactly **19 Markdown pages**: ten skill pages, seven guides and two catalogues.
 
 The separate [skill reference brandkit](../brandkit/README.md) links the
 licensed neutral documentation illustrations and their source/hash evidence.
@@ -50,10 +53,10 @@ custom-icon payloads; technical checks are not brand or host approval.
 ## Read versions and authority correctly
 
 As at **5 December 2026**, latest published **1.12.0** retains original UX
-Preview metadata. Current source **1.12.2 is a confirmed unreleased candidate**:
-nine registered skills, eight GA including optional UX, with optional Preview
-Factory. It preserves the GA designation prepared in 1.12.1. FinOps is the
-tenth source folder, source-only and not registered, copied or installed.
+Preview metadata. Current source **1.13.0 is an unreleased candidate**:
+ten registered skills, eight GA including optional Process/UX, with optional
+Preview Factory/Workspace. It preserves the GA designation prepared in 1.12.1.
+FinOps is the eleventh source folder, source-only and not registered, copied or installed.
 Ordinary value work remains supported; missing costs are not zero.
 
 The [PRD](../prd.md) owns requirements, the

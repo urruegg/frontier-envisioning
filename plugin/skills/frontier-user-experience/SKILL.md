@@ -8,7 +8,8 @@ description: |
   Do NOT use for gathering context (frontier-context-discovery), general Blueprint HTML
   (frontier-blueprint), PRD/design (frontier-solution-design), names/icons
   (frontier-agent-identity), ordinary value (frontier-value-case), or a reviewed
-  full-repository ZIP (frontier-agent-factory, not an app generator).
+  full-repository ZIP (frontier-agent-factory, not an app generator), or workspace
+  plan/check (frontier-workspace).
   Live integrations, MCP/React/SwiftUI source generators and FinOps operations
   are unavailable.
 license: MIT
@@ -26,7 +27,9 @@ metadata:
 
 *UX1 procedure maintenance: AI assistant, AI-assisted, 4 December 2026; original authorship retained.*
 
-Optional GA UX1 for the unreleased 1.12.1 candidate. GA is the maintainer's
+*CP13 procedure maintenance: AI assistant, AI-assisted, 5 December 2026; original authorship retained.*
+
+Optional GA UX1 for the unreleased 1.13.0 candidate. GA is the maintainer's
 product designation for this offline scope, not provider/native/tenant
 certification. Published 1.12.0 retains its original Preview metadata.
 Author an evidence-linked role/scenario model and
@@ -46,6 +49,8 @@ names/icons with **frontier-agent-identity**; ordinary value with
 **frontier-value-case**. **frontier-agent-factory** remains an explicitly
 requested full starter-repository ZIP producer from reviewed inputs, not an
 app code generator. FinOps cost operations are unavailable in this release.
+Explicit workspace plan/check belongs to optional Preview **frontier-workspace**;
+UX does not provision any of its proposed host places.
 
 ## Procedure
 
@@ -98,6 +103,17 @@ app code generator. FinOps cost operations are unavailable in this release.
    Try loading/empty/error/denied fixtures and reset/lens changes. State must
    clear without new consent storage, network or tool calls. Report only
    observed outputs/checks, not host acceptance or completed final gates.
+   For app surfaces inspect five logical planes: full header with the one
+   real role selector and EN/DE chrome, named compact navigation, source-led
+   main, initially collapsed context/actions/local assistant, full footer.
+   Business content stays in its authored language with a visible notice.
+   Desktop is landscape-first with adaptive fallback; phone uses main-first
+   cards/sheets and tablet sidebar/split/inspector, not five squeezed columns.
+   Check 320px reflow, doubled fonts, 44px targets and modal focus/return.
+   Assistant prompts are model-backed or explicitly offline-unavailable,
+   never fabricated AI answers. Preserve connected role/device review token,
+   global drawer-open guard and separate confirmation; close a sheet before
+   review, and cancel context on dismissal. No network/storage/permission grant.
 8. **Review sharing separately.** Read the audience report, embedded HTML data,
    projected JSON and requested identity products before any permitted sharing.
    Retain original inputs privately. Customer projection is not content/IP

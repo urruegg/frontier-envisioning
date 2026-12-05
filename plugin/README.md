@@ -1,6 +1,6 @@
 # Frontier Envisioning — plugin for Copilot Cowork
 
-**Version 1.13.0 · Unreleased development candidate · Microsoft Innovation Hub Switzerland · 4 December 2026**
+**Version 1.13.0 · Unreleased development candidate · Microsoft Innovation Hub Switzerland · 5 December 2026**
 
 *Guide maintenance: Copilot AI-assisted ([#82](https://github.com/urruegg/frontier-envisioning/issues/82)); AI assistant, AI-assisted compatibility maintenance ([#95](https://github.com/urruegg/frontier-envisioning/issues/95)); original authorship retained.*
 
@@ -16,27 +16,31 @@ and icons. Once MVP scope is validated, it supports PRD, solution design,
 architecture decisions and IT readiness handover; earlier documents are drafts.
 Identity branding is not Entra identity provisioning.
 
-**New in the 1.12.2 candidate:** a detailed repository wiki and separate
-nine-skill identity reference, linked from
-[the reviewed work package](https://github.com/urruegg/frontier-envisioning/pull/109).
-The wiki includes a dedicated page per skill and the five illustrated offline
-UX experiences. Reference SVG/PNG tiles retain their complete Fluent MIT
-notice and source/asset hashes. They are outside this plugin ZIP, not a new
-corporate brand, customer-kit replacement or native custom-icon payload.
+**New in the 1.13.0 candidate:** adaptive offline control planes and optional
+Workspace plan/check. Explicit identity/dates/raw hashes and complete listing
+permissions/pages precede six internal review files and a whole separate
+private record. No remote creation or financial operation is performed.
+The repository wiki now has 19 pages and ten licensed reference icon pairs.
+See [the approved work and actual evidence](https://github.com/urruegg/frontier-envisioning/blob/feat/110-control-plane-workspace-1130/docs/sprints/SPRINT-017-control-plane-workspace.md).
+Reference assets are outside the plugin ZIP, not corporate branding,
+customer-kit replacements or native custom-icon payloads.
+
+*CP13/WS13 guidance maintenance: AI assistant, AI-assisted, 5 December 2026; original authorship retained.*
 
 Check [GitHub Releases](https://github.com/urruegg/frontier-envisioning/releases)
 for actual publication and downloads. **1.12.0 was published on 4 December 2026**;
 its original UX Preview metadata, earlier releases and all assets remain
 immutable. The earlier 1.12.1 preparation expressed the offline UX1 GA
-designation. The human-confirmed **1.12.2 candidate** retains that scope and
-adds repository documentation/reference material, not a new runtime skill.
+designation. The **1.12.2 predecessor** added repository documentation/reference
+material. Current **1.13.0** is not released or deployed; new metadata/status
+does not prove approval, permissions, provider/native/tenant acceptance or a loader.
 Build metadata alone is not publication.
 The installation procedure below is not evidence of actual Cowork installation,
 organisation catalogue publication or tenant deployment.
 
-The 1.12.2 candidate registers **nine skills in this same plugin: eight GA
-wrappers, including optional User Experience, and optional Preview Envisioning
-Agent Factory**. The maintainer requested GA for the delivered offline UX1
+The 1.13.0 candidate registers **ten skills in this same plugin: eight GA
+wrappers, including optional Process/User Experience, and optional Preview
+Envisioning Agent Factory/Workspace**. The maintainer requested GA for the delivered offline UX1
 scope; this is not provider, native or tenant certification.
 UX supplies an evidence-linked role/scenario model,
 new-draft and apply CLIs, original-ancestry audience projection and an optional
@@ -54,7 +58,7 @@ evidence, not 1.11.1 validation; see the
 [recorded evidence and remaining checks](#engineering-evidence-and-remaining-checks).
 This guide does not certify Cowork installation.
 Process/ontology and UX are offered only when requested. Core engagement, value,
-identity, blueprint, design and process do not require Factory, UX or FinOps.
+identity, blueprint, design and process do not require Factory, Workspace, UX or FinOps.
 GA is the maintainer's designation, not result confidence, provider GA,
 release/deployment or public/IP clearance. Fabric ontology/agent/operations
 Preview, unverified mappings and dated sources remain explicit. Microsoft MOS3
@@ -71,18 +75,20 @@ manifest `devPreview` is a separate, unchanged development packaging protocol.
 | `frontier-process` | GA — optional process/ontology proposals |
 | `frontier-agent-factory` | Registered optional Preview — Envisioning Agent Factory; offline producer implemented |
 | `frontier-user-experience` | Optional GA UX1 — role/scenario model and selected offline UX page; no app source generator or live host integration |
+| `frontier-workspace` | Optional Preview — explicit offline check/internal plan and separate private record; no remote creation |
 
 ## FinOps not included in 1.11.0
 
 **Current scope, 28 November 2026:** this retained notice also applies to the
-finite **1.11.1, 1.12.0, 1.12.1 and 1.12.2** distributions. Its historical heading and installed anchor
+finite **1.11.1, 1.12.0, 1.12.1, 1.12.2 and 1.13.0** distributions. Its historical heading and installed anchor
 are unchanged.
 
 The 1.11.1 ZIP contains eight skills: the seven existing GA wrappers,
 including Business Value Case, plus optional Preview Envisioning Agent Factory.
 Published 1.12.0 added the optional Preview UX model/page skill, for nine.
 The 1.12.1 preparation promoted that same offline UX1 scope to GA;
-the current 1.12.2 candidate preserves it.
+the 1.12.2 predecessor preserves it. Current 1.13.0 adds only Workspace to
+that registered set, for ten skills.
 The FinOps skill is not registered, copied or installed by this candidate.
 Its source and regression tests remain in the repository for later work.
 This exclusion does not remove an older FinOps copy from a user's configuration;
@@ -105,9 +111,10 @@ The [canonical installed notice](skills/frontier-envisioning/references/method.m
 is inside the copied `frontier-envisioning` skill. This package-facing summary
 remains in the ZIP; the skill-copy procedure does not install this root README.
 
-The repository retains ten source skill folders; only the nine listed above
-belong to this distribution. UX is optional GA; Factory remains optional
-Preview. Neither introduces a financial acknowledgement gate for ordinary work.
+The repository retains eleven source skill folders; only the ten listed above
+belong to this distribution. Process/UX are optional GA; Factory/Workspace
+remain optional Preview. Neither Preview skill introduces a financial
+acknowledgement gate for ordinary work.
 
 ---
 
@@ -145,7 +152,7 @@ product-icon terms. Confirm content/IP clearance before sharing externally.
 
 ## Install it in Copilot Cowork
 
-**1.12.2 is unreleased; GA product designation is not full host acceptance.**
+**1.13.0 is unreleased; GA product designation is not full host acceptance.**
 The steps below describe the installation procedure, not an actual Cowork
 installation. This guide maintenance changes package bytes: obtain the rebuilt
 candidate only after its exact package and installer results are recorded.
@@ -165,15 +172,15 @@ assistant; discovery, installation, acquisition and export are not performed.
 3. **Check the quarantined package read-only.** Require package verification
    before any staging. Package checks alone authorise no skill-save call.
 4. **Authorise clean whole-draft staging** through the actual available
-   host/workspace capability, then require read-only verification of all nine
+   host/workspace capability, then require read-only verification of all ten
    drafts at `working/<name>`. Never save from nested package paths.
 5. **Review and approve the actual whole-skill saves** to OneDrive
-   `Documents/Cowork/skills`. Keep all nine real receipts. Copied totals include
+   `Documents/Cowork/skills`. Keep all ten real receipts. Copied totals include
    root `SKILL.md`; skipped counts are not additive. Missing capability or a
    failed save is a reported limitation, not installation success.
 6. **Verify installed bytes**, including each complete inventory, version and
    hash, against the verified drafts. A count or receipt alone is insufficient;
-   all nine successful receipts and installed equality are required.
+   all ten successful receipts and installed equality are required.
 7. **Confirm actual OneDrive sync separately**, then start a fresh chat and
    collect health/routing evidence for this exact ZIP. Try:
 
@@ -191,7 +198,7 @@ available or automatically remove an older FinOps copy.
 
 For a source build, use the existing
 [workstation setup](https://github.com/urruegg/frontier-envisioning/blob/main/docs/engineering/workstation-setup.md)
-on the reviewed 1.12.2 candidate checkout, then run `python tools/dev.py package`
+on the reviewed 1.13.0 candidate checkout, then run `python tools/dev.py package`
 from the repository root. The output is
 `dist/frontier-envisioning-plugin-1.13.0.zip`; package generation alone is not
 full gate validation or real-host health acceptance.
@@ -214,6 +221,7 @@ full gate validation or real-host health acceptance.
 | "Analyse the workshop transcript for *customer*" | New evidence from the workshop added to the context pack |
 | "Build the Frontier blueprint for *customer*" | `<Customer> Frontier Company Blueprint.html` with the Agent identity page, and `<Customer> - agent identity package v1.0.zip` (a proposal until the customer approves the names; attach a customer deck or template for their colours) |
 | "Show role-based user experiences for Caldova" | Optional GA UX1: evidence-linked UX draft, relevant surface recommendations and actual selection, then a new offline Blueprint build with interactive simulations; no runnable app sources |
+| "Plan the engagement workspace for Caldova" / "Check the engagement workspace" | Explicit offline Workspace Preview from supplied listing/private record, dates/identity/raw hashes; internal proposals only, never host creation |
 | "Update the blueprint with the workshop feedback" (attach the exported feedback file) | The next blueprint version with the workshop's verdicts and answers |
 | "Make the customer-ready version" | Privately certified customer Blueprint and requested identity set, excluding restricted content and unreviewed questions; review and sharing clearance are still required |
 | "Write the PRD and solution design for the *customer* MVP" | PRD, solution design and architecture decision records for validated MVP scope, or clearly labelled drafts |
@@ -342,6 +350,17 @@ states, not service responses. No new localStorage consent, network or tool call
 Source, gap, permission and host qualifiers stay visible. A role selector or
 design flag proves no permissions, ownership, approval or tenant state.
 
+Current app surfaces have five logical planes: full header with one real role
+selector, accessible named compact navigation, source-led main, initially
+collapsed context/actions/local assistant and full footer. EN/DE changes chrome
+only with authored-language notice. Desktop is landscape-first with fallback;
+phone/tablet use distinct cards/sheets/sidebar/split/inspector HTML compositions.
+Local prompts are model-backed or offline-unavailable, not AI answers.
+Preserve connected role/device review token/global open-drawer guard, one
+modal, sheet closure before review, focus return and separate confirmation.
+5 December Fluent/Apple shell sources do not refresh 3 December MCP/Teams
+facts. Browser 320px/doubled-font/44px proof is not manual/native certification.
+
 Use **original `blueprint.normalized.json` + external authored UX**, or
 **applied `ux-applied/blueprint.json` alone without `--user-experience`**, never
 both. The procedure gives exact commands. Default identity output remains a
@@ -369,10 +388,31 @@ UX1 installs no Node/React/Swift/MCP SDK into Cowork and starts no server.
 UX is optional GA without a financial acknowledgement gate and does not
 enable or require FinOps.
 
+## Optional Workspace Preview — offline plan and check
+
+Use [frontier-workspace](skills/frontier-workspace/SKILL.md) only on an explicit
+engagement plan/check request. The [contract](skills/frontier-workspace/references/workspace-contract.md)
+requires listing/private record, exact identity/root, dates/freshness, raw
+expected hashes and complete recursive pages/permissions. Unknown assessed
+counts stay null, never absence. Check is read-only; plan writes six internal
+review files and a whole proposed record to a **separate fresh private** target,
+completion report last. Source/order/classification/topology/README, unknown
+nested provenance and existing link survive. Owners remain unresolved.
+
+Three project areas (source, outcomes, internal twins) are distinct from the
+private engine locator/record. [Conditional host hand-off](skills/frontier-workspace/references/host-handoff.md)
+may use one proposed engagement identifier across four separate places,
+not forced renaming or an assumed Workspace/Cowork API. Verify actual host
+rollout/access and linked-file sharing consequences; individual chats stay
+private and external Notebook sharing is unsupported in dated public guidance.
+No SDK/network/create/share/member/label, financial or consent action occurs.
+Remote status remains `not-performed`, engine reference `unverified`.
+Proposals bypass neither existing saves nor customer projection/share review.
+
 ## Optional Agent Factory Preview — offline candidate
 
 **Envisioning Agent Factory**, registered name `frontier-agent-factory`, is
-the sole optional Preview shipped skill, not the existing Blueprint's Agent Factory journey.
+an optional Preview shipped skill alongside Workspace, not the existing Blueprint's Agent Factory journey.
 Use it only for an explicitly requested full starter-repository ZIP from reviewed
 artefacts and a pinned compatible template. PRD, architecture and ADR work goes
 to Solution Design. A vague repository request needs clarification, not live
@@ -722,7 +762,8 @@ frontier-envisioning-plugin-1.13.0.zip
     ├── frontier-value-case/          business value in CHF: value tree, assumption register, NPV, ROI, workshop merge
     ├── frontier-process/             optional process ontology, proposed CDM mappings and local data-product/agent kit
     ├── frontier-agent-factory/       optional Preview offline producer; real-host health pending
-    └── frontier-user-experience/     optional GA UX model and offline page; no app source generator
+    ├── frontier-user-experience/     optional GA UX model and offline page; no app source generator
+    └── frontier-workspace/           optional Preview offline plan/check; separate private record, no remote creation
 ```
 
 ---
@@ -730,8 +771,8 @@ frontier-envisioning-plugin-1.13.0.zip
 ## For Copilot Cowork: how to install this plugin
 
 Follow this procedure only for an actual installation request. Do not score,
-rewrite or rename skills. The unreleased 1.12.2 candidate registers nine skills:
-eight GA wrappers including optional UX, and optional Preview Factory. FinOps remains the tenth,
+rewrite or rename skills. The unreleased 1.13.0 candidate registers ten skills:
+eight GA wrappers including optional Process/UX, and optional Preview Factory/Workspace. FinOps remains the eleventh,
 source-only folder; no automatic uninstall or financial/sharing consent follows.
 
 1. **Quarantine the package.** Keep the uploaded ZIP and extract its normal
@@ -753,7 +794,7 @@ source-only folder; no automatic uninstall or financial/sharing consent follows.
 3. **Stage clean whole drafts** using only the actual authorised host/workspace
    filesystem capability. Copy every complete selected skill to `working/<name>`;
    no stale files may remain in those drafts. The shared root must be named
-   exactly `working`, with all nine selected names case-exact direct children.
+   exactly `working`, with all ten selected names case-exact direct children.
    Preserve unrelated siblings, including a quarantined package at
    `working/install1111/pkg` if that is the actual root. No selected draft may
    overlap the package. Unavailable staging means stop; Python neither stages
@@ -800,7 +841,7 @@ source-only folder; no automatic uninstall or financial/sharing consent follows.
    version, report the failure and verify retention through actual reads;
    absent reads leave installed state unverified. Do not report a partial
    installation as full success.
-7. **Separate installation, sync and health.** Full installation needs all nine
+7. **Separate installation, sync and health.** Full installation needs all ten
    actual successful save receipts plus exact installed inventory/version/hash
    equality. Record actual OneDrive sync separately. Only after sync start a
    fresh chat and collect host health, structural/publish-bar scores and the
@@ -814,10 +855,10 @@ Exit 0 means requested preflight pass; 1 means invalid bytes/schema/tree/staging
 2 means usage or missing explicit-root inventory. Python reads only: no saves,
 installation, networking, template execution, dependency setup or user-config deletion.
 
-All nine candidate skills quote `optional` and `requires_preview_ack` as
+All ten candidate skills quote `optional` and `requires_preview_ack` as
 `"true"`/`"false"` without changing native meaning or maturity: Process is
-optional GA, UX optional GA and Factory optional Preview with no financial acknowledgement
-gate, and the other six core skills are false/false. Factory remains Preview; metadata
+optional GA, UX optional GA and Factory/Workspace optional Preview with no financial acknowledgement
+gate, and the other six core skills are false/false. Factory/Workspace remain Preview; metadata
 does not waive source ancestry, human owner review or sharing controls.
 
 ---
@@ -825,8 +866,8 @@ does not waive source ancestry, human owner review or sharing controls.
 ## Organisation roll-out
 
 The ZIP uses the Microsoft 365 app-package structure with colour and outline
-icons. Current registration is nine, without FinOps; historical component
-and receiver checks do not certify the current candidate. Require full 1.12.2
+icons. Current registration is ten, without FinOps; historical component
+and receiver checks do not certify the current candidate. Require full 1.13.0
 gates separately. Real-host health and organisation catalogue acceptance remain pending.
 MOS3 `devPreview` remains unchanged.
 Organisation catalogue publication is an admin operation requiring tenant

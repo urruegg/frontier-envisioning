@@ -4,7 +4,26 @@ Releases of the Frontier Envisioning plugin. Engineering changes to the reposito
 
 ## 1.13.0 — unreleased
 
--
+- **Adaptive offline control planes (#110/#111).** Desktop five-plane shell
+  with one app-header role selector, EN/DE chrome only, named compact
+  navigation, source-led main and initially collapsed actions/local assistant.
+  Distinct adaptive phone/tablet HTML retains protected review, separate
+  confirmation, cancel/reset and model-backed or offline-unavailable prompts.
+  Copilot/Teams remain compact simulations with dated Teams Preview limits.
+- **Optional Workspace Preview (#112).** Explicit offline check/plan from
+  identity, dates, raw hashes, complete pagination and permissions. Unknown
+  counts remain null. Six internal review files and a whole private proposed
+  record use separate fresh targets; source/order/classification/provenance
+  and old links survive. No SDK/network, remote creation, sharing or finance.
+- **Exact current inventory and guidance.** Ten registered skills: eight GA
+  including optional Process/UX, optional Preview Factory/Workspace, no FinOps
+  copy. Nineteen wiki pages and ten licensed documentation icon pairs; native
+  metadata is not custom-icon loading. Measured 205-input/223-canonical-raster
+  byte proof preserves old hashes and the Identity producer.
+- **Evidence limits.** Focused source/reference reviews and browser captures
+  are not final whole 1.13.0 L1/L2, native/provider/tenant certification,
+  external/IP clearance, release or deployment. Published 1.12.0 remains
+  immutable with its original UX Preview metadata.
 
 ## 1.12.2 — unreleased
 

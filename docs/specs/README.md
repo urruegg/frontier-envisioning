@@ -2,22 +2,22 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.28 |
+| Version | 1.29 |
 | Date | 2026-12-05 |
 | Author | Copilot SDK in VS Code; AI-assisted maintenance; AI assistant (AI-assisted #87 planning catalogue maintenance) |
 | Status | Maintained catalogue; approval belongs to the linked records, not this guide |
 | Scope | Agreed behaviour, acceptance and constraints for new work packages |
 | References | [Docs](../README.md), [Idea catalogue](../ideas/README.md), [Plan catalogue](../plans/README.md), [Sprint catalogue](../sprints/README.md), [Issue](https://github.com/urruegg/frontier-envisioning/issues/6), [Compatibility #87](https://github.com/urruegg/frontier-envisioning/issues/87), [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [Idea](../ideas/2026-12-05-control-plane-workspace-1130.md), [UX spec](2026-12-05-control-plane-ux-design.md), [Workspace spec](2026-12-05-frontier-workspace-design.md), [Exact plan](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md) |
 
-Current #110 formalisation is documentation-only and faithfully preserves the
-approved neutral design. Exact plan approval/readiness remains pending.
-Older #108 catalogue states below retain their intake context; actual later
-approval and verified predecessor delivery are in SPRINT-016, not new UX/Workspace proof.
+Current #110 written specs/exact-plan/readiness are approved at PR113 `aeb4098`.
+[SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md) records reviewed
+units and actual reference proof, not a whole 1.13.0 pass. Older #108 catalogue
+states below retain their intake context.
 
 Parent-review revision restores project-relative `golden_source`, `outcomes`,
 `internal_outcome` (internal under outcomes) and a separate private unverified
 engine locator/record reference. No forced folder migration or engine existence
-claim. Detailed-plan approval remains pending; parent documentation checks pass
+claim. Exact-plan approval is recorded in the sprint; initial planning checks pass
 in [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md#parent-planning-validation).
 #8 is CLOSED and
 protected reconciliation is separate human work.
@@ -39,8 +39,8 @@ wiki/brandkit acceptance; exact plan approval remains pending.
 
 | Spec | Design state | Execution state |
 |---|---|---|
-| [CP13 control-plane UX](2026-12-05-control-plane-ux-design.md) | Faithful formalisation of the human-approved offline desktop/phone/tablet design; no new material decision | [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [M UX #111](https://github.com/urruegg/frontier-envisioning/issues/111), [idea](../ideas/2026-12-05-control-plane-workspace-1130.md), [Workspace spec](2026-12-05-frontier-workspace-design.md), [draft plan](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md), [design receipt](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7437294301); `@urruegg`, CP13-01–08; exact plan approval/readiness pending, no implementation |
-| [WS13 offline Workspace](2026-12-05-frontier-workspace-design.md) | Faithful formalisation of optional Preview stdlib plan/check/kit and exact ten-skill 1.13.0 design | [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [M Workspace #112](https://github.com/urruegg/frontier-envisioning/issues/112), [idea](../ideas/2026-12-05-control-plane-workspace-1130.md), [UX spec](2026-12-05-control-plane-ux-design.md), [draft plan](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md), [design receipt](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7437294301); `@urruegg`, WS13-01–08; exact plan approval/readiness and actual 205/223 evidence pending |
+| [CP13 control-plane UX](2026-12-05-control-plane-ux-design.md) | Approved offline desktop/phone/tablet design; renderer `8037dbb` reviewed, whole integration pending | [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [M UX #111](https://github.com/urruegg/frontier-envisioning/issues/111), [idea](../ideas/2026-12-05-control-plane-workspace-1130.md), [Workspace spec](2026-12-05-frontier-workspace-design.md), [unchanged plan 0.3](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md), [actual written-spec/plan/readiness receipt](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7438638393); `@urruegg`, CP13-01–08; PR113 `aeb4098`, `f1a0f36b…`; focused 22 DOM/28 browser, not final L1/L2 |
+| [WS13 offline Workspace](2026-12-05-frontier-workspace-design.md) | Approved optional Preview stdlib plan/check/kit and exact ten-skill 1.13.0; Workspace `fe9609b` reviewed, reference R1/R2 cleared | [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [M Workspace #112](https://github.com/urruegg/frontier-envisioning/issues/112), [idea](../ideas/2026-12-05-control-plane-workspace-1130.md), [UX spec](2026-12-05-control-plane-ux-design.md), [unchanged plan 0.3](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md), [actual written-spec/plan/readiness receipt](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7438638393); `@urruegg`, WS13-01–08; actual 205/223 byte proof and 72 finite reference tests, not whole gates or host acceptance |
 | [Solution wiki and skill identity reference](2026-12-05-wiki-skill-brandkit-design.md) | Faithful formalisation of the proposal at `4d9ae3e`, actually approved on 5 December; no new material scope | [#108](https://github.com/urruegg/frontier-envisioning/issues/108), [idea](../ideas/2026-12-05-wiki-skill-brandkit.md), [draft exact plan](../plans/2026-12-05-wiki-skill-brandkit-plan.md), [SPRINT-016](../sprints/SPRINT-016-wiki-skill-brandkit.md), [actual approval](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7433777629), [Draft #109](https://github.com/urruegg/frontier-envisioning/pull/109); confirmed 1.12.2; detailed plan approval/readiness pending |
 | [User Experience GA designation](2026-12-04-user-experience-ga-design.md) | Explicit maintainer GA product request; functional UX1 scope unchanged; 1.12.1 preparation version assumed, not approval | [#106](https://github.com/urruegg/frontier-envisioning/issues/106), [idea](../ideas/2026-12-03-user-experience.md), [direct plan](../plans/2026-12-04-user-experience-ga-plan.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md); no delegated implementation or human-only action |
 | [UX1 foundation](2026-12-03-user-experience-foundation-design.md) | Written specification at `93b552d` approved on 3 December | [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [idea](../ideas/2026-12-03-user-experience.md), [draft plan](../plans/2026-12-03-user-experience-foundation-plan.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md); 1.12.0/P1 target, exact-plan review and readiness pending |

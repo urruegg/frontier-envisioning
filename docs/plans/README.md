@@ -2,17 +2,18 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.25 |
+| Version | 1.26 |
 | Date | 2026-12-05 |
 | Author | Original catalogue author not recorded; Copilot SDK in VS Code, AI-assisted consolidation; AI assistant (AI-assisted #87 plan catalogue maintenance) |
 | Status | Maintained catalogue; approval belongs to the linked records, not this guide |
 | Scope | Current and historical implementation plans; specifications live in docs/specs |
 | References | [Docs](../README.md), [Ideas](../ideas/README.md), [Specs](../specs/README.md), [Sprints](../sprints/README.md), [Layout issue](https://github.com/urruegg/frontier-envisioning/issues/18), [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [Idea](../ideas/2026-12-05-control-plane-workspace-1130.md), [UX spec](../specs/2026-12-05-control-plane-ux-design.md), [Workspace spec](../specs/2026-12-05-frontier-workspace-design.md), [Exact plan](2026-12-05-control-plane-workspace-1130-plan.md), [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md) |
 
-Current #110 exact plan is a documentation-only draft needing its own human
-approval/readiness before production delegation. No production commands or workers ran.
-Older #108 catalogue states retain intake context; its later actual approval
-and verified predecessor completion are recorded in SPRINT-016.
+Current #110 exact plan 0.3 is human-approved and retained byte-for-byte
+(`f1a0f36b…`). [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md)
+records actual approval/readiness, reviewed implementation and outstanding
+final integration. Its original draft wording is an approval-time record,
+not current permission/status. Older #108 catalogue states retain intake context.
 
 The revised #110 plan includes complete Python/JS/CSS working units, explicit
 private/review destinations, separate internal twins/engine reference, corrected
@@ -20,7 +21,8 @@ DOM/focus contracts and nonduplicating fixture helpers. Active Superpowers is
 used without installation-path guesses. Parent's corrected documentation
 validation now passes; see [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md#parent-planning-validation).
 The NOT RUN statements in the initial planning row refer to its documentation
-author, not those later parent checks. Exact approval remains pending.
+author, not later parent checks. Exact approval is recorded in the sprint;
+post-prose/whole gates remain pending.
 
 The [#108 plan](2026-12-05-wiki-skill-brandkit-plan.md) has been simplified
 after parent self-review: no one-version source-rewriting tool or duplicate
@@ -41,7 +43,7 @@ new wiki/brandkit acceptance.
 
 | Plan | Owner during execution | Tracking and delivery evidence |
 |---|---|---|
-| [Control plane and offline Workspace 1.13.0](2026-12-05-control-plane-workspace-1130-plan.md) | `@urruegg` accountable; later bounded renderer/builder and parent integration, existing subagent choice; no workers launched | [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [M UX #111](https://github.com/urruegg/frontier-envisioning/issues/111), [M Workspace #112](https://github.com/urruegg/frontier-envisioning/issues/112), [idea](../ideas/2026-12-05-control-plane-workspace-1130.md), [UX spec](../specs/2026-12-05-control-plane-ux-design.md), [Workspace spec](../specs/2026-12-05-frontier-workspace-design.md), [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md), [actual design intent](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7437294301); CP13-01–08/WS13-01–08; exact plan approval/readiness pending, strict docs/tests/commit NOT RUN |
+| [Control plane and offline Workspace 1.13.0](2026-12-05-control-plane-workspace-1130-plan.md) | `@urruegg` accountable; approved exact plan 0.3 retained byte-for-byte, bounded units reviewed; parent integration in progress | [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [M UX #111](https://github.com/urruegg/frontier-envisioning/issues/111), [M Workspace #112](https://github.com/urruegg/frontier-envisioning/issues/112), [idea](../ideas/2026-12-05-control-plane-workspace-1130.md), [UX spec](../specs/2026-12-05-control-plane-ux-design.md), [Workspace spec](../specs/2026-12-05-frontier-workspace-design.md), [SPRINT-017 actual approval/progress](../sprints/SPRINT-017-control-plane-workspace.md), [receipt](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7438638393); CP13-01–08/WS13-01–08; PR113 `aeb4098`, SHA256 `f1a0f36b1e3ca0b54a6dd0a1ed3ef8a4a324d4ce3b0f4a3050546ceb945d2a39`; post-prose/whole gates pending |
 | [Solution wiki and skill identity reference](2026-12-05-wiki-skill-brandkit-plan.md) | `@urruegg` accountable; human selected subagent-driven execution, proposed docs-agent/builder and parent integration; exact plan not approved | [#108](https://github.com/urruegg/frontier-envisioning/issues/108), [idea](../ideas/2026-12-05-wiki-skill-brandkit.md), [formal design](../specs/2026-12-05-wiki-skill-brandkit-design.md), [SPRINT-016](../sprints/SPRINT-016-wiki-skill-brandkit.md), [proposal approval](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7433777629), [Draft #109](https://github.com/urruegg/frontier-envisioning/pull/109); confirmed 1.12.2, exact written-plan approval/readiness and 205-input/223-asset measurement pending; no implementation |
 | [User Experience GA patch](2026-12-04-user-experience-ga-plan.md) | `@urruegg` accountable; direct preparation, not delegated | [#106](https://github.com/urruegg/frontier-envisioning/issues/106), [idea](../ideas/2026-12-03-user-experience.md), [GA supplement](../specs/2026-12-04-user-experience-ga-design.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md); maintainer GA request recorded, next-unused 1.12.1 assumption needs confirmation before publication |
 | [UX1 user experience foundation](2026-12-03-user-experience-foundation-plan.md) | `@urruegg` accountable; scoped builder/renderer execution | [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [approved written spec at `93b552d`](../specs/2026-12-03-user-experience-foundation-design.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md), human-merged [#101](https://github.com/urruegg/frontier-envisioning/pull/101); actual plan/execution approval and exact-tree CI/local-target baseline amendment on 3 December; final implementation gates still required |

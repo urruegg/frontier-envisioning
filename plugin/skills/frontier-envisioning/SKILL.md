@@ -1,15 +1,16 @@
 ---
 name: frontier-envisioning
 description: |
-  Runs a Frontier envisioning engagement end to end: cited discovery, blueprint, workshop,
-  value, identity and design. Offers process ontology when requested.
-  FinOps cost operations are not included in this release.
+  Runs a Frontier envisioning engagement end to end: cited discovery, blueprint,
+  workshop, value, identity and design. Optional work is never automatic.
   Use for "prepare the Frontier envisioning for <customer>",
   "run the envisioning prep end to end" or "what is next in the <customer> envisioning".
-  Do NOT use for a single step: route context to frontier-context-discovery, HTML to
-  frontier-blueprint, PRD/architecture to frontier-solution-design, names/icons to
-  frontier-agent-identity, value to frontier-value-case, ontology to frontier-process, or an
-  explicit starter-repo ZIP handover to optional Preview frontier-agent-factory.
+  Do NOT use for a single step: context goes to frontier-context-discovery,
+  HTML to frontier-blueprint, PRD/design to frontier-solution-design,
+  names/icons to frontier-agent-identity, value to frontier-value-case,
+  ontology to frontier-process, UX to frontier-user-experience, explicit workspace
+  plan/check to frontier-workspace, or starter ZIP to frontier-agent-factory.
+  FinOps operations are unavailable.
 license: MIT
 metadata:
   category: productivity
@@ -29,6 +30,8 @@ metadata:
 
 *UX1 body routing/procedure maintenance: AI assistant, AI-assisted, 4 December 2026; original authorship retained.*
 
+*CP13/WS13 guidance maintenance: AI assistant, AI-assisted, 5 December 2026; original authorship retained.*
+
 The Innovation Hub method for helping a customer see itself as a Frontier company: **human-led, agent-operated**. It coordinates the skills over an engagement and keeps every artefact tied to evidence:
 
 1. **Discover** with **frontier-context-discovery**: Work IQ (meetings, transcripts, mail, chats, files) and public sources become a cited context pack.
@@ -38,13 +41,14 @@ The Innovation Hub method for helping a customer see itself as a Frontier compan
 
 The full method, phases, gates and timings are in [references/method.md](references/method.md); the organisation model in [references/hairo-model.md](references/hairo-model.md).
 
-The 1.12.1 candidate registers nine skills: eight GA product wrappers,
-including Business Value Case and optional User Experience, and optional Preview Agent Factory.
-Ten source folders remain in the repository, including source-only FinOps.
+The 1.13.0 candidate registers ten skills: eight GA product wrappers,
+including optional Process/User Experience, and optional Preview Factory/Workspace.
+Eleven source folders remain in the repository, including source-only FinOps.
 GA is the maintainer's designation, not result confidence,
 provider GA, release/deployment or public/IP clearance. Fabric ontology/agent/
 operations Preview and unverified mappings remain explicit.
-**Unreleased development build 1.12.1.** Build metadata is not publication evidence.
+**Unreleased development build 1.13.0.** Published 1.12.0 keeps its original
+UX Preview bytes. Build metadata is not publication evidence.
 Agent identity branding is not
 Entra identity provisioning; HubWorks is controlled source integration, not
 an assumed runtime loader.
@@ -86,6 +90,7 @@ User: "Prepare the Frontier envisioning for Caldova, workshop on 12 November"
 - Only the PRD, solution design or ADRs: use frontier-solution-design instead
 - Only agent names/icons or branding review: use frontier-agent-identity instead
 - Explicit reviewed full starter-repository ZIP handover: use optional Preview [frontier-agent-factory](../frontier-agent-factory/SKILL.md); it is not an app code generator and never auto-runs after a PRD
+- Explicit engagement workspace plan/check: use optional Preview [frontier-workspace](../frontier-workspace/SKILL.md); never invoke automatically or treat proposals as remote creation
 - A general question about Microsoft's agent architecture with no customer: answer directly
 - Scheduling the workshop or sending invitations: calendar skills
 
@@ -107,6 +112,15 @@ User: "Prepare the Frontier envisioning for Caldova, workshop on 12 November"
 | Design drafted, architecture design workshop ahead | Architecture design | Step 6c |
 
 Create tasks for the remaining phases so the user sees progress.
+
+Only on an explicit Workspace planning/check request, route to
+**frontier-workspace**. Obtain its explicit listing/private record, identity,
+dates, raw hashes and complete pagination/permissions. Unknown is not absence.
+Six internal review files and a whole separate private record are proposals;
+source/outcome/internal twins are distinct from the private engine room.
+No SDK/network/create/share/member/label or financial action occurs.
+Conditional four-place host hand-off does not force renaming or assume an API.
+Existing Step 7 saves, customer projection and sharing safeguards still apply.
 
 ### Step 2: Discover
 Load **frontier-context-discovery** and follow it: meetings and transcripts, mail, chats, files, public sources, then `customer-context.json` and the evidence log. Gate A: no validation errors; at least one transcript or the gap stated.

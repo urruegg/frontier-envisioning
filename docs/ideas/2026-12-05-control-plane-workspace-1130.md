@@ -2,14 +2,26 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.2 |
+| Version | 0.3 |
 | Date | 2026-12-05 |
 | Author | AI assistant; documentation-only formalisation |
-| Status | Human-approved design formalisation; exact plan approval and readiness pending |
+| Status | Human design/exact-plan/readiness approved; reviewed units, integration in progress |
 | Scope | Two bounded M work packages, existing HTML UX and optional offline Workspace; requested target 1.13.0, no milestone or deadline |
 | References | [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [UX #111](https://github.com/urruegg/frontier-envisioning/issues/111), [Workspace #112](https://github.com/urruegg/frontier-envisioning/issues/112), [Actual approval](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7437294301), [UX spec](../specs/2026-12-05-control-plane-ux-design.md), [Workspace spec](../specs/2026-12-05-frontier-workspace-design.md), [Plan](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [Sprint](../sprints/SPRINT-017-control-plane-workspace.md), [PRD](../prd.md), [Architecture](../solution-design.md) |
 
 ## Goal and evidence
+
+**Current qualification, 5 December 2026 (AI-assisted maintenance):**
+[SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md#human-approval-and-implementation-checkpoint)
+records the 14:14:36 +01:00 approval of PR #113 `aeb4098`, both specifications
+and unchanged plan 0.3 SHA256
+`f1a0f36b1e3ca0b54a6dd0a1ed3ef8a4a324d4ce3b0f4a3050546ceb945d2a39`.
+Workspace `fe9609b` and renderer `8037dbb` are reviewed/committed; reference
+R1/R2 cleared, awaiting coherent integration. Current 1.13.0 is not released
+or deployed; whole gates/package/CI and human hand-off remain outstanding.
+The initial planning statements below retain their checkpoint, not current
+approval or predecessor merge status. No protected labels are inferred.
+Approval is commit-qualified, not approval of this maintenance revision.
 
 Make the role-based offline showcase a coherent control plane and give an
 engagement safe source/outcome/state planning without treating files or model
@@ -56,6 +68,6 @@ data in the private engagement record, never inferred from the project listing
 or copied into project/review outputs. Unknown nested fields remain preserved
 in a separate private proposed-record destination.
 
-No material new product decision is proposed. Exact-plan approval, readiness
-evidence and later measured raster parity remain execution prerequisites.
-Documentation validation and commands are not run by this author.
+No material new product decision is proposed. Initial exact-plan/readiness/
+measurement prerequisites are superseded only by the actual sprint evidence,
+not invented approval. Post-edit docs/tests are not run by this prose author.

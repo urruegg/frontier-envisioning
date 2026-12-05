@@ -2,14 +2,25 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.2 |
+| Version | 0.3 |
 | Date | 2026-12-05 |
 | Author | AI assistant; faithful documentation-only formalisation |
-| Status | Human-approved proposal formalised; exact plan approval/readiness pending |
+| Status | Human written-spec/exact-plan/readiness approved; Workspace reviewed, final integration pending |
 | Scope | Bounded M slice: optional Preview stdlib plan/check/kit and exact 1.13.0 integration, no remote execution |
 | References | [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [Workspace #112](https://github.com/urruegg/frontier-envisioning/issues/112), [UX #111](https://github.com/urruegg/frontier-envisioning/issues/111), [Actual design approval](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7437294301), [Idea](../ideas/2026-12-05-control-plane-workspace-1130.md), [UX spec](2026-12-05-control-plane-ux-design.md), [Exact plan](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [Sprint](../sprints/SPRINT-017-control-plane-workspace.md), [PRD](../prd.md), [Architecture/B.9](../solution-design.md), [Wiki/reference predecessor](2026-12-05-wiki-skill-brandkit-design.md), [Predecessor plan](../plans/2026-12-05-wiki-skill-brandkit-plan.md), [ADR catalogue](../adr/README.md) |
 
 ## 1. Goal and approved boundary
+
+**Current qualification, 5 December 2026 (AI-assisted maintenance):**
+[SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md) records actual
+14:14:36 +01:00 approval of PR #113 `aeb4098`, this specification and unchanged
+plan 0.3 (`f1a0f36b…`). Workspace `fe9609b` has cleared advisory spec then quality
+review; reference R1/R2 also cleared with actual 205-input/223-canonical-byte
+proof. Initial approval/readiness/measurement statements below describe the
+planning checkpoint, not current status. Final whole gates, package/CI and
+human hand-off remain pending; no release, remote/tenant acceptance or
+protected-label change is inferred.
+Approval is for the PR #113 specification snapshot, not this maintenance revision.
 
 Give one engagement an explicit source/outcome/state plan and safe hand-off.
 `@urruegg` is accountable. The issue receipt binds approved design/subagent
@@ -225,9 +236,9 @@ Risks: incomplete listings mistaken for authority, unknown-key loss, stale
 hashes, portable alias/symlink races, private record publication, host capability
 overclaims, and widening finite policies to future releases. Tests target those
 contracts rather than adding speculative adapters or generic frameworks.
-No material new business decision remains. Exact plan approval/readiness,
-actual measured parity, final gates and human predecessor/publication hand-off
-remain outstanding. #8 is CLOSED; closure does not prove routing migration.
+No material new business decision remains. Sprint evidence qualifies actual
+plan/readiness approval, measured parity and human predecessor merges; final
+gates and publication hand-off remain outstanding. #8 is CLOSED; closure does not prove routing migration.
 Protected reconciliation is separate human work, not an open-issue/delegation
 prerequisite; no controls change.
 Validators/tests are not run by this documentation author.

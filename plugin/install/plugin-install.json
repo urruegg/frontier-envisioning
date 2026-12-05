@@ -16,9 +16,9 @@
    "name": "frontier-envisioning",
    "folder": "skills/frontier-envisioning",
    "files": {
-    "SKILL.md": "f57f638b958d5c685eac04d1d558fe833f7e682523bb453e7c24f5448654bf67",
+    "SKILL.md": "af9a8b96f6ce081a0917fdbdbb54789113253016006b050a443cd6f830a5ba27",
     "references/hairo-model.md": "0d06a2ab5f1c1ef1e8db4d6354aedf907ea6a7048b81c1595bced230000e8bfb",
-    "references/method.md": "de66966a96e7fb60401bd19857ed39f54f082264ba92e69c4832a9b23a19ede7"
+    "references/method.md": "cd5004e98a2a33b93673d336ff62980f3bdf792e59e922f313b827cc3f8a4e10"
    },
    "maturity": "ga",
    "optional": false,
@@ -170,9 +170,9 @@
    "name": "frontier-user-experience",
    "folder": "skills/frontier-user-experience",
    "files": {
-    "SKILL.md": "edde1f4746e50526315c29f1e1ba307f4205b8a284407cb7d66ae656b051361f",
+    "SKILL.md": "bfc2bd44a8ffd30d99846bcab33bb511ab3a42eae6dc936b68efd3d610ba408b",
     "examples/caldova-user-experience.json": "62503f5ae90e49d1d6d53556c8a8261fd83823d13c44df48a4467f18bb5c5eb4",
-    "references/user-experience-method.md": "4741f9b79e5b29192e2da3c2d9eca600fdb765ca414a15a9e56cc24253dbc1bb",
+    "references/user-experience-method.md": "00ff805e29a838670bddb3a6161108022a66b687a2fe7c11edd53d6b01cbbaf9",
     "scripts/apply_user_experience.py": "5ef28751e99a341fadaa1bfa3097157ff8d4aa1a948d049ba7ea05f3b800e759",
     "scripts/seed_user_experience.py": "d40b89d88e0fefca122775b954d3545ca269d891046705ed3b81539dd0238285",
     "scripts/user_experience_lib.py": "2d4f2f8e25261ca0777fb1efc022940741077265db8f06303fd27e3f080b5d75",

@@ -2,14 +2,24 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.2 |
+| Version | 0.3 |
 | Date | 2026-12-05 |
 | Author | AI assistant; faithful documentation-only formalisation |
-| Status | Human-approved proposal formalised; exact plan approval/readiness pending |
+| Status | Human written-spec/exact-plan/readiness approved; renderer reviewed, final integration pending |
 | Scope | Bounded M slice: existing offline HTML desktop/iPhone/iPad showcase, not app generation |
 | References | [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [UX #111](https://github.com/urruegg/frontier-envisioning/issues/111), [Workspace #112](https://github.com/urruegg/frontier-envisioning/issues/112), [Actual design approval](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7437294301), [Idea](../ideas/2026-12-05-control-plane-workspace-1130.md), [Workspace spec](2026-12-05-frontier-workspace-design.md), [Exact plan](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [Sprint](../sprints/SPRINT-017-control-plane-workspace.md), [PRD](../prd.md), [Architecture/B.9](../solution-design.md), [UX1 foundation](2026-12-03-user-experience-foundation-design.md), [UX1 plan](../plans/2026-12-03-user-experience-foundation-plan.md), [GA supplement](2026-12-04-user-experience-ga-design.md), [ADR catalogue](../adr/README.md) |
 
 ## 1. Goal, authority and non-goals
+
+**Current qualification, 5 December 2026 (AI-assisted maintenance):**
+[SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md) records actual
+14:14:36 +01:00 approval of PR #113 `aeb4098`, this specification and unchanged
+plan 0.3 (`f1a0f36b…`). Renderer `8037dbb` has cleared advisory spec then quality
+review, with focused 22 DOM/28 browser evidence. Initial approval/readiness/
+predecessor statements below describe the planning checkpoint, not current
+status. Final whole full-PNG L1/L2, package/CI and human hand-off remain pending;
+no release, native/device/tenant or protected-label acceptance is inferred.
+Approval is for the PR #113 specification snapshot, not this maintenance revision.
 
 Make existing role/scenario experiences a coherent source-led control plane.
 `@urruegg` owns acceptance. The 5 December receipt approves the neutral proposal
@@ -178,7 +188,7 @@ Public sources read on **5 December 2026**, not tenant/native testing:
 and [Sidebars](https://developer.apple.com/design/human-interface-guidelines/sidebars)
 (adaptive size/orientation/safe areas and compact navigation/split patterns).
 
-No material new business decision remains. Exact-plan approval and human
-readiness remain pending. #8 is CLOSED; closure does not prove routing migration.
+No material new business decision remains. Current exact-plan/readiness evidence
+is in the sprint; initial pending statements are historical. #8 is CLOSED; closure does not prove routing migration.
 Protected reconciliation is separate human work, not an open-issue/delegation
-prerequisite; no controls change. This author ran no validators/tests.
+prerequisite; no controls change. This prose author ran no validators/tests.

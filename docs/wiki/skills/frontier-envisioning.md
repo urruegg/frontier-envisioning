@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1 |
+| Version | 0.2 |
 | Date | 2026-12-05 |
 | Author | AI assistant; AI-assisted documentation |
 | Status | Maintained skill guide; no engagement or execution approval |
@@ -27,7 +27,9 @@ to [Discovery](frontier-context-discovery.md), “Build HTML” to
 [Solution Design](frontier-solution-design.md).
 Naming, ordinary value and requested process/UX tasks also route directly to
 their owners. A full starter ZIP requires an explicit Factory request; it is
-not the next automatic step after design.
+not the next automatic step after design. An explicit engagement plan/check
+routes to optional Preview [Workspace](frontier-workspace.md), never an
+automatic task after every engagement or PRD.
 
 ## Inputs
 
@@ -38,7 +40,7 @@ not the next automatic step after design.
   `frontier-blueprint/1.0`, workshop feedback/transcript and reviewed design.
   Inspect the authorised engagement folder, then supplied input files.
 - **Optional:** ordinary value, customer brand/identity and explicitly
-  requested ontology, UX or Factory handover.
+  requested ontology, UX, Workspace or Factory handover.
 
 For repository demonstrations, collect files under
 `working/frontier/caldova/`; in a host resolve actual authorised local and

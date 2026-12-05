@@ -11,6 +11,51 @@
 
 ## 1.12.0 User Experience foundation
 
+### 1.13.0 Control-plane and Workspace candidate
+
+*Current requirements maintenance: AI assistant, AI-assisted, 5 December 2026;
+original authorship, fourteen UX1 pairs and historical identifiers retained.*
+
+The approved [CP13 specification](specs/2026-12-05-control-plane-ux-design.md)
+and [WS13 specification](specs/2026-12-05-frontier-workspace-design.md) govern
+[#110](https://github.com/urruegg/frontier-envisioning/issues/110).
+[SPRINT-017](sprints/SPRINT-017-control-plane-workspace.md) records the actual
+14:14:36 +01:00 approval of PR #113 at `aeb4098`, exact plan 0.3 SHA256
+`f1a0f36b1e3ca0b54a6dd0a1ed3ef8a4a324d4ce3b0f4a3050546ceb945d2a39`,
+and readiness. The approved plan bytes remain unchanged.
+
+Current 1.13.0 is an **unreleased candidate**, ten registered/eight GA,
+optional GA Process/UX and optional Preview Factory/Workspace; FinOps is the
+eleventh source folder, not registered/copied/installed. No financial
+acknowledgement gate, SDK/network, live app/host provisioning or business action
+is added. Metadata, status and harness selection prove neither permission,
+approval nor a loader. Published 1.12.0 keeps original UX Preview bytes.
+
+| Work-item acceptance | Required outcome | Verification |
+|---|---|---|
+| CP13-01 | Full-width app header/footer; desktop left/main/right planes with initially collapsed context. | Browser rectangles, toggle and 320px overflow |
+| CP13-02 | One working app-header role selector; stable scenario ancestry and source-led main/evidence/gaps, no invented metrics. | Role/empty-role DOM and browser checks |
+| CP13-03 | Named compact navigation, focus/tooltips, EN/DE chrome only with authored-language notice; authorised or synthetic mark. | Language/data/keyboard and separate brand review |
+| CP13-04 | Inspect/review/separate-confirm/cancel/reset retain connected role/scenario/surface/device token and global open-drawer guard. | Stale/closed/detached/double-activation regressions |
+| CP13-05 | User-opened local assistant uses model-backed prompts or offline-unavailable; synthetic states grant no changes/network/storage. | Prompt, request/storage and state checks |
+| CP13-06 | Distinct adaptive phone/tablet HTML, 320px/doubled fonts/44px controls, safe scrollable sheets and focus return. | Geometry/axe/keyboard/captures, manual gaps qualified |
+| CP13-07 | Compact Copilot/Teams widgets, dated Teams Preview limits and no-UX core behaviour remain. | Existing widget/absence regressions |
+| CP13-08 | Current source/template/docs/captures and final whole L1/L2/package/CI proof are recorded truthfully. | Parent final integration evidence, not focused captures alone |
+| WS13-01 | Explicit typed offline check/plan, dates/hashes and deterministic fresh outputs; no SDK/network/default dates. | Contract/actual CLI and repeat-byte checks |
+| WS13-02 | Foreign identity/root, conflicts, stale input and unsafe paths/aliases/links fail before writes. | Refusal/input-preservation tests |
+| WS13-03 | Source/classification/order/topology/README and unknown nested provenance/old link survive; internal twins differ from private engine. | Detached merge, index and private isolation |
+| WS13-04 | Partial pages/nonrecursive/unavailable permissions yield unknown/null counts, not absence or plan output. | Read-only CLI/exit/no-write tests |
+| WS13-05 | Explicit dates, unresolved owners and provenance; conditional four-place human hand-off without remote acceptance claims. | Source/prose and safe report review |
+| WS13-06 | Six internal review files and whole separate private record use fresh targets; completion last, partial failure explicit. | Exclusive reservation/late-failure/hash/repeat tests |
+| WS13-07 | Exact ten/eight-GA/two-Preview inventory, 19 wiki pages, ten licensed pairs, finite future refusals and old raster hashes. | Package/source/reference and measured 205/223 byte proof |
+| WS13-08 | Extracted ten-skill stdlib CLI/self-tests without repository fallback; final whole L1/L2/current-head CI/privacy/repeat proof. | Parent qualified final evidence, not predecessor gates |
+
+Workspace proposals preserve sources and do not bypass Step 7 saves, customer
+projection or sharing review. A shared proposed engagement identifier across
+project folders, collaboration workspace, personal Cowork project and private
+engine record is not forced renaming or an assumed M365 Workspace/Cowork API.
+Focused reviewed implementation exists; whole candidate acceptance is pending.
+
 ### 1.12.2 Solution wiki and skill reference
 
 Give readers an actionable repository wiki and a distinct, licensed
@@ -1257,6 +1302,15 @@ validation. Latest published 1.12.0 remains immutable. The approved plan
 does not publish 1.12.2, change runtime scope or certify a new Cowork install;
 final gates/package proof and human release hand-off remain separate.
 
+**Control-plane/Workspace release qualification, 5 December 2026.** The
+[approved candidate](#1130-control-plane-and-workspace-candidate) targets
+1.13.0 with no milestone/deadline or publication commitment. Human #109/#113
+merges are recorded in [SPRINT-017](sprints/SPRINT-017-control-plane-workspace.md);
+stacked predecessor gates are not new-feature proof. Reviewed Workspace/
+renderer units and reference byte evidence do not close final whole L1/L2,
+current package/CI, actual Cowork acceptance or human release hand-off.
+Published 1.12.0 and its original UX Preview remain immutable.
+
 | Release | Content |
 |---|---|
 | 1.0 | Four skills, template, scripts, canon, examples, self-test, packages |
@@ -1301,6 +1355,16 @@ an invented corporate brand. Subagent execution is selected. No new blocking
 product decision remains; protected labels, formal review, tenant acceptance
 and publication are not inferred. #8 is closed, but closure alone does not
 prove reconciliation of the protected legacy-routing wording.
+
+**Control-plane/Workspace decision qualification, 5 December 2026.** The
+[actual receipt](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7438638393)
+records design, exact-plan 0.3 (`f1a0f36b…`, reviewed PR #113 `aeb4098`) and
+readiness approval at 14:14:36 +01:00. The selected bounded offline work is in
+progress; no new blocking product decision is introduced. Protected labels,
+formal self-approval, Proposed ADR acceptance, finance/tenant permissions and
+release/deployment remain separate. #8 is CLOSED; protected legacy routing
+remains unverified, separate human reconciliation, not an open issue or
+delegation blocker. No control or historical decision is changed.
 
 **Factory decisions, 26 November 2026.** The
 [actual choice register](ideas/2026-11-25-agent-factory-handover.md#actual-human-choices)

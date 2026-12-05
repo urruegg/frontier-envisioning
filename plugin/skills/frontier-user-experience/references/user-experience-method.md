@@ -2,7 +2,9 @@
 
 *UX1 method maintenance: AI assistant, AI-assisted, 4 December 2026; original authorship retained.*
 
-The optional GA UX1 skill in the unreleased 1.12.1 candidate validates and projects business data and renders
+*CP13 method maintenance: AI assistant, AI-assisted, 5 December 2026; original authorship retained.*
+
+The optional GA UX1 skill in the unreleased 1.13.0 candidate validates and projects business data and renders
 an interactive offline User Experience page through the existing Blueprint
 builders. It cannot invoke tools or create app projects. Local generation
 does not establish exact-package or actual host acceptance.
@@ -113,6 +115,54 @@ APIs. A missing required host capability is unavailable, not silently replaced
 with an Adaptive Card or a claimed live integration.
 
 ## Inspecting the offline page
+
+### Current adaptive control planes
+
+`react-control-plane` and `ios-native` share five logical planes, not a new
+schema/runtime: full app header, navigation, source-led main, contextual
+actions/assistant and full footer. Desktop uses left/main/right at usable
+landscape widths; smaller content boxes disclose navigation/context rather
+than forcing orientation, tiny text or hidden overflow. The **one** working
+`#ux-role` moves into the app header; compact widgets retain it outside.
+No duplicated role selector or role-data substitution is allowed.
+
+Expanded navigation uses scenario names; compact accessible buttons retain
+names, visible focus and hover/focus hints. This is not an icon-only Fluent
+Nav mode. EN/DE changes shell chrome/tooltips/offline notices only. Authored
+roles, facts, actions and evidence remain unchanged with a visible
+“Business content remains in its authored language” notice in both languages.
+Use only the existing validated authorised logo input or synthetic Caldova mark.
+
+Main keeps signals/gaps, recommendation, task and evidence visible while
+context is initially collapsed. User-opened local assistant prompts return
+model-backed recommendation/evidence/gaps, or explicit offline-unavailable
+for free questions. No LLM answer, network, history or consent storage exists.
+Prompt changes preserve the source-led main's reading position.
+
+iPhone is a compact main-first card composition with navigation/context sheets;
+iPad uses adaptive sidebar/content/detail and optional inspector. These are
+distinct HTML compositions, not stretched desktop/mobile screenshots or native
+apps. Inspect safe/scrollable sheets, 320px reflow, actual doubled-font stress,
+44px controls, portrait/landscape/resize and light/dark. Browser measurements
+do not certify physical-device safe areas, real browser zoom, screen readers
+or older browsers.
+
+Keep inspect → review → **separate confirmation** → simulated result.
+Review token binds role/scenario/surface/device, connected controls and the
+global `uxReviewActive(review)` drawer-open guard. Close a mobile sheet before
+opening protected review; keep one modal and return focus. Collapse/dismiss
+cancels pending review with no change; detached/closed/stale/double activation
+cannot produce a result. Role/scenario/surface/device changes and reset clear
+context/prompt/review/results. Presentation changes grant no permission.
+
+Public shell sources read **5 December 2026**:
+[Fluent Drawer](https://fluent2.microsoft.design/components/web/react/core/drawer/usage),
+[Fluent Nav](https://fluent2.microsoft.design/components/web/react/core/nav/usage),
+[Apple Layout](https://developer.apple.com/design/human-interface-guidelines/layout)
+and [Sidebars](https://developer.apple.com/design/human-interface-guidelines/sidebars).
+These do **not** refresh the 3 December MCP/Teams host profiles above.
+Copilot/Teams stay compact task-focused simulations without full shell,
+nested chat, Adaptive Card fallback or live app generation.
 
 The route is `#/user-experience`, in Design after Agent identity and before
 Target architecture, only when selected valid data survives. The page has

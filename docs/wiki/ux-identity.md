@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1 |
+| Version | 0.2 |
 | Date | 2026-12-05 |
 | Author | AI assistant; AI-assisted documentation |
-| Status | Maintained technical walkthrough; captures reused, not newly taken |
+| Status | Maintained technical walkthrough; parent-supplied focused captures, not whole gates |
 | Scope | Synthetic customer branding and explicitly requested offline UX1, with dated simulation images |
 | References | [Wiki](README.md), [Identity procedure](skills/frontier-agent-identity.md), [UX procedure](skills/frontier-user-experience.md), [Illustrated guide and capture provenance](../demo/user-experience.md), [Skill reference brandkit](../brandkit/README.md) |
 
@@ -139,40 +139,70 @@ When selected UX survives, choose **Design > User Experience**. Check:
 5. iPhone compact task navigation and iPad split view remain distinct.
    No live tool/network call or new persisted consent/approval store is implied.
 
-## Five dated simulations
+For app surfaces inspect five logical planes: full header with the **one**
+real role selector, named navigation, source-led main, initially collapsed
+right context/actions/local assistant and full footer. Compact navigation
+uses accessible buttons/names/focus/tooltips, not an icon-only Fluent Nav mode.
+EN/DE changes chrome only with an authored-language notice; evidence/KPIs
+are unchanged. Desktop is landscape-first with adaptive fallback.
+Phone main-first cards/sheets and tablet sidebar/split/inspector are distinct
+HTML compositions, not running React/SwiftUI.
 
-These **unmodified existing Playwright images were captured on 4 December
-2026 from the 1.12.1 GA candidate**, as recorded in the
+Local assistant prompts use model data or explicitly say offline-unavailable;
+no fabricated AI answer or persistent history. Preserve connected role/device
+review tokens, global open-drawer guard, separate confirmation, cancel/reset,
+one modal and sheet closure before review. 320px/doubled-font/44px/focus tests
+are browser evidence, not manual device/zoom/screen-reader certification.
+Public Fluent/Apple shell sources read 5 December do not refresh 3 December
+MCP/Teams host facts; Teams Preview/widget limits remain.
+
+## Eight dated simulations
+
+These **unmodified Playwright images were captured on 5 December
+2026 from reviewed 1.13.0 source `8037dbb`**, as recorded in the
 [dedicated guide](../demo/user-experience.md#capture-provenance-and-reproduction).
-They illustrate existing UX1 behaviour, not a new 1.12.2 capture, real host
-session or native certification.
+Parent supplied byte-identical copies from the focused explicit SVG-only
+22 DOM/28 browser run, not final full-PNG whole L1/L2, a real host session
+or native certification. Exact dimensions/hashes/template are in that guide.
 
 ![Synthetic Caldova buying-channel recommendation in a Microsoft 365 Copilot conversation with a compact task widget and two review actions](../images/user-experience/m365-copilot.png)
 
-**4 December 2026 — HTML simulation:** work/enterprise Microsoft 365 Copilot
+**5 December 2026 — HTML simulation:** work/enterprise Microsoft 365 Copilot
 MCP App concept. The documented declarative-agent MCP Apps host path does
 not mean this HTML is a live Copilot client or MCP server.
 
 ![Synthetic Caldova buying-channel task in a Teams conversation with an explicitly Preview-labelled widget and expanded review](../images/user-experience/teams-preview.png)
 
-**4 December 2026 — HTML simulation:** Teams' experimental Preview SDK
+**5 December 2026 — HTML simulation:** Teams' experimental Preview SDK
 MCP-generated widget bridge is separate from Microsoft 365 declarative-agent
 MCP Apps. This is not a supported Copilot Studio-to-Teams MCP Apps publication
 path or evidence of tenant availability.
 
 ![Synthetic Caldova role control plane separating the task queue, recommendation, evidence and human-review pane](../images/user-experience/react-control-plane.png)
 
-**4 December 2026 — HTML simulation:** Fluent UI React-aligned control-plane
+**5 December 2026 — HTML simulation:** Fluent UI React-aligned control-plane
 design target, not a React application or generated React source project.
+
+![Synthetic Caldova desktop control plane with named compact navigation and collapsed context](../images/user-experience/control-plane-compact.png)
+
+**5 December — 1440px HTML:** compact accessible navigation, not native Fluent loading.
+
+![Synthetic Caldova desktop control plane with opened contextual actions and local assistant](../images/user-experience/control-plane-actions.png)
+
+**5 December — 1440px HTML:** user-opened local context; prompts do not execute tools.
+
+![Synthetic Caldova Sales role in iPhone HTML mode with DE chrome and authored-language notice](../images/user-experience/control-plane-role.png)
+
+**5 December — 1024 × 2892 HTML:** actual Sales/iPhone/DE state, not a React-role capture.
 
 ![Synthetic Caldova iPhone-style compact meeting-brief task with evidence, named agents and an inspect-only action](../images/user-experience/ios-iphone.png)
 
-**4 December 2026 — HTML simulation:** compact iPhone native-style concept,
+**5 December 2026 — 390 × 4159 HTML:** compact iPhone native-style concept,
 not SwiftUI execution, an Xcode simulator or a physical-device capture.
 
 ![Synthetic Caldova iPad-style split workspace with a work queue beside the selected meeting brief and inspect-only recommendation](../images/user-experience/ios-ipad.png)
 
-**4 December 2026 — HTML simulation:** dedicated iPad split-view concept,
+**5 December 2026 — 1024 × 2162 HTML:** dedicated iPad split-view concept,
 not a stretched phone image, iPad app or native-device acceptance.
 
 ## Review the share set, not just the screen
@@ -183,7 +213,7 @@ the whole working folder as the customer set. All-withheld UX is a privacy
 outcome, not a complete showcase. Actual source/classification/IP review and
 permission to share are separate from successful generation.
 
-Current 1.12.2 retains optional GA offline UX; published 1.12.0 remains original
+Current 1.13.0 retains optional GA offline UX; published 1.12.0 remains original
 UX Preview. Product maturity does not certify providers, hosts, native apps
 or tenant policy. UX1 generates no MCP/React/SwiftUI app sources, performs no
 business write and provisions no identity. Public visibility is not clearance.

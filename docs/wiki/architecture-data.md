@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1 |
+| Version | 0.2 |
 | Date | 2026-12-05 |
 | Author | AI assistant; AI-assisted documentation |
 | Status | Maintained technical guide; no runtime or transfer approval |
@@ -18,7 +18,7 @@ not an application runtime or universal integration loader.
 
 | Component | Owns | Does not prove |
 |---|---|---|
-| `plugin/` | Nine registered skill procedures, stdlib scripts, schemas/references and packaged templates | Actual host installation, permissions or tenant services |
+| `plugin/` | Ten current registered skill procedures, stdlib scripts, schemas/references and packaged templates | Actual host installation, permissions or tenant services |
 | `src/renderer/` | Source fragments assembled into the generated Blueprint template | An executing customer agent or live workflow |
 | `tools/` and `tests/` | Repository generation, integrity checks, packaging and test harnesses | Installed skill capabilities; skills must not import repository-only helpers |
 | `site/` | Hosted showcase shell and hosting integration | Deployment of proposed agents or a new UX application |
@@ -58,6 +58,7 @@ Controlled source integration is not a runtime loader.
 | Process | `frontier-ontology/1.0`: business objects, bindings, data products and local design |
 | UX | `frontier-user-experience/1.0`: exact persona bindings, scenarios/actions, recommendations and dated host profiles |
 | Factory request | `frontier-agent-factory-request/1.0`: pinned source, original/baseline maps and recorded review/transfer evidence |
+| Workspace | `frontier-workspace/1.0`: explicit listing, internal plan/report/index and owned private record proposal fields |
 
 Allocate evidence IDs once. A fact cites a known source; transcript facts
 retain speaker and time. Missing measurements stay questions, not generated
@@ -71,6 +72,16 @@ feedback. Retained UX role IDs bind exactly to a journey ID/persona-role pair,
 not a similar label or array position. Renaming a persona needs an explicit
 authored binding correction. Factory maps originals to receiving identities
 without rewriting accepted documents.
+
+Workspace keeps three explicit project areas (source, outcomes, internal
+outcome twins) separate from the private engine-room locator/record.
+Check is read-only. Plan retains item spellings/order/classifications,
+README/source references and unknown root/nested provenance without copying
+source content. Six internal review files and the whole private proposed
+record use two fresh targets, with completion last. Unknown pagination or
+permissions means null assessed counts, never evidence of absence.
+No SDK/network/remote create/share/member/label operation occurs; an old or
+explicit replacement HTTPS link is not host/access proof.
 
 ## Project from original ancestry
 

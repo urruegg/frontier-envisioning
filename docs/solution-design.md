@@ -11,6 +11,67 @@
 
 ## 1.12.0 User Experience flow
 
+### 1.13.0 Control-plane and Workspace candidate
+
+*Current design maintenance: AI assistant, AI-assisted, 5 December 2026;
+original authorship, UX1 model and historical identifiers retained.*
+
+The approved [CP13 specification](specs/2026-12-05-control-plane-ux-design.md)
+and [WS13 specification](specs/2026-12-05-frontier-workspace-design.md), exact
+unchanged [plan 0.3](plans/2026-12-05-control-plane-workspace-1130-plan.md) and
+[SPRINT-017](sprints/SPRINT-017-control-plane-workspace.md) govern this
+unreleased 1.13.0 candidate. Actual PR #113 `aeb4098` approval/readiness at
+14:14:36 +01:00 binds plan SHA256
+`f1a0f36b1e3ca0b54a6dd0a1ed3ef8a4a324d4ce3b0f4a3050546ceb945d2a39`;
+it is not formal self-approval or release authority.
+
+Reuse existing Blueprint/UX schemas and HTML renderer, not React/SwiftUI or
+host SDKs. Desktop has full header/footer, one app-header role selector,
+named compact navigation, source-led main and initially collapsed context/
+actions/local assistant. EN/DE affects chrome only with authored-language
+notice. Phone uses main-first cards/sheets; tablet adaptive sidebar/split/
+inspector, not five mobile columns. Local prompts are model-backed or
+offline-unavailable. Protected review token/global drawer guard, separate
+confirmation, cancellation/reset and no-network/storage boundaries remain.
+Copilot/Teams stay compact task widgets with 3 December host facts/Teams Preview;
+5 December Fluent/Apple sources do not refresh those host profiles.
+
+Workspace stdlib plan/check consumes explicit identity, dates, raw hashes,
+three project areas and complete recursive pages/permissions. Unknown means
+null assessed counts, never absence. Preserve source spellings/order/
+classification/README, outcome topology, unknown root/nested provenance and
+existing link. Internal twins are not the private engine reference/record.
+Publish six internal review files and a whole merged record to separate
+fresh private targets, report last. No create/share/member/labels, owner/
+consent inference, finance or network occurs. Four-place shared identifier
+hand-off is conditional human planning, not forced rename or an API.
+
+| Flow label | Design and verification seam |
+|---|---|
+| CP13-01 | Full content-box header/footer; desktop nav/main/right order and initial collapse; measured geometry/toggle/reflow. |
+| CP13-02 | One live role selector and stable authored scenario ancestry; changed/empty role regressions and source-led evidence/gaps. |
+| CP13-03 | Named compact buttons/tooltips/focus; EN/DE notice preserves authored text; existing validated logo or synthetic mark only. |
+| CP13-04 | Connected role/scenario/surface/device review token plus open global drawer; separate-confirm/cancel/reset and stale activation tests. |
+| CP13-05 | User-opened local model prompts/offline-unavailable; synthetic states and request/storage guards. |
+| CP13-06 | Distinct adaptive HTML phone/tablet; 320px/doubled-font/44px/sheets/focus/axe geometry with manual gaps. |
+| CP13-07 | Compact widgets and dated Teams Preview, no nested shell/chat; old no-UX/widget regressions retained. |
+| CP13-08 | Trusted source/template generation, actual captures/docs, final whole native L1 then L2/package/CI evidence; focused proof is not completion. |
+| WS13-01 | Typed offline explicit API/CLI, no inferred dates/hash/identity; deterministic new-target bytes. |
+| WS13-02 | Identity/root/area/hash/freshness/path/alias/link/overlap validation before publication, refusal/input-preservation probes. |
+| WS13-03 | Deep detached merge and ordered area/index references preserve sources/README/classification/provenance/link; private engine isolation. |
+| WS13-04 | Complete pages/permissions required for assessed counts; unknown/null/no-write CLI results. |
+| WS13-05 | Unresolved owner review, explicit dates/provenance and conditional four-place hand-off; safe reports, remote not-performed. |
+| WS13-06 | Private staging, rehash, exclusive fresh reservations; separate whole private record, six review files and report-last, explicit partial failure. |
+| WS13-07 | Exact ten registered/eight GA/optional Preview Factory/Workspace; 19 wiki pages/ten licensed pairs and finite 205/223 canonical-byte proof. |
+| WS13-08 | Actual extracted stdlib checks with no repository fallback; parent final whole L1/L2/current-head CI/repeat/privacy and human hand-off. |
+
+FinOps is eleventh/source-only, not registered/copied/installed. Optional GA
+Process/UX and optional Preview Factory/Workspace require no financial
+acknowledgement. Metadata/status/harness does not prove permissions, approval
+or a loader. Published 1.12.0's original UX Preview remains immutable.
+Current focused evidence and outstanding whole/manual gates are qualified
+under B.9; no historical result is extended.
+
 ### 1.12.2 Repository wiki and reference flow
 
 The [approved specification](specs/2026-12-05-wiki-skill-brandkit-design.md)
@@ -1722,6 +1783,31 @@ tests are **not run** here. Parent validation requested:
 `python -B -m unittest tests.unit.test_docs_contract tests.unit.test_docs_demo tests.unit.test_demo_profiles tests.unit.test_demo_raster_1111 -v`.
 No checker, historical hash fixture or preservation table is changed to force
 a pass.
+
+**Control-plane/Workspace evidence qualification, 5 December 2026.** The parent
+reports reviewed Workspace `fe9609b` and renderer `8037dbb`, with independent
+advisory spec then quality reviews cleared. Current renderer module passes
+22 DOM/28 browser tests on a fresh explicit SVG-only fixture/site; measured
+planes, 320px and actual doubled-font stress, 44px tested controls, focus/
+modal/stale guards and 20 zero-violation axe scans are bounded browser evidence.
+Eight byte-identical unretouched captures are linked in the
+[UX guide](demo/user-experience.md#capture-provenance-and-reproduction).
+Physical-device safe areas, actual browser zoom, screen readers, older browsers
+and native/tenant certification remain unperformed manual gaps.
+
+Reference integration reports 72 finite tests, ten licensed 192px pairs/
+24 files, old 18 images unchanged and actual 1.13.0 runtime proof of all
+205 inputs/223 canonical PNG bytes after the existing reference replay.
+R1/R2 advisory reviews cleared; this is not external/IP or native-loader
+approval. Canonical handling preserves old hashes/Identity producer; native
+alpha-zero RGB variance is qualified, not visual normalisation. Parent Task 16
+RED was three selectors/four genuine assertion failures: two absent paired H3s,
+current inventory-test expectation nine versus actual ten manifest entries,
+and the missing Workspace wiki page. The count assertion failed before the
+AGENTS names comparison. Post-prose strict docs/whole
+preservation tests, generation, final full-PNG L1 then L2, package/CI and human
+handoff remain pending. Counts are not additive; no whole 1.13.0 pass or
+release is claimed. The historical tables below retain their original evidence.
 
 **Current qualification, 24 November 2026.** The table below retains the original
 release results/counts. Unreleased 1.10.1 uses the separate

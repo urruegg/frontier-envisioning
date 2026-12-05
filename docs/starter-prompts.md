@@ -2,21 +2,20 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.4 |
-| Date | 2026-11-27 |
+| Version | 0.5 |
+| Date | 2026-12-05 |
 | Author | Copilot; AI-assisted adaptation of a user-supplied prompt |
 | Status | Maintained internal examples; outputs require human review |
-| Scope | Core workshop preparation for the unreleased 1.11.0 candidate and retained source-only baseline history; document revision, not product version |
+| Scope | Core preparation, explicit 1.13.0 UX/Workspace requests and retained source-only history; document revision, not product version |
 | References | [Documentation](README.md), [Getting started](getting-started.md), [Caldova gallery](demo/README.md), [Plugin guide](../plugin/README.md), [Issue #31](https://github.com/urruegg/frontier-envisioning/issues/31), [Baseline #35](https://github.com/urruegg/frontier-envisioning/issues/35), [Guidance #39](https://github.com/urruegg/frontier-envisioning/issues/39), [Maintenance #82](https://github.com/urruegg/frontier-envisioning/issues/82) |
 
-These prompts target the **unreleased 1.11.0 candidate**: eight distributed
-skills, seven existing GA wrappers including Value Case, and optional Preview
-Envisioning Agent Factory. Nine source folders remain; FinOps is source-only,
-not registered, copied or installed by the ZIP. Begin with core preparation;
-ordinary value and identity require neither optional extension.
-**The 1.11.0 download is not yet published**; use the
-[candidate package route](getting-started.md#install-in-copilot-cowork), not an
-older classic download. Actual publication is recorded separately in
+Begin with core preparation. Published **1.12.0** has nine skills and original
+UX Preview; use its [exact ZIP/checksum](getting-started.md#install-in-copilot-cowork).
+Current **1.13.0 is an unreleased candidate**, ten registered/eight GA including
+optional Process/UX and optional Preview Factory/Workspace. Eleven source
+folders include FinOps, not registered/copied/installed. Ordinary value/identity
+need neither extension. No source metadata or installation proves permission,
+approval, release/deployment or a host loader. Actual publication belongs to
 [GitHub Releases](https://github.com/urruegg/frontier-envisioning/releases).
 
 Replace the bracketed inputs before use. Start with one bounded Sales/Services
@@ -65,7 +64,7 @@ Keep internal, private and personal data out of customer outputs, including
 embedded HTML data and downloads. Request human customer-projection review;
 it is not external/IP clearance.
 
-FinOps is not bundled in 1.11.0. Use ordinary Value Case and sourced cost
+FinOps is not bundled in the current distribution. Use ordinary Value Case and sourced cost
 assumptions with explicit budget gaps; missing costs are not zero or verified
 ROI. If a FinOps operation is explicitly requested, report that it is
 unavailable, not invoke an absent skill. Installation, JSON and prior runs
@@ -76,12 +75,43 @@ baseline is present; legacy-derived Preview value keeps its provenance and
 must not be reused as clean ordinary value.
 Factory is optional Preview for an explicit starter-repository ZIP request,
 not an automatic step after a PRD or a cost operation.
+UX and Workspace are also explicit requests, never automatic engagement steps.
 ```
 
 The retained source-only [FinOps procedure](../plugin/skills/frontier-finops/SKILL.md#awareness-gate--before-any-cost-operation-or-figure)
 contains the full notice, renewal rules, technical CLI gate, legacy/cache
 handling and independent browser gate. It is unavailable in the 1.11.0 ZIP;
 the short prompt neither restores the absent skill nor replaces those safeguards.
+
+## Explicit optional follow-ups
+
+Use these only with the corresponding installed/candidate capability, not as
+instructions to copy source-only skills. Core preparation does not require them.
+
+**UX — current source, published 1.12.0 retains Preview:**
+
+> Recommend evidence-linked role/scenario surfaces and ask me to select them.
+> Build fresh offline audience outputs. Show five logical app planes, one real
+> role selector, EN/DE chrome only with authored-language notice, distinct
+> adaptive phone/tablet HTML and collapsed context/actions/local assistant.
+> Prompts must use model data or say offline-unavailable. Keep protected review,
+> separate confirmation, cancel/reset; generate no live MCP/React/SwiftUI app.
+
+**Workspace — optional Preview, 1.13.0 candidate only:**
+
+> Check my explicit recursive listing and private engagement record using
+> supplied identity/root, review date/freshness and reviewed raw SHA256 hashes.
+> Require complete pagination/permissions; unknown is null, not absence.
+> Only if I request a plan, write six internal review files and the whole record
+> in a separate fresh private target, report last. Preserve sources/order/
+> classification/README/topology, unknown provenance and existing links.
+> Keep the private engine reference separate from project internal twins.
+> Do not create/share/member/label, infer owner/consent or run finance/network.
+
+Use the [Workspace walkthrough](wiki/skills/frontier-workspace.md) for every
+actual flag and the [UX guide](demo/user-experience.md) for actual captures and
+limits. Four-place host hand-off is conditional, not forced rename or an API;
+Step 7 saves, customer projection and sharing review still apply.
 
 ## Filled Caldova demonstration
 
