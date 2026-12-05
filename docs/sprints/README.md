@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.28 |
-| Date | 2026-12-03 |
+| Version | 1.29 |
+| Date | 2026-12-05 |
 | Author | Copilot SDK in VS Code; AI-assisted maintenance; AI assistant (AI-assisted #87 planning catalogue maintenance and #95 checkpoint maintenance) |
 | Status | Maintained catalogue; approval belongs to the linked records, not this guide |
 | Scope | Linked work, dependencies, blockers and validation evidence |
@@ -11,6 +11,7 @@
 
 | Sprint | Goal | State |
 |---|---|---|
+| Draft wiki/skill-identity delivery row | Detailed versioned solution wiki and verified nine-skill brandkit; requested 1.12.2 | [Draft #108](https://github.com/urruegg/frontier-envisioning/issues/108), [idea/proposed design](../ideas/2026-12-05-wiki-skill-brandkit.md); `@urruegg` accountable; design approval and real spec/plan pending, no numbered sprint/Ready label or implementation inferred |
 | [SPRINT-015](SPRINT-015-user-experience.md) | Evidence-linked user experience page and separate MCP, React and SwiftUI starters | [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [idea](../ideas/2026-12-03-user-experience.md), [approved umbrella `106912e`](../specs/2026-12-03-user-experience-design.md), [approved UX1 `93b552d`](../specs/2026-12-03-user-experience-foundation-design.md), [approved UX1 plan](../plans/2026-12-03-user-experience-foundation-plan.md); `@urruegg` accountable; 1.12.0/P1, actual plan and amended Task 0 baseline approved on 3 December; UX1 execution authorised, later generators separate |
 | [SPRINT-014](SPRINT-014-cowork-install-compatibility.md) | NEXT 1.11.1 Cowork install compatibility and lossless canonical Identity consolidation | [#87](https://github.com/urruegg/frontier-envisioning/issues/87), [idea](../ideas/2026-11-27-cowork-install-compatibility.md), [approved written spec](../specs/2026-11-27-cowork-install-compatibility-design.md), [approved plan](../plans/2026-11-27-cowork-install-compatibility-plan.md), [historical host receipt #81](https://github.com/urruegg/frontier-envisioning/issues/81#issuecomment-7222569867), [closeout #86](https://github.com/urruegg/frontier-envisioning/issues/86); `@urruegg` accountable. [Current acceptance checkpoint](SPRINT-014-cowork-install-compatibility.md#human-acceptance-and-release-preparation-30-november-2026): final engineering gates at `9448c19` passed; the maintainer confirmed the exact `42aa176e...` ZIP, all manual release checks and sign-off. Documentation-only release preparation still needs current checks/person review, then human merge and owner publication. Earlier source-qualified checkpoints remain historical; 1.11.1 is unreleased. |
 | [SPRINT-013](SPRINT-013-agent-factory-handover.md) | Add the optional Agent Factory handover skill; amend 1.11.0 health/distribution scope | [#72](https://github.com/urruegg/frontier-envisioning/issues/72), bounded #73-#79, [Factory spec](../specs/2026-11-25-agent-factory-handover-design.md), [prior approved plan](../plans/2026-11-25-agent-factory-offline-implementation-plan.md); `@urruegg` accountable. Prior Factory candidate verified. New [bug #81](https://github.com/urruegg/frontier-envisioning/issues/81) spec `c26991e` and [plan `b3174a1`](../plans/2026-11-26-plugin-health-and-finops-exclusion-plan.md) approved for end-to-end subagent execution; actual fix/health results pending. [Draft PR #80](https://github.com/urruegg/frontier-envisioning/pull/80) holds current handoff. Actual Factory Cowork validation remains unperformed; systems/D365 deferred. |
