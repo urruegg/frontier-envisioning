@@ -2,12 +2,12 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1 |
+| Version | 0.4 |
 | Date | 2026-12-05 |
-| Author | AI assistant using Copilot SDK in VS Code; AI-assisted draft intake from the human request and read-only source inspection |
-| Status | Proposed design; actual human approval pending; not Ready or implemented |
+| Author | AI assistant using Copilot SDK in VS Code; AI-assisted draft intake from the human request and read-only source inspection; AI assistant (formal planning and actual approval checkpoint) |
+| Status | Written proposal approved on 5 December; exact detailed plan approval and readiness pending; not implemented |
 | Scope | Detailed versioned solution wiki, nine-skill identity reference assets and the requested 1.12.2 preparation |
-| References | [Catalogue](README.md), [Draft #108](https://github.com/urruegg/frontier-envisioning/issues/108), [Documentation](../README.md), [Product requirements](../prd.md), [Solution design](../solution-design.md), [Identity skill](../../plugin/skills/frontier-agent-identity/SKILL.md), [Draft delivery catalogue](../sprints/README.md) |
+| References | [Catalogue](README.md), [Draft #108](https://github.com/urruegg/frontier-envisioning/issues/108), [Formal specification](../specs/2026-12-05-wiki-skill-brandkit-design.md), [Detailed plan](../plans/2026-12-05-wiki-skill-brandkit-plan.md), [SPRINT-016](../sprints/SPRINT-016-wiki-skill-brandkit.md), [Actual design approval](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7433777629), [Draft PR #109](https://github.com/urruegg/frontier-envisioning/pull/109), [Documentation](../README.md), [Product requirements](../prd.md), [Solution design](../solution-design.md), [Identity skill](../../plugin/skills/frontier-agent-identity/SKILL.md), [Delivery catalogue](../sprints/README.md) |
 
 ## Problem and outcome
 
@@ -16,8 +16,9 @@ skill identities, not scattered procedures or a misleading claim that every
 proposed integration is implemented. The human requested a repository wiki,
 the skill identity/icon/brandkit material and a bump to **1.12.2**.
 
-This is a draft proposal, not the wiki itself. No plugin, asset import, version
-bump, GitHub Wiki publication or repository-setting change has started.
+This is the written proposal, not the wiki itself. Its original intake was
+unapproved; the later actual approval is recorded below. No plugin, asset
+import, version bump, GitHub Wiki publication or setting change has started.
 
 ## Read-only findings
 
@@ -103,12 +104,44 @@ acceptance and publication remain separate.
 
 ## Approval and readiness
 
-Accountable owner: `@urruegg`. The human request states the desired outcome
-and target version. The brandkit-scope question could not be answered because
-the user was unavailable. The recommendation above is an **agent proposal**,
-not a human choice or approval.
+Accountable owner: `@urruegg`. At the original intake, the brandkit-scope
+question could not be answered because the user was unavailable; the text
+above was then an agent recommendation. Preserve that dated intake history.
 
-Actual design approval and written spec/plan review are still required.
-No Ready/approval label, delegated implementation or product change is inferred.
-This catalogue draft is not a numbered sprint file: create that linked record
-only when real issue/idea/spec/plan links exist, never fake placeholder links.
+At **2026-12-05T07:52:42+01:00**, the human stated:
+**“I approve the design and you can proceed to implement it sub agent driven”.**
+The [actual #108 approval](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7433777629)
+binds this to the existing written proposal at
+`4d9ae3e2b5e001056e7fea1b55d9351b1b19420d`. Repository-first wiki and
+separate current-source nine-skill reference, target **1.12.2**, are approved;
+subagent-driven execution is selected. Formalisation and the new detailed
+plan are linked above. This is not approval of an unwritten detailed plan:
+the parent must obtain explicit exact-plan approval and human readiness
+before any delegated implementation.
+
+[SPRINT-016](../sprints/SPRINT-016-wiki-skill-brandkit.md) now provides the
+real issue/idea/spec/plan/owner/acceptance links. Draft #109 is evidence,
+not approval. No Ready/approval label, actual host/brand acceptance, product
+change, merge or publication is inferred. The parent's live `gh` check
+verified [#8](https://github.com/urruegg/frontier-envisioning/issues/8)
+**CLOSED at 2026-11-28T09:46:48Z**. Protected guidance still names legacy
+session-start routing; issue closure does not prove migration. Human
+verification/reconciliation of that protected routing remains separate;
+no hook changes are part of this slice.
+
+The parent now reports automatic
+[CI 47490666421](https://github.com/urruegg/frontier-envisioning/actions/runs/47490666421)
+**SUCCESS**: 1,267 tests / 4,520 subtests, 12 skips, 219 DOM and 78 browser
+tests. That proposal-head result is not verification of this revised plan or
+future implementation. The parent-owned native `wikikit-intake-baseline`
+has now completed **exit 0**: actual `python tools/dev.py check` ended
+**ALL GATES PASSED**, with 1,257 passed / 4,513 subtests, 22 skips and
+219 DOM tests. No command remains running and this baseline need not be
+awaited or restarted before a later approved bump. These are unchanged
+product/proposal-baseline results, not new wiki/brandkit acceptance.
+Exact written-plan approval remains pending.
+
+The revised plan keeps the approved scope and glyph mapping. It uses shared
+repository metadata helpers, fixture-only measured raster recipes, existing
+package/source parity checks and genuine pre-generation image RED; no new
+one-version source-rewriting tool or duplicate generic parity test is planned.

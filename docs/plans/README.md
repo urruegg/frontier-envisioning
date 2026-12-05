@@ -2,15 +2,33 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.20 |
-| Date | 2026-12-04 |
+| Version | 1.23 |
+| Date | 2026-12-05 |
 | Author | Original catalogue author not recorded; Copilot SDK in VS Code, AI-assisted consolidation; AI assistant (AI-assisted #87 plan catalogue maintenance) |
 | Status | Maintained catalogue; approval belongs to the linked records, not this guide |
 | Scope | Current and historical implementation plans; specifications live in docs/specs |
 | References | [Docs](../README.md), [Ideas](../ideas/README.md), [Specs](../specs/README.md), [Sprints](../sprints/README.md), [Layout issue](https://github.com/urruegg/frontier-envisioning/issues/18) |
 
+The [#108 plan](2026-12-05-wiki-skill-brandkit-plan.md) has been simplified
+after parent self-review: no one-version source-rewriting tool or duplicate
+generic parity test; shared metadata helpers, measured fixture-only recipes,
+manual policy patches and image RED before generation. Exact plan approval
+and actual 205/223 evidence remain pending. The parent verified
+[#8](https://github.com/urruegg/frontier-envisioning/issues/8) closed at
+**2026-11-28T09:46:48Z**. Protected instructions still name legacy routing;
+closure does not prove migration. Older blocker statements below are
+historical checkpoints, not a current open-#8 claim; no hooks change here.
+
+The parent-owned native intake baseline is complete, exit 0:
+**ALL GATES PASSED**, 1,257 passed / 4,513 subtests, 22 skips and 219 DOM.
+No command remains running and the revised plan has no wait/restart
+dependency on that baseline before a later approved bump. This unchanged
+product/proposal evidence does not approve the exact plan or establish
+new wiki/brandkit acceptance.
+
 | Plan | Owner during execution | Tracking and delivery evidence |
 |---|---|---|
+| [Solution wiki and skill identity reference](2026-12-05-wiki-skill-brandkit-plan.md) | `@urruegg` accountable; human selected subagent-driven execution, proposed docs-agent/builder and parent integration; exact plan not approved | [#108](https://github.com/urruegg/frontier-envisioning/issues/108), [idea](../ideas/2026-12-05-wiki-skill-brandkit.md), [formal design](../specs/2026-12-05-wiki-skill-brandkit-design.md), [SPRINT-016](../sprints/SPRINT-016-wiki-skill-brandkit.md), [proposal approval](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7433777629), [Draft #109](https://github.com/urruegg/frontier-envisioning/pull/109); confirmed 1.12.2, exact written-plan approval/readiness and 205-input/223-asset measurement pending; no implementation |
 | [User Experience GA patch](2026-12-04-user-experience-ga-plan.md) | `@urruegg` accountable; direct preparation, not delegated | [#106](https://github.com/urruegg/frontier-envisioning/issues/106), [idea](../ideas/2026-12-03-user-experience.md), [GA supplement](../specs/2026-12-04-user-experience-ga-design.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md); maintainer GA request recorded, next-unused 1.12.1 assumption needs confirmation before publication |
 | [UX1 user experience foundation](2026-12-03-user-experience-foundation-plan.md) | `@urruegg` accountable; scoped builder/renderer execution | [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [approved written spec at `93b552d`](../specs/2026-12-03-user-experience-foundation-design.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md), human-merged [#101](https://github.com/urruegg/frontier-envisioning/pull/101); actual plan/execution approval and exact-tree CI/local-target baseline amendment on 3 December; final implementation gates still required |
 | [POSIX customer publication amendment](2026-11-30-posix-publication-plan.md) | `@urruegg` accountable; same C2 continuation; AI author is not approver | [#87](https://github.com/urruegg/frontier-envisioning/issues/87), [Draft #96](https://github.com/urruegg/frontier-envisioning/pull/96), [existing idea](../ideas/2026-11-27-cowork-install-compatibility.md), [approved v0.5 section 12](../specs/2026-11-29-value-customer-privacy-design.md#12-posix-publication-identity-amendment), [actual exact-plan approval](../sprints/SPRINT-014-cowork-install-compatibility.md#exact-posix-plan-approval-30-november-2026); plan at `6a6b875`, SHA256 `40034b79...9d44c50e`, and qualified CI candidate sequence approved in conversation; scoped normal Caldova-only draft-branch push after source/neutrality checks; raw reports/real customers excluded; native RED/GREEN and release acceptance not yet claimed |
@@ -34,7 +52,7 @@
 | [Documentation foundation](2026-11-09-documentation-foundation-plan.md) | Bounded docs/builder workers | [#10](https://github.com/urruegg/frontier-envisioning/issues/10), human-merged [#12](https://github.com/urruegg/frontier-envisioning/pull/12); compatibility-index contract superseded by #18 |
 | [Governance prose](2026-11-09-agent-governance-plan.md) | Bounded governance worker | [#9](https://github.com/urruegg/frontier-envisioning/issues/9), [#13](https://github.com/urruegg/frontier-envisioning/pull/13), then main via #15; policies remain Proposed |
 | [Accessibility](2026-11-09-accessibility-plan.md) | Renderer worker; bounded catalogue correction | [#7](https://github.com/urruegg/frontier-envisioning/issues/7), main via #15; [A6 verification](../intake/2026-11-10-accessibility-verification.md#a6-linked-catalogue-ci-failure-corrected) |
-| [Human governance handoff](2026-11-09-human-governance-plan.md) | `@urruegg`; person only | [#8](https://github.com/urruegg/frontier-envisioning/issues/8); final sign-off recorded, ownership corrected through human-merged [#17](https://github.com/urruegg/frontier-envisioning/pull/17); protected routing remains open |
+| [Human governance handoff](2026-11-09-human-governance-plan.md) | `@urruegg`; person only | [#8](https://github.com/urruegg/frontier-envisioning/issues/8) closed at 2026-11-28T09:46:48Z; historical final sign-off and ownership correction through human-merged [#17](https://github.com/urruegg/frontier-envisioning/pull/17) retained; protected instructions still name legacy routing, migration unverified |
 
 ## Historical implementation plans
 
