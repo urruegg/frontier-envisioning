@@ -460,7 +460,7 @@ class UserExperiencePolicy(unittest.TestCase):
                 (skill / f"extra-{index}.txt").write_text("Synthetic\n", encoding="utf-8", newline="\n")
             manifest_path = plugin / "package/manifest.json"
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            for version in ("1.11.1", "1.12.0", "1.11.0", "1.12.1"):
+            for version in ("1.11.1", "1.12.0", "1.11.0", "1.12.1", "1.12.2"):
                 with self.subTest(version=version):
                     manifest["version"] = version
                     manifest_path.write_text(json.dumps(manifest), encoding="utf-8", newline="\n")
@@ -475,7 +475,7 @@ class UserExperiencePolicy(unittest.TestCase):
                     for gate, errors in (("repo", "\n".join(report.errors)), ("package", output.getvalue())):
                         for diagnostic in ("quoted true/false", "cache/temporary", "limit of 20"):
                             with self.subTest(gate=gate, diagnostic=diagnostic):
-                                self.assertEqual(diagnostic in errors, version in {"1.11.1", "1.12.0", "1.12.1"})
+                                self.assertEqual(diagnostic in errors, version in {"1.11.1", "1.12.0", "1.12.1", "1.12.2"})
 
     def test_finite_1120_extends_only_current_inventory(self):
         installer = load("plugin/install/prepare_install.py")
@@ -483,7 +483,7 @@ class UserExperiencePolicy(unittest.TestCase):
         shipped, retained = installer.FINITE_SKILLS["1.12.0"]
         self.assertEqual(shipped, installer.RELEASE_SKILLS_1111 | {"skills/frontier-user-experience"})
         self.assertEqual(retained, installer.RETAINED_SOURCE_1111)
-        self.assertNotIn("1.12.2", installer.FINITE_SKILLS)
+        self.assertNotIn("1.12.3", installer.FINITE_SKILLS)
         self.assertNotIn("skills/frontier-finops", shipped)
 
     def test_finite_1121_keeps_the_same_nine_shipped_skills(self):

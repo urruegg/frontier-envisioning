@@ -2,14 +2,53 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.18 |
-| Date | 2026-12-04 |
+| Version | 1.19 |
+| Date | 2026-12-05 |
 | Author | Urs Rüegg (original product document); Copilot (AI-assisted split, accessibility maintenance, selective intake, 1.9.1 prose and 1.9.2 candidate notes); AI assistant (1.10.0 candidate prose preparation); Copilot SDK (verification evidence); Copilot (AI-assisted #61 process correction prose); AI assistant (AI-assisted #70 release evidence guidance); Copilot (AI-assisted #78 Factory candidate prose); Copilot (AI-assisted #81 distribution/routing prose); AI assistant (AI-assisted #95 compatibility checkpoint) |
-| Status | Offline UX1 GA preparation at assumed 1.12.1; no formal GitHub approval implied; no architecture/runtime expansion or host acceptance implied; historical evidence retained |
-| Scope | UX1 model, audience boundary, offline renderer and validation flow; historical architecture, engineering evidence and inventory preserved |
+| Status | Exact 1.12.2 plan human-approved; no formal GitHub approval implied; implementation and final candidate verification in progress; historical evidence retained |
+| Scope | Repository wiki/reference flow; existing UX1, privacy, runtime architecture and historical verification preserved |
 | References | [Product requirements](prd.md), [Product context](prd.md#product-context-and-provenance), [Docs](README.md), [D2 plan](plans/2026-11-09-documentation-foundation-plan.md), [Layout amendment](specs/2026-11-10-documentation-layout-design.md), [1.7 intake plan](plans/2026-11-10-handover-1.7-intake-plan.md), [SPRINT-004](sprints/SPRINT-004-handover-1.9-preview-finops.md), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [SPRINT-006](sprints/SPRINT-006-version-1.9.2.md), [Baseline spec](specs/2026-11-12-agent-finops-baseline-design.md), [SPRINT-007](sprints/SPRINT-007-agent-finops-baseline.md), [Correction spec](specs/2026-11-17-process-governance-sap-grounding-design.md), [Correction plan](plans/2026-11-17-process-governance-sap-grounding-plan.md), [SPRINT-011](sprints/SPRINT-011-process-grounding-and-optional-systems.md), [Prose #61](https://github.com/urruegg/frontier-envisioning/issues/61), [Release evidence spec](specs/2026-11-24-release-evidence-simplification-design.md), [Human adoption handover](engineering/release-evidence-adoption.md) |
 
 ## 1.12.0 User Experience flow
+
+### 1.12.2 Repository wiki and reference flow
+
+The [approved specification](specs/2026-12-05-wiki-skill-brandkit-design.md)
+and [exact plan](plans/2026-12-05-wiki-skill-brandkit-plan.md) govern
+[#108](https://github.com/urruegg/frontier-envisioning/issues/108);
+the [actual approval receipt](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7434701485)
+references the reviewed `714a20c` source. Requirements remain in the PRD,
+architecture here and engineering rationale in existing ADRs.
+
+The wiki lives under `docs/wiki`, outside the installed plugin. Its seven
+guides and nine skill pages link current procedures, source data and dated
+limits rather than duplicating policy/history. The separate
+`docs/brandkit` reference contains one 192px SVG/PNG pair per registered
+skill, a complete Fluent MIT notice and a manifest of actual source,
+metadata and output hashes. Native Cowork icon strings are distinct from
+these documentation illustrations.
+
+A repository-only standard-library producer/checker reuses the unchanged
+current glyph library and raster helpers. It validates exact inventory,
+typed metadata, source/licence and safe geometry before new-destination
+publication. Its checker compares trusted reproduction with every output
+and never repairs a failed check. These neutral black/white reference tiles
+are not a corporate logo/palette, customer-brand approval or custom native
+icon loader.
+
+Only exact 1.12.2 candidate policies are added. Nine registered/eight GA,
+optional UX, Preview Factory and absent FinOps remain unchanged. Actual
+205-input/223-asset equality must precede the new named raster profile;
+historical pins and release bytes remain intact. The legacy archive
+`preview` flag is not product maturity.
+
+No blueprint/UX schema, renderer route, site default, business runtime,
+permission, Entra identity or MCP/React/SwiftUI generator changes. The
+existing five illustrated UX experiences remain offline simulations with
+separate Teams host Preview and genuine source-generation gaps.
+Final feature/image/package evidence is recorded under B.9 and
+[SPRINT-016](sprints/SPRINT-016-wiki-skill-brandkit.md), not inferred from
+the passing unchanged-product baseline.
 
 ### 1.12.1 GA designation flow
 
@@ -1759,6 +1798,17 @@ Studio-backed MOS3, dummy IDs/connectors, systems/D365 and human publication
 are outside this amendment. No release approval, visibility change or
 customer-transfer clearance is implied. The table that follows is still the
 original release record.
+
+**Wiki/reference verification checkpoint, 5 December 2026.** The exact
+written plan was human-approved at `714a20c`; actual execution is tracked in
+[SPRINT-016](sprints/SPRINT-016-wiki-skill-brandkit.md). The unchanged-product
+native baseline ended `ALL GATES PASSED` with 1,257 tests / 4,513 subtests,
+22 qualified skips and 219 DOM tests. Proposal CI passed full L1/L2 with all
+78 browser tests. These are baseline results, not new wiki/reference
+acceptance. Final new-feature L1/L2, strict docs, nine-image decoding,
+205/223 parity, source/licence checks and repeated/extracted package proof
+remain pending. No real host installation, sync, release or deployment is
+claimed by those engineering checks.
 
 | Check | Tool | Result at release |
 |---|---|---|

@@ -59,11 +59,14 @@ RELEASE_SKILLS_1120 = RELEASE_SKILLS_1111 | frozenset({"skills/frontier-user-exp
 RETAINED_SOURCE_1120 = RETAINED_SOURCE_1111
 RELEASE_SKILLS_1121 = RELEASE_SKILLS_1120
 RETAINED_SOURCE_1121 = RETAINED_SOURCE_1120
+RELEASE_SKILLS_1122 = RELEASE_SKILLS_1121
+RETAINED_SOURCE_1122 = RETAINED_SOURCE_1121
 FINITE_SKILLS = {
     "1.11.0": (RELEASE_SKILLS_1110, RETAINED_SOURCE_1110),
     "1.11.1": (RELEASE_SKILLS_1111, RETAINED_SOURCE_1111),
     "1.12.0": (RELEASE_SKILLS_1120, RETAINED_SOURCE_1120),
     "1.12.1": (RELEASE_SKILLS_1121, RETAINED_SOURCE_1121),
+    "1.12.2": (RELEASE_SKILLS_1122, RETAINED_SOURCE_1122),
 }
 VERSION_PATTERN = re.compile(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}")
 NAME_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -405,7 +408,7 @@ def main(argv=None) -> int:
         ):
             problems.append(f"package {base}: current Factory must be optional Preview without a cost acknowledgement gate")
         if name == "frontier-user-experience" and (
-            maturity.get("maturity") != ("ga" if version == "1.12.1" else "preview")
+            maturity.get("maturity") != ("ga" if version in {"1.12.1", "1.12.2"} else "preview")
             or maturity.get("optional") is not True
             or maturity.get("requires_preview_ack") is not False
         ):
@@ -475,7 +478,7 @@ def main(argv=None) -> int:
             "review, repository, tenant or deployment permission. Actual Cowork validation is not performed."
         )
     if any(s.get("name") == "frontier-user-experience" for s in skills_out):
-        ux_maturity = "ga" if version == "1.12.1" else "preview"
+        ux_maturity = "ga" if version in {"1.12.1", "1.12.2"} else "preview"
         notices.append(
             f"User Experience is optional {'GA' if ux_maturity == 'ga' else 'Preview'}. "
             "GA is a product designation, not host or tenant acceptance. Model validation is not a complete showcase, "

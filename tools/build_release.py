@@ -54,6 +54,7 @@ def skill_notice(version: str) -> str:
         "1.11.0": SKILL_NOTICE_1110,
         "1.11.1": SKILL_NOTICE_1110.replace("1.11.0", "1.11.1"),
         "1.12.1": SKILL_NOTICE_1121,
+        "1.12.2": SKILL_NOTICE_1121,
     }
     return notices.get(version, LEGACY_SKILL_NOTICE)
 

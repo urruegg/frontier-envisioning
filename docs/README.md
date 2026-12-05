@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.4 |
-| Date | 2026-12-04 |
+| Version | 1.5 |
+| Date | 2026-12-05 |
 | Author | Original author not recorded; Copilot AI-assisted maintenance; AI assistant (AI-assisted #70 release evidence guidance) |
 | Status | Maintained catalogue; approval not inferred |
 | Scope | Using the plugin, engineering guidance and historical records; document revision, not product version |
@@ -17,9 +17,10 @@ published on 4 December 2026, with optional User Experience Preview. Check the
 for actual downloads, or follow
 [installation and exact-version checks](getting-started.md#install-in-copilot-cowork).
 Publication is not tenant acceptance or sharing clearance.
-The maintainer's **GA product designation for offline UX1** is being aligned
-in the unreleased **1.12.1 candidate**, an assumed next patch, not a published
-download. It has eight GA wrappers including optional UX; Factory remains
+The maintainer's **GA product designation for offline UX1** was prepared in
+1.12.1. The confirmed unreleased **1.12.2 candidate** preserves it and adds
+the repository wiki and separate skill-reference material, not a published
+download or another installed skill. It has eight GA wrappers including optional UX; Factory remains
 Preview. The immutable 1.12.0 ZIP retains its original UX Preview metadata.
 The sole human maintainer is [@urruegg](https://github.com/urruegg).
 The approved source/issue/PR host, with intended private/internal classification, is
@@ -46,11 +47,13 @@ change the verified plugin ZIP or its captured product behaviour.
 
 | Guide | For |
 |---|---|
+| [Solution wiki](wiki/README.md) | Detailed method, installation, architecture/data, UX/identity, engineering, troubleshooting and nine dedicated skill pages |
+| [Skill identity reference](brandkit/README.md) | Nine licensed SVG/PNG documentation illustrations, native/reference mappings, complete licence and actual source/asset hashes |
 | [Getting started](getting-started.md) | Core-first example, published 1.12.0 installation, requested UX and evidence-led workshop; retained source-only baseline history |
 | [Caldova gallery](demo/README.md) | Offline core HTML and ten captures, including architecture/workshop views and requested ontology, no FinOps; actual capture version/hashes belong to the manifest |
 | [User Experience illustrated guide](demo/user-experience.md) | What changed, five dedicated Playwright images, how to request UX and what is not covered |
 | [Starter prompts](starter-prompts.md) | Scoped core preparation and synthetic Caldova variant; retained financial exercises do not enable an absent skill |
-| [Packaged plugin guide](../plugin/README.md) | 1.12.1 candidate with optional GA UX and Preview Factory, nine-skill installation procedure and the absent-FinOps boundary; published 1.12.0 is unchanged |
+| [Packaged plugin guide](../plugin/README.md) | Confirmed 1.12.2 candidate with optional GA UX and Preview Factory, nine-skill installation procedure and the absent-FinOps boundary; published 1.12.0 is unchanged |
 | [Versioned FinOps procedure](../plugin/skills/frontier-finops/SKILL.md#quick-start--requested-versioned-baseline) | Retained source-only protocol, unavailable in the 1.12.0 ZIP: twelve-month scenarios, frozen-target external review and projected JSON/Markdown |
 | [Complete baseline contract](../plugin/skills/frontier-finops/references/agent-finops-baseline.md) | Retained source-only CLI, decimal/currency, review and projection contract; not an installed 1.12.0 procedure |
 

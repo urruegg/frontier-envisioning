@@ -1,0 +1,217 @@
+{
+  "schema": "frontier-skill-brandkit/1.0",
+  "version": "1.12.2",
+  "source_baseline": {
+    "revision": "a1479f5792877ed06ebbe69d50797b026b69caa2",
+    "role": "inspected base; no claim these generated assets existed in that commit"
+  },
+  "sources": {
+    "plugin/skills/frontier-agent-identity/kit/scripts/glyphs/glyphs.json": "240bb59535f325a0e10a028b6d21983aeb18a141a51e06f24d53875e6446a35f",
+    "plugin/skills/frontier-agent-identity/kit/scripts/raster.py": "6bc11136fba2a6743ac66654e33fdf3f66a84c28450f74e61789bbca353a6830",
+    "plugin/skills/frontier-agent-identity/kit/scripts/identity_lib.py": "71ab5ec7b6751802e811ac053c4b0ff58aab123665aebd3747b7a84f655a834c",
+    "tools/fe_lib.py": "3bfd696f4bc2e5f70dc0124d58ac7d39ecd718fbdbd89f4eda328945503bcb83",
+    "plugin/package/manifest.json": "35b91b19664202bc4eed0ec359fe71f281da69c8c02d344d9bbde42a71e99a2b",
+    "plugin/skills/frontier-envisioning/SKILL.md": "a8e04701bb2bb35113ee0282c7c08ce783f4acae06fc9f328512c2619e1c6cb9",
+    "plugin/skills/frontier-context-discovery/SKILL.md": "55cc9f52f93b88f02eb8908ac683e472e6c35c5f63b3d8ad7049e79243b33076",
+    "plugin/skills/frontier-blueprint/SKILL.md": "f7f782bea7c320f8a6d913d176a1711a4e774055e4a5a698f44318a56db1ef6f",
+    "plugin/skills/frontier-solution-design/SKILL.md": "35177e2d5fc72dba97316244b80d5e1222e7bb8c9747e85b221664d54170b4a3",
+    "plugin/skills/frontier-agent-identity/SKILL.md": "465d02c2388ba3b17fbd43201190a3191657222831260b5ecf32c107ba050e82",
+    "plugin/skills/frontier-value-case/SKILL.md": "65e9d3638dd9bf5110981f0f6053dfc6f904099ce35f3d73bf2823881501d974",
+    "plugin/skills/frontier-process/SKILL.md": "de2ebd157620595ae69b62ee298438bf1fdc9b24a52f6435607eef2630d0ae59",
+    "plugin/skills/frontier-agent-factory/SKILL.md": "fdae90831e7d783cd1af767bd4b60af455fe76b94820c782a55bcc35c90e203b",
+    "plugin/skills/frontier-user-experience/SKILL.md": "b946d80ef1b4f5f0339f2be7421013a8684fbd86537462e60555b438b6627a59"
+  },
+  "license": {
+    "spdx": "MIT",
+    "copyright": "Copyright (c) 2020 Microsoft Corporation",
+    "upstream_url": "https://github.com/microsoft/fluentui-system-icons",
+    "license_url": "https://github.com/microsoft/fluentui-system-icons/blob/main/LICENSE",
+    "observed": "2026-12-05",
+    "glyph_retrieval": "2026-10-28",
+    "path": "fluent-license.txt",
+    "sha256": "69bc45dc42b9acb96a69823adbc6ae538374e3c0bde169b855b32c48eaaef52f"
+  },
+  "render": {
+    "method": "trusted-stdlib-raster",
+    "style": "filled",
+    "size": 192,
+    "viewBox": 24,
+    "scale": 4,
+    "offset": 48,
+    "foreground": "#000000",
+    "background": "#FFFFFF"
+  },
+  "skills": [
+    {
+      "name": "frontier-envisioning",
+      "glyph": "rocket",
+      "source": "plugin/skills/frontier-envisioning/SKILL.md",
+      "maturity": "ga",
+      "optional": false,
+      "requires_preview_ack": false,
+      "native_icon": "Rocket",
+      "svg": {
+        "path": "assets/frontier-envisioning.svg",
+        "sha256": "50a959efe49376f2d6968486b40cb3b2e1e6e39139dbfb9d22e6ec89fc071676",
+        "bytes": 1243
+      },
+      "png": {
+        "path": "assets/frontier-envisioning.png",
+        "sha256": "55111e8b63cd0405185f9770b851ecec96d3befa051705a11d4af75ac3a67910",
+        "bytes": 2777
+      }
+    },
+    {
+      "name": "frontier-context-discovery",
+      "glyph": "database-search",
+      "source": "plugin/skills/frontier-context-discovery/SKILL.md",
+      "maturity": "ga",
+      "optional": false,
+      "requires_preview_ack": false,
+      "native_icon": "DocumentSearch",
+      "svg": {
+        "path": "assets/frontier-context-discovery.svg",
+        "sha256": "66d92742f7535696eabe6bbe2fe9d824cc801671b30c773fc3b1a2d534bdbdd5",
+        "bytes": 765
+      },
+      "png": {
+        "path": "assets/frontier-context-discovery.png",
+        "sha256": "75f2e70bac18e7a703aa427fb2ab512d61fea8e98e87a3494ec02cc514ca820a",
+        "bytes": 2234
+      }
+    },
+    {
+      "name": "frontier-blueprint",
+      "glyph": "organization",
+      "source": "plugin/skills/frontier-blueprint/SKILL.md",
+      "maturity": "ga",
+      "optional": false,
+      "requires_preview_ack": false,
+      "native_icon": "Organization",
+      "svg": {
+        "path": "assets/frontier-blueprint.svg",
+        "sha256": "1d10bf0ba4a30f5305c23b1d50776b1d494148e1ca0d52f0946f1893ab224c9e",
+        "bytes": 586
+      },
+      "png": {
+        "path": "assets/frontier-blueprint.png",
+        "sha256": "33cdd94698329c5053b9b1ba61beddae4162dcfd7eafe95756c6f257f89e9b71",
+        "bytes": 1556
+      }
+    },
+    {
+      "name": "frontier-solution-design",
+      "glyph": "plug-connected",
+      "source": "plugin/skills/frontier-solution-design/SKILL.md",
+      "maturity": "ga",
+      "optional": false,
+      "requires_preview_ack": false,
+      "native_icon": "BranchFork",
+      "svg": {
+        "path": "assets/frontier-solution-design.svg",
+        "sha256": "105e7f7d13ef9a2d9c5a8343846517366b91ac834663e840ce9db82d1a8e4558",
+        "bytes": 612
+      },
+      "png": {
+        "path": "assets/frontier-solution-design.png",
+        "sha256": "3b2607aa03c277bf4c15d67a4ee0bd7cee8327d7ef1e5c5d3c944ba6a5941aed",
+        "bytes": 1572
+      }
+    },
+    {
+      "name": "frontier-agent-identity",
+      "glyph": "contact-card",
+      "source": "plugin/skills/frontier-agent-identity/SKILL.md",
+      "maturity": "ga",
+      "optional": false,
+      "requires_preview_ack": false,
+      "native_icon": "PaintBrush",
+      "svg": {
+        "path": "assets/frontier-agent-identity.svg",
+        "sha256": "06b5cf12bd17d25bd580bc5719496e70e2e54bf9ffc5efd1b2b3cd20a42fa7a7",
+        "bytes": 797
+      },
+      "png": {
+        "path": "assets/frontier-agent-identity.png",
+        "sha256": "2df7ec49bd48c3a7fe78de304ab1f0923d577dc53439e8ca24feafcdd9d641ed",
+        "bytes": 1296
+      }
+    },
+    {
+      "name": "frontier-value-case",
+      "glyph": "data-trending",
+      "source": "plugin/skills/frontier-value-case/SKILL.md",
+      "maturity": "ga",
+      "optional": false,
+      "requires_preview_ack": false,
+      "native_icon": "DataTrending",
+      "svg": {
+        "path": "assets/frontier-value-case.svg",
+        "sha256": "4cab7373fd887a6c28ecd0df21c37542c8cf3485d7a7596436490466c005b3c1",
+        "bytes": 561
+      },
+      "png": {
+        "path": "assets/frontier-value-case.png",
+        "sha256": "638012fea15f0fe1c23801c1d550da1c757fdaee3f9580d575ffe8f36490bfa0",
+        "bytes": 1163
+      }
+    },
+    {
+      "name": "frontier-process",
+      "glyph": "task-list-ltr",
+      "source": "plugin/skills/frontier-process/SKILL.md",
+      "maturity": "ga",
+      "optional": true,
+      "requires_preview_ack": false,
+      "native_icon": "DataUsage",
+      "svg": {
+        "path": "assets/frontier-process.svg",
+        "sha256": "6ad606b8ba61554a46dab2de5bbc003950fa0e1edf3f0fda8d32efc3dc601fa0",
+        "bytes": 816
+      },
+      "png": {
+        "path": "assets/frontier-process.png",
+        "sha256": "537bc2bd1fa424ad46b958d97d2fddac6511a7670f0d29c15efc9ab6498a67d6",
+        "bytes": 1179
+      }
+    },
+    {
+      "name": "frontier-agent-factory",
+      "glyph": "bot-add",
+      "source": "plugin/skills/frontier-agent-factory/SKILL.md",
+      "maturity": "preview",
+      "optional": true,
+      "requires_preview_ack": false,
+      "native_icon": "Box",
+      "svg": {
+        "path": "assets/frontier-agent-factory.svg",
+        "sha256": "254f2d722768bcd78ba224314c56dfa1d3f1c3c54fc8a1b1a525bfd21bd2e715",
+        "bytes": 957
+      },
+      "png": {
+        "path": "assets/frontier-agent-factory.png",
+        "sha256": "745a98d9865f6cf37894c4bd7577c0b3fc162c3205efb119fe5831cc51c72ea9",
+        "bytes": 2091
+      }
+    },
+    {
+      "name": "frontier-user-experience",
+      "glyph": "person-chat",
+      "source": "plugin/skills/frontier-user-experience/SKILL.md",
+      "maturity": "ga",
+      "optional": true,
+      "requires_preview_ack": false,
+      "native_icon": "DesignIdeas",
+      "svg": {
+        "path": "assets/frontier-user-experience.svg",
+        "sha256": "639f50c1f7e638157a94805ba066864045df4eeb10b8ffc5db6a97c7b55d8324",
+        "bytes": 720
+      },
+      "png": {
+        "path": "assets/frontier-user-experience.png",
+        "sha256": "675f51db071b38b8b85e2f2203b77d73c38755bb0ffa098e9c95c7dc7d190f5e",
+        "bytes": 2277
+      }
+    }
+  ]
+}

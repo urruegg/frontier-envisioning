@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.3 |
+| Version | 0.4 |
 | Date | 2026-12-05 |
 | Author | AI assistant; AI-assisted documentation-only planning |
-| Status | Draft planning; proposal design approved; exact plan approval and human readiness pending |
+| Status | Exact written plan approved; implementation started; final feature, image and package verification pending |
 | Scope | Public customer-neutral repository wiki and separate nine-skill current-source identity reference; confirmed target 1.12.2 |
 | References | [Catalogue](README.md), [Issue #108](https://github.com/urruegg/frontier-envisioning/issues/108), [Idea](../ideas/2026-12-05-wiki-skill-brandkit.md), [Specification](../specs/2026-12-05-wiki-skill-brandkit-design.md), [Plan](../plans/2026-12-05-wiki-skill-brandkit-plan.md), [Draft PR #109](https://github.com/urruegg/frontier-envisioning/pull/109), [Design approval](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7433777629), [PRD](../prd.md), [Architecture and verification](../solution-design.md) |
 
@@ -19,8 +19,8 @@ accountable owner; agent authorship is not approval.
 
 | Issue | Idea | Spec | Plan | Owner | Dependencies | State | PR/evidence |
 |---|---|---|---|---|---|---|---|
-| W108-A: [#108](https://github.com/urruegg/frontier-envisioning/issues/108) | [Idea](../ideas/2026-12-05-wiki-skill-brandkit.md) | [Spec](../specs/2026-12-05-wiki-skill-brandkit-design.md) | [Plan](../plans/2026-12-05-wiki-skill-brandkit-plan.md) | `@urruegg`; proposed docs-agent | Exact plan approval/readiness; AC-W108-01–03: nine dedicated skill pages plus seven guides and catalogues; actionable source-linked commands/examples/limits; strict docs/wiki checks | Draft; plan/readiness pending | [Draft #109](https://github.com/urruegg/frontier-envisioning/pull/109); no implementation evidence |
-| W108-B: [#108](https://github.com/urruegg/frontier-envisioning/issues/108) | [Idea](../ideas/2026-12-05-wiki-skill-brandkit.md) | [Spec](../specs/2026-12-05-wiki-skill-brandkit-design.md) | [Plan](../plans/2026-12-05-wiki-skill-brandkit-plan.md) | `@urruegg`; proposed frontier-builder, parent integration | Exact plan approval/readiness and measured parity; AC-W108-04–08: nine safe distinct SVG/PNG pairs/licence/hash proof; exact 1.12.2 boundaries; unchanged inputs/old assets; final L1/L2/package/extraction/docs proof | Draft; plan/readiness pending | [Draft #109](https://github.com/urruegg/frontier-envisioning/pull/109); no implementation evidence |
+| W108-A: [#108](https://github.com/urruegg/frontier-envisioning/issues/108) | [Idea](../ideas/2026-12-05-wiki-skill-brandkit.md) | [Spec](../specs/2026-12-05-wiki-skill-brandkit-design.md) | [Plan](../plans/2026-12-05-wiki-skill-brandkit-plan.md) | `@urruegg`; docs-agent and parent integration | Approved `714a20c`; AC-W108-01–03: nine dedicated skill pages plus seven guides and catalogues; actionable source-linked commands/examples/limits; strict docs/wiki checks wait for actual brandkit links | Wiki contract started; prose and final linked checks pending | [Draft #109](https://github.com/urruegg/frontier-envisioning/pull/109); [actual plan approval](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7434701485); no final feature evidence |
+| W108-B: [#108](https://github.com/urruegg/frontier-envisioning/issues/108) | [Idea](../ideas/2026-12-05-wiki-skill-brandkit.md) | [Spec](../specs/2026-12-05-wiki-skill-brandkit-design.md) | [Plan](../plans/2026-12-05-wiki-skill-brandkit-plan.md) | `@urruegg`; frontier-builder and parent integration | Approved `714a20c`; measured parity still required; AC-W108-04–08: nine safe distinct SVG/PNG pairs/licence/hash proof; exact 1.12.2 boundaries; unchanged inputs/old assets; final L1/L2/package/extraction/docs proof | Candidate boundary started; brandkit, raster and final verification pending | [Draft #109](https://github.com/urruegg/frontier-envisioning/pull/109); [actual plan approval](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7434701485); no final feature evidence |
 
 ## Actual decisions and evidence
 
@@ -31,9 +31,14 @@ accountable owner; agent authorship is not approval.
   `4d9ae3e2b5e001056e7fea1b55d9351b1b19420d`. Repository-first wiki and
   current-source nine-skill reference, target **1.12.2**, are approved design
   and genuine execution intent. Subagent-driven execution is selected.
-- The formal spec faithfully records that proposal. The newly written detailed
-  plan has **not** received approval. The parent must present its exact head
-  and plan fingerprint to the human before any delegated implementation.
+- The formal spec faithfully records that proposal. At
+  **2026-12-05T09:09:53+01:00**, the human supplied the
+  **explicit written-plan approval** for the presented specification/plan at
+  `714a20c46b23c799cf2ff321a1678a5ad1546f99`, plan SHA256
+  `effc9ea34471fb32be621062a498db431953fb92ae329600fa5f60c4193a2b74`.
+  The [actual execution receipt](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7434701485)
+  resolves the earlier blocker. Subagent implementation has started; this
+  does not prove any protected label, formal review or final gate.
 - Real #108 and Draft #109 were read during planning. #108's body and #109's
   original intake description retain their earlier pending-design snapshot;
   the later dated approval comment supersedes that state, not its history.
@@ -48,8 +53,10 @@ accountable owner; agent authorship is not approval.
 Problem, owner, linked records, neutral Caldova samples, affected paths and
 testable acceptance are documented. Remaining execution prerequisites:
 
-1. Exact written-plan approval and actual human readiness evidence against the
-   reviewed source. Decision evidence does not establish label application.
+1. Exact written-plan approval is now recorded against the reviewed source,
+   together with the prior human design and execution direction. This
+   prerequisite is resolved; decision evidence does not establish label
+   application.
 2. Parent-owned native `wikikit-intake-baseline` has completed **exit 0**.
    Actual `python tools/dev.py check` ended **ALL GATES PASSED**:
    1,257 passed / 4,513 subtests, 22 skips and 219 DOM tests.

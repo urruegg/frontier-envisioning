@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Urs Rüegg
+# SPDX-License-Identifier: MIT
+"""Repository wiki topology, metadata, navigation and current skill contracts."""
+import re
+import unittest
+
+from tests.unit._util import ROOT, load
+
+NAMES = (
+    "frontier-envisioning", "frontier-context-discovery", "frontier-blueprint",
+    "frontier-solution-design", "frontier-agent-identity", "frontier-value-case",
+    "frontier-process", "frontier-agent-factory", "frontier-user-experience",
+)
+GUIDES = (
+    "overview", "installation", "method", "architecture-data",
+    "ux-identity", "engineering", "troubleshooting",
+)
+
+
+class Wiki108(unittest.TestCase):
+    def test_pages_metadata_navigation_and_skill_contracts(self):
+        checker = load("tools/check_docs.py")
+        wiki = ROOT / "docs/wiki"
+        expected = {"README.md", "skills/README.md"}
+        expected |= {name + ".md" for name in GUIDES}
+        expected |= {"skills/" + name + ".md" for name in NAMES}
+        actual = {path.relative_to(wiki).as_posix() for path in wiki.rglob("*.md")}
+        self.assertEqual(actual, expected)
+        for relative in sorted(expected):
+            path = wiki / relative
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(page=relative):
+                self.assertEqual(checker.metadata_errors(text), [])
+                self.assertEqual(checker.link_errors(ROOT, path, text), [])
+                self.assertNotIn("docs/analysis", text)
+                self.assertNotIn("../../../analysis/", text)
+                if relative.startswith("skills/frontier-"):
+                    for heading in (
+                        "Purpose and routing", "Inputs", "Steps and commands",
+                        "Outputs", "Caldova example", "Review and failures", "Limits",
+                    ):
+                        self.assertIn("## " + heading, text)
+                    name = path.stem
+                    source = ROOT / "plugin/skills" / name / "SKILL.md"
+                    self.assertNotEqual(text, source.read_text(encoding="utf-8"))
+                    self.assertIn(f"../../../plugin/skills/{name}/SKILL.md", text)
+                    self.assertIn("Caldova", text)
+                    self.assertIn("../../brandkit/README.md", text)
+                for script in re.findall(r"(?:plugin/skills/|tools/)[\w./-]+\.py", text):
+                    self.assertTrue((ROOT / script).is_file(), script)
+        catalogue = (wiki / "skills/README.md").read_text(encoding="utf-8")
+        for name in NAMES:
+            self.assertIn(f"({name}.md)", catalogue)
+        self.assertNotIn("(frontier-finops.md)", catalogue)
+        for entry in (ROOT / "README.md", ROOT / "docs/README.md"):
+            self.assertIn("wiki/README.md", entry.read_text(encoding="utf-8"))

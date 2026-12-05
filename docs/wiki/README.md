@@ -1,0 +1,73 @@
+# Frontier Envisioning wiki
+
+| Field | Value |
+|---|---|
+| Version | 0.1 |
+| Date | 2026-12-05 |
+| Author | AI assistant; AI-assisted documentation |
+| Status | Maintained catalogue; no release or sharing approval |
+| Scope | Repository-owned technical reader journeys; document revision, not product version |
+| References | [Documentation](../README.md), [PRD](../prd.md), [Solution design](../solution-design.md), [ADRs](../adr/README.md), [Issue #108](https://github.com/urruegg/frontier-envisioning/issues/108) |
+
+Turn authorised business evidence into a workshop hypothesis, reviewed MVP
+scope and a design handover. Start with the core method; request process,
+user experience or a full starter ZIP only when they serve the engagement.
+This wiki is guidance, not another installed skill or a runtime application.
+
+## Choose a reader journey
+
+| Guide | Outcome |
+|---|---|
+| [Overview](overview.md) | Understand users, outcomes, the exact inventory and source/release differences |
+| [Installation](installation.md) | Verify an exact package, authorised saves, installed bytes and separate host health |
+| [Method](method.md) | Collect inputs, review hypotheses and carry workshop decisions into design |
+| [Architecture and data](architecture-data.md) | Understand offline files, canonical identities and audience projection |
+| [UX and identity walkthrough](ux-identity.md) | Review synthetic Caldova branding and explicitly requested offline experiences |
+| [Engineering](engineering.md) | Use existing generation, quality gates and human release handoffs |
+| [Troubleshooting](troubleshooting.md) | Diagnose evidence-led failures without bypassing boundaries |
+
+## Choose a skill
+
+The [nine-skill catalogue](skills/README.md) records routing, native icons,
+maturity and optionality. Direct procedures:
+
+- [Envisioning](skills/frontier-envisioning.md): continue the engagement.
+- [Context Discovery](skills/frontier-context-discovery.md): collect cited context.
+- [Blueprint](skills/frontier-blueprint.md): build and update workshop HTML.
+- [Solution Design](skills/frontier-solution-design.md): prepare Markdown design documents.
+- [Agent Identity](skills/frontier-agent-identity.md): review names, colours and identity kits.
+- [Value Case](skills/frontier-value-case.md): assess sourced benefits and cost gaps.
+- [Process](skills/frontier-process.md): propose requested ontology and data products.
+- [Agent Factory](skills/frontier-agent-factory.md): package an explicitly requested reviewed starter ZIP.
+- [User Experience](skills/frontier-user-experience.md): model and simulate selected role/scenario experiences.
+
+The separate [skill reference brandkit](../brandkit/README.md) links the
+licensed neutral documentation illustrations and their source/hash evidence.
+Its manifest binds the actual source, licence and generated asset bytes.
+These are not customer identity kits, Microsoft product logos or native
+custom-icon payloads; technical checks are not brand or host approval.
+
+## Read versions and authority correctly
+
+As at **5 December 2026**, latest published **1.12.0** retains original UX
+Preview metadata. Current source **1.12.2 is a confirmed unreleased candidate**:
+nine registered skills, eight GA including optional UX, with optional Preview
+Factory. It preserves the GA designation prepared in 1.12.1. FinOps is the
+tenth source folder, source-only and not registered, copied or installed.
+Ordinary value work remains supported; missing costs are not zero.
+
+The [PRD](../prd.md) owns requirements, the
+[solution design](../solution-design.md) owns architecture and
+[ADRs](../adr/README.md) own decision rationale. This wiki does not accept
+Proposed decisions or replace those authorities. Current skill procedures
+own usage; historical prose inside them is read with its date/version.
+[@urruegg](https://github.com/urruegg) is the accountable maintainer;
+AI authorship is not ownership or approval.
+
+Repository public visibility is not clearance for internally marked material.
+Use only authorised inputs, retain original classifications and review the
+actual customer artefacts before permitted sharing. Product GA, provider
+availability, host acceptance, publication and deployment are separate.
+
+**Next:** [understand the outcomes](overview.md), or go straight to
+[installation](installation.md) if you already know the method.

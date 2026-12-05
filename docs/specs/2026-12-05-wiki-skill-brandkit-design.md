@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.3 |
+| Version | 0.4 |
 | Date | 2026-12-05 |
 | Author | AI assistant; AI-assisted formalisation of the human-approved written proposal |
-| Status | Proposal design approved on 5 December; formalisation for review; detailed plan approval and readiness pending |
+| Status | Design and exact written plan approved on 5 December; implementation in progress; final verification pending |
 | Scope | Public customer-neutral repository wiki and separate current-source nine-skill identity reference; confirmed 1.12.2 preparation, not publication |
 | References | [Catalogue](README.md), [Issue #108](https://github.com/urruegg/frontier-envisioning/issues/108), [Idea](../ideas/2026-12-05-wiki-skill-brandkit.md), [Plan](../plans/2026-12-05-wiki-skill-brandkit-plan.md), [SPRINT-016](../sprints/SPRINT-016-wiki-skill-brandkit.md), [Draft PR #109](https://github.com/urruegg/frontier-envisioning/pull/109), [Actual design approval](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7433777629), [PRD](../prd.md), [Solution design](../solution-design.md), [ADR catalogue](../adr/README.md) |
 
@@ -28,6 +28,15 @@ detailed plan. Present this formalisation and the exact plan to the human;
 require explicit plan approval and readiness evidence before delegation.
 Draft PR #109 and earlier pending-design text are dated intake evidence,
 not approval. No Ready/approval label application is inferred.
+
+The later human **explicit written-plan approval**, received at
+**2026-12-05T09:09:53+01:00**, resolves that original planning blocker.
+The [actual execution receipt](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7434701485)
+references the formal specification and plan at
+`714a20c46b23c799cf2ff321a1678a5ad1546f99`, plan SHA256
+`effc9ea34471fb32be621062a498db431953fb92ae329600fa5f60c4193a2b74`.
+Subagent-driven execution proceeds against that bounded plan; the receipt
+is not a formal GitHub review, a label change or release/deployment approval.
 
 Requirements, release position and decisions remain owned by
 [PRD](../prd.md), [A.12](../prd.md#a12-release-plan) and
@@ -324,8 +333,8 @@ acceptance. Native #102 parity requires isolated **Python 3.11**, not global
 3.14; no bytecode writes into source.
 
 No unresolved new product/brand decision is required for this approved
-bounded reference design. Exact plan approval/readiness and measurement
-evidence remain real gates. If a requested different logo/palette, missing
+bounded reference design. Exact plan approval is recorded in the execution
+receipt above; measurement and final verification remain real gates. If a requested different logo/palette, missing
 licence or failed input parity appears, stop the affected slice and ask the
 human rather than widen scope. Planning is not implementation, release or
 permission to alter protected controls.
