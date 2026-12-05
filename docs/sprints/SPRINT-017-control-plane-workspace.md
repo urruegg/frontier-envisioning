@@ -2,12 +2,50 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.4 |
+| Version | 0.5 |
 | Date | 2026-12-05 |
 | Author | AI assistant; documentation-only planning and AI-assisted progress maintenance |
-| Status | Written plan and readiness approved; implementation in progress, no release approval inferred |
+| Status | Approved source implemented and verified at 42fccf0; human merge/release and manual acceptance pending |
 | Scope | Two bounded M work packages plus parent-owned integration; target 1.13.0, no milestone or date commitment |
 | References | [Catalogue](README.md), [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [UX #111](https://github.com/urruegg/frontier-envisioning/issues/111), [Workspace #112](https://github.com/urruegg/frontier-envisioning/issues/112), [Idea](../ideas/2026-12-05-control-plane-workspace-1130.md), [UX spec](../specs/2026-12-05-control-plane-ux-design.md), [Workspace spec](../specs/2026-12-05-frontier-workspace-design.md), [Plan](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [Design receipt](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7437294301), [PRD](../prd.md), [Architecture/B.9](../solution-design.md), [Predecessor PR109](https://github.com/urruegg/frontier-envisioning/pull/109) |
+
+## Verified candidate hand-off
+
+The approved CP13-01–08 and WS13-01–08 outcomes are implemented. Frozen source
+`42fccf0f03e1b9899bce86408b3fae8c04b443e2` is pushed on the feature branch
+in [draft implementation PR #114](https://github.com/urruegg/frontier-envisioning/pull/114).
+All four bounded units passed independent advisory spec and quality reviews;
+the final cross-unit review found no code blockers.
+
+| Exact source verification | Actual result |
+|---|---|
+| `python tools/dev.py check` | **ALL GATES PASSED**; 1,318 tests/4,740 subtests passed, 23 qualified skips, 227 DOM passed. |
+| Subsequent `python tools/dev.py site e2e` | **ALL GATES PASSED**; 105 browser tests passed in 8.2 minutes, no failures/retries/skips reported. |
+| [CI 47552539072](https://github.com/urruegg/frontier-envisioning/actions/runs/47552539072) and [CodeQL 47552538974](https://github.com/urruegg/frontier-envisioning/actions/runs/47552538974) | L1/L2/IaC and all CodeQL language jobs passed on the exact frozen source. |
+| Complete repeats | Package/bundle three-file maps, core 441 files, explicit UX 443 files and 24 reference files match byte for byte. Internal reports use identical output-path arguments with fresh owned directories; no report/data/ZIP bytes are normalised or excluded. |
+| Actual extracted plugin | All 106 ZIP members equal mapped source bytes; exact ten-skill/eight-GA/two-Preview inventory and budgets verified; `-E -s -S -B` Workspace, UX and installer checks passed without repository fallback. |
+| Customer privacy | Canonical identity repeats match 383 files; established synthetic UX customer projection repeats match five files without private ancestry. Unmarked canonical horizon and internal UX sample refuse publication. Original source/model bytes remain unchanged; the positive horizon classification exists only in an owned temporary test copy. |
+| Final captures | All eight full-PNG native L2 images match tracked PNG bytes and required desktop/phone/tablet widths. No crop, retouch or image edits. |
+
+The verified plugin ZIP is **886,447 bytes**, SHA256
+`eed1aa6c4d43b1d92975bd619f37b860d05b69dfd5d227d6d480156acc887687`.
+It is prepared locally with its checksum for maintainer hand-off, not published
+as a release. Ten registered skills comprise eight GA plus optional Preview
+Factory/Workspace; FinOps remains source-only. The approved plan, historical
+fixtures, Identity helpers/defaults and protected paths remain unchanged.
+
+The 23 native L1 skips are qualified: eight Windows symlink-privilege cases,
+seven Linux-only privacy cases, five explicitly unrequested retained-receiver
+integrations, two superseded legacy owner-dispatch cases and one unavailable
+offline evidence case. Fresh authoritative lookup confirmed no exact 1.13.0
+release/conflicting tag; Linux CI passed on the same source. No failure is waived.
+
+This hand-off is a documentation-only closeout against the verified source.
+Actual Cowork installation/skill validators, tenant/native/device acceptance,
+real zoom/screen readers/physical safe areas and older browsers remain manual
+gaps. The person reviews the final head and passing checks, merges and performs
+any release/tag/deployment. No main push, formal approval, publication, protected
+label/settings or guardrail change was performed by an agent.
 
 ## Goal and draft work items
 

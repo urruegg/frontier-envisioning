@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.3 |
+| Version | 0.4 |
 | Date | 2026-12-05 |
 | Author | Copilot; AI-assisted documentation from the implemented UX1 scope and actual Playwright captures |
-| Status | Maintained 1.13.0 candidate guide; focused captures, not final whole gates or host approval |
+| Status | Maintained 1.13.0 candidate guide; verified full-PNG source captures, not host or release approval |
 | Scope | Five dedicated offline surfaces plus three actual compact/actions/role captures; document revision, not product version |
 | References | [Documentation](../README.md), [Core gallery](README.md), [Getting started](../getting-started.md), [UX skill](../../plugin/skills/frontier-user-experience/SKILL.md), [UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [Plan](../plans/2026-12-03-user-experience-foundation-plan.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md), [Documentation #104](https://github.com/urruegg/frontier-envisioning/issues/104), [Merged implementation #103](https://github.com/urruegg/frontier-envisioning/pull/103) |
 
@@ -214,12 +214,14 @@ these concepts into live integrations or certify native/tenant acceptance.
 
 These **unmodified full-page light screenshots** were captured on
 **5 December 2026**, Playwright **1.64.1**, Chromium **156.0.8078.4**,
-from reviewed source **`8037dbbae1cf928620581e830b13138ba859a76c`**.
+from reviewed source **`42fccf0f03e1b9899bce86408b3fae8c04b443e2`** in
+the final full-PNG sequential native L2 run.
 The generated template SHA256 is
 `12d842edeab3959ba731f7961223437d9c8a2e3aa1dbb137c879af4c78ea0b53`.
-Parent copied all eight byte-identically from the focused explicit
-**SVG-only** renderer R2 run. This is **not** final full-PNG whole 1.13.0 L1/L2,
-physical-device testing or native/host certification. Fixture:
+All eight final native L2 images equal the previously copied focused renderer
+R2 captures byte for byte, so no image replacement or editing was needed.
+The earlier focused source `8037dbb` is a historical checkpoint. Neither
+run is physical-device testing or native/host certification. Fixture:
 `plugin/skills/frontier-user-experience/examples/caldova-user-experience.json`.
 Route: `/blueprint-user-experience.html#/user-experience`.
 The real served page retains its generated Content Security Policy;
@@ -230,8 +232,12 @@ retries in the final browser run. Source-qualified measurements cover desktop
 planes, 320px reflow, both mobile orientations, actual doubled app/drawer fonts,
 at least 44px tested controls, 20 zero-violation axe scans, keyboard/modal/focus,
 stale tokens, prompt reading position and retained request/storage/widget guards.
-Actual browser zoom, screen readers, physical-device safe areas and older
-browsers remain manual gaps. These counts are not a full-suite total.
+The final source passed full native L1 (1,318 tests/4,740 subtests, 23
+qualified skips and 227 DOM tests) followed by all 105 native browser tests;
+[CI and exact package evidence](../sprints/SPRINT-017-control-plane-workspace.md#verified-candidate-hand-off)
+are recorded separately. Actual browser zoom, screen readers, physical-device
+safe areas and older browsers remain manual gaps. Focused counts are not added
+to the full-suite totals; no release or tenant acceptance is implied.
 
 | Image | Actual pixels | SHA256 |
 |---|---|---|
