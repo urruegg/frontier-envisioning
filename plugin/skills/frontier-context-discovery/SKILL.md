@@ -13,7 +13,7 @@ license: MIT
 metadata:
   category: research
   icon: DocumentSearch
-  version: "1.12.1"
+  version: "1.12.2"
   plugin: frontier-envisioning
   maturity: ga
   optional: "false"

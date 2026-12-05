@@ -197,7 +197,7 @@ def maturity_errors(name: str, fields: dict) -> list[str]:
     expected = "preview" if name in {
         "frontier-finops", "frontier-agent-factory", "frontier-user-experience",
     } else "ga"
-    if name == "frontier-user-experience" and fields.get("version") == "1.12.1":
+    if name == "frontier-user-experience" and fields.get("version") in {"1.12.1", "1.12.2"}:
         expected = "ga"
     if fields.get("maturity") != expected:
         errors.append(f"{name}: product maturity must be {expected}")

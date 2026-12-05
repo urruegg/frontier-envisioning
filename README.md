@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.16 |
-| Date | 2026-12-04 |
+| Version | 0.17 |
+| Date | 2026-12-05 |
 | Author | Urs Rüegg; Copilot AI-assisted maintenance |
 | Status | Maintained internal reader guide; not release approval |
-| Scope | Published 1.12.0 and the assumed 1.12.1 offline UX1 GA candidate; immutable release evidence preserved; document revision, not product version |
+| Scope | Published 1.12.0 and the confirmed 1.12.2 wiki/reference candidate with offline UX1 GA; immutable release evidence preserved; document revision, not product version |
 | References | [Documentation](docs/README.md), [Getting started](docs/getting-started.md), [Plugin guide](plugin/README.md), [Issue #31](https://github.com/urruegg/frontier-envisioning/issues/31), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [Issue #35](https://github.com/urruegg/frontier-envisioning/issues/35), [Maintenance #82](https://github.com/urruegg/frontier-envisioning/issues/82) |
 
 **Turn scoped business evidence into a Frontier Company Blueprint and a focused workshop.**
@@ -31,14 +31,21 @@ FinOps is source-only, not registered, copied or installed in this Cowork ZIP.
 The release ZIP matches the [verified merged-source package](https://github.com/urruegg/frontier-envisioning/pull/103#issuecomment-7413670196);
 actual host acceptance is a separate check.
 
-**User Experience GA preparation:** the maintainer requested GA for the
-delivered offline UX1 scope. The unreleased **1.12.1 candidate** expresses
-that designation: **eight GA wrappers including optional UX**, plus optional
-Preview Factory. The next-unused patch version is an explicit preparation
-assumption pending confirmation before publication. Published 1.12.0 keeps
+**Current 1.12.2 candidate:** the maintainer confirmed this target for the
+repository wiki and skill-identity reference. It preserves the offline UX1
+GA designation prepared in 1.12.1: **eight GA wrappers including optional
+UX**, plus optional Preview Factory. The documentation/reference extension
+does not add an installed skill or runtime integration. Published 1.12.0 keeps
 its original UX Preview metadata and unchanged bytes. Teams host Preview,
 live-integration/source-generation exclusions and permission safeguards remain.
 See [#106](https://github.com/urruegg/frontier-envisioning/issues/106).
+Read the [solution wiki](docs/wiki/README.md) for the method, architecture,
+installation, walkthroughs and a dedicated page per skill. The separate
+[skill identity reference](docs/brandkit/README.md) contains licensed
+documentation icons and provenance, not a corporate brand approval or
+native custom-icon loader. The
+[approved #108 plan](docs/plans/2026-12-05-wiki-skill-brandkit-plan.md)
+governs this extension.
 The [historical 1.11.1 checkpoint](docs/solution-design.md#cowork-1111-verification-checkpoint-28-november-2026)
 keeps partial native CI and later local fixes separate; full L1/L2, fresh CI,
 repeated package proof and rebuilt-ZIP host acceptance were not established by
@@ -90,13 +97,15 @@ Agent identity, Target architecture, requested Ontology and workshop views.*
 | Agent identity proposal | Names, colours, icons and identity cards; branding, not Entra identity provisioning |
 | Value and design handover | Ordinary value evidence and assumptions; PRD, solution design, ADRs and IT readiness once MVP scope is validated, or clearly labelled drafts |
 | Optional Envisioning Agent Factory Preview | Offline producer: full pinned starter-repository ZIP with reviewed ordinary files, preserved IDs and explicit intake gaps; local/reference-receiver checks completed, real-host health pending |
-| Optional User Experience | GA designation prepared in 1.12.1 for the existing evidence-linked model/offline page; 1.12.0 metadata remains Preview; no runnable app sources |
+| Optional User Experience | GA UX1 inherited from 1.12.1: evidence-linked model/offline page; published 1.12.0 metadata remains Preview; no runnable app sources |
 
 ### Skill inventory
 
 The 1.12.0 release registers **nine skills in the same plugin**: seven existing
 GA wrappers and optional Preview Factory and UX. The 1.12.1 candidate keeps
-those nine names and promotes only UX to GA. UX1 is governed by the
+those nine names and promotes only UX to GA. The current 1.12.2 candidate
+preserves that inventory and adds repository wiki/reference material only.
+UX1 is governed by the
 [approved foundation specification](docs/specs/2026-12-03-user-experience-foundation-design.md)
 and [approved plan](docs/plans/2026-12-03-user-experience-foundation-plan.md)
 for [#100](https://github.com/urruegg/frontier-envisioning/issues/100);

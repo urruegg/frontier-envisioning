@@ -2,6 +2,24 @@
 
 Releases of the Frontier Envisioning plugin. Engineering changes to the repository are recorded in the pull requests.
 
+## 1.12.2 — unreleased
+
+- **Detailed solution wiki (#108).** Repository-first guidance across the
+  method, installation, architecture/data, UX/identity, engineering and
+  troubleshooting, with a dedicated actionable page per registered skill.
+  Current candidate, immutable release and actual host/runtime limits remain
+  distinct.
+- **Separate skill identity reference.** Nine licensed Fluent SVG/PNG pairs
+  on neutral 192px tiles, with a complete MIT notice, exact native/reference
+  mappings and actual source/asset hashes. These are documentation
+  illustrations outside the plugin, not a corporate brand approval,
+  customer-kit replacement or native custom-icon loader.
+- **Confirmed 1.12.2 candidate boundary.** Eight GA skills including optional
+  UX, optional Preview Factory and source-only FinOps remain unchanged.
+  Exact finite validation and measured raster support preserve old pins,
+  source budgets and unknown-future refusals. No live MCP/React/SwiftUI
+  generator, tenant provisioning or publication is added.
+
 ## 1.12.1 — unreleased
 
 - **User Experience GA designation (#106).** The maintainer promotes the

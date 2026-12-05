@@ -2,14 +2,52 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.18 |
-| Date | 2026-12-04 |
+| Version | 1.20 |
+| Date | 2026-12-05 |
 | Author | Urs Rüegg (original product document); Copilot (AI-assisted split, accessibility maintenance, selective intake, 1.9.1 prose and 1.9.2 candidate notes); AI assistant (1.10.0 candidate prose preparation); Copilot SDK (verification evidence); Copilot (AI-assisted #61 process correction prose); AI assistant (AI-assisted #70 release evidence guidance); Copilot (AI-assisted #78 Factory candidate prose); Copilot (AI-assisted #81 distribution/routing prose); AI assistant (AI-assisted #95 compatibility checkpoint) |
-| Status | Maintainer offline UX1 GA request recorded; 1.12.1 preparation version assumed; no formal GitHub approval implied; new gates/host acceptance not inferred; historical evidence retained |
-| Scope | UX1 model and offline experience requirements; earlier 1.11.1, Factory, engineering/product requirements and history preserved |
+| Status | Exact 1.12.2 plan human-approved; no formal GitHub approval implied; implementation verified at 9d36b1c; human hand-off and historical evidence retained |
+| Scope | Repository wiki and nine-skill reference requirements; existing UX1, Factory, engineering/product requirements and history preserved |
 | References | [Solution design](solution-design.md), [Docs](README.md), [D2 plan](plans/2026-11-09-documentation-foundation-plan.md), [Layout amendment](specs/2026-11-10-documentation-layout-design.md), [1.7 intake plan](plans/2026-11-10-handover-1.7-intake-plan.md), [SPRINT-004](sprints/SPRINT-004-handover-1.9-preview-finops.md), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [SPRINT-006](sprints/SPRINT-006-version-1.9.2.md), [Baseline spec](specs/2026-11-12-agent-finops-baseline-design.md), [SPRINT-007](sprints/SPRINT-007-agent-finops-baseline.md), [Correction spec](specs/2026-11-17-process-governance-sap-grounding-design.md), [Correction plan](plans/2026-11-17-process-governance-sap-grounding-plan.md), [SPRINT-011](sprints/SPRINT-011-process-grounding-and-optional-systems.md), [Prose #61](https://github.com/urruegg/frontier-envisioning/issues/61), [Release evidence spec](specs/2026-11-24-release-evidence-simplification-design.md), [Human adoption handover](engineering/release-evidence-adoption.md) |
 
 ## 1.12.0 User Experience foundation
+
+### 1.12.2 Solution wiki and skill reference
+
+Give readers an actionable repository wiki and a distinct, licensed
+documentation illustration for each registered skill. The
+[specification](specs/2026-12-05-wiki-skill-brandkit-design.md),
+[exact plan](plans/2026-12-05-wiki-skill-brandkit-plan.md) and
+[SPRINT-016](sprints/SPRINT-016-wiki-skill-brandkit.md) govern
+[#108](https://github.com/urruegg/frontier-envisioning/issues/108).
+The [actual written-plan approval](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7434701485)
+references `714a20c` and was received on 5 December 2026.
+The target **1.12.2** is human-confirmed, not an assumed version.
+
+This is a repository documentation/reference extension, not a new runtime
+skill or app generator. Keep nine registered skills, eight GA including
+optional UX, optional Preview Factory and source-only FinOps. Current
+native icon strings, customer Identity producer/defaults and privacy
+behaviour remain unchanged. Published 1.12.0 retains its original UX
+Preview metadata and immutable assets; candidate preparation is not
+publication, tenant acceptance or brand/permission clearance.
+
+| Work-item acceptance | Required outcome | Verification |
+|---|---|---|
+| W108-01 | Nine dedicated skill pages, seven guide pages and two wiki catalogues, reachable from both reader entry points. | Wiki inventory/navigation and strict docs |
+| W108-02 | Actionable routing, inputs, commands, outputs, Caldova examples, review/failure guidance and actual limits. | Source/CLI and page-by-page review |
+| W108-03 | Customer-neutral public technical content; existing requirements/design/ADR authority and classifications preserved. | Prose review, neutrality and documentation checks |
+| W108-04 | Nine distinct safe 192px SVG/PNG pairs with complete MIT notice, exact native/reference mapping and source/asset hashes. | Producer/checker mutations, browser decoding and repeated bytes |
+| W108-05 | Customer Identity source/defaults and native metadata unchanged except sanctioned version lines; reference assets outside the plugin budget. | Baseline source equality, package inventory and budget tests |
+| W108-06 | Exact finite 1.12.2 candidate preserves eight GA/Factory Preview, absent FinOps and historical/future-version refusal. | Installer/maturity/quote tests and extracted-package preflight |
+| W108-07 | Actual 205-input/223-asset parity precedes a separate named raster profile; old pins and releases unchanged. | Measured full input/asset equality and replay mutations |
+| W108-08 | Full new-feature L1/L2, strict docs, image/source/licence and exact package evidence recorded on the reviewed head. | Final PR/sprint evidence; real host and publication remain separate |
+
+The original fourteen UX1 requirement pairs below are not changed by this
+extension. All eight work-item acceptance criteria are met at `9d36b1c`,
+with actual source-qualified results in the
+[sprint closeout](sprints/SPRINT-016-wiki-skill-brandkit.md#implementation-and-verification-closeout)
+and solution-design verification checkpoint. Publication and actual host
+acceptance remain separate.
 
 ### 1.12.1 GA product designation
 
@@ -1212,6 +1250,13 @@ documentation-only preparation, human merge and a new matching-source owner
 release run remain required. The older tables stay unchanged; 1.11.0 remains
 immutable, 1.11.1 is not yet published, and #8 controls are not a new blocker.
 
+**Wiki/reference release checkpoint, 5 December 2026.** The human-approved
+target is 1.12.2 for [#108](https://github.com/urruegg/frontier-envisioning/issues/108):
+repository wiki, separate nine-skill reference assets and exact candidate
+validation. Latest published 1.12.0 remains immutable. The approved plan
+does not publish 1.12.2, change runtime scope or certify a new Cowork install;
+final gates/package proof and human release hand-off remain separate.
+
 | Release | Content |
 |---|---|
 | 1.0 | Four skills, template, scripts, canon, examples, self-test, packages |
@@ -1247,6 +1292,15 @@ Protected evidence-access adoption, #52's conditional supersession and the
 reported visibility-policy discrepancy still require the maintainer.
 Proposed rationale acceptance, human #8 routing/native controls and broader
 #48 activation remain separate. This does not change the original decisions.
+
+**Wiki/reference decision checkpoint, 5 December 2026.** The
+[actual #108 receipt](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7434701485)
+approves the written repository-first plan and confirmed 1.12.2 target.
+Use current licensed Fluent illustrations, not the older repack's code or
+an invented corporate brand. Subagent execution is selected. No new blocking
+product decision remains; protected labels, formal review, tenant acceptance
+and publication are not inferred. #8 is closed, but closure alone does not
+prove reconciliation of the protected legacy-routing wording.
 
 **Factory decisions, 26 November 2026.** The
 [actual choice register](ideas/2026-11-25-agent-factory-handover.md#actual-human-choices)

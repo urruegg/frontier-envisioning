@@ -2,15 +2,31 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.23 |
-| Date | 2026-12-04 |
+| Version | 1.26 |
+| Date | 2026-12-05 |
 | Author | Copilot SDK in VS Code; AI-assisted maintenance; AI assistant (AI-assisted #87 planning catalogue maintenance) |
 | Status | Maintained catalogue; approval belongs to the linked records, not this guide |
 | Scope | Agreed behaviour, acceptance and constraints for new work packages |
 | References | [Docs](../README.md), [Idea catalogue](../ideas/README.md), [Plan catalogue](../plans/README.md), [Sprint catalogue](../sprints/README.md), [Issue](https://github.com/urruegg/frontier-envisioning/issues/6), [Compatibility #87](https://github.com/urruegg/frontier-envisioning/issues/87) |
 
+The [#108 formalisation](2026-12-05-wiki-skill-brandkit-design.md) now reflects
+parent self-review: shared metadata helpers, fixture-only measured raster
+recipes, existing package/source parity checks and genuine pre-generation
+image RED. Business scope/glyph mapping and approval state are unchanged.
+The parent verified [#8](https://github.com/urruegg/frontier-envisioning/issues/8)
+closed at **2026-11-28T09:46:48Z**; protected legacy-routing guidance is not
+migration evidence. Historical #8 readiness checkpoints below stay dated,
+not current open-issue claims; no hooks are changed.
+
+The parent's native intake baseline has completed exit 0,
+**ALL GATES PASSED** (1,257 passed / 4,513 subtests, 22 skips, 219 DOM).
+No command remains running and no baseline wait/restart is needed before a
+later approved bump. This unchanged product/proposal evidence is not
+wiki/brandkit acceptance; exact plan approval remains pending.
+
 | Spec | Design state | Execution state |
 |---|---|---|
+| [Solution wiki and skill identity reference](2026-12-05-wiki-skill-brandkit-design.md) | Faithful formalisation of the proposal at `4d9ae3e`, actually approved on 5 December; no new material scope | [#108](https://github.com/urruegg/frontier-envisioning/issues/108), [idea](../ideas/2026-12-05-wiki-skill-brandkit.md), [draft exact plan](../plans/2026-12-05-wiki-skill-brandkit-plan.md), [SPRINT-016](../sprints/SPRINT-016-wiki-skill-brandkit.md), [actual approval](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7433777629), [Draft #109](https://github.com/urruegg/frontier-envisioning/pull/109); confirmed 1.12.2; detailed plan approval/readiness pending |
 | [User Experience GA designation](2026-12-04-user-experience-ga-design.md) | Explicit maintainer GA product request; functional UX1 scope unchanged; 1.12.1 preparation version assumed, not approval | [#106](https://github.com/urruegg/frontier-envisioning/issues/106), [idea](../ideas/2026-12-03-user-experience.md), [direct plan](../plans/2026-12-04-user-experience-ga-plan.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md); no delegated implementation or human-only action |
 | [UX1 foundation](2026-12-03-user-experience-foundation-design.md) | Written specification at `93b552d` approved on 3 December | [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [idea](../ideas/2026-12-03-user-experience.md), [draft plan](../plans/2026-12-03-user-experience-foundation-plan.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md); 1.12.0/P1 target, exact-plan review and readiness pending |
 | [Frontier User Experience](2026-12-03-user-experience-design.md) | Written umbrella specification at `106912e` approved on 3 December | [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [idea](../ideas/2026-12-03-user-experience.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md); UX1 plan drafted, later generator slices remain separate |
@@ -29,7 +45,7 @@
 | [Selective 1.7 intake](2026-11-10-handover-1.7-intake-design.md) | Design approved 10 November; written plan approved separately 11 November | [Plan](../plans/2026-11-10-handover-1.7-intake-plan.md), [receipt](../intake/handover-1.7.0.md), [SPRINT-003](../sprints/SPRINT-003-handover-1.7-intake.md); local technical integration completed in human-merged [PR #24](https://github.com/urruegg/frontier-envisioning/pull/24), 11 November, main `907c3ca`; release/manual acceptance separate |
 | [Anonymised distribution](2026-11-10-anonymised-distribution-design.md) | Bounded maintainer request; internal audience assumed | [Plan](../plans/2026-11-10-anonymised-distribution-plan.md), [SPRINT-002](../sprints/SPRINT-002-anonymised-distribution.md) |
 | [Plural documentation layout](2026-11-10-documentation-layout-design.md) | Maintainer-directed amendment on [#18](https://github.com/urruegg/frontier-envisioning/issues/18) | [Plan](../plans/2026-11-10-documentation-layout-plan.md), [delivery evidence](../sprints/SPRINT-001-docs-governance-and-accessibility.md) |
-| [Documentation, governance and accessibility](2026-11-09-docs-governance-and-accessibility-design.md) | Human-approved design on [#6](https://github.com/urruegg/frontier-envisioning/issues/6); naming/index contract amended by #18 | Human-merged #12 and integration #15; A6 AA correction and final human sign-off recorded; policies Proposed, protected routing open; [delivery evidence](../sprints/SPRINT-001-docs-governance-and-accessibility.md) |
+| [Documentation, governance and accessibility](2026-11-09-docs-governance-and-accessibility-design.md) | Human-approved design on [#6](https://github.com/urruegg/frontier-envisioning/issues/6); naming/index contract amended by #18 | Human-merged #12 and integration #15; A6 AA correction and final human sign-off recorded; policies Proposed, protected routing migration unverified; [delivery evidence](../sprints/SPRINT-001-docs-governance-and-accessibility.md) |
 | [Cowork intake](2026-11-08-cowork-intake-design.md) | Historical design; original format and status preserved | [M0 implementation plan](../plans/2026-11-08-cowork-m0-implementation-plan.md) |
 | [Handover 1.6](2026-11-09-handover-1.6-design.md) | Historical design; original format and status preserved | [Implementation plan](../plans/2026-11-09-handover-1.6-plan.md) |
 | [Workflow legend](2026-11-09-workflow-legend-design.md) | Historical design; original format and status preserved | [Implementation plan](../plans/2026-11-09-workflow-legend-plan.md) |

@@ -1,6 +1,6 @@
 # Frontier Envisioning — plugin for Copilot Cowork
 
-**Version 1.12.1 · Unreleased development candidate · Microsoft Innovation Hub Switzerland · 4 December 2026**
+**Version 1.12.2 · Unreleased development candidate · Microsoft Innovation Hub Switzerland · 4 December 2026**
 
 *Guide maintenance: Copilot AI-assisted ([#82](https://github.com/urruegg/frontier-envisioning/issues/82)); AI assistant, AI-assisted compatibility maintenance ([#95](https://github.com/urruegg/frontier-envisioning/issues/95)); original authorship retained.*
 
@@ -16,15 +16,25 @@ and icons. Once MVP scope is validated, it supports PRD, solution design,
 architecture decisions and IT readiness handover; earlier documents are drafts.
 Identity branding is not Entra identity provisioning.
 
+**New in the 1.12.2 candidate:** a detailed repository wiki and separate
+nine-skill identity reference, linked from
+[the reviewed work package](https://github.com/urruegg/frontier-envisioning/pull/109).
+The wiki includes a dedicated page per skill and the five illustrated offline
+UX experiences. Reference SVG/PNG tiles retain their complete Fluent MIT
+notice and source/asset hashes. They are outside this plugin ZIP, not a new
+corporate brand, customer-kit replacement or native custom-icon payload.
+
 Check [GitHub Releases](https://github.com/urruegg/frontier-envisioning/releases)
 for actual publication and downloads. **1.12.0 was published on 4 December 2026**;
 its original UX Preview metadata, earlier releases and all assets remain
-immutable. The next-unused **1.12.1 preparation version is an explicit
-assumption**, not publication approval. Build metadata alone is not publication.
+immutable. The earlier 1.12.1 preparation expressed the offline UX1 GA
+designation. The human-confirmed **1.12.2 candidate** retains that scope and
+adds repository documentation/reference material, not a new runtime skill.
+Build metadata alone is not publication.
 The installation procedure below is not evidence of actual Cowork installation,
 organisation catalogue publication or tenant deployment.
 
-The 1.12.1 candidate registers **nine skills in this same plugin: eight GA
+The 1.12.2 candidate registers **nine skills in this same plugin: eight GA
 wrappers, including optional User Experience, and optional Preview Envisioning
 Agent Factory**. The maintainer requested GA for the delivered offline UX1
 scope; this is not provider, native or tenant certification.
@@ -65,13 +75,14 @@ manifest `devPreview` is a separate, unchanged development packaging protocol.
 ## FinOps not included in 1.11.0
 
 **Current scope, 28 November 2026:** this retained notice also applies to the
-finite **1.11.1, 1.12.0 and 1.12.1** distributions. Its historical heading and installed anchor
+finite **1.11.1, 1.12.0, 1.12.1 and 1.12.2** distributions. Its historical heading and installed anchor
 are unchanged.
 
 The 1.11.1 ZIP contains eight skills: the seven existing GA wrappers,
 including Business Value Case, plus optional Preview Envisioning Agent Factory.
 Published 1.12.0 added the optional Preview UX model/page skill, for nine.
-The unreleased 1.12.1 candidate promotes that same offline UX1 scope to GA.
+The 1.12.1 preparation promoted that same offline UX1 scope to GA;
+the current 1.12.2 candidate preserves it.
 The FinOps skill is not registered, copied or installed by this candidate.
 Its source and regression tests remain in the repository for later work.
 This exclusion does not remove an older FinOps copy from a user's configuration;
@@ -134,16 +145,16 @@ product-icon terms. Confirm content/IP clearance before sharing externally.
 
 ## Install it in Copilot Cowork
 
-**1.12.1 is unreleased; GA product designation is not full host acceptance.**
+**1.12.2 is unreleased; GA product designation is not full host acceptance.**
 The steps below describe the installation procedure, not an actual Cowork
 installation. This guide maintenance changes package bytes: obtain the rebuilt
 candidate only after its exact package and installer results are recorded.
 Earlier ZIP hashes do not verify it. Actual Cowork is unavailable to this
 assistant; discovery, installation, acquisition and export are not performed.
 
-1. **Obtain the exact candidate ZIP** `frontier-envisioning-plugin-1.12.1.zip`
+1. **Obtain the exact candidate ZIP** `frontier-envisioning-plugin-1.12.2.zip`
    only after the maintainer records its rebuilt-package checks. It is not yet
-   a release download. Published 1.11.0 is a different, immutable package.
+   a release download. Published 1.12.0 is a different, immutable package.
    A retained matching successful CI artefact may contain the plugin ZIP;
    extract the outer artefact if needed, but attach only the plugin ZIP.
    Do not attach the complete engineering bundle.
@@ -180,9 +191,9 @@ available or automatically remove an older FinOps copy.
 
 For a source build, use the existing
 [workstation setup](https://github.com/urruegg/frontier-envisioning/blob/main/docs/engineering/workstation-setup.md)
-on the reviewed 1.12.1 candidate checkout, then run `python tools/dev.py package`
+on the reviewed 1.12.2 candidate checkout, then run `python tools/dev.py package`
 from the repository root. The output is
-`dist/frontier-envisioning-plugin-1.12.1.zip`; package generation alone is not
+`dist/frontier-envisioning-plugin-1.12.2.zip`; package generation alone is not
 full gate validation or real-host health acceptance.
 
 | To… | Do this |
@@ -694,7 +705,7 @@ provider imports, FinOps Agent factories and operating loops are not included.
 ## What is in the package
 
 ```
-frontier-envisioning-plugin-1.12.1.zip
+frontier-envisioning-plugin-1.12.2.zip
 ├── README.md                         this guide
 ├── MIT.md                            the licence (MIT)
 ├── THIRD-PARTY-NOTICES.md            Microsoft product icons and other material not covered by MIT
@@ -719,7 +730,7 @@ frontier-envisioning-plugin-1.12.1.zip
 ## For Copilot Cowork: how to install this plugin
 
 Follow this procedure only for an actual installation request. Do not score,
-rewrite or rename skills. The unreleased 1.12.1 candidate registers nine skills:
+rewrite or rename skills. The unreleased 1.12.2 candidate registers nine skills:
 eight GA wrappers including optional UX, and optional Preview Factory. FinOps remains the tenth,
 source-only folder; no automatic uninstall or financial/sharing consent follows.
 
@@ -815,7 +826,7 @@ does not waive source ancestry, human owner review or sharing controls.
 
 The ZIP uses the Microsoft 365 app-package structure with colour and outline
 icons. Current registration is nine, without FinOps; historical component
-and receiver checks do not certify the current candidate. Require full 1.12.1
+and receiver checks do not certify the current candidate. Require full 1.12.2
 gates separately. Real-host health and organisation catalogue acceptance remain pending.
 MOS3 `devPreview` remains unchanged.
 Organisation catalogue publication is an admin operation requiring tenant
