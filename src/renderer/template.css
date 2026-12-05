@@ -1040,3 +1040,111 @@ table.rreg td:nth-child(2){min-width:240px}
   .alist,.mrow > div,.kv dd{min-inline-size:0;overflow-wrap:anywhere}
   .aitem .anm{white-space:normal}
 }
+
+/* CP13: five logical app planes; deliberately not applied to hosted task widgets. */
+.ux-app.ux-workspace,.ux-app.ux-native{
+  display:block;container-type:inline-size;min-width:0;max-width:100%;
+  padding:0;margin:16px auto;border:1px solid var(--line);
+  border-radius:12px;background:var(--panel);overflow-wrap:anywhere
+}
+.ux-app.ux-workspace{width:100%}
+.ux-app.ux-iphone{width:100%;max-width:560px}
+.ux-app.ux-ipad{width:100%;max-width:1100px}
+.ux-app #ux-app-header,.ux-app #ux-app-footer{
+  width:100%;min-width:0;padding:16px;box-sizing:border-box;background:var(--chip)
+}
+.ux-app #ux-app-header{
+  display:flex;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--line);
+  padding-top:max(16px,env(safe-area-inset-top));
+  padding-inline-start:max(16px,env(safe-area-inset-left));
+  padding-inline-end:max(16px,env(safe-area-inset-right))
+}
+.ux-app #ux-app-footer{
+  border-top:1px solid var(--line);padding-bottom:max(16px,env(safe-area-inset-bottom))
+}
+.ux-app .ux-app-name{flex:2 1 240px;min-width:0}
+.ux-app .ux-control{flex:1 1 160px;min-width:0;max-width:100%}
+.ux-app .ux-app-logo,.ux-app .ux-concept-mark{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:44px;height:44px;object-fit:contain
+}
+.ux-app .ux-concept-mark{border:1px solid var(--line);border-radius:50%;font-weight:700}
+.ux-app .ux-planes{
+  display:grid;grid-template-columns:220px minmax(0,1fr) 48px;gap:12px;padding:12px;min-width:0
+}
+.ux-app[data-nav-compact="true"] .ux-planes{grid-template-columns:56px minmax(0,1fr) 48px}
+.ux-app[data-actions-open="true"] .ux-planes{grid-template-columns:220px minmax(0,1fr) 280px}
+.ux-app[data-nav-compact="true"][data-actions-open="true"] .ux-planes{
+  grid-template-columns:56px minmax(0,1fr) 280px
+}
+.ux-app #ux-app-main,.ux-app #ux-app-nav,.ux-app #ux-app-actions{
+  min-width:0;max-height:70vh;overflow-y:auto;overflow-wrap:anywhere
+}
+.ux-app #ux-app-main{padding:0;background:var(--panel)}
+.ux-app #ux-app-actions{align-self:stretch}
+.ux-app .ux-work-evidence{padding:0;background:transparent}
+.ux-app .ux-work-queue,.ux-app .ux-task-nav{display:flex;flex-direction:column;gap:8px;padding:0}
+.ux-app button,.ux-app select,.ux-sheet button,.ux-review-content button{
+  box-sizing:border-box;min-width:44px;min-height:44px;max-width:100%;
+  white-space:normal;overflow-wrap:anywhere
+}
+.ux-app .ev,.ux-app .note{font-size:12.5px}
+.ux-app .pill.ev,.ux-sheet .pill.ev,.ux-review-content .pill.ev{
+  box-sizing:border-box;min-width:44px;min-height:44px;white-space:normal;overflow-wrap:anywhere
+}
+.ux-app #ux-nav-toggle,.ux-app #ux-actions-open{width:100%;padding:8px}
+.ux-app .ux-nav-item{position:relative;display:flex;align-items:center;gap:8px;text-align:start}
+.ux-app .ux-nav-item .ic-wrap,.ux-app .ux-shell-toggle .ic-wrap{flex:none;width:22px;height:22px}
+.ux-app .ux-nav-item svg,.ux-app .ux-shell-toggle svg{
+  width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5
+}
+.ux-app .ux-nav-tip{display:none}
+.ux-app[data-nav-compact="true"] .ux-nav-label,
+.ux-app[data-nav-compact="true"] #ux-nav-toggle .ux-toggle-label{
+  position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden
+}
+.ux-app[data-nav-compact="true"] .ux-nav-item{justify-content:center;padding:8px}
+.ux-app .ux-nav-tip:popover-open{
+  display:block;position:fixed;inset:auto;margin:0;z-index:2;
+  width:max-content;max-width:min(18rem,calc(100vw - 3rem));padding:8px;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);white-space:normal
+}
+.ux-app h3{font-size:1.1em}
+.ux-app h4{font-size:1em}
+.ux-app #ux-app-action-body[hidden]{display:none}
+.ux-sheet{
+  min-width:0;max-height:calc(100dvh - 9rem);overflow-y:auto;overflow-wrap:anywhere;
+  padding-bottom:max(12px,env(safe-area-inset-bottom))
+}
+.ux-sheet .ux-actions,.ux-sheet #ux-assistant{display:flex;flex-wrap:wrap;gap:8px}
+.ux-sheet #ux-assistant h3,.ux-sheet #ux-assistant p{flex-basis:100%;min-width:0}
+.drawer:has(.ux-sheet,.ux-review-content) .drawer-head{min-width:0;overflow-wrap:anywhere}
+.drawer:has(.ux-sheet,.ux-review-content) .drawer-head > div{min-width:0}
+.drawer:has(.ux-sheet,.ux-review-content) .x{
+  box-sizing:border-box;min-width:44px;min-height:44px;flex:none;text-align:center
+}
+.drawer:has(.ux-sheet,.ux-review-content) .body{min-height:0;min-width:0}
+.ux-app.ux-iphone .ux-planes{display:flex;flex-direction:column}
+.ux-app.ux-iphone #ux-app-main{order:0}
+.ux-app.ux-iphone #ux-app-nav{order:1}
+.ux-app.ux-iphone #ux-app-actions{order:2}
+.ux-app.ux-iphone #ux-app-main,.ux-app.ux-iphone #ux-app-nav,
+.ux-app.ux-iphone #ux-app-actions{max-height:none;overflow:visible}
+.ux-app.ux-iphone .ux-task-nav{flex-direction:row;flex-wrap:wrap}
+@container (width >= 760px){
+  .ux-app[data-actions-open="false"] #ux-actions-open .ux-toggle-label{
+    position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden
+  }
+  .ux-app[data-actions-open="false"] #ux-actions-open{justify-content:center}
+}
+@container (width < 760px){
+  .ux-app .ux-planes{display:flex;flex-direction:column}
+  .ux-app #ux-app-main{order:0}
+  .ux-app #ux-app-nav{order:1}
+  .ux-app #ux-app-actions{order:2}
+  .ux-app #ux-app-main,.ux-app #ux-app-nav,.ux-app #ux-app-actions{
+    max-height:none;overflow:visible
+  }
+  .ux-app .ux-task-nav,.ux-app .ux-work-queue{flex-direction:row;flex-wrap:wrap}
+  .ux-app #ux-app-action-body{display:none}
+}

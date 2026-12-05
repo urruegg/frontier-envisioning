@@ -1,0 +1,9 @@
+{
+  "schema": "frontier-workspace/1.0",
+  "kind": "standard",
+  "areas": {
+    "golden_source": "GoldenSource",
+    "outcomes": "99",
+    "internal_outcome": "99/_internal"
+  }
+}

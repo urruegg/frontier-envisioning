@@ -4,7 +4,7 @@ This file is for every coding agent working in this repository (GitHub Copilot i
 
 ## 1. What this repository is
 
-**Frontier Envisioning** is a Copilot Cowork plugin (MIT) used by Microsoft Innovation Hub solution engineers for Frontier solution envisioning and architecture design. The unreleased 1.12.1 candidate registers nine skills: eight GA wrappers, including optional User Experience, plus optional Preview Envisioning Agent Factory. The maintainer's offline UX1 GA request and next-unused patch-version assumption are recorded in [#106](https://github.com/urruegg/frontier-envisioning/issues/106); published 1.12.0 remains immutable with its original Preview metadata. UX1 functional scope stays governed by [#100](https://github.com/urruegg/frontier-envisioning/issues/100) and its approved specification/plan. Earlier [#81](https://github.com/urruegg/frontier-envisioning/issues/81) and #79 evidence remains historical, not actual Cowork acceptance of the new candidate.
+**Frontier Envisioning** is a Copilot Cowork plugin (MIT) used by Microsoft Innovation Hub solution engineers for Frontier solution envisioning and architecture design. The unreleased 1.13.0 candidate registers ten skills: eight GA wrappers, including optional Process and User Experience, plus optional Preview Envisioning Agent Factory and Workspace. The [approved CP13/WS13 work](docs/sprints/SPRINT-017-control-plane-workspace.md) adds adaptive offline control planes and explicit Workspace plan/check, not a live host integration. The maintainer's offline UX1 GA request is recorded in [#106](https://github.com/urruegg/frontier-envisioning/issues/106); published 1.12.0 remains immutable with its original Preview metadata. UX1 scope stays governed by [#100](https://github.com/urruegg/frontier-envisioning/issues/100) and its approved specification/plan. Earlier [#81](https://github.com/urruegg/frontier-envisioning/issues/81) and #79 evidence remains historical, not actual Cowork acceptance of the new candidate.
 
 | Skill | Purpose |
 |---|---|
@@ -17,9 +17,10 @@ This file is for every coding agent working in this repository (GitHub Copilot i
 | `frontier-process` | Optional process/ontology design when requested: proposed CDM mappings, data products and local Fabric handover files |
 | `frontier-agent-factory` | Registered optional Preview candidate: Envisioning Agent Factory, an explicitly requested offline full starter-repository ZIP handover |
 | `frontier-user-experience` | Optional GA UX1 candidate: evidence-linked role/scenario model and offline blueprint showcase; no MCP, React or SwiftUI source generator |
+| `frontier-workspace` | Registered optional Preview: explicit offline listing check, internal layout proposal and separate private engagement record; no remote creation |
 
 Core engagement/value/identity/blueprint/design/process work requires neither
-Factory, User Experience nor FinOps. Factory is not automatic after a PRD and starts no cost
+Factory, Workspace, User Experience nor FinOps. Factory and Workspace are not automatic after a PRD and start no cost
 operation. Its reviewed offline producer is not a new business runtime, SDK,
 application or tenant loader. Actual Cowork discovery/install/acquisition/export
 is unavailable and not performed; offline Preview development was explicitly
@@ -30,13 +31,18 @@ provider GA, release/deployment or external/IP clearance. Fabric ontology/agent/
 operations Preview, unverified mappings and MOS3 manifest `devPreview` remain
 separate. Installation does not acknowledge financial use.
 
-Ten source skill folders remain, including source-only `frontier-finops` and
+Eleven source skill folders remain, including source-only `frontier-finops` and
 its regression tests. FinOps is not registered, copied or installed by the
-1.12.1 candidate, continuing the historical 1.11.0/1.11.1/1.12.0 boundary. Follow the [distribution boundary](plugin/README.md#finops-not-included-in-1110):
+1.13.0 candidate, continuing the historical exclusion boundary. Follow the [distribution boundary](plugin/README.md#finops-not-included-in-1110):
 ordinary value and sourced cost assumptions remain supported with named budget
 gaps; missing costs are not zero. Preserve financial ancestry and owner-review
 refusals; unavailable financial operations fail explicitly. Factory remains
-Preview and adds no finance engine or runtime.
+Preview; Workspace is also optional Preview. Neither adds a finance engine,
+runtime or financial acknowledgement gate. Workspace reports remain plan-only,
+with private engine references unverified and remote actions not performed.
+
+*Section 1 inventory maintenance: AI assistant, AI-assisted, 5 December 2026;
+other working-agreement sections are unchanged.*
 
 The plugin runs inside Copilot Cowork. This repository adds the engineering around it: source control, tests, builds, releases, a hosted showcase and AI-assisted engineering with guardrails.
 

@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1 |
+| Version | 0.2 |
 | Date | 2026-12-05 |
 | Author | AI assistant; AI-assisted documentation |
 | Status | Maintained technical guide; no build or sharing approval |
@@ -120,6 +120,16 @@ Recorded readiness and Plan CSV still require receiving-team review.
 | Process ontology/data products | [Process](skills/frontier-process.md): confirm objects, keys, source routes and mappings; local files do not create Fabric items |
 | Role/scenario UX | [User Experience](skills/frontier-user-experience.md): recommend relevant surfaces, obtain actual selection, inspect a fresh offline simulation and reports |
 | Full reviewed starter-repository ZIP | [Factory](skills/frontier-agent-factory.md): acquire/pin compatible source and preserve reviewed originals; no automatic invocation after a PRD |
+| Engagement workspace plan/check | [Workspace](skills/frontier-workspace.md): obtain explicit listing/identity/dates/hashes and complete permissions/pages; review six internal files and the whole separate private record |
+
+Workspace may propose one shared engagement identifier across project folders,
+collaboration workspace, personal Cowork project and private engine record.
+These four places are not interchangeable; internal outcome twins are project
+outputs, not the private engine room. Preserve existing names/topology and
+README files. Conditional host hand-off requires actual available authorised
+capabilities and access review, not forced renaming or an assumed creation API.
+`plan-only` does not replace Step 7 save receipts, audience projection or
+customer content/sharing review.
 
 Core work needs none of these extensions. FinOps operations are unavailable
 in the shipped inventory; name budget gaps and their owners without starting

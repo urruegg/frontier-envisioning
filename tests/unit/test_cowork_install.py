@@ -38,10 +38,10 @@ class CoworkInstall(unittest.TestCase):
             skill = root / "skills" / name
             skill.mkdir(parents=True)
             fields = {
-                "maturity": ("ga" if name == "frontier-user-experience" and version in {"1.12.1", "1.12.2"}
-                             else "preview" if name in {"frontier-agent-factory", "frontier-user-experience"}
+                "maturity": ("ga" if name == "frontier-user-experience" and version in {"1.12.1", "1.12.2", "1.13.0"}
+                             else "preview" if name in {"frontier-agent-factory", "frontier-user-experience", "frontier-workspace"}
                              else "ga"),
-                "optional": name in {"frontier-agent-factory", "frontier-process", "frontier-user-experience"},
+                "optional": name in {"frontier-agent-factory", "frontier-process", "frontier-user-experience", "frontier-workspace"},
                 "requires_preview_ack": False,
             }
             text = f'---\nname: {name}\nmetadata:\n  version: "{version}"\n'

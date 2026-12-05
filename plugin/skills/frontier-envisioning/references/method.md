@@ -2,7 +2,16 @@
 
 *1.11.0 distribution-boundary maintenance: Copilot AI-assisted, 26 November 2026; original authorship retained.*
 
+*Current guidance maintenance: AI assistant, AI-assisted, 5 December 2026;
+original authorship and historical phases retained.*
+
 ## FinOps not included in 1.11.0
+
+**Current 1.13.0 candidate:** ten registered skills, eight GA including optional
+Process/UX and optional Preview Factory/Workspace. Eleven source folders include
+FinOps, not registered/copied/installed. All ten acknowledgement fields are false;
+this grants no financial permission. Published 1.12.0 keeps original UX Preview.
+The following eight-skill statement describes the historical 1.11.0 ZIP.
 
 This Cowork ZIP contains eight skills: the seven existing GA wrappers,
 including Business Value Case, plus optional Preview Envisioning Agent Factory.
@@ -72,6 +81,31 @@ originals unchanged and use clean core/ordinary non-FinOps inputs, not cached
 Preview-derived value. No automatic cleansing is promised. Never treat missing
 costs as zero, validated ROI or passed readiness. The budget owner remains
 accountable; comparisons are not purchase advice.
+
+## Explicit optional Workspace planning/check
+
+Use [frontier-workspace](../../frontier-workspace/SKILL.md) only on a direct
+planning/check request, not after every engagement or PRD. Require an explicit
+recursive snapshot, private record, exact identity/root, review date/freshness
+and raw expected hashes. Partial pages or unavailable permissions mean unknown,
+null assessed counts and no absence-based proposals; check never writes.
+
+Plan proposes three explicit project areas: source, outcomes and internal
+outcome twins. Preserve source spellings/order/classifications, topology,
+README and unknown root/nested provenance. The engine-room locator/record is
+separate private unverified host data, not the internal outcome folder.
+Six internal review files and the whole proposed record use separate fresh
+targets; completion comes last. Owners remain unresolved; no SDK/network,
+remote creation/sharing/membership/labels, consent or finance is performed.
+
+A shared proposed engagement identifier may link four distinct places:
+project folders, collaboration workspace, personal Cowork project and private
+engine record. Preserve existing names; do not force migration or assume M365
+Workspace/Cowork creation APIs. Actual host capability/access and linked-file
+sharing effects need human review. Proposals do not bypass Step 7 saves,
+fresh customer-audience generation or content/IP/sharing clearance.
+This installed method remains the FinOps exclusion anchor for copied siblings;
+no absent package-root README dependency is introduced.
 
 ## 3. Timeline (typical)
 

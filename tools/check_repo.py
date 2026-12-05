@@ -100,7 +100,7 @@ def check_skills(r: Report):
         fields = frontmatter((d / "SKILL.md").read_text(encoding="utf-8"))
         for error in maturity_errors(d.name, dict(maturity_fields(fields), version=manifest.get("version"))):
             r.err("skills", error)
-        if manifest.get("version") in {"1.11.1", "1.12.0", "1.12.1", "1.12.2"} and "skills/" + d.name in listed:
+        if manifest.get("version") in {"1.11.1", "1.12.0", "1.12.1", "1.12.2", "1.13.0"} and "skills/" + d.name in listed:
             for error in quoted_metadata_errors((d / "SKILL.md").read_text(encoding="utf-8")):
                 r.err("skills", f"{d.name}: {error}")
             try:

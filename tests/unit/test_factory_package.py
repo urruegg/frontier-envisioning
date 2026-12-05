@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Urs Rüegg
 # SPDX-License-Identifier: MIT
-"""Exercise the exact nine-skill distribution, never a repository CLI substitute."""
+"""Exercise the named 1.13.0 ten-skill distribution, never a repository CLI substitute."""
 import contextlib
 import copy
 import hashlib
@@ -94,6 +94,27 @@ def check_inventory(case, raw):
 
 
 class FactoryPackage(unittest.TestCase):
+    def assert_current_profile(self, skills):
+        self.assertEqual(CURRENT_VERSION, "1.13.0")
+        expected = {
+            "frontier-envisioning", "frontier-context-discovery", "frontier-blueprint",
+            "frontier-solution-design", "frontier-agent-identity", "frontier-value-case",
+            "frontier-process", "frontier-agent-factory", "frontier-user-experience",
+            "frontier-workspace",
+        }
+        self.assertEqual(len(skills), 10)
+        self.assertEqual({row["name"] for row in skills}, expected)
+        self.assertEqual(sum(row["maturity"] == "ga" for row in skills), 8)
+        self.assertEqual({row["name"] for row in skills if row["maturity"] == "preview"},
+                         {"frontier-agent-factory", "frontier-workspace"})
+        optional = {
+            "frontier-process", "frontier-agent-factory",
+            "frontier-user-experience", "frontier-workspace",
+        }
+        for row in skills:
+            self.assertIs(row["optional"], row["name"] in optional)
+            self.assertIs(row["requires_preview_ack"], False)
+
     def test_boundary_links_survive_skill_only_installation(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -122,8 +143,8 @@ class FactoryPackage(unittest.TestCase):
             self.assertEqual(prepared.returncode, 0, prepared.stdout + prepared.stderr)
             staged_plan = json.loads(prepared.stdout)
             self.assertIs(staged_plan["staged_verified"], True)
-            self.assertEqual(len(staged_plan["skills"]), 9)
-            self.assertEqual(len(staged_plan["copy_calls"]), 9)
+            self.assert_current_profile(staged_plan["skills"])
+            self.assertEqual(len(staged_plan["copy_calls"]), 10)
             # Local copy simulation for links, not a Cowork save or receipt.
             for skill in staged_plan["skills"]:
                 self.assertEqual(skill["source"], "working/" + skill["name"])
@@ -180,6 +201,7 @@ class FactoryPackage(unittest.TestCase):
                 self.assertFalse((root / "empty").exists())
 
     def test_exact_package_registers_nine_skills(self):
+        """Retain the legacy selector, but bind HEAD to the named ten-skill profile."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             installed, raw = build_candidate(root)
@@ -189,11 +211,11 @@ class FactoryPackage(unittest.TestCase):
                 self.assertEqual(manifest["version"], CURRENT_VERSION)
                 self.assertEqual(inventory["version"], manifest["version"])
                 self.assertEqual(inventory["schema"], "frontier-plugin-install/1.0")
-                self.assertEqual(len(manifest["agentSkills"]), 9)
-                self.assertEqual(len(inventory["skills"]), 9)
+                self.assertEqual(len(manifest["agentSkills"]), 10)
+                self.assert_current_profile(inventory["skills"])
                 folders = {row["folder"] for row in inventory["skills"]}
                 self.assertEqual(folders, {row["folder"] for row in manifest["agentSkills"]})
-                self.assertEqual(folders, load("plugin/install/prepare_install.py").RELEASE_SKILLS_1120)
+                self.assertEqual(folders, load("plugin/install/prepare_install.py").RELEASE_SKILLS_1130)
                 names = archive.namelist()
                 self.assertEqual(len(names), len(set(names)))
                 expected = {
@@ -218,6 +240,7 @@ class FactoryPackage(unittest.TestCase):
                 self.assertIn("skills/frontier-value-case/SKILL.md", names)
                 self.assertIn("skills/frontier-agent-factory/SKILL.md", names)
                 self.assertIn("skills/frontier-user-experience/SKILL.md", names)
+                self.assertIn("skills/frontier-workspace/SKILL.md", names)
 
     def test_exact_extracted_package_staged_contract_has_no_source_fallback(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -245,7 +268,7 @@ class FactoryPackage(unittest.TestCase):
             self.assertIs(report["staged_verified"], False)
             self.assertEqual(report["copy_calls"], [])
             self.assertEqual(report["problems"], [])
-            self.assertEqual(len(report["skills"]), 9)
+            self.assert_current_profile(report["skills"])
             self.assertEqual(before, {
                 path: path.read_bytes() if path.is_file() else None for path in root.rglob("*")
             })
@@ -269,8 +292,8 @@ class FactoryPackage(unittest.TestCase):
             self.assertIs(verified["package_verified"], True)
             self.assertIs(verified["staged_verified"], True)
             self.assertEqual(verified["problems"], [])
-            self.assertEqual(len(verified["skills"]), 9)
-            self.assertEqual(len(verified["copy_calls"]), 9)
+            self.assert_current_profile(verified["skills"])
+            self.assertEqual(len(verified["copy_calls"]), 10)
             for row, call in zip(verified["skills"], verified["copy_calls"]):
                 self.assertEqual(row["source"], "working/" + row["name"])
                 self.assertEqual(row["destination"], "skills/" + row["name"])
@@ -334,7 +357,7 @@ class FactoryPackage(unittest.TestCase):
             self.assertIs(report["package_verified"], True)
             self.assertIs(report["staged_verified"], False)
             self.assertEqual(report["copy_calls"], [])
-            self.assertEqual(len(report["skills"]), 9)
+            self.assert_current_profile(report["skills"])
             for row in report["skills"]:
                 self.assertEqual(row["status"], "reinstall")
                 self.assertEqual(row["installed_version"], CURRENT_VERSION)
@@ -361,11 +384,11 @@ class FactoryPackage(unittest.TestCase):
             self.assertIs(plan["package_verified"], True)
             self.assertIs(plan["staged_verified"], False)
             self.assertEqual(plan["copy_calls"], [])
-            self.assertEqual(len(plan["skills"]), 9)
+            self.assert_current_profile(plan["skills"])
             self.assertEqual(sum(row["maturity"] == "ga" for row in plan["skills"]), 8)
             previews = {row["name"]: row["requires_preview_ack"]
                         for row in plan["skills"] if row["maturity"] == "preview"}
-            self.assertEqual(previews, {"frontier-agent-factory": False})
+            self.assertEqual(previews, {"frontier-agent-factory": False, "frontier-workspace": False})
             self.assertEqual(list(empty.iterdir()), [])
             self.assertNotIn("preview_acknowledged", plan)
             self.assertIn("not GA", plan["preview_notice"])
