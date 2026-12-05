@@ -2,6 +2,10 @@
 
 Releases of the Frontier Envisioning plugin. Engineering changes to the repository are recorded in the pull requests.
 
+## 1.13.0 — unreleased
+
+-
+
 ## 1.12.2 — unreleased
 
 - **Detailed solution wiki (#108).** Repository-first guidance across the

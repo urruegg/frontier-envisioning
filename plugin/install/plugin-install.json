@@ -2,7 +2,7 @@
  "schema": "frontier-plugin-install/1.0",
  "plugin": "frontier-envisioning",
  "display_name": "Frontier Envisioning",
- "version": "1.12.2",
+ "version": "1.13.0",
  "start_prompts": [
   "Prepare the Frontier envisioning for <customer>, workshop on <date>",
   "Build the Frontier blueprint demo for Caldova",
@@ -16,7 +16,7 @@
    "name": "frontier-envisioning",
    "folder": "skills/frontier-envisioning",
    "files": {
-    "SKILL.md": "a8e04701bb2bb35113ee0282c7c08ce783f4acae06fc9f328512c2619e1c6cb9",
+    "SKILL.md": "f57f638b958d5c685eac04d1d558fe833f7e682523bb453e7c24f5448654bf67",
     "references/hairo-model.md": "0d06a2ab5f1c1ef1e8db4d6354aedf907ea6a7048b81c1595bced230000e8bfb",
     "references/method.md": "de66966a96e7fb60401bd19857ed39f54f082264ba92e69c4832a9b23a19ede7"
    },
@@ -28,7 +28,7 @@
    "name": "frontier-context-discovery",
    "folder": "skills/frontier-context-discovery",
    "files": {
-    "SKILL.md": "55cc9f52f93b88f02eb8908ac683e472e6c35c5f63b3d8ad7049e79243b33076",
+    "SKILL.md": "3cc97c6b8765fbc041c2b8095a848a7b968c3fd691c6d5041ba6bc0a94428871",
     "examples/caldova-context.json": "bc087b0c059ae4644709f251dbe4596f7ecca3c9f8a7cb675d9b4cf8a6483db6",
     "references/context-pack.md": "8b9f9584e874f53e1019666cf22deb773f4bf0c83012d0c21e45988769d0382e",
     "references/question-bank.md": "9faa1fd3da70e43c9d246916350a967f99a23a960b2e61487fee0984f6dda63f",
@@ -44,11 +44,11 @@
    "name": "frontier-blueprint",
    "folder": "skills/frontier-blueprint",
    "files": {
-    "SKILL.md": "f7f782bea7c320f8a6d913d176a1711a4e774055e4a5a698f44318a56db1ef6f",
+    "SKILL.md": "cf78391e9872d1b1383802cd71f18d44fb14f22e805b7d57ba047e50e7ff75da",
     "examples/caldova-blueprint.json": "6005c5ecd4aa089a6b6af72a0bc7777054bd1fd545bf0ce78009682f44462f4a",
     "references/authoring-guide.md": "dee2fab505334af2dd75e911b6b10e09fb1ab973bc3b020baa9091a625a5a317",
     "references/blueprint-schema.md": "96f6dc32c91aa59134a37a7bf6e854877a9645579b9dfcca3a75f6448835a1ab",
-    "scripts/build_blueprint.py": "6c1bb0382f644a338f0be1aefd8695ad1d890f22a950eda611834ebc46d287eb",
+    "scripts/build_blueprint.py": "a2b5de764e1f0ea264ac27c341689084375d1624cfdcae982f7bbe95636e0efd",
     "scripts/build_with_identity.py": "5a3f00e5c48ff54c43c37053e1519b6ad2337913800cfd01f17b31750d65e048",
     "scripts/canon.py": "025d8adad751805c6bd02d317c56332468176f323437a0824302f6b0b54880c9",
     "scripts/merge_feedback.py": "af300a6434e4ae2d5909c1e585aa9b0bcb33502a8aa8d8fcce970b0a61446b18",
@@ -68,7 +68,7 @@
    "name": "frontier-solution-design",
    "folder": "skills/frontier-solution-design",
    "files": {
-    "SKILL.md": "35177e2d5fc72dba97316244b80d5e1222e7bb8c9747e85b221664d54170b4a3",
+    "SKILL.md": "c99e92a2be83bed6a06a3a9af8e3ee36e17b2927982010fe114331be7b9b434b",
     "references/design-rules.md": "f9772287e3e92d29d613ff50d056a558f6db3db9cc34eabc10617bc6bda2bc38",
     "references/frontier-reference-architecture.md": "9cc88d6b80965ffb8f7ca7ac29037d432c14f7c7f091107d21fdee4ec9bfd6a9",
     "scripts/prd_model.py": "a8105006d4a9ffd7698537716d98539cc9d9dc05a08c6b8256e07ab98abd5d97",
@@ -82,7 +82,7 @@
    "name": "frontier-agent-identity",
    "folder": "skills/frontier-agent-identity",
    "files": {
-    "SKILL.md": "465d02c2388ba3b17fbd43201190a3191657222831260b5ecf32c107ba050e82",
+    "SKILL.md": "aa60416ee6ac1795182390d4effb80408a77bfa2afc03b52dfbde431e9d28fbb",
     "examples/caldova-agent-identity.json": "33af4a468f58c6888e6b3c3ed619ab85f187d63a310da76853744b481a113e96",
     "examples/caldova-palette.json": "da88e80c31333f8abe3e0df537ca564a88f066f1202bb8afee4125c3b5e874d3",
     "kit/config/agent-identity.schema.json": "2321f3ffcf61cbaafcaeb2ca3ae2fdb4d12d29051ae4d745b9aae5f4310b96ab",
@@ -112,7 +112,7 @@
    "name": "frontier-value-case",
    "folder": "skills/frontier-value-case",
    "files": {
-    "SKILL.md": "65e9d3638dd9bf5110981f0f6053dfc6f904099ce35f3d73bf2823881501d974",
+    "SKILL.md": "b89952f1b84b6d0d7f432e0d79b01ed0bd766074dadc4dda50381b59e88ecac5",
     "examples/caldova-value.json": "9319597e130d4eaf34e7f18d1b9da231dc2c8f896028f8c50fadc9e5b222a11a",
     "examples/reference-hr-assistant.value.json": "47601641c0fea73af45037d95d2b2e9eb514a77ac98d3062a6947040a817eb09",
     "references/value-method.md": "4716617f24edad31129b593cb6c518bf990a15b63516b82b636e4c8f3256243f",
@@ -130,7 +130,7 @@
    "name": "frontier-process",
    "folder": "skills/frontier-process",
    "files": {
-    "SKILL.md": "de2ebd157620595ae69b62ee298438bf1fdc9b24a52f6435607eef2630d0ae59",
+    "SKILL.md": "e26a8a211b9cc116efa99f82c11484188c9a9cd657ae65d0495ecc4bbe203413",
     "examples/caldova-ontology.json": "22e527bdad432456befe157ba56008ef4d57ebe34d4786c5b4bca4059c1b4bc3",
     "references/ontology-method.md": "9f446c249203ac792f56d1f4a0184a8ae3eda1d5809f089afc6273792a3ad057",
     "scripts/apply_ontology.py": "b05affc6ee70055b82c6220e4bd64eb475a292b8baf67f32113b4dc9023d33e2",
@@ -150,7 +150,7 @@
    "name": "frontier-agent-factory",
    "folder": "skills/frontier-agent-factory",
    "files": {
-    "SKILL.md": "fdae90831e7d783cd1af767bd4b60af455fe76b94820c782a55bcc35c90e203b",
+    "SKILL.md": "3ef66018d4e3d1956d6dc1d14db0e710863b67e6a128dae6ccc81cccca6be5a0",
     "examples/caldova-handover.json": "5eeb8f55d5d28e8f8ea19d5e874d4384d60dbe925ed149330bb2acc2605a4dc0",
     "references/handover-contract.md": "c273798760d1c8f1f5d7f62f0ef79beadd2f908384426c1e572ca5344c1407b8",
     "references/intake.schema.json": "04d8e85767c03e7cc101b85e67bcd9377fa5f069842c0e01ce92f9acf12c923f",
@@ -170,7 +170,7 @@
    "name": "frontier-user-experience",
    "folder": "skills/frontier-user-experience",
    "files": {
-    "SKILL.md": "b946d80ef1b4f5f0339f2be7421013a8684fbd86537462e60555b438b6627a59",
+    "SKILL.md": "edde1f4746e50526315c29f1e1ba307f4205b8a284407cb7d66ae656b051361f",
     "examples/caldova-user-experience.json": "62503f5ae90e49d1d6d53556c8a8261fd83823d13c44df48a4467f18bb5c5eb4",
     "references/user-experience-method.md": "4741f9b79e5b29192e2da3c2d9eca600fdb765ca414a15a9e56cc24253dbc1bb",
     "scripts/apply_user_experience.py": "5ef28751e99a341fadaa1bfa3097157ff8d4aa1a948d049ba7ea05f3b800e759",
@@ -179,6 +179,24 @@
     "scripts/user_experience_projection.py": "5f15d3a9576c51de19cba87a44f9eaf2d52d06680b366c1ebf3cd5e92c93afde"
    },
    "maturity": "ga",
+   "optional": true,
+   "requires_preview_ack": false
+  },
+  {
+   "name": "frontier-workspace",
+   "folder": "skills/frontier-workspace",
+   "files": {
+    "SKILL.md": "5dcc882b10c1e8370b58ebf56ac0c86e4892327c0ac3a6cf269aa513b85baad2",
+    "examples/caldova-engagement.json": "a83685a9350d76ff0ad7ebce870922a42626e0dc282d70560537e4ae32bd29cd",
+    "examples/caldova-listing.json": "b776b32f7e212a4d5094d875e56fd323a2184fd1b13cc28ff773aa8b06b37979",
+    "references/host-handoff.md": "c34683ff1950016dd3e1708f418a0d149b7d0ec21a6c2e352dbeab1525ed5032",
+    "references/workspace-contract.md": "6ec0471693c659dd5c9c7fab4e546fb65c02e05c5f42eeb660d62b6de3fa46f5",
+    "scripts/check_workspace.py": "35135d248f0b56b475e7eb43bfb2fd70c37d675d49149bae45ae37a49a19cff8",
+    "scripts/plan_workspace.py": "8c2c263f37e103b6931c04a98314e0394e729333f279f1eaf01df1d433cb55f4",
+    "scripts/workspace_lib.py": "03bc0c116b2d34d192f1bf7515e62954151b7f0e0d2c344e259d73e7a4c00dfc",
+    "templates/workspace-standard.json": "9c3e3efd2ab0cc4422e0140588409f26657f55c93bac010f4c93468406bf676e"
+   },
+   "maturity": "preview",
    "optional": true,
    "requires_preview_ack": false
   }

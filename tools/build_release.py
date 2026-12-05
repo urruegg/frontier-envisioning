@@ -49,12 +49,22 @@ The Teams host remains Preview. Installation grants no business-action or sharin
 The included demo stays core-only, with identity, ordinary value and requested ontology."""
 
 
+SKILL_NOTICE_1130 = """The plugin contains ten skills: eight GA product wrappers, including optional Process
+and User Experience, and optional Preview Envisioning Agent Factory and Workspace.
+FinOps is not included. Workspace produces offline internal proposals and checks only;
+no remote workspace, private engine room, SDK or host provisioning is performed.
+Installation grants no financial acknowledgement, sharing permission or host/runtime assurance.
+User Experience remains offline HTML simulations, not React or SwiftUI source generation.
+GA is a maintainer product designation, not provider or tenant acceptance."""
+
+
 def skill_notice(version: str) -> str:
     notices = {
         "1.11.0": SKILL_NOTICE_1110,
         "1.11.1": SKILL_NOTICE_1110.replace("1.11.0", "1.11.1"),
         "1.12.1": SKILL_NOTICE_1121,
         "1.12.2": SKILL_NOTICE_1121,
+        "1.13.0": SKILL_NOTICE_1130,
     }
     return notices.get(version, LEGACY_SKILL_NOTICE)
 

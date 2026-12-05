@@ -164,7 +164,7 @@ def main(argv=None) -> int:
         if fm.get("version") != version:
             errors.append(f"{f}: metadata version {fm.get('version')!r} is not the release version {version}")
         errors.extend(maturity_errors(Path(f).name, fm))
-        if version in {"1.11.1", "1.12.0", "1.12.1", "1.12.2"} and f in folders:
+        if version in {"1.11.1", "1.12.0", "1.12.1", "1.12.2", "1.13.0"} and f in folders:
             base = PLUGIN / f
             errors.extend(f"{f}: {error}" for error in quoted_metadata_errors(smd.read_text(encoding="utf-8")))
             files = {p.relative_to(base).as_posix(): sha256_bytes(p.read_bytes())

@@ -22,12 +22,15 @@ class SkillMaturity(unittest.TestCase):
         manifest["version"] = "1.11.1"
         manifest["agentSkills"] = [
             row for row in manifest["agentSkills"]
-            if row["folder"] != "skills/frontier-user-experience"
+            if row["folder"] not in {"skills/frontier-user-experience", "skills/frontier-workspace"}
         ]
         manifest_path.write_text(json.dumps(manifest), encoding="utf-8", newline="\n")
         ux = plugin / "skills/frontier-user-experience"
         if ux.exists():
             shutil.rmtree(ux)
+        workspace = plugin / "skills/frontier-workspace"
+        if workspace.exists():
+            shutil.rmtree(workspace)
         path = plugin / ".claude-plugin/plugin.json"
         metadata = json.loads(path.read_text(encoding="utf-8"))
         metadata["version"] = "1.11.1"
@@ -230,14 +233,15 @@ class SkillMaturity(unittest.TestCase):
         read = load("tools/fe_lib.py").frontmatter
         skills = sorted((ROOT / "plugin/skills").glob("*/SKILL.md"))
         manifest = json.loads((ROOT / "plugin/package/manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(skills), 10)
+        self.assertEqual(manifest["version"], "1.13.0")
+        self.assertEqual(len(skills), 11)
         registered = {Path(row["folder"]).name for row in manifest["agentSkills"]}
-        self.assertEqual(len(registered), 9)
+        self.assertEqual(len(registered), 10)
         self.assertEqual({p.parent.name for p in skills} - {"frontier-finops"}, registered)
         for path in skills:
             fields = read(path.read_text(encoding="utf-8"))
             expected = "preview" if path.parent.name in {
-                "frontier-finops", "frontier-agent-factory",
+                "frontier-finops", "frontier-agent-factory", "frontier-workspace",
             } else "ga"
             self.assertEqual(fields.get("metadata.maturity"), expected, path.parent.name)
 

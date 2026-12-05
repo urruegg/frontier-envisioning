@@ -1,6 +1,6 @@
 # Frontier Envisioning — plugin for Copilot Cowork
 
-**Version 1.12.2 · Unreleased development candidate · Microsoft Innovation Hub Switzerland · 4 December 2026**
+**Version 1.13.0 · Unreleased development candidate · Microsoft Innovation Hub Switzerland · 4 December 2026**
 
 *Guide maintenance: Copilot AI-assisted ([#82](https://github.com/urruegg/frontier-envisioning/issues/82)); AI assistant, AI-assisted compatibility maintenance ([#95](https://github.com/urruegg/frontier-envisioning/issues/95)); original authorship retained.*
 
@@ -152,7 +152,7 @@ candidate only after its exact package and installer results are recorded.
 Earlier ZIP hashes do not verify it. Actual Cowork is unavailable to this
 assistant; discovery, installation, acquisition and export are not performed.
 
-1. **Obtain the exact candidate ZIP** `frontier-envisioning-plugin-1.12.2.zip`
+1. **Obtain the exact candidate ZIP** `frontier-envisioning-plugin-1.13.0.zip`
    only after the maintainer records its rebuilt-package checks. It is not yet
    a release download. Published 1.12.0 is a different, immutable package.
    A retained matching successful CI artefact may contain the plugin ZIP;
@@ -193,7 +193,7 @@ For a source build, use the existing
 [workstation setup](https://github.com/urruegg/frontier-envisioning/blob/main/docs/engineering/workstation-setup.md)
 on the reviewed 1.12.2 candidate checkout, then run `python tools/dev.py package`
 from the repository root. The output is
-`dist/frontier-envisioning-plugin-1.12.2.zip`; package generation alone is not
+`dist/frontier-envisioning-plugin-1.13.0.zip`; package generation alone is not
 full gate validation or real-host health acceptance.
 
 | To… | Do this |
@@ -705,7 +705,7 @@ provider imports, FinOps Agent factories and operating loops are not included.
 ## What is in the package
 
 ```
-frontier-envisioning-plugin-1.12.2.zip
+frontier-envisioning-plugin-1.13.0.zip
 ├── README.md                         this guide
 ├── MIT.md                            the licence (MIT)
 ├── THIRD-PARTY-NOTICES.md            Microsoft product icons and other material not covered by MIT

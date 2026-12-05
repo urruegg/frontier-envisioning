@@ -103,7 +103,7 @@ class CandidatePolicy1122(unittest.TestCase):
             with self.subTest(version=version):
                 self.assertEqual(lib.maturity_errors(
                     "frontier-user-experience", dict(fields, version=version)), [])
-        for version in ("1.12.0", "1.12.3", "1.13.0"):
+        for version in ("1.12.0", "1.12.3", "1.13.1"):
             with self.subTest(version=version):
                 self.assertTrue(lib.maturity_errors(
                     "frontier-user-experience", dict(fields, version=version)))
@@ -121,6 +121,14 @@ class CandidatePolicy1122(unittest.TestCase):
             shutil.copyfile(ROOT / "CHANGELOG.md", root / "CHANGELOG.md")
             if json.loads((plugin / ".claude-plugin/plugin.json").read_bytes())["version"] != "1.12.2":
                 load("tools/bump_version.py").bump(root, "1.12.2")
+            workspace = plugin / "skills/frontier-workspace"
+            if workspace.exists():
+                shutil.rmtree(workspace)
+                manifest_path = plugin / "package/manifest.json"
+                manifest = json.loads(manifest_path.read_bytes())
+                manifest["agentSkills"] = [row for row in manifest["agentSkills"]
+                                           if row["folder"] != "skills/frontier-workspace"]
+                manifest_path.write_text(json.dumps(manifest), encoding="utf-8", newline="\n")
             skill = plugin / "skills/frontier-agent-identity"
             path = skill / "SKILL.md"
             original = path.read_text(encoding="utf-8")

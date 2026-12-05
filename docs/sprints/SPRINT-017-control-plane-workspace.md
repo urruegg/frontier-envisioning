@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.2 |
+| Version | 0.3 |
 | Date | 2026-12-05 |
 | Author | AI assistant; documentation-only planning |
-| Status | Draft; approved design, exact plan approval and readiness pending |
+| Status | Written plan and readiness approved; implementation in progress, no release approval inferred |
 | Scope | Two bounded M work packages plus parent-owned integration; target 1.13.0, no milestone or date commitment |
 | References | [Catalogue](README.md), [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [UX #111](https://github.com/urruegg/frontier-envisioning/issues/111), [Workspace #112](https://github.com/urruegg/frontier-envisioning/issues/112), [Idea](../ideas/2026-12-05-control-plane-workspace-1130.md), [UX spec](../specs/2026-12-05-control-plane-ux-design.md), [Workspace spec](../specs/2026-12-05-frontier-workspace-design.md), [Plan](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [Design receipt](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7437294301), [PRD](../prd.md), [Architecture/B.9](../solution-design.md), [Predecessor PR109](https://github.com/urruegg/frontier-envisioning/pull/109) |
 
@@ -13,6 +13,8 @@
 
 `@urruegg` is accountable for every path. These draft rows were created during
 intake, before implementation planning; none means Ready or delegated work.
+They preserve the initial intake checkpoint. Current approval and execution
+are recorded below; protected label fields remain separate.
 
 | Issue | Idea | Spec | Plan | Owner | Dependencies | State | PR/evidence |
 |---|---|---|---|---|---|---|---|
@@ -22,6 +24,7 @@ intake, before implementation planning; none means Ready or delegated work.
 
 ## Readiness checkpoint
 
+The following is the initial planning checkpoint, before the later approval.
 Real issues and approval receipt were read on 5 December. Design and subagent
 intent are approved; exact written-plan approval is not. Linked records, owner,
 scope, neutral samples, affected files, version impact and testable acceptance
@@ -67,3 +70,74 @@ An attempted nonexistent `tests.unit.test_docs_policy` selector failed import;
 the corrected existing contract selector above passes. These are planning
 checks, not new-feature RED/GREEN, full 1.13.0 L1/L2 or Cowork acceptance.
 Written plan/spec review and human readiness are still required before production.
+
+## Human approval and implementation checkpoint
+
+At **2026-12-05 14:14:36 +01:00**, the maintainer stated in the conversation:
+**“pr is approved and you can proceed”**. The
+[actual approval receipt](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7438638393)
+binds this decision to reviewed PR #113, head
+`aeb40980fc2343d9b9ffa39df6672aadc34309d7`, the two written specifications and
+exact plan revision 0.3, SHA256
+`f1a0f36b1e3ca0b54a6dd0a1ed3ef8a4a324d4ce3b0f4a3050546ceb945d2a39`.
+The approved work is ready to begin with the already selected subagent method.
+This is maintainer sign-off/readiness, not formal self-approval or proof that
+protected labels changed.
+
+Read-only verification confirms human merges of #109 to main at
+`2026-12-05T13:13:38Z` and #113 to its stacked base at
+`2026-12-05T13:14:13Z`. Main `9d365b5` has the exact source tree of the
+verified `b397e96` predecessor. The existing isolated feature branch descends
+from that base; the original dirty checkout remains untouched.
+
+Implementation starts with the bounded Workspace/finite-version working unit,
+then adaptive renderer, licensed reference/raster integration, current guidance
+and final native L1 followed by L2, extracted/repeated package and CI evidence.
+Only independently neutral material and Caldova examples are in scope. Main
+pushes, PR merges/approvals, release/tag/deployment, protected labels/settings
+and guardrail edits remain human-only. The approved plan bytes remain unchanged.
+
+## Workspace and finite-version working-unit checkpoint
+
+Tasks 1–8 are implemented and independently reviewed before the renderer unit.
+The first sanctioned `python tools/dev.py bump 1.13.0` followed genuine finite
+profile RED: four tests and five assertion failures. Current source registers
+ten skills, eight GA and optional Preview Factory/Workspace; FinOps remains
+the eleventh source folder and is excluded from installation.
+
+The new offline Workspace has nine files/eight extras. It preserves original
+source bytes, spellings, classifications, order and unknown nested provenance.
+Six internal review files and the whole private record use separate fresh
+destinations. Unknown listing state is not absence or authority. No remote
+workspace, application, sharing, permission or business action is performed.
+
+| Actual command/check | Result |
+|---|---|
+| `python -B -m unittest tests.unit.test_workspace -v` | Passed; 34 tests, one qualified Windows directory-symlink skip (`errno=22`). Injected reparse and actual hard-link checks pass. |
+| `python -B -m unittest tests.unit.test_factory_package -v` | Passed; 12 tests, including the retained installed-only FinOps boundary and privacy guards. |
+| `python -B -m unittest tests.unit.test_workspace tests.unit.test_candidate_1130 tests.unit.test_candidate_1122 tests.unit.test_skill_maturity tests.unit.test_cowork_install tests.unit.test_user_experience -v` | Passed; 96 tests, one qualified skip. These counts are not added into a fictional full-suite total. |
+| Scoped Ruff, Python 3.11 syntax and `git diff --check` | Passed. |
+| `python tools/dev.py package` and actual extracted `-E -s -S -B` checks | Passed; generated install manifest matches source. Seven Workspace checks plus huge-version structured-refusal check passed. This is not Cowork installation acceptance. |
+| Independent spec review, then quality review | Both cleared after fixes and independent probes. Advisory AI review, not human approval or whole-change merge readiness. |
+
+Review found defects in two supplied plan algorithms: nested proposal hash
+provenance was overwritten and expected area aliases missed implied ancestors.
+Focused RED/GREEN corrected implementation to the approved textual contracts;
+the approved plan bytes and historical fixtures remain unchanged. The installed
+FinOps boundary link is retained through the copied sibling method, not an
+absent package-root README.
+
+Quality review also corrected generated-output verification wrongly using the
+input-only 1 MiB limit, and unbounded integer conversion of version components.
+A valid 6,505-item compact input now publishes an index larger than 1 MiB
+twice with exact intended bytes, raw input hashes and report-last ordering.
+The input 1 MiB/10,000-item limits remain unchanged. Huge major/minor/patch
+components produce structured refusal without tracebacks, copies or writes.
+
+An intermediate whole L1 unit runner was interrupted at 92%; it is **not a
+passing whole gate**. The parent actually reproduced its nine failure candidates:
+five stale current package-count assertions (now corrected), one current
+documentation count and three current brandkit-version cases (reserved later
+integration tasks). No unclassified failure is waived. Full native L1/L2,
+current guidance, captures, measured raster/reference and final package/CI
+evidence remain outstanding.
