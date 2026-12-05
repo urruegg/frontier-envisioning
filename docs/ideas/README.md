@@ -2,12 +2,25 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.25 |
+| Version | 1.27 |
 | Date | 2026-12-05 |
 | Author | Copilot SDK in VS Code; AI-assisted maintenance; AI assistant (AI-assisted #87 planning catalogue maintenance) |
 | Status | Maintained catalogue; approval belongs to the linked records, not this guide |
 | Scope | Ideas for Frontier Envisioning work packages in the canonical plural folder |
-| References | [Docs](../README.md), [Spec catalogue](../specs/README.md), [Plan catalogue](../plans/README.md), [Sprint catalogue](../sprints/README.md), [Issue](https://github.com/urruegg/frontier-envisioning/issues/6), [Compatibility #87](https://github.com/urruegg/frontier-envisioning/issues/87) |
+| References | [Docs](../README.md), [Spec catalogue](../specs/README.md), [Plan catalogue](../plans/README.md), [Sprint catalogue](../sprints/README.md), [Issue](https://github.com/urruegg/frontier-envisioning/issues/6), [Compatibility #87](https://github.com/urruegg/frontier-envisioning/issues/87), [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [Idea](2026-12-05-control-plane-workspace-1130.md), [UX spec](../specs/2026-12-05-control-plane-ux-design.md), [Workspace spec](../specs/2026-12-05-frontier-workspace-design.md), [Exact plan](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md) |
+
+Current #110 intake is documentation-only: approved design, exact plan approval
+and readiness pending. SPRINT-017 records the supplied verified b397 predecessor,
+not new-feature acceptance. Older catalogue #108 intake states below remain
+historical checkpoints; its actual later approval/completion is in SPRINT-016.
+
+Parent-review correction: project source/outcome/internal twins and the private
+engine reference are separate. The plan now supplies complete Python/JS/CSS
+working units and active-Superpowers guidance. Prior strict docs FAILED on the
+sprint header; the parent's corrected documentation checks now pass, as recorded
+in [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md#parent-planning-validation).
+#8 is CLOSED; protected
+routing reconciliation is separate human work, not a delegation prerequisite.
 
 Current #108 checkpoint: the parent verified
 [#8](https://github.com/urruegg/frontier-envisioning/issues/8) closed at
@@ -23,6 +36,7 @@ wiki/brandkit acceptance; exact plan approval remains pending.
 
 | Idea | State | Governing work |
 |---|---|---|
+| [Control plane and offline Workspace](2026-12-05-control-plane-workspace-1130.md) | Approved neutral design formalised; exact plan approval/readiness pending, no implementation | [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [M UX #111](https://github.com/urruegg/frontier-envisioning/issues/111), [M Workspace #112](https://github.com/urruegg/frontier-envisioning/issues/112), [UX spec](../specs/2026-12-05-control-plane-ux-design.md), [Workspace spec](../specs/2026-12-05-frontier-workspace-design.md), [exact draft plan](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md), [actual design/subagent intent](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7437294301); `@urruegg`, CP13-01–08/WS13-01–08; 1.13.0 target without milestone/date, Ready labels not inferred |
 | [Solution wiki and skill brandkit](2026-12-05-wiki-skill-brandkit.md) | Written proposal at `4d9ae3e` approved at 07:52:42 +01:00 on 5 December; subagent choice recorded; exact detailed plan approval/readiness pending | [Draft #108](https://github.com/urruegg/frontier-envisioning/issues/108), [formal spec](../specs/2026-12-05-wiki-skill-brandkit-design.md), [draft plan](../plans/2026-12-05-wiki-skill-brandkit-plan.md), [SPRINT-016](../sprints/SPRINT-016-wiki-skill-brandkit.md), [approval evidence](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7433777629), [Draft #109](https://github.com/urruegg/frontier-envisioning/pull/109); confirmed target 1.12.2; no Ready label or implementation |
 | [Role-based user experience](2026-12-03-user-experience.md) | Umbrella, UX1 and plan approved; UX1 implementation review; no protected Ready label inferred | [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [design](../specs/2026-12-03-user-experience-design.md), [UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [approved UX1 plan](../plans/2026-12-03-user-experience-foundation-plan.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md); UX2-UX4 remain separate |
 | [Cowork install compatibility](2026-11-27-cowork-install-compatibility.md) | Written specification and plan at `7c522ca` approved for subagent execution | [#87](https://github.com/urruegg/frontier-envisioning/issues/87), [design](../specs/2026-11-27-cowork-install-compatibility-design.md), [approved plan](../plans/2026-11-27-cowork-install-compatibility-plan.md), [SPRINT-014](../sprints/SPRINT-014-cowork-install-compatibility.md), [host receipt #81](https://github.com/urruegg/frontier-envisioning/issues/81#issuecomment-7222569867), [closeout #86](https://github.com/urruegg/frontier-envisioning/issues/86); NEXT 1.11.1, Task 0 blocked on actual #8 baseline/readiness |
