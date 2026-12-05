@@ -141,3 +141,41 @@ documentation count and three current brandkit-version cases (reserved later
 integration tasks). No unclassified failure is waived. Full native L1/L2,
 current guidance, captures, measured raster/reference and final package/CI
 evidence remain outstanding.
+
+## Renderer working-unit checkpoint
+
+Tasks 9–12 are implemented and independently cleared by spec review followed
+by quality review. Desktop, iPhone and iPad use five logical control planes;
+the desktop header/footer span the app, with one role selector, EN/DE chrome,
+named compact navigation, source-led main and contextual actions/assistant.
+The phone/tablet compositions adapt rather than forcing five mobile columns.
+Copilot/Teams remain compact offline MCP App/widget simulations.
+
+| Actual command/check | Result |
+|---|---|
+| Fresh explicit SVG-only UX fixture plus `node --test tests/dom/user-experience.test.mjs` | Passed; complete module, 22 tests. Initial new-shell RED was 12 passed/seven missing-control failures; later regressions preceded each correction. |
+| Fresh site plus `node node_modules/@playwright/test/cli.js test tests/e2e/user-experience.spec.mjs` | Passed; complete module, 28 browser tests, no retries in the final run. |
+| Scoped ESLint and `git diff --check` | Passed; zero errors, the same six verified pre-existing renderer warnings. |
+| Trusted `python tools/dev.py template` | Generated the 456,446-byte template; no hand edit. |
+| Independent spec and quality probes | Both cleared. Actual breakpoint, pointer, focus, reading-position and modal probes passed; advisory AI review only. |
+
+Measurements cover full-width desktop planes, both mobile orientations and
+320px reflow, actual doubled app/drawer fonts, at least 44px tested controls,
+20 zero-violation axe scans and retained storage/network/widget/role/confirmation
+guards. The content-box breakpoint is identical in JavaScript and CSS:
+904/905px viewports open one sheet; 906/907px open one inline panel, with
+fractional widths and device transitions also tested.
+
+Review corrected the supplied example's border-box/content-box mismatch.
+Quality corrections keep hover hints open across their real gap without a timer,
+and update only the assistant subtree so the original main pane retains
+`scrollTop` 400 after all three prompts. Completed simulations survive
+presentation changes; detached/stale/closed/double confirmation remains blocked.
+The approved plan and historical source fixtures remain unchanged.
+
+The latest focused run produced 43 actual unretouched captures, including all
+five presentations and compact/action/role/boundary/pointer/prompt states.
+Earlier captures are historical. This SVG-only focused evidence is not
+full-PNG reproduction or final package/whole L1/L2 acceptance. Physical-device
+safe areas, actual browser zoom, screen readers, older browser support and
+native certification remain qualified manual gaps.

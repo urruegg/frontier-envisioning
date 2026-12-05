@@ -1050,6 +1050,114 @@ table.rreg td:nth-child(2){min-width:240px}
   .aitem .anm{white-space:normal}
 }
 
+/* CP13: five logical app planes; deliberately not applied to hosted task widgets. */
+.ux-app.ux-workspace,.ux-app.ux-native{
+  display:block;container-type:inline-size;min-width:0;max-width:100%;
+  padding:0;margin:16px auto;border:1px solid var(--line);
+  border-radius:12px;background:var(--panel);overflow-wrap:anywhere
+}
+.ux-app.ux-workspace{width:100%}
+.ux-app.ux-iphone{width:100%;max-width:560px}
+.ux-app.ux-ipad{width:100%;max-width:1100px}
+.ux-app #ux-app-header,.ux-app #ux-app-footer{
+  width:100%;min-width:0;padding:16px;box-sizing:border-box;background:var(--chip)
+}
+.ux-app #ux-app-header{
+  display:flex;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--line);
+  padding-top:max(16px,env(safe-area-inset-top));
+  padding-inline-start:max(16px,env(safe-area-inset-left));
+  padding-inline-end:max(16px,env(safe-area-inset-right))
+}
+.ux-app #ux-app-footer{
+  border-top:1px solid var(--line);padding-bottom:max(16px,env(safe-area-inset-bottom))
+}
+.ux-app .ux-app-name{flex:2 1 240px;min-width:0}
+.ux-app .ux-control{flex:1 1 160px;min-width:0;max-width:100%}
+.ux-app .ux-app-logo,.ux-app .ux-concept-mark{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:44px;height:44px;object-fit:contain
+}
+.ux-app .ux-concept-mark{border:1px solid var(--line);border-radius:50%;font-weight:700}
+.ux-app .ux-planes{
+  display:grid;grid-template-columns:220px minmax(0,1fr) 48px;gap:12px;padding:12px;min-width:0
+}
+.ux-app[data-nav-compact="true"] .ux-planes{grid-template-columns:56px minmax(0,1fr) 48px}
+.ux-app[data-actions-open="true"] .ux-planes{grid-template-columns:220px minmax(0,1fr) 280px}
+.ux-app[data-nav-compact="true"][data-actions-open="true"] .ux-planes{
+  grid-template-columns:56px minmax(0,1fr) 280px
+}
+.ux-app #ux-app-main,.ux-app #ux-app-nav,.ux-app #ux-app-actions{
+  min-width:0;max-height:70vh;overflow-y:auto;overflow-wrap:anywhere
+}
+.ux-app #ux-app-main{padding:0;background:var(--panel)}
+.ux-app #ux-app-actions{align-self:stretch}
+.ux-app .ux-work-evidence{padding:0;background:transparent}
+.ux-app .ux-work-queue,.ux-app .ux-task-nav{display:flex;flex-direction:column;gap:8px;padding:0}
+.ux-app button,.ux-app select,.ux-sheet button,.ux-review-content button{
+  box-sizing:border-box;min-width:44px;min-height:44px;max-width:100%;
+  white-space:normal;overflow-wrap:anywhere
+}
+.ux-app .ev,.ux-app .note{font-size:12.5px}
+.ux-app .pill.ev,.ux-sheet .pill.ev,.ux-review-content .pill.ev{
+  box-sizing:border-box;min-width:44px;min-height:44px;white-space:normal;overflow-wrap:anywhere
+}
+.ux-app #ux-nav-toggle,.ux-app #ux-actions-open{width:100%;padding:8px}
+.ux-app .ux-nav-item{position:relative;display:flex;align-items:center;gap:8px;text-align:start}
+.ux-app .ux-nav-item .ic-wrap,.ux-app .ux-shell-toggle .ic-wrap{flex:none;width:22px;height:22px}
+.ux-app .ux-nav-item svg,.ux-app .ux-shell-toggle svg{
+  width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5
+}
+.ux-app .ux-nav-tip{display:none}
+.ux-app[data-nav-compact="true"] .ux-nav-label,
+.ux-app[data-nav-compact="true"] #ux-nav-toggle .ux-toggle-label{
+  position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden
+}
+.ux-app[data-nav-compact="true"] .ux-nav-item{justify-content:center;padding:8px}
+.ux-app .ux-nav-tip:popover-open{
+  display:block;position:fixed;inset:auto;margin:0;z-index:2;
+  width:max-content;max-width:min(18rem,calc(100vw - 3rem));padding:8px;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);white-space:normal
+}
+.ux-app h3{font-size:1.1em}
+.ux-app h4{font-size:1em}
+.ux-app #ux-app-action-body[hidden]{display:none}
+.ux-sheet{
+  min-width:0;max-height:calc(100dvh - 9rem);overflow-y:auto;overflow-wrap:anywhere;
+  padding-bottom:max(12px,env(safe-area-inset-bottom))
+}
+.ux-sheet .ux-actions,.ux-sheet #ux-assistant{display:flex;flex-wrap:wrap;gap:8px}
+.ux-sheet #ux-assistant h3,.ux-sheet #ux-assistant p{flex-basis:100%;min-width:0}
+.drawer:has(.ux-sheet,.ux-review-content) .drawer-head{min-width:0;overflow-wrap:anywhere}
+.drawer:has(.ux-sheet,.ux-review-content) .drawer-head > div{min-width:0}
+.drawer:has(.ux-sheet,.ux-review-content) .x{
+  box-sizing:border-box;min-width:44px;min-height:44px;flex:none;text-align:center
+}
+.drawer:has(.ux-sheet,.ux-review-content) .body{min-height:0;min-width:0}
+.ux-app.ux-iphone .ux-planes{display:flex;flex-direction:column}
+.ux-app.ux-iphone #ux-app-main{order:0}
+.ux-app.ux-iphone #ux-app-nav{order:1}
+.ux-app.ux-iphone #ux-app-actions{order:2}
+.ux-app.ux-iphone #ux-app-main,.ux-app.ux-iphone #ux-app-nav,
+.ux-app.ux-iphone #ux-app-actions{max-height:none;overflow:visible}
+.ux-app.ux-iphone .ux-task-nav{flex-direction:row;flex-wrap:wrap}
+@container (width >= 760px){
+  .ux-app[data-actions-open="false"] #ux-actions-open .ux-toggle-label{
+    position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden
+  }
+  .ux-app[data-actions-open="false"] #ux-actions-open{justify-content:center}
+}
+@container (width < 760px){
+  .ux-app .ux-planes{display:flex;flex-direction:column}
+  .ux-app #ux-app-main{order:0}
+  .ux-app #ux-app-nav{order:1}
+  .ux-app #ux-app-actions{order:2}
+  .ux-app #ux-app-main,.ux-app #ux-app-nav,.ux-app #ux-app-actions{
+    max-height:none;overflow:visible
+  }
+  .ux-app .ux-task-nav,.ux-app .ux-work-queue{flex-direction:row;flex-wrap:wrap}
+  .ux-app #ux-app-action-body{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -1837,7 +1945,8 @@ Object.keys(PART_DEF).forEach(function(k){
 var ORDER = VIEWS.filter(function(v){ return !v.need || v.need(); }).map(function(v){ return v.id; });
 function viewMeta(id){ for (var i = 0; i < VIEWS.length; i++) if (VIEWS[i].id === id) return VIEWS[i]; return VIEWS[0]; }
 var state = { view:"overview", flq:null, flPause:false, flPlay:false, d:0, agent:null, uc:null, archTab:null, lz:"P", lzLens:null, fstep:0, adrFilter:"all", adr:null, orgStage:3, orgDomain:null, labels:true, badges:true, discFilter:"all", planLane:"all", planMvp:false, riskSel:null, riskCat:"all", riskStatus:"active" };
-state.ux = {role:null, scenario:null, surface:null, device:"iphone", expanded:false, demo:"normal", review:null, outcome:null};
+state.ux = {role:null, scenario:null, surface:null, device:"iphone", expanded:false,
+  demo:"normal", review:null, outcome:null, chrome:"en", navCompact:false, prompt:null, notice:""};
 var DOMAIN_VIEWS = ["blueprint","journeys","agents","discovery"];
 
 function readHash(){
@@ -5190,6 +5299,56 @@ function renderOntology(){
 
 /* ---------------- optional User Experience: offline design concepts ---------------- */
 var UX_SURFACES = {"m365-copilot":"Microsoft 365 Copilot", teams:"Teams · Preview", "react-control-plane":"React control plane", "ios-native":"Apple native-style"};
+var UX_CHROME = {
+  en:{role:"Demo role",language:"Chrome language",nav:"Work queue",
+    toggle:"Toggle navigation",actions:"Context and actions",close:"Close context",
+    assistant:"Local assistant",recommendation:"Recommendation",evidence:"Evidence",
+    gaps:"Gaps",offline:"Offline simulation; no service or business action.",
+    limits:"Suggested prompts use this model only. Free-form AI answers are unavailable.",
+    untranslated:"Business content remains in its authored language.",
+    mark:"Synthetic concept mark",signals:"Source-led signals",details:"Task details",
+    missing:"Metrics are not supplied by this UX model; no KPI confidence is inferred.",
+    cancelled:"Local review cancelled; no change.",version:"Version unavailable"},
+  de:{role:"Demo-Rolle",language:"Sprache der Oberfläche",nav:"Aufgaben",
+    toggle:"Navigation umschalten",actions:"Kontext und Aktionen",close:"Kontext schliessen",
+    assistant:"Lokaler Assistent",recommendation:"Empfehlung",evidence:"Belege",
+    gaps:"Lücken",offline:"Offline-Simulation; keine Dienst- oder Geschäftsaktion.",
+    limits:"Vorgeschlagene Fragen nutzen nur dieses Modell. Freie KI-Antworten sind nicht verfügbar.",
+    untranslated:"Geschäftsinhalte bleiben in ihrer verfassten Originalsprache.",
+    mark:"Synthetisches Konzeptzeichen",signals:"Quellenbezogene Signale",details:"Aufgabendetails",
+    missing:"Dieses UX-Modell liefert keine Kennzahlen; keine KPI-Sicherheit wird abgeleitet.",
+    cancelled:"Lokale Prüfung abgebrochen; keine Änderung.",version:"Version nicht verfügbar"}
+};
+function uxChrome(key){ return UX_CHROME[state.ux.chrome][key]; }
+function uxIsApp(){
+  return state.ux.surface === "react-control-plane" || state.ux.surface === "ios-native";
+}
+function uxFocusAfterRender(id, fallback){
+  render();
+  var ids = [id, fallback || "", "ux-reset"];
+  for (var i = 0; i < ids.length; i++){
+    var node = document.getElementById(ids[i]);
+    if (node && node.isConnected && !node.matches(":disabled") && !node.closest("[hidden],[inert]")){
+      node.focus({preventScroll:true});
+      return;
+    }
+  }
+}
+function uxCompact(){
+  if (state.ux.surface === "ios-native" && state.ux.device === "iphone") return true;
+  /* Match the container query's content box without rounding fractional widths.
+     App disclosure is populated only after the current frame is connected. */
+  var app = document.querySelector(".ux-app");
+  var width = app ? app.getBoundingClientRect().width : 0;
+  if (width > 0){
+    var style = window.getComputedStyle(app);
+    var edges = ["borderLeftWidth","borderRightWidth","paddingLeft","paddingRight"]
+      .reduce(function(sum, key){ return sum + parseFloat(style[key]); },0);
+    return width - edges < 760;
+  }
+  /* Layout-less DOM harness fallback; browser first/device renders use the real frame. */
+  return window.innerWidth < 760;
+}
 function uxContext(){
   var u = state.ux, first = uxScenarios()[0];
   if (u.role === null && first) u.role = first.role_id;
@@ -5213,10 +5372,16 @@ function uxChoose(field, value, focus){
   refreshControl(focus);
 }
 function uxClear(){
-  state.ux.review = null; state.ux.outcome = null; state.ux.expanded = false;
+  clearTimeout(uxResizeTimer); uxResizeTimer = null; uxViewportWidth = window.innerWidth;
+  uxClearPresentation();
+  state.ux.outcome = null; state.ux.notice = "";
+}
+function uxClearPresentation(){
+  /* Presentation is not a business lens: retain a completed simulation. */
+  state.ux.review = null; state.ux.expanded = false; state.ux.prompt = null;
   closeDrawer();
   var body = document.getElementById("drawer-body");
-  if (body.querySelector("#ux-review,#ux-confirmation")) body.replaceChildren();
+  if (body.querySelector("#ux-review,#ux-confirmation,#ux-context-sheet")) body.replaceChildren();
 }
 function uxSelect(id, label, options, value, field){
   var control = h("select",{id:id,disabled:!options.length,onchange:function(e){ uxChoose(field,e.target.value,id); }},
@@ -5281,25 +5446,39 @@ function uxActionButtons(sc, inline){
   return h("div",{class:"ux-actions"},arr(sc.actions).filter(function(a){ return !inline || a.primary; }).map(function(a,i){
     var id = a === firstChange ? "ux-action-review" : "ux-action-" + i;
     return h("button",{id:id,type:"button",class:"btn" + (a.primary ? " primary ux-primary-action" : ""),
-      disabled:state.ux.demo !== "normal" || !!state.ux.outcome,onclick:function(){ uxReview(sc,a,id); }},a.label);
+      disabled:state.ux.demo !== "normal" || !!state.ux.outcome,onclick:function(e){
+        if (!e.currentTarget.isConnected || e.currentTarget.closest("[hidden],[inert]") ||
+            (uxIsApp() && !state.ux.expanded)) return;
+        uxReview(sc,a,id);
+      }},a.label);
   }));
 }
 /* All transitions stay in memory. A review object is one bounded activation token;
    detached/closed/previous confirmation controls cannot confirm a later review. */
 function uxReview(sc, action, trigger){
-  if (state.view !== "user-experience" || state.ux.demo !== "normal" || state.ux.outcome || state.ux.scenario !== sc.id) return;
-  var review = {scenario:sc.id, surface:state.ux.surface, action:action, trigger:trigger, step:"review"};
+  if (state.view !== "user-experience" || state.ux.demo !== "normal" || state.ux.outcome ||
+      state.ux.scenario !== sc.id || arr(sc.actions).indexOf(action) < 0) return;
+  if (document.getElementById("drawer-body").querySelector("#ux-context-sheet")){
+    closeDrawer(); document.getElementById("drawer-body").replaceChildren();
+    state.ux.expanded = false;
+    trigger = "ux-actions-open";
+    uxFocusAfterRender(trigger);
+  }
+  var review = {role:state.ux.role, device:state.ux.device, scenario:sc.id,
+    surface:state.ux.surface, action:action, trigger:trigger, step:"review"};
   state.ux.review = review;
   uxReviewDrawer(review);
 }
 function uxReviewActive(review){
   return state.view === "user-experience" && state.ux.review === review && state.ux.demo === "normal" &&
+    state.ux.role === review.role && state.ux.device === review.device &&
+    (!uxIsApp() || window.innerWidth === uxViewportWidth) &&
     state.ux.scenario === review.scenario && state.ux.surface === review.surface && drawer.classList.contains("open");
 }
 function uxCancel(review){
   if (!uxReviewActive(review)) return;
   uxClear();
-  refreshControl(review.trigger);
+  uxFocusAfterRender(review.trigger,"ux-actions-open");
 }
 function uxReviewDrawer(review){
   var a = review.action, confirming = review.step === "confirm";
@@ -5324,9 +5503,12 @@ function uxReviewDrawer(review){
         state.ux.review = null;
         closeDrawer(); document.getElementById("drawer-body").replaceChildren();
         state.ux.outcome = a.label;
-        refreshControl("ux-simulated-outcome");
+        uxFocusAfterRender("ux-simulated-outcome");
       }},confirming ? "Confirm local simulation" : "Continue to separate confirmation") : null,
-      h("button",{id:"ux-cancel-action",type:"button",class:"btn",onclick:function(){ uxCancel(review); }},requiresConfirmation ? "Cancel — no change" : "Close inspection"))));
+      h("button",{id:"ux-cancel-action",type:"button",class:"btn",onclick:function(e){
+        if (!e.currentTarget.isConnected || e.currentTarget.closest("[hidden],[inert]")) return;
+        uxCancel(review);
+      }},requiresConfirmation ? "Cancel — no change" : "Close inspection"))));
 }
 var UX_DEMO = {
   normal:"Normal task presentation.",
@@ -5362,33 +5544,239 @@ function uxChat(sc, teams){
       }},"Expand task review")),
     state.ux.expanded ? uxExpanded(sc,teams) : null);
 }
+function uxAppHeader(c){
+  var logo = M.logo_data_uri && /^data:image\/(png|jpeg|gif|webp);base64,/.test(M.logo_data_uri) ?
+    h("img",{class:"ux-app-logo",src:M.logo_data_uri,alt:""}) :
+    h("span",{class:"ux-concept-mark",role:"img","aria-label":uxChrome("mark"),title:uxChrome("mark")},
+      M.short === "Caldova" ? "C" : "\u25c7");
+  return h("header",{id:"ux-app-header"},logo,
+    h("div",{class:"ux-app-name"},h("b",null,UX.meta.title),
+      h("p",null,state.ux.surface === "react-control-plane" ?
+        "Fluent-aligned role workspace · design concept — not a running React app" :
+        "Native-style HTML simulation, not running SwiftUI or a web app.")),
+    h("div",{class:"ux-control"},h("label",{for:"ux-language"},uxChrome("language")),
+      h("select",{id:"ux-language",onchange:function(e){
+        var value = e.target.value;
+        if (value !== "en" && value !== "de") return;
+        uxClearPresentation(); state.ux.chrome = value;
+        uxFocusAfterRender("ux-language");
+      }},["en","de"].map(function(value){
+        return h("option",{value:value,selected:state.ux.chrome === value},value.toUpperCase());
+      }))),
+    uxSelect("ux-role",uxChrome("role"),arr(UX.roles).map(function(role){
+      return [role.id,role.label];
+    }),c.role.id,"role"));
+}
 function uxQueue(c, cls){
-  return h("nav",{class:cls,"aria-label":"Role work queue"},h("h3",null,"Work queue"),
-    c.scenarios.map(function(sc,i){
-      var id = "ux-queue-" + i;
-      return h("button",{id:id,type:"button",class:"btn","data-scenario":sc.id,"aria-pressed":String(sc.id === c.scenario.id),onclick:function(){
+  return h("div",{class:cls},c.scenarios.map(function(sc,i){
+    var id = "ux-queue-" + i, tip = "ux-queue-tip-" + i;
+    return h("button",{id:id,type:"button",class:"btn ux-nav-item",
+      "data-scenario":sc.id,"aria-label":sc.title,title:sc.title,"aria-describedby":tip,
+      onfocus:uxShowHint,onblur:uxHideHint,onmouseenter:uxShowHint,onmouseleave:uxHideHint,
+      "aria-pressed":String(sc.id === c.scenario.id),onclick:function(e){
+        if (!e.currentTarget.isConnected || e.currentTarget.closest("[hidden],[inert]")) return;
         uxChoose("scenario",sc.id,id);
-      }},sc.title);
-    }));
+      }},icon("usecases"),h("span",{class:"ux-nav-label"},sc.title),
+      h("span",{id:tip,class:"ux-nav-tip",role:"tooltip",popover:"manual"},sc.title));
+  }));
 }
-function uxWorkspace(c, evidence){
-  return h("div",{class:"ux-workspace"},h("div",{class:"ux-host-bar"},h("b",null,"Fluent-aligned role workspace · design concept"),"Not a running React app"),
-    uxQueue(c,"ux-work-queue"),
-    h("section",{class:"ux-work-details","aria-label":"Task details"},uxRecommendation(c.scenario)),
-    h("aside",{class:"ux-work-evidence","aria-label":"Evidence and review workspace"},
-      evidence,
-      h("div",{class:"ux-work-review"},h("h4",null,"Human review seam"),h("p",null,"A proposal is not an outcome. No business system is connected."),uxActionButtons(c.scenario,false))));
+/* Non-modal top-layer hints stay visible outside independently scrolling rails. */
+function uxShowHint(e){
+  var tip = e.currentTarget.querySelector(".ux-nav-tip");
+  if (!tip || typeof tip.showPopover !== "function" ||
+      !e.currentTarget.isConnected || e.currentTarget.closest("[hidden],[inert]")) return;
+  tip.showPopover();
+  var r = e.currentTarget.getBoundingClientRect();
+  tip.style.left = Math.max(8,Math.min(r.right + 6,window.innerWidth - tip.offsetWidth - 8)) + "px";
+  tip.style.top = Math.max(8,Math.min(r.top,window.innerHeight - tip.offsetHeight - 8)) + "px";
 }
-function uxNative(c){
-  var ipad = state.ux.device === "ipad";
-  return h("div",{class:"ux-native " + (ipad ? "ux-ipad" : "ux-iphone")},
-    h("div",{class:"ux-host-bar"},h("b",null,ipad ? "iPad · split-view concept" : "iPhone · compact task concept")),
-    h("p",{class:"ux-native-notice"},"Native-style HTML simulation, not running SwiftUI or a web app."),
-    h("div",{class:ipad ? "ux-split-view" : "ux-compact-view"},
-      uxQueue(c,"ux-task-nav"),h("section",{class:"ux-native-detail","aria-label":"Native-style task detail"},uxRecommendation(c.scenario),uxActionButtons(c.scenario,false))));
+function uxHideHint(e){
+  var trigger = e.currentTarget, tip = trigger.querySelector(".ux-nav-tip");
+  if (!tip || typeof tip.hidePopover !== "function") return;
+  if (trigger.isConnected && !trigger.closest("[hidden],[inert]")){
+    if (trigger.contains(document.activeElement) || trigger.matches(":hover") || tip.matches(":hover")) return;
+    if (e.type === "mouseleave" && uxHintPointerInside(trigger,tip,e)) return;
+  }
+  tip.hidePopover();
 }
+function uxHintPointerInside(trigger, tip, event){
+  var r = trigger.getBoundingClientRect(), t = tip.getBoundingClientRect();
+  var x = event.clientX, y = event.clientY;
+  function inside(box){
+    return box.width > 0 && box.height > 0 &&
+      x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+  }
+  if (inside(r) || inside(t)) return true;
+  /* A live geometry-derived corridor permits slow/diagonal gap crossing.
+     It adds no hit target, overlay or expiry timer. Leaving it dismisses immediately. */
+  var left, right, a, b;
+  if (r.right <= t.left){ left = r.left; right = t.left; a = r; b = t; }
+  else if (t.right <= r.left){ left = t.right; right = r.right; a = t; b = r; }
+  else return false;
+  if (right <= left || x < left || x > right) return false;
+  var fraction = (x - left) / (right - left);
+  return y >= a.top + (b.top - a.top) * fraction &&
+    y <= a.bottom + (b.bottom - a.bottom) * fraction;
+}
+document.addEventListener("pointermove",function(e){
+  document.querySelectorAll(".ux-nav-tip").forEach(function(tip){
+    if (typeof tip.hidePopover !== "function" || !tip.matches(":popover-open")) return;
+    var trigger = tip.parentElement;
+    if (!trigger.isConnected || trigger.closest("[hidden],[inert]") ||
+        (!trigger.contains(document.activeElement) && !uxHintPointerInside(trigger,tip,e))) tip.hidePopover();
+  });
+});
+function uxAppNav(c){
+  return h("nav",{id:"ux-app-nav","aria-label":uxChrome("nav")},
+    h("button",{id:"ux-nav-toggle",type:"button",class:"btn ux-shell-toggle",
+      "aria-label":uxChrome("toggle"),title:uxChrome("toggle"),
+      "aria-describedby":"ux-nav-toggle-tip",
+      onfocus:uxShowHint,onblur:uxHideHint,onmouseenter:uxShowHint,onmouseleave:uxHideHint,
+      "aria-expanded":String(!state.ux.navCompact),"aria-controls":"ux-app-queue",
+      onclick:function(e){
+        if (!e.currentTarget.isConnected || e.currentTarget.closest("[hidden],[inert]")) return;
+        state.ux.navCompact = !state.ux.navCompact;
+        uxFocusAfterRender("ux-nav-toggle");
+      }},icon("usecases"),h("span",{class:"ux-toggle-label"},uxChrome("toggle")),
+      h("span",{id:"ux-nav-toggle-tip",class:"ux-nav-tip",role:"tooltip",popover:"manual"},uxChrome("toggle"))),
+    h("div",{id:"ux-app-queue"},uxQueue(c,state.ux.surface === "ios-native" ?
+      "ux-task-nav" : "ux-work-queue")));
+}
+function uxAppMain(c){
+  return h("section",{id:"ux-app-main",class:"ux-work-details ux-native-detail",
+    role:"region","aria-label":uxChrome("details")},
+    h("section",{id:"ux-signals",class:"ux-card"},h("h3",null,uxChrome("signals")),
+      h("p",null,uxChrome("missing")),evPills(c.scenario.src)),
+    uxRecommendation(c.scenario),
+    h("div",{class:"ux-work-evidence"},uxEvidence(c),uxGaps(c),uxPermissions(c.scenario)));
+}
+function uxAppFooter(c){
+  return h("footer",{id:"ux-app-footer"},
+    h("p",null,uxChrome("offline")),
+    h("p",null,c.role.label + " · " + c.scenario.title + " · " + (M.plugin_version || uxChrome("version"))),
+    h("p",{id:"ux-language-notice"},uxChrome("untranslated")),
+    state.ux.notice ? h("p",{role:"status"},uxChrome(state.ux.notice)) : null);
+}
+function uxAssistant(c){
+  var response = null;
+  if (state.ux.prompt === "recommendation")
+    response = c.scenario.recommendation.summary + " " + c.scenario.recommendation.why;
+  if (state.ux.prompt === "evidence")
+    response = srcList(c.scenario.src).concat(srcList(c.scenario.recommendation.src)).join(", ") || uxChrome("missing");
+  if (state.ux.prompt === "gaps")
+    response = arr(c.role.gaps).concat(arr(c.scenario.gaps),arr(c.surface.gaps)).join(" · ") || uxChrome("missing");
+  return h("section",{id:"ux-assistant"},h("h3",null,uxChrome("assistant")),
+    h("p",null,uxChrome("offline")),h("p",null,uxChrome("limits")),
+    ["recommendation","evidence","gaps"].map(function(prompt){
+      return h("button",{id:"ux-prompt-" + prompt,type:"button",class:"btn",
+        disabled:state.ux.demo !== "normal",onclick:function(e){
+          if (!e.currentTarget.isConnected || e.currentTarget.closest("[hidden],[inert]") ||
+              state.ux.scenario !== c.scenario.id || state.ux.demo !== "normal") return;
+          var assistant = e.currentTarget.closest("#ux-assistant");
+          if (!assistant) return;
+          state.ux.prompt = prompt;
+          assistant.replaceWith(uxAssistant(c));
+          document.getElementById("ux-prompt-" + prompt).focus({preventScroll:true});
+        }},uxChrome(prompt));
+    }),
+    response !== null ? h("p",{id:"ux-assistant-response",role:"status"},response) : null);
+}
+function uxActionsContent(c){
+  return [
+    h("button",{id:"ux-actions-close",type:"button",class:"btn",onclick:function(e){
+      if (!e.currentTarget.isConnected || e.currentTarget.closest("[hidden],[inert]")) return;
+      uxCloseActions("ux-actions-open");
+    }},uxChrome("close")),
+    h("div",{class:"ux-work-review"},uxActionButtons(c.scenario,false)),
+    uxAssistant(c)
+  ];
+}
+function uxContextSheet(c){
+  return h("section",{id:"ux-context-sheet",class:"ux-sheet"},uxActionsContent(c));
+}
+function uxAppActions(c){
+  return h("aside",{id:"ux-app-actions","aria-label":uxChrome("actions")},
+    h("button",{id:"ux-actions-open",type:"button",class:"btn ux-shell-toggle",
+      "aria-label":uxChrome("actions"),title:uxChrome("actions"),
+      "aria-describedby":"ux-actions-open-tip",
+      onfocus:uxShowHint,onblur:uxHideHint,onmouseenter:uxShowHint,onmouseleave:uxHideHint,
+      "aria-expanded":String(state.ux.expanded),
+      "aria-controls":"ux-app-action-body",
+      onclick:function(e){
+        if (!e.currentTarget.isConnected || e.currentTarget.closest("[hidden],[inert]")) return;
+        if (state.ux.expanded) uxCloseActions("ux-actions-open");
+        else uxOpenActions(c,"ux-actions-open");
+      }},icon("agents"),h("span",{class:"ux-toggle-label"},uxChrome("actions")),
+      h("span",{id:"ux-actions-open-tip",class:"ux-nav-tip",role:"tooltip",popover:"manual"},uxChrome("actions"))),
+    h("div",{id:"ux-app-action-body",hidden:!state.ux.expanded}));
+}
+function uxSyncAppActions(){
+  var body = document.getElementById("ux-app-action-body");
+  if (!body) return;
+  var compact = uxCompact();
+  /* Never use a previous iPhone/iPad frame or guess borders/padding on first render. */
+  if (!compact) add(body,uxActionsContent(uxContext()));
+  document.getElementById("ux-actions-open").setAttribute("aria-controls",
+    state.ux.expanded && compact ? "ux-context-sheet" : "ux-app-action-body");
+}
+function uxOpenActions(c, trigger){
+  state.ux.expanded = true; state.ux.notice = "";
+  var compact = uxCompact();
+  uxFocusAfterRender(trigger);
+  if (compact) openDrawer(uxChrome("actions"),uxChrome("offline"),uxContextSheet(c));
+  else uxFocusAfterRender("ux-actions-close",trigger);
+}
+function uxCloseActions(trigger){
+  uxClearPresentation(); state.ux.notice = state.ux.outcome ? "" : "cancelled";
+  uxFocusAfterRender(trigger,"ux-actions-open");
+}
+function uxDismissContext(e){
+  if (!drawer.classList.contains("open") ||
+      !document.getElementById("drawer-body").querySelector("#ux-context-sheet")) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  uxCloseActions("ux-actions-open");
+}
+document.getElementById("drawer-close").addEventListener("click",uxDismissContext,true);
+scrim.addEventListener("click",uxDismissContext,true);
+document.addEventListener("keydown",function(e){
+  if (e.key !== "Escape") return;
+  uxDismissContext(e);
+  document.querySelectorAll(".ux-nav-tip").forEach(function(tip){
+    if (typeof tip.hidePopover === "function") tip.hidePopover();
+  });
+},true);
+var uxViewportWidth = window.innerWidth, uxResizeTimer = null;
+window.addEventListener("resize",function(){
+  clearTimeout(uxResizeTimer);
+  /* Settle a burst of viewport events before changing disclosure/focus. In particular,
+     capture's transient viewport is not a new user layout. Height-only reflow stays CSS-led. */
+  uxResizeTimer = setTimeout(function(){
+    uxResizeTimer = null;
+    var widthChanged = uxViewportWidth !== window.innerWidth;
+    uxViewportWidth = window.innerWidth;
+    if (widthChanged && state.view === "user-experience" && uxIsApp()){
+      var pending = !!state.ux.review || state.ux.expanded;
+      uxClearPresentation();
+      state.ux.notice = pending && !state.ux.outcome ? "cancelled" : "";
+      uxFocusAfterRender("ux-actions-open");
+    }
+  },100);
+});
+function uxControlPlane(c, native){
+  return h("div",{class:"ux-app " + (native ?
+    "ux-native " + (state.ux.device === "ipad" ? "ux-ipad" : "ux-iphone") : "ux-workspace"),
+    "data-device":native ? state.ux.device : "desktop",
+    "data-nav-compact":String(state.ux.navCompact),"data-actions-open":String(state.ux.expanded)},
+    uxAppHeader(c),
+    h("div",{class:"ux-planes " + (native ?
+      (state.ux.device === "ipad" ? "ux-split-view" : "ux-compact-view") : "")},
+      uxAppNav(c),uxAppMain(c),uxAppActions(c)),
+    uxAppFooter(c));
+}
+function uxWorkspace(c){ return uxControlPlane(c,false); }
+function uxNative(c){ return uxControlPlane(c,true); }
 function renderUserExperience(){
-  var c = uxContext(), sc = c.scenario;
+  var c = uxContext(), sc = c.scenario, app = !!sc && uxIsApp();
   return [h("section",{class:"ux-showcase",onkeydown:function(e){ if (/^Arrow/.test(e.key)) e.stopPropagation(); }},
     h("h2",{class:"sec"},"User Experience"),
     h("p",{class:"lead"},UX.meta.title),
@@ -5397,13 +5785,13 @@ function renderUserExperience(){
       h("p",null,"Design concepts only. No MCP, tool or service calls. Stored selections are not consent or business approval."),
       h("p",null,"Role selection is a demo lens, not access control. No generated MCP, React or SwiftUI project.")),
     h("div",{class:"ux-controls","aria-label":"Showcase controls"},
-      uxSelect("ux-role","Demo role",arr(UX.roles).map(function(r){ return [r.id,r.label]; }),state.ux.role,"role"),
+      !app ? uxSelect("ux-role","Demo role",arr(UX.roles).map(function(r){ return [r.id,r.label]; }),state.ux.role,"role") : null,
       uxSelect("ux-scenario","Scenario",c.scenarios.map(function(s){ return [s.id,s.title]; }),state.ux.scenario,"scenario"),
       uxSelect("ux-surface","Selected surface",c.surfaces.map(function(f){ return [f.surface,UX_SURFACES[f.surface]]; }),state.ux.surface,"surface"),
       state.ux.surface === "ios-native" ? uxSelect("ux-device","Device concept",[["iphone","iPhone"],["ipad","iPad"]],state.ux.device,"device") : null,
       uxSelect("ux-demo-state","Synthetic demo state",Object.keys(UX_DEMO).map(function(k){ return [k,k]; }),state.ux.demo,"demo")),
     h("div",{class:"ux-actions"},h("button",{id:"ux-reset",type:"button",class:"btn",onclick:function(){
-      uxClear(); state.ux.demo = "normal"; refreshControl("ux-reset");
+      uxClear(); state.ux.demo = "normal"; uxFocusAfterRender("ux-reset");
     }},"Reset local simulation")),
     uxDemoState(),
     sc ? [
@@ -5413,11 +5801,11 @@ function renderUserExperience(){
         h("p",null,c.surface.rationale),h("p",{class:"note"},"Selected in the supplied design model; not runtime consent.")),
       uxHost(state.ux.surface),
       h("section",{id:"ux-preview","data-surface":state.ux.surface,"aria-label":"Offline surface preview"},
-        state.ux.surface === "react-control-plane" ? uxWorkspace(c,uxEvidence(c)) : state.ux.surface === "ios-native" ? uxNative(c) : uxChat(sc,state.ux.surface === "teams")),
+        state.ux.surface === "react-control-plane" ? uxWorkspace(c) : state.ux.surface === "ios-native" ? uxNative(c) : uxChat(sc,state.ux.surface === "teams")),
       state.ux.outcome ? h("section",{id:"ux-simulated-outcome",class:"ux-result",role:"status",tabindex:"-1","aria-label":"Simulated result — no business change"},
         h("h3",null,"Simulated result — no business change"),h("p",null,state.ux.outcome),
         h("p",null,"Confirmed only in this offline demonstration. No service was called and nothing was created or changed. Reset to explore again.")) : null,
-      h("div",{class:"ux-design-context"},state.ux.surface !== "react-control-plane" ? uxEvidence(c) : null,uxGaps(c),uxPermissions(sc))
+      !app ? h("div",{class:"ux-design-context"},uxEvidence(c),uxGaps(c),uxPermissions(sc)) : null
     ] : h("p",{id:"ux-empty",class:"ux-card",role:"status"},"No selected scenario for this role. Select another demo role; no other role's data is substituted."))];
 }
 
@@ -5442,6 +5830,7 @@ function render(scrollTop){
   var selectedJourney = document.querySelector('#subnav [role="tab"][aria-selected="true"]');
   var content = selectedJourney ? h("section",{id:"journey-panel",role:"tabpanel","aria-labelledby":selectedJourney.id}, out) : out;
   v.replaceChildren(); add(v, content); v.appendChild(pager());
+  if (state.view === "user-experience" && uxIsApp()) uxSyncAppActions();
   /* Tables without an interactive cell still need keyboard scrolling at 320px.
      Stop arrow navigation here, while preserving the browser's scroll default. */
   v.querySelectorAll(".tscroll").forEach(function(region,i){
