@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.21 |
-| Date | 2026-12-05 |
+| Version | 1.22 |
+| Date | 2026-12-06 |
 | Author | Urs Rüegg (original product document); Copilot (AI-assisted split, accessibility maintenance, selective intake, 1.9.1 prose and 1.9.2 candidate notes); AI assistant (1.10.0 candidate prose preparation); Copilot SDK (verification evidence); Copilot (AI-assisted #61 process correction prose); AI assistant (AI-assisted #70 release evidence guidance); Copilot (AI-assisted #78 Factory candidate prose); Copilot (AI-assisted #81 distribution/routing prose); AI assistant (AI-assisted #95 compatibility checkpoint) |
-| Status | Approved 1.13.0 source implemented and verified at 42fccf0; no formal GitHub approval implied; human merge/publication and manual host acceptance remain separate |
+| Status | Published 1.13.0 at source 7a534ddb; no formal GitHub approval implied; version-qualified host acceptance remains separate |
 | Scope | Offline control-plane UX, optional Workspace, nineteen-page wiki and ten-skill reference; historical requirements and evidence preserved |
 | References | [Solution design](solution-design.md), [Docs](README.md), [D2 plan](plans/2026-11-09-documentation-foundation-plan.md), [Layout amendment](specs/2026-11-10-documentation-layout-design.md), [1.7 intake plan](plans/2026-11-10-handover-1.7-intake-plan.md), [SPRINT-004](sprints/SPRINT-004-handover-1.9-preview-finops.md), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [SPRINT-006](sprints/SPRINT-006-version-1.9.2.md), [Baseline spec](specs/2026-11-12-agent-finops-baseline-design.md), [SPRINT-007](sprints/SPRINT-007-agent-finops-baseline.md), [Correction spec](specs/2026-11-17-process-governance-sap-grounding-design.md), [Correction plan](plans/2026-11-17-process-governance-sap-grounding-plan.md), [SPRINT-011](sprints/SPRINT-011-process-grounding-and-optional-systems.md), [Prose #61](https://github.com/urruegg/frontier-envisioning/issues/61), [Release evidence spec](specs/2026-11-24-release-evidence-simplification-design.md), [Human adoption handover](engineering/release-evidence-adoption.md) |
 
@@ -24,7 +24,7 @@ and [WS13 specification](specs/2026-12-05-frontier-workspace-design.md) govern
 `f1a0f36b1e3ca0b54a6dd0a1ed3ef8a4a324d4ce3b0f4a3050546ceb945d2a39`,
 and readiness. The approved plan bytes remain unchanged.
 
-Current 1.13.0 is an **unreleased candidate**, ten registered/eight GA,
+The approved 1.13.0 candidate is now **published**, ten registered/eight GA,
 optional GA Process/UX and optional Preview Factory/Workspace; FinOps is the
 eleventh source folder, not registered/copied/installed. No financial
 acknowledgement gate, SDK/network, live app/host provisioning or business action
@@ -58,7 +58,16 @@ All sixteen bounded work-item outcomes above are implemented. Source
 `42fccf0` passed full native L1, subsequent L2, source CI and repeated/extracted
 candidate checks; the [verified hand-off](sprints/SPRINT-017-control-plane-workspace.md#verified-candidate-hand-off)
 records exact results and the package checksum. Actual Cowork/tenant/native
-acceptance, human merge and publication remain separate.
+acceptance remains version-qualified. Human merge/publication are recorded
+separately: [PR #114](https://github.com/urruegg/frontier-envisioning/pull/114)
+is merged and [v1.13.0](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.13.0)
+was published on 6 December 2026 at 07:09:24 UTC by
+[release run 47619123728](https://github.com/urruegg/frontier-envisioning/actions/runs/47619123728),
+source `7a534ddb298379aafbc563b9039add354c3ff0f2`. The 886,447-byte plugin
+SHA256 is `eed1aa6c4d43b1d92975bd619f37b860d05b69dfd5d227d6d480156acc887687`.
+This publication does not implement the runnable MCP/React/SwiftUI starters
+still tracked by #99, certify native/tenant operation or clear internal material.
+Historical candidate statements below remain dated development evidence.
 
 ### 1.12.2 Solution wiki and skill reference
 

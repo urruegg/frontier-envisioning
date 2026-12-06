@@ -2,16 +2,16 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1 |
-| Date | 2026-11-25 |
+| Version | 0.2 |
+| Date | 2026-12-06 |
 | Author | AI assistant; AI-assisted documentation for #70 |
-| Status | Handover under approved #67 spec/plan; protected binding and final validation pending |
+| Status | Maintained adopted-flow record; human binding at 14f2c48 verified, no new authority granted |
 | Scope | Developer release evidence, one-time human access binding and preserved publication boundaries; document revision, not product version |
 | References | [Documentation](../README.md), [GitHub setup](github-setup.md#6-owner-dispatched-release-procedure-5557), [Testing strategy](testing-strategy.md#release-evidence-modes), [#70](https://github.com/urruegg/frontier-envisioning/issues/70), [Approved spec](../specs/2026-11-24-release-evidence-simplification-design.md), [Plan, Task 3](../plans/2026-11-25-release-evidence-simplification-plan.md#task-3-active-guidance-and-bounded-human-adoption), [SPRINT-012](../sprints/SPRINT-012-release-evidence-simplification.md), [Release evidence rationale](../adr/0031-release-assets-as-evidence.md) |
 
 ## Outcome and authority
 
-Future normal flow is **human review/merge → human Run release workflow →
+Normal adopted flow is **human review/merge → human Run release workflow →
 automated verification and publication**. There is no routine manual asset
 download, SHA-256 comparison, manifest copy or retention PR. Automatic build,
 integrity and reproduction checks and the human publication decision remain.
@@ -19,12 +19,23 @@ integrity and reproduction checks and the human publication decision remain.
 The owner-dispatched workflow was already adopted under
 [#55](https://github.com/urruegg/frontier-envisioning/issues/55)/
 [#57](https://github.com/urruegg/frontier-envisioning/issues/57). The #67
-resolver needs one additional protected step-level read-access binding,
-described below. **That binding is pending human application**, not another
-per-release approval. Normal CI's `.github/workflows/ci.yml` already has
+resolver's additional protected step-level read-access binding
+was applied by the maintainer at `14f2c48`, with passing
+[CI 45595681072](https://github.com/urruegg/frontier-envisioning/actions/runs/45595681072)
+and [CodeQL 45595681960](https://github.com/urruegg/frontier-envisioning/actions/runs/45595681960).
+It is not another per-release approval. Normal CI's `.github/workflows/ci.yml` has
 `GH_TOKEN: ${{ github.token }}` on **Gate L1 (strict)** in reviewed #69
-source, retaining `contents: read`. This is not a claim that PR #71 is merged
-or its CI has passed.
+source, retaining `contents: read`. [PR #71](https://github.com/urruegg/frontier-envisioning/pull/71)
+is human-merged; the source-qualified adoption receipts remain distinct from
+publication, tenant acceptance and formal independent review.
+
+**Current checkpoint, 6 December 2026.** The maintainer-published
+[1.11.1](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.11.1)
+and [1.13.0](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.13.0)
+use the adopted workflow. [Release run 47619123728](https://github.com/urruegg/frontier-envisioning/actions/runs/47619123728)
+published 1.13.0 from `7a534ddb`; this does not create new agent publication
+authority or reopen #48. The original handover procedure below is retained
+as history, not a pending setup task.
 
 `@urruegg` remains accountable. The
 [written-spec receipt](https://github.com/urruegg/frontier-envisioning/issues/67#issuecomment-7155486060)
@@ -35,7 +46,8 @@ labels, settings or publication by agents. ADR acceptance is also separate.
 
 ## One-time protected workflow handover
 
-For the maintainer to apply after reviewing the software and this handover:
+Historical procedure, already applied by the maintainer; do not repeat it
+for each release:
 
 1. In protected [`.github/workflows/release.yml`](../../.github/workflows/release.yml),
    add only the same built-in read-only token binding to its existing
@@ -52,10 +64,10 @@ For the maintainer to apply after reviewing the software and this handover:
    unpersisted. Keep the separate write-token publisher and its handover
    verification unchanged. Do not add a PAT, App, new authentication scheme,
    event, approval environment or permission.
-3. Record the actual human-applied revision and returned validation evidence
-   in the PR/sprint. The controller's final strict gate and actual
-   [draft PR #71](https://github.com/urruegg/frontier-envisioning/pull/71)
-   checks are still pending. Missing GitHub access must fail honestly;
+3. Preserve the actual human-applied revision and returned validation evidence
+   in the PR/sprint. The merged
+   [PR #71](https://github.com/urruegg/frontier-envisioning/pull/71)
+   and `14f2c48` adoption evidence are recorded above. Missing GitHub access must fail honestly;
    this workflow is not publication-ready with an inaccessible strict
    resolver.
 
@@ -127,17 +139,15 @@ with matching historical source outputs; `--force` is not a way to make
 current 1.10.1 reproduce a different release. Future releases need no copied
 manifest under protected `releases/`.
 
-[#52](https://github.com/urruegg/frontier-envisioning/issues/52)'s recurring
-manual-retention requirement can be recorded as superseded **only after the
-replacement is implemented, verified and actually adopted**. It is not
-superseded merely by this prose, focused tests or an unmerged PR. Do not tick
+[#52](https://github.com/urruegg/frontier-envisioning/issues/52) is closed as
+superseded by the implemented, verified and human-adopted replacement. That
+disposition is not inferred from this prose, focused tests or an unmerged PR. Do not tick
 old incomplete copy/merge acceptance or claim a missing historical copy
 happened. Any human-authored #52 copy/branch remains untouched.
 
-After actual adoption, a truthful human closure record can cite the
-replacement revision, returned exact-version/strict/CI results and protected
-adoption revision, explicitly distinguishing supersession from historical
-retention completion. This document neither closes #52 nor changes its labels.
+The actual closure record cites the replacement and protected adoption,
+explicitly distinguishing supersession from historical retention completion.
+This amendment does not close #52 again or change its labels.
 Protected routing/native controls under
 [#8](https://github.com/urruegg/frontier-envisioning/issues/8) remain separate.
 
@@ -162,8 +172,9 @@ the only described access mechanisms; never print credentials.
 The controller supplied the
 [25 November bounded review/integration evidence](../solution-design.md#release-evidence-verification-25-november-2026).
 Those results are not validation run by this documentation agent. Full
-strict-gate results, actual PR #71 CI and protected adoption remain pending;
-no final source hash, publication or manual acceptance is claimed.
+strict-gate, merged PR #71 and protected adoption results are now recorded
+above. These are historical/source-qualified results, not commands executed
+by this documentation author or a new Cowork acceptance claim.
 
 Parent/CI handoff: run strict header/link/catalogue/traceability validation,
 scoped neutrality and whitespace checks. Reproduce the directly coupled

@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.2 |
-| Date | 2026-12-05 |
+| Version | 0.3 |
+| Date | 2026-12-06 |
 | Author | AI assistant; AI-assisted documentation |
-| Status | Maintained technical walkthrough; parent-supplied focused captures, not whole gates |
+| Status | Maintained technical walkthrough; full-PNG source captures verified, not native/host certification |
 | Scope | Synthetic customer branding and explicitly requested offline UX1, with dated simulation images |
 | References | [Wiki](README.md), [Identity procedure](skills/frontier-agent-identity.md), [UX procedure](skills/frontier-user-experience.md), [Illustrated guide and capture provenance](../demo/user-experience.md), [Skill reference brandkit](../brandkit/README.md) |
 
@@ -159,10 +159,11 @@ MCP/Teams host facts; Teams Preview/widget limits remain.
 ## Eight dated simulations
 
 These **unmodified Playwright images were captured on 5 December
-2026 from reviewed 1.13.0 source `8037dbb`**, as recorded in the
+2026 from reviewed 1.13.0 source**, as recorded in the
 [dedicated guide](../demo/user-experience.md#capture-provenance-and-reproduction).
-Parent supplied byte-identical copies from the focused explicit SVG-only
-22 DOM/28 browser run, not final full-PNG whole L1/L2, a real host session
+The original focused `8037dbb` SVG-only checkpoint is historical. All eight
+final full-PNG native L2 captures at `42fccf0` equal the tracked image bytes;
+the full browser suite passed 105 tests. Neither run is a real host session
 or native certification. Exact dimensions/hashes/template are in that guide.
 
 ![Synthetic Caldova buying-channel recommendation in a Microsoft 365 Copilot conversation with a compact task widget and two review actions](../images/user-experience/m365-copilot.png)

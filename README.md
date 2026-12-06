@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.18 |
-| Date | 2026-12-05 |
+| Version | 0.19 |
+| Date | 2026-12-06 |
 | Author | Urs Rüegg; Copilot AI-assisted maintenance |
 | Status | Maintained internal reader guide; not release approval |
-| Scope | Published 1.12.0 and current 1.13.0 offline control-plane/Workspace candidate; immutable release evidence preserved; document revision, not product version |
+| Scope | Published 1.13.0 offline control-plane/Workspace release and historical versions; immutable evidence preserved; document revision, not product version |
 | References | [Documentation](docs/README.md), [Getting started](docs/getting-started.md), [Plugin guide](plugin/README.md), [Issue #31](https://github.com/urruegg/frontier-envisioning/issues/31), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [Issue #35](https://github.com/urruegg/frontier-envisioning/issues/35), [Maintenance #82](https://github.com/urruegg/frontier-envisioning/issues/82) |
 
 **Turn scoped business evidence into a Frontier Company Blueprint and a focused workshop.**
@@ -20,7 +20,12 @@ validated MVP for design handover.
 
 *UX1 reader guidance maintenance: AI assistant, AI-assisted, 4 December 2026; original authorship and historical evidence retained.*
 
-**[1.12.0 was published on 4 December 2026](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.12.0).**
+**[1.13.0 was published on 6 December 2026](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.13.0).**
+It includes ten registered skills: eight GA plus optional Preview Factory and
+Workspace. Its offline adaptive UX and explicit Workspace plan/check are
+documented below; it does not generate runnable MCP/React/SwiftUI applications.
+
+**Historical [1.12.0 publication, 4 December 2026](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.12.0).**
 It retains the offline
 Envisioning Agent Factory producer for an explicitly requested starter-repository
 handover and adds the optional User Experience model and interactive offline
@@ -31,7 +36,7 @@ FinOps is source-only, not registered, copied or installed in this Cowork ZIP.
 The release ZIP matches the [verified merged-source package](https://github.com/urruegg/frontier-envisioning/pull/103#issuecomment-7413670196);
 actual host acceptance is a separate check.
 
-**Current 1.13.0 candidate:** [approved CP13/WS13 work](docs/sprints/SPRINT-017-control-plane-workspace.md)
+**Current published 1.13.0:** [approved CP13/WS13 work](docs/sprints/SPRINT-017-control-plane-workspace.md)
 adds adaptive offline control planes and explicit Workspace plan/check.
 **Ten registered skills: eight GA including optional Process/UX, plus optional
 Preview Factory/Workspace.** Eleven source folders include FinOps, not
@@ -48,10 +53,13 @@ native custom-icon loader. The
 [approved #108 plan](docs/plans/2026-12-05-wiki-skill-brandkit-plan.md)
 governs this extension.
 The #108 wiki/reference extension is the reviewed predecessor, not final
-1.13.0 gate evidence. This candidate is not released or deployed; metadata
-and harness selection do not prove approval, permissions or a native loader.
+1.13.0 gate evidence. [SPRINT-017](docs/sprints/SPRINT-017-control-plane-workspace.md#published-release-checkpoint)
+records the actual merged source and publication. The
+[native GitHub Wiki](https://github.com/urruegg/frontier-envisioning/wiki)
+is a separate pinned mirror, not automatically updated by repository edits.
+Publication and harness selection do not prove deployment, permissions or a native loader.
 
-*Current guidance maintenance: AI assistant, AI-assisted, 5 December 2026; original authorship retained.*
+*Current guidance maintenance: AI assistant, AI-assisted, 6 December 2026; original authorship retained.*
 
 The [historical 1.11.1 checkpoint](docs/solution-design.md#cowork-1111-verification-checkpoint-28-november-2026)
 keeps partial native CI and later local fixes separate; full L1/L2, fresh CI,
@@ -106,17 +114,17 @@ Agent identity, Target architecture, requested Ontology and workshop views.*
 | Workshop preparation and feedback | Agenda, questions, scope decisions and exported feedback for the next version |
 | Agent identity proposal | Names, colours, icons and identity cards; branding, not Entra identity provisioning |
 | Value and design handover | Ordinary value evidence and assumptions; PRD, solution design, ADRs and IT readiness once MVP scope is validated, or clearly labelled drafts |
-| Optional Envisioning Agent Factory Preview | Offline producer: full pinned starter-repository ZIP with reviewed ordinary files, preserved IDs and explicit intake gaps; local/reference-receiver checks completed, real-host health pending |
+| Optional Envisioning Agent Factory Preview | Offline producer: full pinned starter-repository ZIP with reviewed ordinary files, preserved IDs and explicit intake gaps; template acquisition/export and tenant-runtime acceptance remain separate |
 | Optional User Experience | GA UX1 inherited from 1.12.1: evidence-linked model/offline page; published 1.12.0 metadata remains Preview; no runnable app sources |
 | Optional Workspace Preview | Read-only explicit listing check; six internal review proposals and a whole separate private engagement record, never remote creation |
 
 ### Skill inventory
 
-The 1.12.0 release registers **nine skills in the same plugin**: seven existing
-GA wrappers and optional Preview Factory and UX. The 1.12.1 candidate keeps
-those nine names and promotes only UX to GA. The 1.12.2 predecessor adds
-repository wiki/reference material. Current 1.13.0 adds Workspace for ten
-registered/eight GA/two optional Preview, retaining the FinOps exclusion.
+Published 1.13.0 registers **ten skills in the same plugin**: eight GA including
+optional Process/UX, plus optional Preview Factory/Workspace. Historical
+1.12.0 has nine skills and original Preview UX; 1.12.1 prepared the UX GA
+designation and the 1.12.2 predecessor added repository wiki/reference material.
+The FinOps exclusion remains.
 UX1 is governed by the
 [approved foundation specification](docs/specs/2026-12-03-user-experience-foundation-design.md)
 and [approved plan](docs/plans/2026-12-03-user-experience-foundation-plan.md)
@@ -159,15 +167,15 @@ flowchart LR
 
 ## Install the plugin
 
-Download **[frontier-envisioning-plugin-1.12.0.zip](https://github.com/urruegg/frontier-envisioning/releases/download/v1.12.0/frontier-envisioning-plugin-1.12.0.zip)**
-from the [exact 1.12.0 release](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.12.0)
-and verify its **[checksum](https://github.com/urruegg/frontier-envisioning/releases/download/v1.12.0/SHA256SUMS.txt)**.
+Download **[frontier-envisioning-plugin-1.13.0.zip](https://github.com/urruegg/frontier-envisioning/releases/download/v1.13.0/frontier-envisioning-plugin-1.13.0.zip)**
+from the [exact 1.13.0 release](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.13.0)
+and verify its **[checksum](https://github.com/urruegg/frontier-envisioning/releases/download/v1.13.0/SHA256SUMS.txt)**.
 Upload only that plugin ZIP to Cowork, not the repository source archive,
 complete bundle or outer CI artefact ZIP. Keep the ZIP zipped.
 
-The [merged-source handoff](https://github.com/urruegg/frontier-envisioning/pull/103#issuecomment-7413670196)
+The [published-source handoff](docs/sprints/SPRINT-017-control-plane-workspace.md#published-release-checkpoint)
 records the matching package hash and actual engineering gates.
-Current candidate changes do not rewrite the published plugin bytes.
+Documentation maintenance does not rewrite the published plugin bytes.
 For local reproduction from matching release source, follow
 [workstation setup](docs/engineering/workstation-setup.md) and run
 `python tools/dev.py package`; a local build is not a new release.

@@ -2,35 +2,35 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.9 |
-| Date | 2026-12-05 |
+| Version | 1.0 |
+| Date | 2026-12-06 |
 | Author | Copilot; AI-assisted documentation |
 | Status | Maintained internal guide; not release or sharing approval |
-| Scope | Core-first published 1.12.0 use, current 1.13.0 UX/Workspace guidance and source-only history; document revision, not product version |
+| Scope | Core-first published 1.13.0 use, optional UX/Workspace guidance and source-only history; document revision, not product version |
 | References | [Documentation](README.md), [Plugin guide](../plugin/README.md), [Gallery](demo/README.md), [UX illustrated guide](demo/user-experience.md), [Starter prompts](starter-prompts.md), [Issue #31](https://github.com/urruegg/frontier-envisioning/issues/31), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [Baseline #35](https://github.com/urruegg/frontier-envisioning/issues/35), [Guidance #39](https://github.com/urruegg/frontier-envisioning/issues/39), [Maintenance #82](https://github.com/urruegg/frontier-envisioning/issues/82), [UX documentation #104](https://github.com/urruegg/frontier-envisioning/issues/104) |
 
 Start with the fictitious example, then prepare a small, evidence-led workshop.
-The plugin is **[1.12.0](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.12.0)**,
-published on 4 December 2026, in the publicly visible
+The plugin is **[1.13.0](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.13.0)**,
+published on 6 December 2026, in the publicly visible
 [urruegg/frontier-envisioning](https://github.com/urruegg/frontier-envisioning)
 repository. Public visibility does not clear unchanged internally marked
 material; the intended private/internal policy discrepancy needs maintainer
-review. The release distributes nine skills: seven existing GA wrappers,
-including Business Value Case, and optional Preview Envisioning Agent Factory
-and User Experience. Ten source folders remain, with FinOps source-only, not registered, copied or
+review. The release distributes ten skills: eight GA wrappers,
+including Business Value Case and optional Process/UX, plus optional Preview
+Factory/Workspace. Eleven source folders remain, with FinOps source-only, not registered, copied or
 installed by this ZIP.
 Check [GitHub Releases](https://github.com/urruegg/frontier-envisioning/releases)
 for actual downloads. Earlier 1.11.1 downloads do not include UX1.
 Published assets are immutable; use the exact version and checksum.
 You do not need to install it or deploy anything to inspect the example.
 
-**Current source 1.13.0 is unreleased:** ten registered/eight GA including
+**Current published 1.13.0:** ten registered/eight GA including
 optional Process/UX, optional Preview Factory/Workspace. Eleven source folders
 include FinOps, not registered/copied/installed. It retains the UX GA designation
 prepared in 1.12.1 and adds adaptive offline control planes and explicit
 Workspace plan/check, not live app/host provisioning or a financial gate.
-Published 1.12.0 remains original UX Preview; installation below still names
-that actual nine-skill release, not the candidate. Metadata/status is not approval.
+Historical 1.12.0 retains original UX Preview. Installation below targets
+published 1.13.0 and its actual ten-skill inventory. Metadata/status is not approval.
 
 ## Try the example without installing
 
@@ -67,23 +67,24 @@ do not assume edits update the original source or a shared tenant service.
 
 ## Install in Copilot Cowork
 
-The [merged-source 1.12.0 handoff](https://github.com/urruegg/frontier-envisioning/pull/103#issuecomment-7413670196)
-records the exact verified ZIP/checksum, complete native L1 and merged CI L1/L2.
+The [published-source 1.13.0 handoff](sprints/SPRINT-017-control-plane-workspace.md#published-release-checkpoint)
+records the exact verified ZIP/checksum, complete native L1 and actual CI L1/L2.
 This is engineering evidence, not proof of actual Cowork saves/sync, routing,
 tenant acceptance or publication. This repository-only guide update does not
 change the plugin ZIP.
 
-1. Download **[frontier-envisioning-plugin-1.12.0.zip](https://github.com/urruegg/frontier-envisioning/releases/download/v1.12.0/frontier-envisioning-plugin-1.12.0.zip)**,
+1. Download **[frontier-envisioning-plugin-1.13.0.zip](https://github.com/urruegg/frontier-envisioning/releases/download/v1.13.0/frontier-envisioning-plugin-1.13.0.zip)**,
    not a complete bundle or the repository source archive. Verify it against
-   the release's **[SHA256SUMS.txt](https://github.com/urruegg/frontier-envisioning/releases/download/v1.12.0/SHA256SUMS.txt)**.
+   the release's **[SHA256SUMS.txt](https://github.com/urruegg/frontier-envisioning/releases/download/v1.13.0/SHA256SUMS.txt)**.
    Keep the plugin ZIP zipped. For local reproduction, use the matching
    source after [workstation setup](engineering/workstation-setup.md) and
    run `python tools/dev.py package`. A source/CI build is not a new release.
 2. Start a new Copilot Cowork chat, attach the ZIP and type
    **Install the Frontier PlugIn**.
 3. Review each approval prompt. The installer checks the package inventory;
-   verify that all **nine skills** are reported: seven existing GA wrappers,
-   including Value Case, and optional Preview Factory and UX, with no FinOps copy.
+   verify that all **ten skills** are reported: eight GA wrappers,
+   including Value Case and optional Process/UX, plus optional Preview
+   Factory/Workspace, with no FinOps copy.
 4. After the skill copies and OneDrive sync succeed, start a new chat. Try:
 
    > Build the Frontier blueprint demo for Caldova. Use synthetic data only;
@@ -122,11 +123,11 @@ landscape-first with adaptive fallback, phone/tablet distinct HTML.
 Context/actions/local assistant start collapsed. Prompts use model data or
 explicit offline-unavailable, not AI answers. Protected review/confirmation,
 cancel/reset and focus guards grant no permission. The actual 5 December
-focused captures are not final full-PNG whole gates or native certification.
+captures match the final full-PNG native L2 bytes; they are not native certification.
 
 ### Request optional Workspace planning or checking
 
-Workspace is available only in the **1.13.0 source/candidate**, not the
+Workspace is included in **published 1.13.0**, not the
 published 1.12.0 ZIP. Follow the
 [complete flag/raw-hash walkthrough](wiki/skills/frontier-workspace.md).
 

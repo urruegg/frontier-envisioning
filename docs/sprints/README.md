@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.35 |
-| Date | 2026-12-05 |
+| Version | 1.36 |
+| Date | 2026-12-06 |
 | Author | Copilot SDK in VS Code; AI-assisted maintenance; AI assistant (AI-assisted #87 planning catalogue maintenance and #95 checkpoint maintenance) |
 | Status | Maintained catalogue; approval belongs to the linked records, not this guide |
 | Scope | Linked work, dependencies, blockers and validation evidence |
@@ -11,9 +11,20 @@
 
 Current [SPRINT-017](SPRINT-017-control-plane-workspace.md) records actual
 written-spec/exact-plan/readiness approval and reviewed Workspace/renderer
-units, cleared reference R1/R2 and current-guidance integration. Final whole
-1.13.0 gates/package/CI remain pending. Older SPRINT-016 catalogue intake
-checkpoints below retain their historical context.
+units, cleared reference R1/R2 and current-guidance integration. Full 1.13.0
+gates/package/CI passed; #114 is human-merged and
+[1.13.0 is published](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.13.0).
+The source-qualified [release checkpoint](SPRINT-017-control-plane-workspace.md#published-release-checkpoint)
+records the exact package and separately published native Wiki.
+Older intake checkpoints and rows below retain their historical context.
+
+[1.11.1](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.11.1)
+was also published on 30 November with the exact
+[human acceptance receipt](https://github.com/urruegg/frontier-envisioning/pull/96#issuecomment-7287250776).
+Its compatibility issues #81/#87/#90–#95 are now closed with source-qualified
+receipts. #48/#58 are closed as deferred/not planned, not implemented.
+Closed #8 has actual human routing/native-control adoption evidence; any
+harness-specific drift remains a separate verification, not a reopened issue.
 
 Parent strict docs previously FAILED because SPRINT-017's work table headings
 did not match the contract. Its header is now exactly

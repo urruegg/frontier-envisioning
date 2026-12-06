@@ -9,9 +9,19 @@ description: Build, test and verify changes in the Frontier Envisioning reposito
 | Gate | Command | Runs where | Contents |
 |---|---|---|---|
 | L0 | `python tools/dev.py precommit` | pre-commit, CI | template drift, Python compile, repository rules, ruff, ESLint, customer neutrality |
-| L1 | `python tools/dev.py check` (`ci` = strict) | CI job `L1 quality gate` | L0, unit and pipeline tests, plugin self-test (34 checks for 1.6.0), package, Caldova demo, release reproduction, DOM tests, scan of built archives |
+| L1 | `python tools/dev.py check` (`ci` = strict) | CI job `L1 quality gate` | L0, unit and pipeline tests, current-profile plugin self-test, package, Caldova demo, release reproduction, DOM tests, scan of built archives |
 | L2 | `python tools/dev.py site e2e` | CI job `L2 browser tests`, deploy to dev | showcase site with hosting headers, Playwright on Chromium, screenshots |
-| L3 | tag `vX.Y.Z` (people) | enabled `release` workflow, `release-approval` | strict L1 and L2 on the tag, bundle, pinned SBOM, provenance attestation, draft release |
+| L3 | Actions > release > Run workflow (person) | Owner-dispatched `release` workflow on matching-version `main` | strict L1/L2, independent plugin comparison, source-bound manifest, pinned SBOM, checksums and isolated publication |
+
+The maintainer reviews and merges the exact source, then confirms `version`,
+`manual_checks` and `publish` in the adopted owner workflow. Automation verifies,
+tags and publishes; agents never dispatch or publish. Four downloads are the
+plugin ZIP, manifest, SBOM ZIP and checksum file, with three payload checksum
+rows. Reproduction outputs and the optional local complete bundle are separate.
+Do not revive tag-first publication, private `release-approval`, native
+attestation or a manual draft-publish ceremony. The
+[evidence binding](../../../docs/engineering/release-evidence-adoption.md)
+was adopted at `14f2c48`; it is not another per-release human task.
 
 ## Loop
 

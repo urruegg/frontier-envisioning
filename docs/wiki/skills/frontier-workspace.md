@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1 |
-| Date | 2026-12-05 |
+| Version | 0.2 |
+| Date | 2026-12-06 |
 | Author | AI assistant; AI-assisted documentation |
 | Status | Maintained skill guide; optional offline Preview, no host acceptance |
 | Scope | Explicit offline engagement checks, internal proposals and separate private record |
@@ -17,7 +17,8 @@ sources or claiming a remote workspace exists.
 [SVG reference](../../brandkit/assets/frontier-workspace.svg).
 Native icon: `FolderOpen`; documentation glyph: `folder-open` (licensed Fluent
 Folder Open 24 Filled). The illustration is not a native custom-icon payload.
-Current 1.13.0 is an unreleased candidate; Workspace is optional Preview with
+Current [1.13.0 is published](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.13.0);
+Workspace is optional Preview with
 `requires_preview_ack=false`, not a financial acknowledgement or permission.
 
 ## Purpose and routing

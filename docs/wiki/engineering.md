@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.2 |
-| Date | 2026-12-05 |
+| Version | 0.3 |
+| Date | 2026-12-06 |
 | Author | AI assistant; AI-assisted documentation |
 | Status | Maintained engineering guide; exact reviewed-head evidence recorded separately |
 | Scope | Existing development tooling, sanctioned generation and scope-qualified quality/release handoffs |
@@ -61,10 +61,12 @@ observed three focused Task 16 selectors with four genuine RED failures:
 two absent paired H3s, current inventory-test expectation nine versus actual
 ten manifest entries, and the missing Workspace wiki page. The count assertion
 failed before the AGENTS names comparison.
-Post-edit docs/contracts have **not run in this prose session**.
-The supplied 22 DOM/28 browser pass is focused SVG-only evidence, not final
-full-PNG whole L1/L2. Reference 72 finite tests and 205-input/223-canonical-byte
-proof are separate evidence, not additive suite totals.
+That initial prose worker did not execute the post-edit checks. The parent
+subsequently passed full native L1 and all 105 browser tests at `42fccf0`;
+all eight full-PNG captures match the tracked PNG bytes. The
+[published-source checkpoint](../sprints/SPRINT-017-control-plane-workspace.md#published-release-checkpoint)
+records human merge and 1.13.0 publication. Earlier 22 DOM/28 browser and
+72 finite-reference results are component evidence, not additive suite totals.
 
 ## Run and report each gate
 
@@ -103,7 +105,7 @@ to plugin versions.
 
 Verify the rebuilt ZIP against source bytes, repeat
 build determinism, exact manifest/install inventory and extracted-package
-preflight. The candidate must contain ten skills/eight GA, optional Process/UX,
+preflight. The 1.13.0 package must contain ten skills/eight GA, optional Process/UX,
 optional Preview Factory/Workspace, no FinOps and no wiki/reference assets inside the plugin
 budget. Read-only preflight uses the actual extracted root, never repository
 fallback imports; [installation](installation.md) describes staging and
@@ -116,6 +118,21 @@ unknown future version into a recognised profile. Published 1.12.0 and earlier
 assets remain immutable. Current 1.13.0 canonical raster handling preserves
 old hashes and the Identity producer; native alpha-zero RGB differences are
 qualified byte variance, not visual normalisation or permission to rewrite history.
+The separate [#102 diagnosis](https://github.com/urruegg/frontier-envisioning/issues/102#issuecomment-7454640810)
+shows that Windows Python 3.14 zlib-ng changes embedded PNG compression bytes,
+not pixels. A pixel match is not a historical catalogue byte-reproduction pass;
+use the verified classic-zlib environment pending an approved remedy.
+
+## Maintain the native Wiki mirror
+
+These `docs/wiki/` pages are canonical. For an approved maintenance task,
+prepare reviewed Home/page, sidebar and footer content from an exact source
+commit; adapt internal Wiki targets and pin repository/image links. Validate
+complete page coverage, anchors and decoded images before the maintainer
+publishes. Verify the actual remote commit and rendered pages afterwards.
+Repository edits and successful checks alone do not prove the native Wiki
+updated. Do not initialise repositories, change settings or bypass a rejected
+default-branch push through another Git/API/UI route.
 
 ## Handoff to humans, not around guardrails
 
