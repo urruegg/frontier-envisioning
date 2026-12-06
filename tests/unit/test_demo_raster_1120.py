@@ -76,7 +76,7 @@ class UserExperience1120Raster(unittest.TestCase):
             archive.write_bytes(b"changed")
             with self.assertRaisesRegex(module.RasterProfileError, "finished identity archive"):
                 module.verify_release_identity(archive, report)
-            for version in ("1.12.3", "1.13.0"):
+            for version in ("1.12.3", "1.13.1"):
                 with self.subTest(version=version):
                     with self.assertRaisesRegex(module.RasterProfileError, "not approved"):
                         module.replay(kit, profile, version=version)

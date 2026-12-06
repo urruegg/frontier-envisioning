@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.17 |
+| Version | 0.18 |
 | Date | 2026-12-05 |
 | Author | Urs Rüegg; Copilot AI-assisted maintenance |
 | Status | Maintained internal reader guide; not release approval |
-| Scope | Published 1.12.0 and the confirmed 1.12.2 wiki/reference candidate with offline UX1 GA; immutable release evidence preserved; document revision, not product version |
+| Scope | Published 1.12.0 and current 1.13.0 offline control-plane/Workspace candidate; immutable release evidence preserved; document revision, not product version |
 | References | [Documentation](docs/README.md), [Getting started](docs/getting-started.md), [Plugin guide](plugin/README.md), [Issue #31](https://github.com/urruegg/frontier-envisioning/issues/31), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [Issue #35](https://github.com/urruegg/frontier-envisioning/issues/35), [Maintenance #82](https://github.com/urruegg/frontier-envisioning/issues/82) |
 
 **Turn scoped business evidence into a Frontier Company Blueprint and a focused workshop.**
@@ -31,11 +31,12 @@ FinOps is source-only, not registered, copied or installed in this Cowork ZIP.
 The release ZIP matches the [verified merged-source package](https://github.com/urruegg/frontier-envisioning/pull/103#issuecomment-7413670196);
 actual host acceptance is a separate check.
 
-**Current 1.12.2 candidate:** the maintainer confirmed this target for the
-repository wiki and skill-identity reference. It preserves the offline UX1
-GA designation prepared in 1.12.1: **eight GA wrappers including optional
-UX**, plus optional Preview Factory. The documentation/reference extension
-does not add an installed skill or runtime integration. Published 1.12.0 keeps
+**Current 1.13.0 candidate:** [approved CP13/WS13 work](docs/sprints/SPRINT-017-control-plane-workspace.md)
+adds adaptive offline control planes and explicit Workspace plan/check.
+**Ten registered skills: eight GA including optional Process/UX, plus optional
+Preview Factory/Workspace.** Eleven source folders include FinOps, not
+registered/copied/installed. Workspace has no financial acknowledgement gate
+and does not provision any host. Published 1.12.0 keeps
 its original UX Preview metadata and unchanged bytes. Teams host Preview,
 live-integration/source-generation exclusions and permission safeguards remain.
 See [#106](https://github.com/urruegg/frontier-envisioning/issues/106).
@@ -46,6 +47,12 @@ documentation icons and provenance, not a corporate brand approval or
 native custom-icon loader. The
 [approved #108 plan](docs/plans/2026-12-05-wiki-skill-brandkit-plan.md)
 governs this extension.
+The #108 wiki/reference extension is the reviewed predecessor, not final
+1.13.0 gate evidence. This candidate is not released or deployed; metadata
+and harness selection do not prove approval, permissions or a native loader.
+
+*Current guidance maintenance: AI assistant, AI-assisted, 5 December 2026; original authorship retained.*
+
 The [historical 1.11.1 checkpoint](docs/solution-design.md#cowork-1111-verification-checkpoint-28-november-2026)
 keeps partial native CI and later local fixes separate; full L1/L2, fresh CI,
 repeated package proof and rebuilt-ZIP host acceptance were not established by
@@ -71,9 +78,12 @@ Maintainer: [@urruegg](https://github.com/urruegg) · [Maintainer profile (Linke
 3. **Use it in Cowork:** follow [getting started](docs/getting-started.md), then
    adapt a [starter prompt](docs/starter-prompts.md).
 
-**New in 1.12.0:** [User Experience illustrated guide](docs/demo/user-experience.md)
+**Current offline UX:** [User Experience illustrated guide](docs/demo/user-experience.md)
 has a dedicated Playwright image for **Copilot, Teams, control plane, iPhone
-and iPad**, plus what changed and what is not covered.
+and iPad**, plus compact navigation, actions/assistant and Sales/iPhone/DE
+captures. Desktop has five logical planes and one app-header role selector;
+phone/tablet use distinct adaptive HTML. EN/DE is chrome only; local prompts
+are model-backed or offline-unavailable, not AI answers.
 These are offline simulations, not live integrations or app source generators.
 The curated core demo/gallery default is unchanged. Explicitly request
 [role-based user experiences](plugin/README.md#optional-user-experience-ga--offline-blueprint-page);
@@ -98,13 +108,15 @@ Agent identity, Target architecture, requested Ontology and workshop views.*
 | Value and design handover | Ordinary value evidence and assumptions; PRD, solution design, ADRs and IT readiness once MVP scope is validated, or clearly labelled drafts |
 | Optional Envisioning Agent Factory Preview | Offline producer: full pinned starter-repository ZIP with reviewed ordinary files, preserved IDs and explicit intake gaps; local/reference-receiver checks completed, real-host health pending |
 | Optional User Experience | GA UX1 inherited from 1.12.1: evidence-linked model/offline page; published 1.12.0 metadata remains Preview; no runnable app sources |
+| Optional Workspace Preview | Read-only explicit listing check; six internal review proposals and a whole separate private engagement record, never remote creation |
 
 ### Skill inventory
 
 The 1.12.0 release registers **nine skills in the same plugin**: seven existing
 GA wrappers and optional Preview Factory and UX. The 1.12.1 candidate keeps
-those nine names and promotes only UX to GA. The current 1.12.2 candidate
-preserves that inventory and adds repository wiki/reference material only.
+those nine names and promotes only UX to GA. The 1.12.2 predecessor adds
+repository wiki/reference material. Current 1.13.0 adds Workspace for ten
+registered/eight GA/two optional Preview, retaining the FinOps exclusion.
 UX1 is governed by the
 [approved foundation specification](docs/specs/2026-12-03-user-experience-foundation-design.md)
 and [approved plan](docs/plans/2026-12-03-user-experience-foundation-plan.md)
@@ -125,7 +137,8 @@ FinOps source and regression tests remain outside this distribution; see the
 | `frontier-value-case` | GA — ordinary value evidence and assumptions |
 | `frontier-process` | GA — optional process/ontology proposals |
 | `frontier-agent-factory` | Registered optional Preview — Envisioning Agent Factory |
-| `frontier-user-experience` | Optional GA in the 1.12.1 candidate; published 1.12.0 retains Preview metadata — evidence-linked model/offline page |
+| `frontier-user-experience` | Optional GA in current source; published 1.12.0 retains Preview metadata — evidence-linked model/offline page |
+| `frontier-workspace` | Optional Preview — explicitly requested offline plan/check, not host provisioning |
 
 ```mermaid
 flowchart LR
@@ -154,8 +167,8 @@ complete bundle or outer CI artefact ZIP. Keep the ZIP zipped.
 
 The [merged-source handoff](https://github.com/urruegg/frontier-envisioning/pull/103#issuecomment-7413670196)
 records the matching package hash and actual engineering gates.
-This repository-only documentation update leaves the published plugin bytes
-unchanged. For local reproduction from matching source, follow
+Current candidate changes do not rewrite the published plugin bytes.
+For local reproduction from matching release source, follow
 [workstation setup](docs/engineering/workstation-setup.md) and run
 `python tools/dev.py package`; a local build is not a new release.
 In a new Copilot Cowork chat, attach it and type
@@ -167,7 +180,7 @@ These instructions are not evidence of an actual Cowork installation.
 ## Know the boundaries
 
 - **Independent optional extensions:** ordinary core, value, identity,
-  blueprint, design and process work does not require Factory, UX or FinOps.
+  blueprint, design and process work does not require Factory, Workspace, UX or FinOps.
   Factory is only for an explicit starter-repository/ZIP/handover request,
   not a new default after a PRD or an automatic cost operation.
 - **Factory is source handover, not a business runtime.** The offline producer
@@ -175,6 +188,14 @@ These instructions are not evidence of an actual Cowork installation.
   SDK, application, tenant loader, remote repository or deployed resource.
   Read the [candidate procedure and input limitation](plugin/README.md#optional-agent-factory-preview--offline-candidate).
   Actual Cowork discovery, installation, acquisition and export are not performed.
+- **Workspace is offline planning, not provisioning.** Request
+  [plan/check](docs/wiki/skills/frontier-workspace.md) explicitly. Identity,
+  dates, raw hashes, recursive pagination and permissions are inputs; unknown
+  counts stay null, not absence. Three project areas preserve sources,
+  outcomes/internal twins and provenance; the private engine reference/whole
+  proposed record stays separate. Fresh targets/report-last do not bypass
+  host saves, customer projection or sharing review. No SDK/network,
+  create/share/member/label, owner/consent or finance action occurs.
 - **UX is an offline design preview, not an app generator.** When selected
   valid data survives, its page appears in Design after Agent identity and
   before Target architecture. Inspect actual role/scenario/surface controls,

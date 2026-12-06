@@ -330,6 +330,41 @@ class ProductDocumentSplit(unittest.TestCase):
                 expected_level = "### " if re.match(r"B\.\d+\.\d+", section) else "## "
                 self.assertIn(expected_level + section, self.headings(self.documents[name]))
 
+    def test_control_plane_workspace_has_paired_bounded_development_contracts(self) -> None:
+        marker = "### 1.13.0 Control-plane and Workspace candidate"
+        boundaries = {
+            "prd.md": (
+                "## 1.12.0 User Experience foundation",
+                "## NEXT 1.11.1 Cowork compatibility",
+            ),
+            "solution-design.md": (
+                "## 1.12.0 User Experience flow",
+                "## 1.11.1 read-only Cowork preflight",
+            ),
+        }
+        expected = [f"CP13-{number:02d}" for number in range(1, 9)] + [
+            f"WS13-{number:02d}" for number in range(1, 9)
+        ]
+        for name, (start, end) in boundaries.items():
+            text = self.documents[name]
+            with self.subTest(document=name):
+                self.assertEqual(text.count(marker), 1)
+                self.assertEqual(text.count(start), 1)
+                self.assertEqual(text.count(end), 1)
+                development = text.split(start, 1)[1].split(end, 1)[0]
+                self.assertIn(marker, development)
+                candidate = development.split(marker, 1)[1].split("### 1.12.2", 1)[0]
+                self.assertEqual(
+                    re.findall(r"(?m)^\| ((?:CP13|WS13)-\d{2}) \|", candidate),
+                    expected,
+                )
+                for spec in (
+                    "2026-12-05-control-plane-ux-design.md",
+                    "2026-12-05-frontier-workspace-design.md",
+                ):
+                    self.assertIn(spec, candidate)
+                self.assertRegex(candidate, r"(?i)candidate|unreleased")
+
     def test_integrated_development_scope_is_separate_from_historical_results(self) -> None:
         prd = self.documents["prd.md"]
         design = self.documents["solution-design.md"]
@@ -521,7 +556,9 @@ class PreviewMaturityDocumentation(unittest.TestCase):
         names = set(re.findall(r"(?m)^\| `?(frontier-[a-z-]+)`? \|", text))
         manifest = json.loads((ROOT / "plugin/package/manifest.json").read_text(encoding="utf-8"))
         expected = {Path(row["folder"]).name for row in manifest["agentSkills"]}
-        self.assertEqual(len(expected), 9)
+        current_counts = {"1.12.2": 9, "1.13.0": 10}
+        self.assertIn(manifest["version"], current_counts)
+        self.assertEqual(len(expected), current_counts[manifest["version"]])
         source_names = {path.parent.name for path in (ROOT / "plugin/skills").glob("*/SKILL.md")}
         self.assertEqual(expected, source_names - {"frontier-finops"})
         self.assertEqual(names, expected)

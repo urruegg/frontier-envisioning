@@ -1,0 +1,32 @@
+{
+  "customer": "Caldova Industrial AG",
+  "slug": "caldova",
+  "phase": "design",
+  "workshop_date": "2026-12-05",
+  "files": ["99/Service/README.md"],
+  "future_root": {"keep": [1, 2]},
+  "engine_room": {
+    "kind": "engine-room-reference",
+    "identity": {
+      "customer": "Caldova Industrial AG",
+      "slug": "caldova",
+      "engagement_id": "caldova-envisioning-01",
+      "root": "projects/caldova-envisioning-01"
+    },
+    "locator": "private-engine/caldova",
+    "record_reference": "engagement.json",
+    "status": "unverified",
+    "future": {"keep": "private"}
+  },
+  "engagement": {"id": "caldova-envisioning-01", "future": {"keep": true}},
+  "folders": {
+    "golden_source": "GoldenSource",
+    "outcomes": "99",
+    "internal_outcome": "99/_internal",
+    "future": {"keep": "spelling"}
+  },
+  "workspace": {
+    "link": "https://example.invalid/caldova/previous",
+    "future": {"private_provenance": "synthetic-source-01"}
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "frontier-workspace/1.0",
+  "kind": "listing",
+  "identity": {
+    "customer": "Caldova Industrial AG",
+    "slug": "caldova",
+    "engagement_id": "caldova-envisioning-01",
+    "root": "projects/caldova-envisioning-01"
+  },
+  "observed_on": "2026-12-05",
+  "recursive": true,
+  "pagination": {
+    "state": "complete",
+    "pages_received": 1,
+    "pages_expected": 1,
+    "next_token": null
+  },
+  "permission_state": "known",
+  "areas": {
+    "golden_source": "GoldenSource",
+    "outcomes": "99",
+    "internal_outcome": "99/_internal"
+  },
+  "items": [
+    {"path": "GoldenSource", "kind": "folder", "permission_state": "known", "classification": "unchanged", "source_refs": []},
+    {"path": "GoldenSource/Workshop.md", "kind": "file", "permission_state": "known", "classification": "internal", "source_refs": ["synthetic-source-01"]},
+    {"path": "99", "kind": "folder", "permission_state": "known", "classification": "unchanged", "source_refs": []},
+    {"path": "99/Service", "kind": "folder", "permission_state": "known", "classification": "unchanged", "source_refs": []},
+    {"path": "99/Service/README.md", "kind": "file", "permission_state": "known", "classification": "review-required", "source_refs": ["synthetic-source-02"]}
+  ]
+}

@@ -10,6 +10,7 @@ NAMES = (
     "frontier-envisioning", "frontier-context-discovery", "frontier-blueprint",
     "frontier-solution-design", "frontier-agent-identity", "frontier-value-case",
     "frontier-process", "frontier-agent-factory", "frontier-user-experience",
+    "frontier-workspace",
 )
 GUIDES = (
     "overview", "installation", "method", "architecture-data",

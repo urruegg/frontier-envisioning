@@ -88,6 +88,7 @@ it("UX1 role/scenario changes show actual data, control-plane workspace and dist
   const bp = await open();
   try {
     await select(bp, "ux-surface", "react-control-plane");
+    await bp.click(q(bp, "#ux-actions-open"));
     assert.ok(bp.doc.querySelector(".ux-workspace .ux-work-queue"));
     for (const cls of [".ux-work-details", ".ux-work-evidence", ".ux-work-review"]) assert.ok(bp.doc.querySelector(cls), cls);
     assert.match(txt(q(bp, "#ux-preview")), /Fluent-aligned.*design concept/i);
@@ -103,7 +104,8 @@ it("UX1 role/scenario changes show actual data, control-plane workspace and dist
     await select(bp, "ux-device", "ipad");
     assert.ok(bp.doc.querySelector(".ux-ipad .ux-split-view"));
     assert.ok(!bp.doc.querySelector(".ux-iphone"));
-    assert.equal(q(bp, "#ux-preview").querySelectorAll("select").length, 0);
+    assert.equal(q(bp, "#ux-preview").querySelectorAll("#ux-role, #ux-language").length, 2);
+    assert.equal(q(bp, "#ux-preview").querySelectorAll("select").length, 2);
     assert.deepEqual(bp.errors, []);
   } finally { await bp.close(); }
 });
@@ -328,6 +330,7 @@ it("UX1 workspace evidence/review panes are functional, not placeholder instruct
     await bp.click(q(bp, ".ux-work-evidence .ev"));
     assert.match(txt(q(bp, "#drawer-body")), /E06/);
     await bp.click(q(bp, "#drawer-close"));
+    await bp.click(q(bp, "#ux-actions-open"));
     await bp.click(q(bp, ".ux-work-review #ux-action-review"));
     assert.ok(bp.doc.querySelector("#ux-review"));
     assert.equal(bp.view().querySelectorAll("#ux-evidence").length, 1, "one owned evidence panel, not duplicated content");
@@ -356,5 +359,247 @@ it("UX1 changing role or surface clears confirmed outcomes, and reset never pers
       assert.ok(!bp.doc.querySelector("#ux-confirmation"));
     }
     assert.deepEqual(bp.notes(), {});
+  } finally { await bp.close(); }
+});
+
+it("CP13 shell has one role lens, compact accessible nav and untranslated content", async () => {
+  const bp = await open();
+  try {
+    await select(bp, "ux-surface", "react-control-plane");
+    assert.equal(bp.doc.querySelectorAll("#ux-role").length, 1);
+    assert.ok(q(bp, "#ux-app-header").contains(q(bp, "#ux-role")));
+    assert.ok(q(bp, "#ux-app-header").contains(q(bp, "#ux-language")));
+    for (const id of ["ux-app-nav", "ux-app-main", "ux-app-actions", "ux-app-footer"]) q(bp, "#" + id);
+    assert.equal(q(bp, "#ux-app-main").tagName, "SECTION", "logical main is not a nested landmark");
+    assert.equal(bp.doc.querySelectorAll("main").length, 1);
+    assert.equal(q(bp, "#ux-actions-open").getAttribute("aria-expanded"), "false");
+    const authored = txt(q(bp, ".ux-recommendation"));
+    await select(bp, "ux-language", "de");
+    const data = JSON.parse(q(bp, "#bp-data").textContent);
+    assert.ok(txt(q(bp, ".ux-recommendation")).includes(data.user_experience.scenarios[0].recommendation.summary));
+    assert.match(txt(q(bp, "#ux-language-notice")), /verfasst|Originalsprache/);
+    await bp.click(q(bp, "#ux-nav-toggle"));
+    assert.equal(q(bp, "#ux-nav-toggle").getAttribute("aria-expanded"), "false");
+    const destination = q(bp, '#ux-app-nav [data-scenario="UXS-buy"]');
+    assert.ok(destination.getAttribute("aria-label"));
+    assert.ok(destination.getAttribute("title"));
+    assert.ok(q(bp, "#" + destination.getAttribute("aria-describedby")));
+    assert.equal(bp.doc.activeElement.id, "ux-nav-toggle");
+    await select(bp, "ux-language", "en");
+    assert.equal(txt(q(bp, ".ux-recommendation")), authored);
+    await select(bp, "ux-role", "UXR-sales");
+    assert.equal(q(bp, "#ux-scenario").value, "UXS-brief");
+    await select(bp, "ux-surface", "ios-native");
+    assert.match(txt(q(bp, "#ux-app-main")), /Inspect a meeting brief/);
+    assert.equal(bp.doc.querySelectorAll("#ux-role").length, 1);
+    assert.deepEqual(bp.errors, []);
+  } finally { await bp.close(); }
+});
+
+it("CP13 contextual assistant and action launchers keep protected review and reset", async () => {
+  const bp = await open();
+  try {
+    await select(bp, "ux-surface", "react-control-plane");
+    const storage = { ...bp.window.localStorage };
+    await bp.click(q(bp, "#ux-actions-open"));
+    await bp.click(q(bp, "#ux-prompt-recommendation"));
+    assert.match(txt(q(bp, "#ux-assistant-response")), /single front door/);
+    assert.match(txt(q(bp, "#ux-assistant")), /offline/i);
+    assert.match(txt(q(bp, "#ux-assistant")), /Free-form AI answers are unavailable/);
+    assert.equal(q(bp, "#ux-assistant").querySelectorAll("input,textarea").length, 0);
+    await bp.click(q(bp, "#ux-prompt-evidence"));
+    assert.match(txt(q(bp, "#ux-assistant-response")), /E06/);
+    await bp.click(q(bp, "#ux-prompt-gaps"));
+    assert.match(txt(q(bp, "#ux-assistant-response")), /Confirm a work-queue need/);
+    await bp.click(q(bp, "#ux-action-review"));
+    await bp.click(q(bp, "#ux-request-confirmation"));
+    const stale = q(bp, "#ux-confirm-action");
+    await bp.click(q(bp, "#drawer-close"));
+    await bp.click(stale);
+    assert.ok(!bp.doc.querySelector("#ux-simulated-outcome"));
+    await bp.click(q(bp, "#ux-actions-close"));
+    assert.equal(q(bp, "#ux-actions-open").getAttribute("aria-expanded"), "false");
+    assert.equal(bp.doc.activeElement.id, "ux-actions-open");
+    await bp.click(q(bp, "#ux-actions-open"));
+    await bp.click(q(bp, "#ux-action-review"));
+    await bp.click(q(bp, "#ux-cancel-action"));
+    assert.equal(bp.doc.activeElement.id, "ux-actions-open", "hidden launcher has a local focus fallback");
+    await bp.click(q(bp, "#ux-actions-open"));
+    await bp.click(q(bp, "#ux-action-review"));
+    await bp.click(q(bp, "#ux-request-confirmation"));
+    await bp.click(q(bp, "#ux-confirm-action"));
+    assert.match(txt(q(bp, "#ux-simulated-outcome")), /Simulated result/);
+    await select(bp, "ux-role", "UXR-sales");
+    assert.ok(!bp.doc.querySelector("#ux-simulated-outcome"));
+    assert.ok(!bp.doc.querySelector("#ux-assistant-response"));
+    assert.deepEqual({ ...bp.window.localStorage }, storage);
+    assert.deepEqual(bp.errors, []);
+  } finally { await bp.close(); }
+});
+
+it("CP13 detached native launchers and role/device changes cannot reuse a review token", async () => {
+  const bp = await open({ change(data) {
+    const ux = data.user_experience;
+    ux.surface_recommendations.push({
+      ...ux.surface_recommendations.find(s => s.surface === "ios-native"),
+      id: "UXF-buy-ios", scenario_id: "UXS-buy"
+    });
+  } });
+  try {
+    await select(bp, "ux-surface", "ios-native");
+    for (const [id, value] of [["ux-device", "ipad"], ["ux-role", "UXR-sales"]]) {
+      await bp.click(q(bp, "#ux-actions-open"));
+      const launcher = q(bp, "#ux-action-review");
+      await bp.click(launcher);
+      assert.equal(bp.doc.querySelectorAll("#ux-context-sheet").length, 0, "context closes before protected review");
+      await bp.click(q(bp, "#ux-request-confirmation"));
+      const stale = q(bp, "#ux-confirm-action");
+      await select(bp, id, value);
+      await bp.click(stale);
+      await bp.click(launcher);
+      assert.ok(!bp.doc.querySelector("#ux-simulated-outcome"));
+      assert.ok(!bp.doc.querySelector("#ux-review"));
+      assert.equal(q(bp, "#drawer").getAttribute("aria-hidden"), "true");
+    }
+    await select(bp, "ux-surface", "ios-native");
+    assert.match(txt(q(bp, "#ux-app-main")), /Inspect a meeting brief/);
+    assert.deepEqual(bp.errors, []);
+  } finally { await bp.close(); }
+});
+
+it("CP13 authored titles and local prompt content stay literal, with no imported markup", async () => {
+  const unsafe = '<img src=x onerror="alert(1)"> & "quoted"';
+  const bp = await open({ change(data) {
+    const ux = data.user_experience;
+    ux.meta.title = unsafe;
+    ux.roles[0].label = unsafe;
+    ux.scenarios[0].title = unsafe;
+    ux.scenarios[0].recommendation.why = unsafe;
+    ux.roles[0].gaps = [unsafe];
+  } });
+  try {
+    await select(bp, "ux-surface", "react-control-plane");
+    assert.ok(txt(q(bp, "#ux-app-header")).includes(unsafe));
+    const destination = q(bp, "#ux-app-nav [data-scenario]");
+    assert.equal(destination.getAttribute("title"), unsafe);
+    assert.equal(destination.getAttribute("aria-label"), unsafe);
+    await bp.click(q(bp, "#ux-actions-open"));
+    for (const prompt of ["recommendation", "gaps"]) {
+      await bp.click(q(bp, "#ux-prompt-" + prompt));
+      assert.ok(txt(q(bp, "#ux-assistant-response")).includes(unsafe));
+    }
+    const hidden = q(bp, "#ux-action-review"), prompt = q(bp, "#ux-prompt-recommendation");
+    await bp.click(q(bp, "#ux-actions-close"));
+    await bp.click(hidden);
+    await bp.click(prompt);
+    assert.ok(!bp.doc.querySelector("#ux-review"));
+    assert.ok(!bp.doc.querySelector("#ux-assistant-response"));
+    assert.equal(bp.view().querySelectorAll('img[src="x"],[onerror],script').length, 0);
+    assert.deepEqual(bp.errors, []);
+  } finally { await bp.close(); }
+});
+
+it("CP13 presentation changes preserve completed simulation but resize cancels pending review", async () => {
+  const bp = await open();
+  try {
+    await select(bp, "ux-surface", "react-control-plane");
+    await bp.click(q(bp, "#ux-actions-open"));
+    await bp.click(q(bp, "#ux-action-review"));
+    await bp.click(q(bp, "#ux-request-confirmation"));
+    const stale = q(bp, "#ux-confirm-action");
+    bp.window.innerWidth = 900;
+    bp.window.dispatchEvent(new bp.window.Event("resize"));
+    await bp.click(stale);
+    assert.ok(!bp.doc.querySelector("#ux-simulated-outcome"),
+      "a confirmation cannot race a pending adaptive layout cancellation");
+    await wait(150);
+    await bp.click(stale);
+    assert.ok(!bp.doc.querySelector("#ux-simulated-outcome"));
+    assert.equal(q(bp, "#drawer").getAttribute("aria-hidden"), "true");
+    assert.match(txt(q(bp, "#ux-app-footer")), /cancelled/i);
+    await bp.click(q(bp, "#ux-actions-open"));
+    await bp.click(q(bp, "#ux-action-review"));
+    await bp.click(q(bp, "#ux-request-confirmation"));
+    await bp.click(q(bp, "#ux-confirm-action"));
+    const outcome = txt(q(bp, "#ux-simulated-outcome"));
+    await select(bp, "ux-language", "de");
+    await bp.click(q(bp, "#ux-nav-toggle"));
+    bp.window.innerWidth = 800;
+    bp.window.dispatchEvent(new bp.window.Event("resize"));
+    await wait(150);
+    assert.equal(txt(q(bp, "#ux-simulated-outcome")), outcome);
+    await bp.click(q(bp, "#ux-actions-open"));
+    await bp.click(q(bp, "#ux-actions-close"));
+    assert.equal(txt(q(bp, "#ux-simulated-outcome")), outcome);
+    await bp.click(q(bp, "#ux-reset"));
+    assert.ok(!bp.doc.querySelector("#ux-simulated-outcome"));
+    assert.deepEqual(bp.errors, []);
+  } finally { await bp.close(); }
+});
+
+it("CP13 detached cancellation cannot dismiss a replacement evidence drawer", async () => {
+  const bp = await open();
+  try {
+    await select(bp, "ux-surface", "react-control-plane");
+    await bp.click(q(bp, "#ux-actions-open"));
+    await bp.click(q(bp, "#ux-action-review"));
+    const cancel = q(bp, "#ux-cancel-action");
+    await bp.click(q(bp, "#ux-review .ev"));
+    assert.equal(cancel.isConnected, false);
+    assert.match(txt(q(bp, "#drawer-body")), /E06/);
+    await bp.click(cancel);
+    assert.equal(q(bp, "#drawer").getAttribute("aria-hidden"), "false",
+      "detached cancel must not dismiss the currently owned evidence drawer");
+    assert.ok(!bp.doc.querySelector("#ux-simulated-outcome"));
+    assert.deepEqual(bp.errors, []);
+  } finally { await bp.close(); }
+});
+
+it("CP13 inline assistant prompts replace only the assistant and retain pane owners", async () => {
+  const bp = await open();
+  try {
+    await select(bp, "ux-surface", "react-control-plane");
+    await bp.click(q(bp, "#ux-actions-open"));
+    const main = q(bp, "#ux-app-main"), header = q(bp, "#ux-app-header"), nav = q(bp, "#ux-app-nav");
+    const storage = { ...bp.window.localStorage };
+    for (const prompt of ["recommendation", "evidence", "gaps"]) {
+      const assistant = q(bp, "#ux-assistant");
+      await bp.click(q(bp, "#ux-prompt-" + prompt));
+      assert.ok(q(bp, "#ux-app-main") === main, "prompt must not replace the task/evidence pane");
+      assert.ok(q(bp, "#ux-app-header") === header);
+      assert.ok(q(bp, "#ux-app-nav") === nav);
+      assert.notEqual(q(bp, "#ux-assistant"), assistant);
+      assert.equal(bp.doc.activeElement.id, "ux-prompt-" + prompt);
+      assert.equal(q(bp, "#ux-assistant-response").getAttribute("role"), "status");
+    }
+    assert.deepEqual({ ...bp.window.localStorage }, storage);
+    assert.deepEqual(bp.errors, []);
+  } finally { await bp.close(); }
+});
+
+it("CP13 compact assistant keeps its sheet owner and cannot reopen a replacement drawer", async () => {
+  const bp = await open();
+  try {
+    await select(bp, "ux-role", "UXR-sales");
+    await select(bp, "ux-surface", "ios-native");
+    await bp.click(q(bp, "#ux-actions-open"));
+    const sheet = q(bp, "#ux-context-sheet"), body = q(bp, "#drawer-body");
+    const storage = { ...bp.window.localStorage };
+    for (const prompt of ["recommendation", "evidence", "gaps"]) {
+      await bp.click(q(bp, "#ux-prompt-" + prompt));
+      assert.ok(q(bp, "#ux-context-sheet") === sheet, "prompt must not reopen/rebuild the context sheet");
+      assert.ok(q(bp, "#drawer-body") === body);
+      assert.equal(bp.doc.activeElement.id, "ux-prompt-" + prompt);
+    }
+    const stale = q(bp, "#ux-prompt-recommendation");
+    await bp.click(q(bp, ".ux-work-review .ux-primary-action"));
+    await bp.click(q(bp, "#ux-review .ux-agent"));
+    const replacement = body.firstElementChild;
+    await bp.click(stale);
+    assert.equal(body.firstElementChild, replacement);
+    assert.equal(bp.doc.querySelector("#ux-context-sheet"), null);
+    assert.equal(q(bp, "#drawer").getAttribute("aria-hidden"), "false");
+    assert.deepEqual({ ...bp.window.localStorage }, storage);
+    assert.deepEqual(bp.errors, []);
   } finally { await bp.close(); }
 });

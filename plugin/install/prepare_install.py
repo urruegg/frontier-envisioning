@@ -61,12 +61,15 @@ RELEASE_SKILLS_1121 = RELEASE_SKILLS_1120
 RETAINED_SOURCE_1121 = RETAINED_SOURCE_1120
 RELEASE_SKILLS_1122 = RELEASE_SKILLS_1121
 RETAINED_SOURCE_1122 = RETAINED_SOURCE_1121
+RELEASE_SKILLS_1130 = RELEASE_SKILLS_1122 | frozenset({"skills/frontier-workspace"})
+RETAINED_SOURCE_1130 = RETAINED_SOURCE_1122
 FINITE_SKILLS = {
     "1.11.0": (RELEASE_SKILLS_1110, RETAINED_SOURCE_1110),
     "1.11.1": (RELEASE_SKILLS_1111, RETAINED_SOURCE_1111),
     "1.12.0": (RELEASE_SKILLS_1120, RETAINED_SOURCE_1120),
     "1.12.1": (RELEASE_SKILLS_1121, RETAINED_SOURCE_1121),
     "1.12.2": (RELEASE_SKILLS_1122, RETAINED_SOURCE_1122),
+    "1.13.0": (RELEASE_SKILLS_1130, RETAINED_SOURCE_1130),
 }
 VERSION_PATTERN = re.compile(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}")
 NAME_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -253,6 +256,18 @@ def compare_installed(
         return "unknown", installed_version, None, [f"{base}: installed state unreadable/invalid: {error}"]
 
 
+def unsupported_inventory_version(version: object) -> bool:
+    """Preserve legacy profiles; named finite distributions never inherit forward."""
+    return (
+        isinstance(version, str) and VERSION_PATTERN.fullmatch(version) is not None
+        # Canonical digit strings compare numerically by length, then spelling.
+        and tuple((len(part), part) for part in version.split(".")) >= (
+            (1, "1"), (2, "11"), (1, "0"),
+        )
+        and version not in FINITE_SKILLS
+    )
+
+
 def skill_inventory_errors(
     version: str, registered: list[str], disk: list[str], *, source_tree: bool
 ) -> list[str]:
@@ -260,6 +275,8 @@ def skill_inventory_errors(
         return ["skill inventory folders must be strings"]
     listed, present = set(registered), set(disk)
     if version not in FINITE_SKILLS:
+        if unsupported_inventory_version(version):
+            return ["unsupported finite skill inventory version"]
         if not source_tree:
             return []
         expected, expected_disk = present, present
@@ -324,6 +341,8 @@ def main(argv=None) -> int:
         problems.append(f"package {plan_file}: this installer is for {PLUGIN}, not {spec.get('plugin')!r}")
     if not isinstance(version, str) or not VERSION_PATTERN.fullmatch(version):
         problems.append(f"package {plan_file}: version must be canonical X.Y.Z")
+    elif unsupported_inventory_version(version):
+        problems.append("unsupported finite skill inventory version")
     if not isinstance(rows, list) or not rows or not all(isinstance(row, dict) for row in rows):
         problems.append(f"package {plan_file}: installer skills must be a nonempty list of objects")
     if ("schema" in spec or isinstance(version, str) and version in FINITE_SKILLS) and (
@@ -408,19 +427,26 @@ def main(argv=None) -> int:
         ):
             problems.append(f"package {base}: current Factory must be optional Preview without a cost acknowledgement gate")
         if name == "frontier-user-experience" and (
-            maturity.get("maturity") != ("ga" if version in {"1.12.1", "1.12.2"} else "preview")
+            maturity.get("maturity") != ("ga" if version in {"1.12.1", "1.12.2", "1.13.0"} else "preview")
             or maturity.get("optional") is not True
             or maturity.get("requires_preview_ack") is not False
         ):
             problems.append(f"package {base}: current UX must retain its version's maturity, optionality and false financial acknowledgement")
-        if name not in {"frontier-finops", "frontier-agent-factory", "frontier-user-experience"} and (
+        if name == "frontier-workspace" and (
+            version != "1.13.0"
+            or maturity.get("maturity") != "preview"
+            or maturity.get("optional") is not True
+            or maturity.get("requires_preview_ack") is not False
+        ):
+            problems.append(f"package {base}: Workspace must be optional Preview for 1.13.0 without a cost acknowledgement gate")
+        if name not in {"frontier-finops", "frontier-agent-factory", "frontier-user-experience", "frontier-workspace"} and (
             maturity.get("maturity") != "ga"
             or type(maturity.get("optional")) is not bool
             or maturity.get("requires_preview_ack") is not False
         ):
             problems.append(f"package {base}: GA core must have explicit maturity and no Preview acknowledgement gate")
         if version in FINITE_SKILLS and name not in {
-            "frontier-finops", "frontier-agent-factory", "frontier-user-experience",
+            "frontier-finops", "frontier-agent-factory", "frontier-user-experience", "frontier-workspace",
         }:
             if maturity.get("optional") is not (name == "frontier-process"):
                 problems.append(f"package {base}: optional must be {name == 'frontier-process'}")
@@ -478,11 +504,16 @@ def main(argv=None) -> int:
             "review, repository, tenant or deployment permission. Actual Cowork validation is not performed."
         )
     if any(s.get("name") == "frontier-user-experience" for s in skills_out):
-        ux_maturity = "ga" if version in {"1.12.1", "1.12.2"} else "preview"
+        ux_maturity = "ga" if version in {"1.12.1", "1.12.2", "1.13.0"} else "preview"
         notices.append(
             f"User Experience is optional {'GA' if ux_maturity == 'ga' else 'Preview'}. "
             "GA is a product designation, not host or tenant acceptance. Model validation is not a complete showcase, "
             "tenant verification, sharing clearance or business-action permission."
+        )
+    if any(s.get("name") == "frontier-workspace" for s in skills_out):
+        notices.append(
+            "Workspace is optional Preview. Offline proposals do not create a host workspace, "
+            "grant financial acknowledgement, certify access or permit sharing."
         )
     result["preview_notice"] = " ".join(notices)
     if result["verified"]:

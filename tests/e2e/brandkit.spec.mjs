@@ -8,17 +8,22 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
 
-test("nine actual skill references decode with distinct pixels and matching silhouettes", async ({ page }, info) => {
+test("ten actual skill references decode with distinct pixels and matching silhouettes", async ({ page }, info) => {
   const manifest = JSON.parse(await readFile(path.join(ROOT, "docs/brandkit/manifest.json"), "utf8"));
   expect(manifest.schema).toBe("frontier-skill-brandkit/1.0");
-  expect(manifest.skills).toHaveLength(9);
+  expect(manifest.skills).toHaveLength(10);
+  expect(manifest.version).toBe("1.13.0");
+  expect(manifest.skills.find(skill => skill.name === "frontier-workspace")).toMatchObject({
+    native_icon: "FolderOpen", glyph: "folder-open", maturity: "preview", optional: true
+  });
   const requests = [];
   await page.route("**/*", route => {
     requests.push(route.request().url());
     return route.abort();
   });
-  await page.setContent('<main aria-label="Skill reference"><h1>Nine skill reference illustrations</h1></main>');
+  await page.setContent('<main aria-label="Skill reference"><h1>Ten skill reference illustrations</h1></main>');
   const pngPixelHashes = new Set();
+  const measurements = [];
   for (const skill of manifest.skills) {
     const decoded = {};
     for (const kind of ["svg", "png"]) {
@@ -58,10 +63,14 @@ test("nine actual skill references decode with distinct pixels and matching silh
     }
     const union = new Set([...decoded.svg, ...decoded.png]);
     const intersection = [...decoded.svg].filter(pixel => decoded.png.has(pixel));
-    expect(intersection.length / union.size).toBeGreaterThan(0.9);
+    const iou = intersection.length / union.size;
+    expect(iou).toBeGreaterThan(0.9);
+    measurements.push({ name: skill.name, iou, svgDark: decoded.svg.size, pngDark: decoded.png.size });
   }
-  expect(pngPixelHashes.size).toBe(9);
+  expect(pngPixelHashes.size).toBe(10);
   expect(requests).toEqual([]);
-  await expect(page.getByRole("main", { name: "Skill reference" }).getByRole("img")).toHaveCount(18);
-  await page.screenshot({ path: info.outputPath("nine-skill-reference.png"), fullPage: true });
+  await expect(page.getByRole("main", { name: "Skill reference" }).getByRole("img")).toHaveCount(20);
+  console.log(JSON.stringify({ rows: manifest.skills.length, decodedImages: 20,
+    pngPixelHashes: [...pngPixelHashes], externalRequests: requests, measurements }));
+  await page.screenshot({ path: info.outputPath("ten-skill-reference.png"), fullPage: true });
 });

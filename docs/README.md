@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.5 |
+| Version | 1.6 |
 | Date | 2026-12-05 |
 | Author | Original author not recorded; Copilot AI-assisted maintenance; AI assistant (AI-assisted #70 release evidence guidance) |
 | Status | Maintained catalogue; approval not inferred |
@@ -18,10 +18,14 @@ for actual downloads, or follow
 [installation and exact-version checks](getting-started.md#install-in-copilot-cowork).
 Publication is not tenant acceptance or sharing clearance.
 The maintainer's **GA product designation for offline UX1** was prepared in
-1.12.1. The confirmed unreleased **1.12.2 candidate** preserves it and adds
-the repository wiki and separate skill-reference material, not a published
-download or another installed skill. It has eight GA wrappers including optional UX; Factory remains
-Preview. The immutable 1.12.0 ZIP retains its original UX Preview metadata.
+1.12.1 and retained by the 1.12.2 wiki/reference predecessor. Current
+**1.13.0 is an unreleased candidate**: ten registered, eight GA including
+optional Process/UX, optional Preview Factory/Workspace. Eleven source
+folders include FinOps, not registered/copied/installed. Workspace adds
+explicit offline plan/check, not remote creation or a financial gate.
+The immutable 1.12.0 ZIP retains its original UX Preview metadata.
+Use [SPRINT-017](sprints/SPRINT-017-control-plane-workspace.md) for actual
+approval and source-qualified progress, not release/deployment certification.
 The sole human maintainer is [@urruegg](https://github.com/urruegg).
 The approved source/issue/PR host, with intended private/internal classification, is
 [urruegg/frontier-envisioning](https://github.com/urruegg/frontier-envisioning).
@@ -43,17 +47,19 @@ The [illustrated UX guide](demo/user-experience.md) explains what changed
 with a dedicated image per experience and explicit exclusions.
 Engineering checks do not prove actual Cowork installation, tenant acceptance,
 publication or sharing clearance. This documentation follow-up does not
-change the verified plugin ZIP or its captured product behaviour.
+rewrite the immutable published plugin ZIP. Current captures show candidate
+behaviour, not actual host acceptance or final whole 1.13.0 gates.
 
 | Guide | For |
 |---|---|
-| [Solution wiki](wiki/README.md) | Detailed method, installation, architecture/data, UX/identity, engineering, troubleshooting and nine dedicated skill pages |
-| [Skill identity reference](brandkit/README.md) | Nine licensed SVG/PNG documentation illustrations, native/reference mappings, complete licence and actual source/asset hashes |
+| [Solution wiki](wiki/README.md) | Exactly 19 Markdown pages: ten skills, seven guides and two catalogues |
+| [Skill identity reference](brandkit/README.md) | Ten licensed SVG/PNG documentation illustrations, native/reference mappings, complete licence and actual source/asset hashes |
 | [Getting started](getting-started.md) | Core-first example, published 1.12.0 installation, requested UX and evidence-led workshop; retained source-only baseline history |
 | [Caldova gallery](demo/README.md) | Offline core HTML and ten captures, including architecture/workshop views and requested ontology, no FinOps; actual capture version/hashes belong to the manifest |
-| [User Experience illustrated guide](demo/user-experience.md) | What changed, five dedicated Playwright images, how to request UX and what is not covered |
+| [User Experience illustrated guide](demo/user-experience.md) | Five dedicated surfaces plus three actual compact/actions/role captures; adaptive HTML, dated proof and manual gaps |
 | [Starter prompts](starter-prompts.md) | Scoped core preparation and synthetic Caldova variant; retained financial exercises do not enable an absent skill |
-| [Packaged plugin guide](../plugin/README.md) | Confirmed 1.12.2 candidate with optional GA UX and Preview Factory, nine-skill installation procedure and the absent-FinOps boundary; published 1.12.0 is unchanged |
+| [Packaged plugin guide](../plugin/README.md) | Ten-skill 1.13.0 candidate procedure, optional GA UX and Preview Factory/Workspace; published 1.12.0 is unchanged |
+| [Workspace walkthrough](wiki/skills/frontier-workspace.md) | Complete explicit flag/raw-hash replay, six internal proposals and separate private record; conditional human host hand-off |
 | [Versioned FinOps procedure](../plugin/skills/frontier-finops/SKILL.md#quick-start--requested-versioned-baseline) | Retained source-only protocol, unavailable in the 1.12.0 ZIP: twelve-month scenarios, frozen-target external review and projected JSON/Markdown |
 | [Complete baseline contract](../plugin/skills/frontier-finops/references/agent-finops-baseline.md) | Retained source-only CLI, decimal/currency, review and projection contract; not an installed 1.12.0 procedure |
 
@@ -72,8 +78,8 @@ The separate synthetic Caldova baseline is not current pricing or real approval.
 
 | Document | Authority or purpose |
 |---|---|
-| [Product requirements](prd.md) | 1.12.0 UX1 requirements and nine-skill boundary; prior release/candidate records and historical Part A are retained |
-| [Solution design](solution-design.md) | Current offline Factory architecture and scope-qualified verification; historical Part B is retained |
+| [Product requirements](prd.md) | Paired CP13/WS13 acceptance in the existing UX development block; original UX1 requirements and historical Part A retained |
+| [Solution design](solution-design.md) | Matching CP13/WS13 flow/verification and qualified evidence; historical Part B retained |
 | [Architecture decisions](adr/README.md) | Repository/engineering rationale; Proposed status is not acceptance |
 | [Engineering handbook](engineering/handbook.md) | Build, test, version, release and deployment practice |
 | [Workstation setup](engineering/workstation-setup.md) | Existing dependency, dev-container and local setup instructions |

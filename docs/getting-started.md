@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.8 |
-| Date | 2026-12-04 |
+| Version | 0.9 |
+| Date | 2026-12-05 |
 | Author | Copilot; AI-assisted documentation |
 | Status | Maintained internal guide; not release or sharing approval |
-| Scope | Core-first use of published 1.12.0, requested UX and retained source-only baseline history; document revision, not product version |
+| Scope | Core-first published 1.12.0 use, current 1.13.0 UX/Workspace guidance and source-only history; document revision, not product version |
 | References | [Documentation](README.md), [Plugin guide](../plugin/README.md), [Gallery](demo/README.md), [UX illustrated guide](demo/user-experience.md), [Starter prompts](starter-prompts.md), [Issue #31](https://github.com/urruegg/frontier-envisioning/issues/31), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [Baseline #35](https://github.com/urruegg/frontier-envisioning/issues/35), [Guidance #39](https://github.com/urruegg/frontier-envisioning/issues/39), [Maintenance #82](https://github.com/urruegg/frontier-envisioning/issues/82), [UX documentation #104](https://github.com/urruegg/frontier-envisioning/issues/104) |
 
 Start with the fictitious example, then prepare a small, evidence-led workshop.
@@ -24,11 +24,13 @@ for actual downloads. Earlier 1.11.1 downloads do not include UX1.
 Published assets are immutable; use the exact version and checksum.
 You do not need to install it or deploy anything to inspect the example.
 
-**GA designation:** the maintainer has requested GA for the delivered offline
-UX1 skill. The unreleased **1.12.1 candidate** aligns that metadata/UI without
-rewriting published 1.12.0. Its next-unused patch version is an explicit
-preparation assumption. UX stays optional; Factory and the Teams host stay
-Preview. The installation steps below still identify the actual 1.12.0 release.
+**Current source 1.13.0 is unreleased:** ten registered/eight GA including
+optional Process/UX, optional Preview Factory/Workspace. Eleven source folders
+include FinOps, not registered/copied/installed. It retains the UX GA designation
+prepared in 1.12.1 and adds adaptive offline control planes and explicit
+Workspace plan/check, not live app/host provisioning or a financial gate.
+Published 1.12.0 remains original UX Preview; installation below still names
+that actual nine-skill release, not the candidate. Metadata/status is not approval.
 
 ## Try the example without installing
 
@@ -108,11 +110,38 @@ new audience outputs. For example:
 > offline User Experience page with simulated actions only.
 
 Open the generated HTML locally and choose **Design > User Experience**.
-The [five-image guide](demo/user-experience.md) explains the controls and
+The [eight-image guide](demo/user-experience.md) explains the controls and
 the difference between the Copilot/Teams widget, role workspace and
 iPhone/iPad modes. No live MCP integration, React project or SwiftUI app
 is generated. Missing evidence remains a gap; a selected role or confirmation
 is not permission to act in a business system.
+
+Current app concepts use five logical planes and one real app-header role
+selector. EN/DE is chrome only with authored-language notice; desktop is
+landscape-first with adaptive fallback, phone/tablet distinct HTML.
+Context/actions/local assistant start collapsed. Prompts use model data or
+explicit offline-unavailable, not AI answers. Protected review/confirmation,
+cancel/reset and focus guards grant no permission. The actual 5 December
+focused captures are not final full-PNG whole gates or native certification.
+
+### Request optional Workspace planning or checking
+
+Workspace is available only in the **1.13.0 source/candidate**, not the
+published 1.12.0 ZIP. Follow the
+[complete flag/raw-hash walkthrough](wiki/skills/frontier-workspace.md).
+
+> Check the engagement workspace from my explicit recursive listing and private
+> record. Ask for identity, dates, reviewed raw hashes and complete pages/
+> permissions. Do not infer absence or create a remote workspace. If I separately
+> request a plan, use fresh internal review and separate private record targets.
+
+Review six internal files and the whole separate private proposed record;
+unknown counts are null, owners unresolved. Preserve source/order/classification,
+README/topology, nested provenance and existing link. Source/outcome/internal
+twins are project areas, not the private engine reference. Conditional shared
+identifier hand-off across four places neither forces rename nor assumes an API.
+No SDK/network/create/share/member/label or finance/consent action occurs.
+Existing host saves, customer projection and content/IP/sharing review remain.
 
 ## Prepare a real workshop safely
 
@@ -173,12 +202,16 @@ is allowed only after a healthy, complete lookup finds no stable release.
 The offline CLI performs no network, template execution, remote creation or
 tenant deployment and adds no runtime or finance calculator.
 
-**User Experience:** GA designation is prepared in the 1.12.1 candidate;
+**User Experience:** GA designation is retained in current 1.13.0 source;
 published 1.12.0 retains Preview metadata. Requested-only offline simulations of selected
 role/scenario surfaces, with evidence, review/confirmation and reset. The
 [illustrated scope and exclusions](demo/user-experience.md#what-is-not-covered)
 separate concepts from live integration, source generation and native/tenant
 certification. Core workshops do not require UX.
+
+**Workspace Preview:** explicit offline plan/check only; core work does not
+require it or Factory. Installation/metadata grants no financial acknowledgement
+or host capability, and proposed files are not customer exports.
 
 ### Optional versioned FinOps baseline
 

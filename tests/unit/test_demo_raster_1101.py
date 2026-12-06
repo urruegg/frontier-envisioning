@@ -42,7 +42,7 @@ class Patch1101Raster(unittest.TestCase):
         module = load("tools/demo_raster.py")
         self.assertEqual(module.SUPPORTED_VERSIONS, {"1.4.0", "1.5.0", "1.6.0"})
         self.assertEqual(module.PREVIEW_VERSIONS,
-                         {"1.6.1", "1.7.1", "1.9.1", "1.9.2", "1.10.0", "1.10.1", "1.11.0", "1.11.1", "1.12.0", "1.12.1", "1.12.2"})
+                         {"1.6.1", "1.7.1", "1.9.1", "1.9.2", "1.10.0", "1.10.1", "1.11.0", "1.11.1", "1.12.0", "1.12.1", "1.12.2", "1.13.0"})
         data = (ROOT / module.PATCH_INPUT_PROFILE).read_bytes()
         self.assertNotIn(b"\r", data)
         self.assertEqual(hashlib.sha256(data).hexdigest(), module.PATCH_INPUT_PROFILE_SHA256)

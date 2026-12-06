@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.9 |
-| Date | 2026-12-04 |
+| Version | 0.10 |
+| Date | 2026-12-05 |
 | Author | Copilot; AI-assisted documentation |
 | Status | Maintained internal example; not deployment or release evidence |
-| Scope | Offline core sample and ten captures, with a separate five-image UX guide; document revision, not product or capture version |
+| Scope | Offline core sample and ten captures, with a separate eight-image candidate UX guide; document revision, not product or capture version |
 | References | [Documentation](../README.md), [Getting started](../getting-started.md), [UX illustrated guide](user-experience.md), [Starter prompts](../starter-prompts.md), [Issue #31](https://github.com/urruegg/frontier-envisioning/issues/31), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [Baseline #35](https://github.com/urruegg/frontier-envisioning/issues/35), [Gallery #41](https://github.com/urruegg/frontier-envisioning/issues/41), [SPRINT-008](../sprints/SPRINT-008-caldova-gallery-extension.md), [Maintenance #82](https://github.com/urruegg/frontier-envisioning/issues/82), [UX documentation #104](https://github.com/urruegg/frontier-envisioning/issues/104) |
 
 See what the standard Frontier Company Blueprint produces before installing
@@ -17,7 +17,7 @@ real engagement data or deployed capabilities.
 ## New: User Experience illustrated guide
 
 The optional 1.12.0 UX page has its own
-[five-image guide](user-experience.md): a dedicated Playwright image for
+[eight-image guide](user-experience.md): a dedicated Playwright image for
 [Microsoft 365 Copilot](user-experience.md#1-microsoft-365-copilot-a-compact-mcp-app-concept),
 [Teams Preview](user-experience.md#2-microsoft-teams-a-separate-preview-widget-concept),
 [the role control plane](user-experience.md#3-fluent-aligned-role-control-plane),
@@ -25,8 +25,10 @@ The optional 1.12.0 UX page has its own
 [iPad](user-experience.md#5-ipad-a-distinct-split-view-workspace).
 It explains the new interactions and what is not covered.
 The maintainer's GA designation for this existing offline scope is represented
-in the unreleased 1.12.1 candidate; the guide's refreshed images show that
-candidate. Published 1.12.0 keeps its original Preview metadata/bytes.
+in current source. The guide's eight actual 5 December images show reviewed
+1.13.0 adaptive HTML, including compact/actions and Sales/iPhone/DE states.
+They are focused SVG-only evidence, not final full-PNG whole gates.
+Published 1.12.0 keeps its original Preview metadata/bytes.
 
 These are offline design simulations, not live MCP/Teams integration or
 generated React/SwiftUI projects. **The core HTML below has no UX page.**
@@ -40,8 +42,13 @@ download and open the file locally in **Edge or Chrome**. GitHub and OneDrive
 previews do not execute the HTML. There is no hosted URL or tenant deployment
 to visit. This is one offline HTML file, not a custom application or live backend.
 
-The existing [manifest](manifest.json) records **plugin version 1.12.1**
-and HTML generation on **4 December 2026** for the unreleased GA candidate.
+The [manifest](manifest.json) records **plugin version 1.13.0** and HTML
+generation on **5 December 2026**. The parent's trusted template/package/demo/
+docs-demo generation passed, including ten regenerated core captures and
+actual 1.13.0 core proof of all 205 inputs/223 canonical PNG bytes.
+The separate eight focused SVG-only UX captures remain source `8037dbb`
+evidence, not final full-PNG whole L1/L2 or native/tenant acceptance.
+This prose does not rewrite generated HTML, images or the manifest.
 [1.12.0 remains the published version](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.12.0);
 this regenerated candidate core example is not its immutable release asset.
 Example metadata alone is not publication or tenant-acceptance evidence.

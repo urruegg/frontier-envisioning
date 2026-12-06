@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1 |
+| Version | 0.2 |
 | Date | 2026-12-05 |
 | Author | AI assistant; AI-assisted documentation |
 | Status | Maintained technical guide; no release or sharing approval |
@@ -42,11 +42,12 @@ executes a business action. Agent branding does not provision Entra identities.
 Use ordinary Value Case when assessing MVP benefits. Add optional Process
 only for requested business-object/data-product work, optional UX only for
 requested role/scenario design, and Factory only for an explicit reviewed
-full starter-repository ZIP. None is an automatic next step.
+full starter-repository ZIP. [Workspace](skills/frontier-workspace.md) is only
+for an explicit offline planning/check request. None is an automatic next step.
 
 ## Exact current-source inventory
 
-| Registered skill | Current 1.12.2 designation | Routing outcome |
+| Registered skill | Current 1.13.0 designation | Routing outcome |
 |---|---|---|
 | `frontier-envisioning` | GA | Coordinate phases and next actions |
 | `frontier-context-discovery` | GA | Scoped authorised evidence and context |
@@ -57,9 +58,10 @@ full starter-repository ZIP. None is an automatic next step.
 | `frontier-process` | Optional GA | Local ontology/CDM/data-product proposals |
 | `frontier-agent-factory` | Optional Preview | Reviewed offline full starter ZIP |
 | `frontier-user-experience` | Optional GA | Evidence-linked model and selected HTML simulations |
+| `frontier-workspace` | Optional Preview | Offline check/internal proposal and separate private record |
 
-Exactly **nine registered, eight GA**. FinOps remains **source-only,
-unregistered and uninstalled**; ten source directories do not mean ten shipped
+Exactly **ten registered, eight GA**. FinOps remains **source-only,
+unregistered and uninstalled**; eleven source directories do not mean eleven shipped
 skills. Explicit FinOps operations are unavailable. Ordinary sourced cost
 assumptions can be collected, but missing costs remain unavailable, not zero
 or verified ROI. Exclusion does not remove an older user's installed copy.
@@ -70,9 +72,10 @@ or verified ROI. Exclusion does not remove an older user's installed copy.
 |---|---|
 | Published 1.12.0, 4 December 2026 | Download its immutable exact ZIP; UX and Factory have original Preview metadata |
 | Earlier 1.12.1 source preparation | Dated GA designation for delivered offline UX1; not a replacement for the published ZIP |
-| Confirmed unreleased 1.12.2 candidate | Current nine-skill/eight-GA source, retaining that UX scope; obtain a local candidate only with matching new package evidence |
+| Earlier 1.12.2 wiki/reference candidate | Nine-skill/eight-GA predecessor; evidence is source-qualified, not new 1.13.0 proof |
+| Unreleased 1.13.0 candidate | Ten skills/eight GA/two optional Preview; adaptive offline control planes and explicit Workspace proposals, not live apps or remote creation |
 
-There is no existing 1.12.2 release download asserted here. The maintainer's
+There is no 1.13.0 release download asserted here. The maintainer's
 GA designation describes the product wrapper, not evidence confidence,
 provider GA, live host integration or native-device certification. Fabric
 ontology/agent/operations and the separate Teams widget host path retain

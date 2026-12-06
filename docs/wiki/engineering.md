@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1 |
+| Version | 0.2 |
 | Date | 2026-12-05 |
 | Author | AI assistant; AI-assisted documentation |
 | Status | Maintained engineering guide; exact reviewed-head evidence recorded separately |
@@ -35,7 +35,7 @@ fixtures, not genuine customer material or private paths.
 | Local package and demo | `python tools/dev.py package demo` | Actual artefacts and reports; default remains core-only |
 | Tracked core documentation gallery | `python tools/dev.py docs-demo` | Generated HTML/manifest/images; no hand edits |
 | Tracked skill reference | `python tools/skill_brandkit.py --check` | Reproduce all source/licence/asset bytes without rewriting them |
-| Separate skill-reference preview | `python tools/skill_brandkit.py --out build/wiki-reference-preview` | New destination only; inspect all nine SVG/PNG pairs and provenance |
+| Separate skill-reference preview | `python tools/skill_brandkit.py --out build/wiki-reference-preview` | New destination only; inspect all ten current SVG/PNG pairs and provenance |
 
 Do not hand-edit the generated Blueprint template, installer inventory or
 rendered HTML/images. Do not blanket-modify packaged Markdown/frontmatter
@@ -54,6 +54,17 @@ For #108, actual RED/GREEN and final reviewed-head evidence are recorded in
 counts or an unchanged-product baseline are not new-feature acceptance.
 The separate brandkit catalogue/assets must really exist before their links
 can pass; no stub images or fabricated validation receipts.
+
+For #110, [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md)
+records reviewed Workspace/renderer units and reference evidence. Parent
+observed three focused Task 16 selectors with four genuine RED failures:
+two absent paired H3s, current inventory-test expectation nine versus actual
+ten manifest entries, and the missing Workspace wiki page. The count assertion
+failed before the AGENTS names comparison.
+Post-edit docs/contracts have **not run in this prose session**.
+The supplied 22 DOM/28 browser pass is focused SVG-only evidence, not final
+full-PNG whole L1/L2. Reference 72 finite tests and 205-input/223-canonical-byte
+proof are separate evidence, not additive suite totals.
 
 ## Run and report each gate
 
@@ -86,13 +97,14 @@ artefact evidence. Never substitute a previous-head count.
 
 A sanctioned source-version bump precedes the first approved plugin change:
 `python tools/dev.py bump X.Y.Z` updates version carriers. The approved #108
-work has already performed the confirmed **1.12.2** bump; do not repeat it to evade
-a failure. Document version 0.1 is unrelated to plugin version.
+predecessor performed **1.12.2**; approved #110 already performed **1.13.0**.
+Do not repeat a bump to evade a failure. Document revisions are unrelated
+to plugin versions.
 
 Verify the rebuilt ZIP against source bytes, repeat
 build determinism, exact manifest/install inventory and extracted-package
-preflight. The candidate must contain nine skills/eight GA, optional UX,
-Preview Factory, no FinOps and no wiki/reference assets inside the plugin
+preflight. The candidate must contain ten skills/eight GA, optional Process/UX,
+optional Preview Factory/Workspace, no FinOps and no wiki/reference assets inside the plugin
 budget. Read-only preflight uses the actual extracted root, never repository
 fallback imports; [installation](installation.md) describes staging and
 installed equality separately.
@@ -101,7 +113,9 @@ Raster evidence requires actual input/asset parity before a specifically
 named candidate profile. For #108, the 205-input/223-historical-asset
 measurement is recorded in the sprint. Do not alter old hashes/pins or rename an
 unknown future version into a recognised profile. Published 1.12.0 and earlier
-assets remain immutable.
+assets remain immutable. Current 1.13.0 canonical raster handling preserves
+old hashes and the Identity producer; native alpha-zero RGB differences are
+qualified byte variance, not visual normalisation or permission to rewrite history.
 
 ## Handoff to humans, not around guardrails
 

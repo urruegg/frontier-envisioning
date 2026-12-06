@@ -171,6 +171,56 @@ def installed_run(script: Path, argv: list[str], work: Path) -> subprocess.Compl
                           env=env, capture_output=True, text=True, encoding="utf-8", timeout=120)
 
 
+def workspace_checks(package: Path, work: Path, check) -> None:
+    """Exercise only extracted Workspace scripts with stdlib isolation and fresh targets."""
+    skill = package / "skills/frontier-workspace"
+    listing = skill / "examples/caldova-listing.json"
+    record = skill / "examples/caldova-engagement.json"
+    before = {path: path.read_bytes() for path in (listing, record)}
+    common = [
+        "--listing", str(listing), "--engagement", str(record),
+        "--customer", "Caldova Industrial AG", "--slug", "caldova",
+        "--engagement-id", "caldova-envisioning-01",
+        "--root", "projects/caldova-envisioning-01", "--as-of", "2026-12-05",
+        "--max-age-days", "0",
+        "--expected-listing-sha256", hashlib.sha256(before[listing]).hexdigest(),
+        "--expected-record-sha256", hashlib.sha256(before[record]).hexdigest(),
+    ]
+    repeated = []
+    for name in ("workspace-one", "workspace-two"):
+        target = work / name
+        result = installed_run(
+            skill / "scripts/plan_workspace.py",
+            [*common, "--out-dir", str(target),
+             "--private-out-dir", str(work / (name + "-private"))], work)
+        valid = result.returncode == 0 and (target / "report.json").is_file()
+        check("installed Workspace creates only proposed local outputs: " + name,
+              valid, result.stderr[-300:])
+        if not valid:
+            return
+        report = json.loads(result.stdout)
+        check("installed Workspace does not claim remote creation",
+              report["status"] == "plan-only" and report["remote_status"] == "not-performed")
+        private = work / (name + "-private")
+        repeated.append((
+            {p.relative_to(target).as_posix(): p.read_bytes()
+             for p in target.rglob("*") if p.is_file()},
+            {p.relative_to(private).as_posix(): p.read_bytes()
+             for p in private.rglob("*") if p.is_file()},
+        ))
+    check("installed Workspace repeats all bytes", repeated[0] == repeated[1])
+    before_check = {p.relative_to(work).as_posix(): p.read_bytes()
+                    for p in work.rglob("*") if p.is_file()}
+    result = installed_run(skill / "scripts/check_workspace.py", common, work)
+    check("installed Workspace check is read-only and consistent",
+          result.returncode == 0 and json.loads(result.stdout)["status"] == "ok"
+          and before_check == {p.relative_to(work).as_posix(): p.read_bytes()
+                               for p in work.rglob("*") if p.is_file()},
+          result.stderr[-300:])
+    check("installed Workspace preserves record and listing bytes",
+          before == {path: path.read_bytes() for path in before})
+
+
 def user_experience_checks(package: Path, work: Path, check) -> None:
     """Execute extracted UX sources in isolation; not Cowork save or UI acceptance."""
     skills = package / "skills"
@@ -856,10 +906,11 @@ def main() -> int:
             installed = plan.get("skills", [])
             factory = next((x for x in installed if x.get("name") == "frontier-agent-factory"), {})
             ux = next((x for x in installed if x.get("name") == "frontier-user-experience"), {})
+            workspace = next((x for x in installed if x.get("name") == "frontier-workspace"), {})
             check("install check passes on the packaged candidate",
                   code == 0 and plan.get("verified")
                   and plan.get("package_verified") is True and plan.get("staged_verified") is True
-                  and len(plan.get("copy_calls", [])) == len(expected) == 9
+                  and len(plan.get("copy_calls", [])) == len(expected) == 10
                   and all(x["status"] == "new" for x in installed)
                   and sum(x.get("maturity") == "ga" for x in installed) == 8
                   and not any(x.get("name") == "frontier-finops" for x in installed)
@@ -869,9 +920,11 @@ def main() -> int:
                   and factory.get("requires_preview_ack") is False
                   and ux.get("maturity") == "ga" and ux.get("optional") is True
                   and ux.get("requires_preview_ack") is False
+                  and workspace.get("maturity") == "preview" and workspace.get("optional") is True
+                  and workspace.get("requires_preview_ack") is False
                   and "preview_acknowledged" not in plan, out[-300:] if code else "")
             check("whole draft sources and exact Identity total",
-                  code == 0 and len(installed) == 9
+                  code == 0 and len(installed) == 10
                   and all(row["source"] == "working/" + row["name"] for row in installed)
                   and all(row["destination"] == "skills/" + row["name"] for row in installed)
                   and next((row["files"] for row in installed
@@ -884,8 +937,8 @@ def main() -> int:
             check("staged verification leaves post-save installation and sync unknown",
                   code == 0 and plan.get("installation") == "not-verified"
                   and plan.get("onedrive_sync") == "not-verified", out[-300:])
-            check("nine installer plans are read-only",
-                  not list((t / "empty").iterdir()) and len(installed) == 9)
+            check("ten installer plans are read-only",
+                  not list((t / "empty").iterdir()) and len(installed) == 10)
             installed_work = t / "installed-cli"
             installed_work.mkdir()
             source_work = installed_work / "retained-finops-source"
@@ -896,6 +949,7 @@ def main() -> int:
             )
             factory_cli_checks(t / "pkg", installed_work, check)
             user_experience_checks(t / "pkg", installed_work, check)
+            workspace_checks(t / "pkg", installed_work, check)
             with open(t / "pkg/skills/frontier-blueprint/SKILL.md", "a", encoding="utf-8") as fh:
                 fh.write("\n<!-- altered -->\n")
             code, out = run(inst, ["--root", str(t / "pkg"), "--installed", str(t / "empty")])

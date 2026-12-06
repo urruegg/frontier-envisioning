@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1 |
+| Version | 0.2 |
 | Date | 2026-12-05 |
 | Author | AI assistant; AI-assisted documentation |
 | Status | Maintained skill guide; offline simulations are not live apps |
@@ -16,7 +16,7 @@ with evidence, permissions-to-resolve and human confirmation visible.
 
 [SVG reference](../../brandkit/assets/frontier-user-experience.svg).
 Native icon: `DesignIdeas`; documentation glyph: `person-chat`.
-Optional GA in current unreleased 1.12.2, retaining 1.12.1's designation;
+Optional GA in current unreleased 1.13.0, retaining 1.12.1's designation;
 published 1.12.0 remains original UX Preview. Reference images are documentation assets.
 
 ## Purpose and routing
@@ -29,6 +29,8 @@ Do not add UX to every engagement or default demo. General HTML stays with
 [Identity](frontier-agent-identity.md).
 A full reviewed starter ZIP belongs to [Factory](frontier-agent-factory.md),
 not an MCP/React/SwiftUI app generator. Live application generation is unavailable.
+Explicit workspace plan/check belongs to optional Preview
+[Workspace](frontier-workspace.md), not this UX simulation.
 
 ## Inputs
 
@@ -118,6 +120,18 @@ result, cancel and inspect-only behaviour.
 Try labelled loading/empty/error/denied fixtures and reset/device/lens changes;
 state must clear with no new consent storage, service or tool call.
 
+App surfaces have five logical planes: full header with **one** real role
+selector, named compact navigation, source-led main, initially collapsed
+context/actions/local assistant and full footer. EN/DE is chrome only with
+authored-language notice, not translated evidence/KPIs. Desktop is landscape-
+first with fallback; phone uses main-first cards/sheets, tablet sidebar/split/
+inspector. Local prompts are model-backed or offline-unavailable, not AI answers.
+Preserve connected role/device review token and global open-drawer guard;
+close a mobile sheet before review, use one modal and retain focus return,
+separate confirmation, cancel/reset. 320px/doubled-font/44px measurements
+do not certify manual device/zoom/screen-reader or older-browser support.
+The 5 December Fluent/Apple sources do not refresh 3 December MCP/Teams facts.
+
 `PERSONA_BINDING` requires exact authored correction, not fuzzy/positional
 repair; `BLUEPRINT_REFERENCE` requires canonical references;
 `ACTION_CONFIRMATION_REQUIRED` requires a valid contract, not invented consent.
@@ -135,5 +149,5 @@ bridge are distinct dated paths. GA is a product designation, not provider,
 native-device or tenant certification. Selectors, local confirmation and
 customer projection confer no permissions, approval or sharing clearance.
 
-**Back:** [Catalogue](README.md). **Next:** [five-image walkthrough](../ux-identity.md)
-and [original capture provenance](../../demo/user-experience.md).
+**Back:** [Catalogue](README.md). **Next:** [eight-image walkthrough](../ux-identity.md)
+and [actual capture provenance](../../demo/user-experience.md).
