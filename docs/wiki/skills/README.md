@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.2 |
-| Date | 2026-12-05 |
+| Version | 0.3 |
+| Date | 2026-12-06 |
 | Author | AI assistant; AI-assisted documentation |
 | Status | Maintained catalogue; no host or release approval |
 | Scope | Exactly ten current-source registered skills, routing and native/reference icon distinctions |
@@ -15,7 +15,7 @@ not an automatic continuation.
 
 ## Current-source catalogue
 
-Current **1.13.0 is an unreleased candidate**: exactly ten
+Current **[1.13.0 is published](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.13.0)**: exactly ten
 registered skills, eight GA. All ten have `requires_preview_ack=false`;
 Factory/Workspace Preview designations do not introduce a financial acknowledgement
 gate. This does not waive review, transfer or permission boundaries.

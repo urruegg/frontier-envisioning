@@ -4,7 +4,7 @@ This file is for every coding agent working in this repository (GitHub Copilot i
 
 ## 1. What this repository is
 
-**Frontier Envisioning** is a Copilot Cowork plugin (MIT) used by Microsoft Innovation Hub solution engineers for Frontier solution envisioning and architecture design. The unreleased 1.13.0 candidate registers ten skills: eight GA wrappers, including optional Process and User Experience, plus optional Preview Envisioning Agent Factory and Workspace. The [approved CP13/WS13 work](docs/sprints/SPRINT-017-control-plane-workspace.md) adds adaptive offline control planes and explicit Workspace plan/check, not a live host integration. The maintainer's offline UX1 GA request is recorded in [#106](https://github.com/urruegg/frontier-envisioning/issues/106); published 1.12.0 remains immutable with its original Preview metadata. UX1 scope stays governed by [#100](https://github.com/urruegg/frontier-envisioning/issues/100) and its approved specification/plan. Earlier [#81](https://github.com/urruegg/frontier-envisioning/issues/81) and #79 evidence remains historical, not actual Cowork acceptance of the new candidate.
+**Frontier Envisioning** is a Copilot Cowork plugin (MIT) used by Microsoft Innovation Hub solution engineers for Frontier solution envisioning and architecture design. The published 1.13.0 release registers ten skills: eight GA wrappers, including optional Process and User Experience, plus optional Preview Envisioning Agent Factory and Workspace. The [approved CP13/WS13 work](docs/sprints/SPRINT-017-control-plane-workspace.md) adds adaptive offline control planes and explicit Workspace plan/check, not a live host integration. The maintainer's offline UX1 GA request is recorded in [#106](https://github.com/urruegg/frontier-envisioning/issues/106); published 1.12.0 remains immutable with its original Preview metadata. UX1 scope stays governed by [#100](https://github.com/urruegg/frontier-envisioning/issues/100) and its approved specification/plan. Earlier [#81](https://github.com/urruegg/frontier-envisioning/issues/81) and #79 evidence remains historical, not actual Cowork acceptance of the new candidate.
 
 | Skill | Purpose |
 |---|---|
@@ -22,8 +22,10 @@ This file is for every coding agent working in this repository (GitHub Copilot i
 Core engagement/value/identity/blueprint/design/process work requires neither
 Factory, Workspace, User Experience nor FinOps. Factory and Workspace are not automatic after a PRD and start no cost
 operation. Its reviewed offline producer is not a new business runtime, SDK,
-application or tenant loader. Actual Cowork discovery/install/acquisition/export
-is unavailable and not performed; offline Preview development was explicitly
+application or tenant loader. Exact 1.11.1 Cowork installation/routing acceptance is
+[human-reported in PR #96](https://github.com/urruegg/frontier-envisioning/pull/96#issuecomment-7287250776);
+Factory template acquisition/export and newer-version tenant acceptance remain
+separate, not proved by that receipt; offline Preview development was explicitly
 approved, not a runtime cutover. See the [candidate guide](plugin/README.md#optional-agent-factory-preview--offline-candidate)
 and [current architecture](docs/solution-design.md#1110-agent-factory-offline-preview).
 GA is the maintainer's product designation, not result confidence,
@@ -41,8 +43,8 @@ Preview; Workspace is also optional Preview. Neither adds a finance engine,
 runtime or financial acknowledgement gate. Workspace reports remain plan-only,
 with private engine references unverified and remote actions not performed.
 
-*Section 1 inventory maintenance: AI assistant, AI-assisted, 5 December 2026;
-other working-agreement sections are unchanged.*
+*Current inventory/release-state maintenance: AI assistant, AI-assisted,
+6 December 2026; human-only control rules remain unchanged.*
 
 The plugin runs inside Copilot Cowork. This repository adds the engineering around it: source control, tests, builds, releases, a hosted showcase and AI-assisted engineering with guardrails.
 
@@ -87,7 +89,7 @@ Use the Superpowers skills when they are available (see `docs/engineering/copilo
 8. **Review** (`requesting-code-review`): open a draft pull request with the template filled in, the gate summary pasted, screenshots for visual changes. Address every finding (`receiving-code-review`). The sole maintainer records an explicit sign-off against the reviewed head and passing checks; this is not a formal self-approval or an independent review.
 9. **Finish** (`finishing-a-development-branch`): the pull request is merged by a person. Never merge, approve, tag or release yourself.
 
-Route eligible prose to `docs-agent`, checker/code to `frontier-builder` and blueprint HTML to `frontier-renderer` where the harness supports them; handoffs are not universal. Do not broaden tools/models or assume an absent Superpowers path. Protected session-start still routes to legacy documents: the human #8 dependency remains outstanding; report it and never edit the hook or silently treat it as migrated.
+Route eligible prose to `docs-agent`, checker/code to `frontier-builder` and blueprint HTML to `frontier-renderer` where the harness supports them; handoffs are not universal. Do not broaden tools/models or assume an absent Superpowers path. Closed [#8](https://github.com/urruegg/frontier-envisioning/issues/8#issuecomment-7237491347) records human plural-routing/native-control integration at `5056f88`. Verify harness-specific routing drift separately; never edit hooks or infer every harness is migrated from repository state alone.
 
 ## 4. Definition of Done
 

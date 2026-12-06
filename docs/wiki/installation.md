@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.2 |
-| Date | 2026-12-05 |
+| Version | 0.3 |
+| Date | 2026-12-06 |
 | Author | AI assistant; AI-assisted documentation |
 | Status | Maintained technical guide; actual host installation not performed here |
-| Scope | Published 1.12.0 and local 1.13.0 candidate integrity, staging and independent host checks |
+| Scope | Published 1.13.0 integrity, staging, historical versions and independent host checks |
 | References | [Wiki](README.md), [Packaged host procedure](../../plugin/README.md#for-copilot-cowork-how-to-install-this-plugin), [Preflight interface](../../plugin/install/prepare_install.py), [Getting started](../getting-started.md#install-in-copilot-cowork) |
 
 Know which bytes you installed and whether the host can actually use them.
@@ -16,17 +16,19 @@ OneDrive sync, permissions or organisation catalogue publication.
 ## Obtain the right version
 
 For the latest published version, download
-[frontier-envisioning-plugin-1.12.0.zip](https://github.com/urruegg/frontier-envisioning/releases/download/v1.12.0/frontier-envisioning-plugin-1.12.0.zip)
-and its [SHA256SUMS.txt](https://github.com/urruegg/frontier-envisioning/releases/download/v1.12.0/SHA256SUMS.txt).
+[frontier-envisioning-plugin-1.13.0.zip](https://github.com/urruegg/frontier-envisioning/releases/download/v1.13.0/frontier-envisioning-plugin-1.13.0.zip)
+and its [SHA256SUMS.txt](https://github.com/urruegg/frontier-envisioning/releases/download/v1.13.0/SHA256SUMS.txt).
 Compare the ZIP's actual SHA-256 with that exact checksum row; in PowerShell,
-`Get-FileHash "frontier-envisioning-plugin-1.12.0.zip" -Algorithm SHA256`
+`Get-FileHash "frontier-envisioning-plugin-1.13.0.zip" -Algorithm SHA256`
 reads the downloaded local file. Keep the published assets immutable.
-The release contains nine skills, with original Preview UX and Factory.
+The release contains ten skills/eight GA including optional UX, with optional
+Preview Factory/Workspace. Historical 1.12.0 keeps its nine-skill inventory
+and original Preview UX metadata.
 
-**1.13.0 is unreleased.** A maintainer may provide a newly
-verified local/CI candidate ZIP named `frontier-envisioning-plugin-1.13.0.zip`.
-Require evidence for its exact rebuilt bytes and reviewed source; an older
-hash or passing baseline is not proof. Source maintainers can generate
+**1.13.0 is published**, 886,447 bytes/SHA256
+`eed1aa6c4d43b1d92975bd619f37b860d05b69dfd5d227d6d480156acc887687`.
+Require the exact release bytes and reviewed source; an older candidate hash
+or passing baseline is not proof. Source maintainers can generate
 `dist/frontier-envisioning-plugin-1.13.0.zip` with
 `python tools/dev.py package` from the repository root, using the
 [existing tooling](engineering.md). Generation is not final validation.
@@ -62,7 +64,7 @@ capability to stage **all ten complete 1.13.0 skills** as case-exact direct chil
 `working/frontier-user-experience` and `working/frontier-workspace`.
 Eight are GA, including optional Process/UX; Factory/Workspace are optional
 Preview. For the immutable 1.12.0 ZIP use its original nine-skill inventory,
-not this candidate list. FinOps is not registered, copied or installed.
+not the current 1.13.0 list. FinOps is not registered, copied or installed.
 
 Each selected draft must be clean, with no stale/cache/temporary files, and
 must not overlap the package. Preserve unrelated working siblings and user
@@ -88,7 +90,7 @@ silently filter caches to make a package pass.
    exposes `CopyArtifact`, its documented user-surface destination is
    `skills/<same name>` with recursive whole-skill replacement. Preflight
    `copy_calls` are guidance strings, not executed calls.
-2. Keep **ten real successful candidate save receipts**. `copied` includes root
+2. Keep **ten real successful skill save receipts**. `copied` includes root
    `SKILL.md`; `skipped` is not an additive count. On decline/failure, stop
    further saves, record individual outcomes and read the retained old state
    where possible. Partial installation is not success.

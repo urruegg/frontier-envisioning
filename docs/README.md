@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.6 |
-| Date | 2026-12-05 |
+| Version | 1.7 |
+| Date | 2026-12-06 |
 | Author | Original author not recorded; Copilot AI-assisted maintenance; AI assistant (AI-assisted #70 release evidence guidance) |
 | Status | Maintained catalogue; approval not inferred |
 | Scope | Using the plugin, engineering guidance and historical records; document revision, not product version |
@@ -11,15 +11,15 @@
 
 ## Using the plugin
 
-Start here to use **[1.12.0](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.12.0)**,
-published on 4 December 2026, with optional User Experience Preview. Check the
+Start here to use **[1.13.0](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.13.0)**,
+published on 6 December 2026, with optional GA offline UX and Preview Workspace/Factory. Check the
 [release listing](https://github.com/urruegg/frontier-envisioning/releases)
 for actual downloads, or follow
 [installation and exact-version checks](getting-started.md#install-in-copilot-cowork).
 Publication is not tenant acceptance or sharing clearance.
 The maintainer's **GA product designation for offline UX1** was prepared in
 1.12.1 and retained by the 1.12.2 wiki/reference predecessor. Current
-**1.13.0 is an unreleased candidate**: ten registered, eight GA including
+**1.13.0 is published**: ten registered, eight GA including
 optional Process/UX, optional Preview Factory/Workspace. Eleven source
 folders include FinOps, not registered/copied/installed. Workspace adds
 explicit offline plan/check, not remote creation or a financial gate.
@@ -33,37 +33,37 @@ Observed repository visibility is public (`private:false`). That does not clear
 unchanged internally marked material. The intended private/internal policy
 discrepancy needs [human reconciliation](engineering/release-evidence-adoption.md#classification-and-access);
 classifications and distribution restrictions remain unchanged.
-The release distributes nine skills: seven existing GA wrappers, including
-Business Value Case, plus optional Preview Envisioning Agent Factory and UX.
-Ten source folders remain, including FinOps retained as source-only: it is not
-registered, copied or installed by the 1.12.0 ZIP. This does not remove an
+The release distributes ten skills: eight GA wrappers, including Business
+Value Case and optional Process/UX, plus optional Preview Factory/Workspace.
+Eleven source folders remain, including FinOps retained as source-only: it is not
+registered, copied or installed by the 1.13.0 ZIP. This does not remove an
 older FinOps copy from a user's configuration.
 Core workshops, ordinary value, identity and requested process/ontology work
 need neither Factory, UX nor FinOps; Fabric Preview caveats remain explicit.
 
-The [merged-source 1.12.0 handoff](https://github.com/urruegg/frontier-envisioning/pull/103#issuecomment-7413670196)
-records the exact package, complete native L1 and merged CI L1/L2 results.
+The [published-source 1.13.0 handoff](sprints/SPRINT-017-control-plane-workspace.md#published-release-checkpoint)
+records the exact package, complete native L1 and actual CI L1/L2 results.
 The [illustrated UX guide](demo/user-experience.md) explains what changed
 with a dedicated image per experience and explicit exclusions.
 Engineering checks do not prove actual Cowork installation, tenant acceptance,
 publication or sharing clearance. This documentation follow-up does not
-rewrite the immutable published plugin ZIP. Current captures show candidate
-behaviour, not actual host acceptance or final whole 1.13.0 gates.
+rewrite the immutable published plugin ZIP. Current captures are byte-verified
+against the full-PNG native L2 run, not actual host or device certification.
 
 | Guide | For |
 |---|---|
-| [Solution wiki](wiki/README.md) | Exactly 19 Markdown pages: ten skills, seven guides and two catalogues |
+| [Solution wiki source](wiki/README.md) | Exactly 19 canonical Markdown pages; the [native GitHub Wiki](https://github.com/urruegg/frontier-envisioning/wiki) is a separately published pinned mirror |
 | [Skill identity reference](brandkit/README.md) | Ten licensed SVG/PNG documentation illustrations, native/reference mappings, complete licence and actual source/asset hashes |
-| [Getting started](getting-started.md) | Core-first example, published 1.12.0 installation, requested UX and evidence-led workshop; retained source-only baseline history |
+| [Getting started](getting-started.md) | Core-first example, published 1.13.0 installation, requested UX/Workspace and evidence-led workshop; retained source-only baseline history |
 | [Caldova gallery](demo/README.md) | Offline core HTML and ten captures, including architecture/workshop views and requested ontology, no FinOps; actual capture version/hashes belong to the manifest |
 | [User Experience illustrated guide](demo/user-experience.md) | Five dedicated surfaces plus three actual compact/actions/role captures; adaptive HTML, dated proof and manual gaps |
 | [Starter prompts](starter-prompts.md) | Scoped core preparation and synthetic Caldova variant; retained financial exercises do not enable an absent skill |
-| [Packaged plugin guide](../plugin/README.md) | Ten-skill 1.13.0 candidate procedure, optional GA UX and Preview Factory/Workspace; published 1.12.0 is unchanged |
+| [Packaged plugin guide](../plugin/README.md) | Immutable ten-skill 1.13.0 archive procedure, optional GA UX and Preview Factory/Workspace; historical 1.12.0 is unchanged |
 | [Workspace walkthrough](wiki/skills/frontier-workspace.md) | Complete explicit flag/raw-hash replay, six internal proposals and separate private record; conditional human host hand-off |
-| [Versioned FinOps procedure](../plugin/skills/frontier-finops/SKILL.md#quick-start--requested-versioned-baseline) | Retained source-only protocol, unavailable in the 1.12.0 ZIP: twelve-month scenarios, frozen-target external review and projected JSON/Markdown |
+| [Versioned FinOps procedure](../plugin/skills/frontier-finops/SKILL.md#quick-start--requested-versioned-baseline) | Retained source-only protocol, unavailable in the 1.13.0 ZIP: twelve-month scenarios, frozen-target external review and projected JSON/Markdown |
 | [Complete baseline contract](../plugin/skills/frontier-finops/references/agent-finops-baseline.md) | Retained source-only CLI, decimal/currency, review and projection contract; not an installed 1.12.0 procedure |
 
-**Legacy/source-only FinOps — unavailable in the 1.12.0 ZIP.**
+**Legacy/source-only FinOps — unavailable in the 1.13.0 ZIP.**
 Use ordinary Value Case and sourced cost assumptions with named budget gaps;
 missing costs are not zero or verified ROI. Do not invoke an absent skill.
 The retained financial protocol requires fresh actual scenario awareness before

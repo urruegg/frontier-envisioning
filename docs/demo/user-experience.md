@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.4 |
-| Date | 2026-12-05 |
+| Version | 0.5 |
+| Date | 2026-12-06 |
 | Author | Copilot; AI-assisted documentation from the implemented UX1 scope and actual Playwright captures |
-| Status | Maintained 1.13.0 candidate guide; verified full-PNG source captures, not host or release approval |
+| Status | Maintained published 1.13.0 offline guide; verified full-PNG source captures, not host approval |
 | Scope | Five dedicated offline surfaces plus three actual compact/actions/role captures; document revision, not product version |
 | References | [Documentation](../README.md), [Core gallery](README.md), [Getting started](../getting-started.md), [UX skill](../../plugin/skills/frontier-user-experience/SKILL.md), [UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [Plan](../plans/2026-12-03-user-experience-foundation-plan.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md), [Documentation #104](https://github.com/urruegg/frontier-envisioning/issues/104), [Merged implementation #103](https://github.com/urruegg/frontier-envisioning/pull/103) |
 
@@ -24,7 +24,7 @@ show design concepts, not Microsoft/Apple host sessions or deployed apps.
 
 The maintainer requested **GA for the delivered offline UX1 skill**.
 The designation was prepared in 1.12.1 and retained by 1.12.2.
-Current **1.13.0 is an unreleased candidate**, ten registered/eight GA including
+Current **[1.13.0 is published](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.13.0)**, ten registered/eight GA including
 optional Process/UX, with optional Preview Factory/Workspace. FinOps is the
 eleventh source folder, not registered/copied/installed.
 Published 1.12.0 remains a normal release with its original
@@ -201,12 +201,17 @@ cancel and confirm a simulated proposal, and reset. Switch iPhone/iPad modes
 and try the labelled synthetic error/denied states. No service is contacted.
 Review the reports and embedded data separately before permitted sharing.
 
-**[1.12.0 was published on 4 December 2026](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.12.0).**
+**Current [1.13.0 was published on 6 December 2026](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.13.0).**
+Use the [exact ZIP and checksum](../getting-started.md#install-in-copilot-cowork);
+its reviewed-source and release receipts are in
+[SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md#published-release-checkpoint).
+
+**Historical [1.12.0 publication, 4 December 2026](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.12.0).**
 Use the [exact ZIP and checksum](../getting-started.md#install-in-copilot-cowork).
 The
 [merged-source build handoff](https://github.com/urruegg/frontier-envisioning/pull/103#issuecomment-7413670196)
 records the matching package, full native gate and merged CI results.
-UX retains Preview metadata within that immutable release; current source
+UX retains Preview metadata within that immutable historical release; 1.13.0
 aligns the maintainer's GA designation. Publication does not turn
 these concepts into live integrations or certify native/tenant acceptance.
 

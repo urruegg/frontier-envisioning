@@ -2,18 +2,40 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.5 |
-| Date | 2026-12-05 |
+| Version | 0.6 |
+| Date | 2026-12-06 |
 | Author | AI assistant; documentation-only planning and AI-assisted progress maintenance |
-| Status | Approved source implemented and verified at 42fccf0; human merge/release and manual acceptance pending |
+| Status | Implemented, human-merged and published in 1.13.0; native/tenant acceptance remains separate |
 | Scope | Two bounded M work packages plus parent-owned integration; target 1.13.0, no milestone or date commitment |
 | References | [Catalogue](README.md), [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [UX #111](https://github.com/urruegg/frontier-envisioning/issues/111), [Workspace #112](https://github.com/urruegg/frontier-envisioning/issues/112), [Idea](../ideas/2026-12-05-control-plane-workspace-1130.md), [UX spec](../specs/2026-12-05-control-plane-ux-design.md), [Workspace spec](../specs/2026-12-05-frontier-workspace-design.md), [Plan](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [Design receipt](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7437294301), [PRD](../prd.md), [Architecture/B.9](../solution-design.md), [Predecessor PR109](https://github.com/urruegg/frontier-envisioning/pull/109) |
+
+## Published release checkpoint
+
+[PR #114](https://github.com/urruegg/frontier-envisioning/pull/114) is
+human-merged. [Release run 47619123728](https://github.com/urruegg/frontier-envisioning/actions/runs/47619123728)
+published [v1.13.0](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.13.0)
+on 6 December 2026 at 07:09:24 UTC from `7a534ddb298379aafbc563b9039add354c3ff0f2`.
+Its 886,447-byte plugin matches the verified candidate SHA256 below.
+Workspace [#112](https://github.com/urruegg/frontier-envisioning/issues/112#issuecomment-7454433291)
+is closed as completed within the offline Preview scope. No live Graph/
+Cowork workspace, sharing, native app or tenant acceptance is inferred.
+
+The maintainer also published the separate
+[native Wiki](https://github.com/urruegg/frontier-envisioning/wiki), Wiki commit
+`040cb2ca7982f4f3216bf4184c9fdc1babb73ffb` from source `7a534ddb`.
+All nineteen live pages, navigation and eighteen rendered PNG URLs were
+verified; all eight UX screenshots decoded at their original dimensions.
+It is a pinned documentation mirror, not an automatic loader or synchronisation.
+
+The hand-off and draft intake rows below preserve the **5 December
+pre-publication checkpoint**. Their pending wording is historical, not the
+current release state. Approved plan bytes and earlier gate totals remain unchanged.
 
 ## Verified candidate hand-off
 
 The approved CP13-01–08 and WS13-01–08 outcomes are implemented. Frozen source
 `42fccf0f03e1b9899bce86408b3fae8c04b443e2` is pushed on the feature branch
-in [draft implementation PR #114](https://github.com/urruegg/frontier-envisioning/pull/114).
+in [implementation PR #114](https://github.com/urruegg/frontier-envisioning/pull/114), now human-merged.
 All four bounded units passed independent advisory spec and quality reviews;
 the final cross-unit review found no code blockers.
 

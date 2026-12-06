@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.2 |
-| Date | 2026-12-05 |
+| Version | 0.3 |
+| Date | 2026-12-06 |
 | Author | AI assistant; AI-assisted documentation |
 | Status | Maintained technical guide; no release or sharing approval |
 | Scope | Solution outcomes, audiences and exact version-qualified skill inventory |
@@ -73,9 +73,10 @@ or verified ROI. Exclusion does not remove an older user's installed copy.
 | Published 1.12.0, 4 December 2026 | Download its immutable exact ZIP; UX and Factory have original Preview metadata |
 | Earlier 1.12.1 source preparation | Dated GA designation for delivered offline UX1; not a replacement for the published ZIP |
 | Earlier 1.12.2 wiki/reference candidate | Nine-skill/eight-GA predecessor; evidence is source-qualified, not new 1.13.0 proof |
-| Unreleased 1.13.0 candidate | Ten skills/eight GA/two optional Preview; adaptive offline control planes and explicit Workspace proposals, not live apps or remote creation |
+| Published 1.13.0, 6 December 2026 | Ten skills/eight GA/two optional Preview; adaptive offline control planes and explicit Workspace proposals, not live apps or remote creation |
 
-There is no 1.13.0 release download asserted here. The maintainer's
+Use the [actual 1.13.0 release](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.13.0)
+and its exact checksum for downloads. The maintainer's
 GA designation describes the product wrapper, not evidence confidence,
 provider GA, live host integration or native-device certification. Fabric
 ontology/agent/operations and the separate Teams widget host path retain

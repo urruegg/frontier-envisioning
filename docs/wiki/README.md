@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.2 |
-| Date | 2026-12-05 |
+| Version | 0.3 |
+| Date | 2026-12-06 |
 | Author | AI assistant; AI-assisted documentation |
 | Status | Maintained catalogue; no release or sharing approval |
 | Scope | Repository-owned technical reader journeys; document revision, not product version |
@@ -52,11 +52,12 @@ custom-icon payloads; technical checks are not brand or host approval.
 
 ## Read versions and authority correctly
 
-As at **5 December 2026**, latest published **1.12.0** retains original UX
-Preview metadata. Current source **1.13.0 is an unreleased candidate**:
+As at **6 December 2026**, latest published
+**[1.13.0](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.13.0)** has
 ten registered skills, eight GA including optional Process/UX, with optional
 Preview Factory/Workspace. It preserves the GA designation prepared in 1.12.1.
 FinOps is the eleventh source folder, source-only and not registered, copied or installed.
+Historical 1.12.0 retains original UX Preview metadata and unchanged bytes.
 Ordinary value work remains supported; missing costs are not zero.
 
 The [PRD](../prd.md) owns requirements, the
@@ -71,6 +72,12 @@ Repository public visibility is not clearance for internally marked material.
 Use only authorised inputs, retain original classifications and review the
 actual customer artefacts before permitted sharing. Product GA, provider
 availability, host acceptance, publication and deployment are separate.
+
+The [native GitHub Wiki](https://github.com/urruegg/frontier-envisioning/wiki)
+is a separately published mirror of these canonical source pages. It is pinned
+to an exact reviewed source commit; repository edits do not automatically
+update its pages, sidebar, footer or image links. Parent validation and actual
+maintainer publication are recorded separately.
 
 **Next:** [understand the outcomes](overview.md), or go straight to
 [installation](installation.md) if you already know the method.

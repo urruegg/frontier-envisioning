@@ -422,7 +422,7 @@ class BootstrapContractTests(unittest.TestCase):
             (".github/skills/frontier-release/SKILL.md",
              "The maintainer reviews the exact release head", "Anyone may publish an arbitrary head"),
             (".github/agents/frontier-release-manager.agent.md",
-             "Once its existing L1 step has read access", "Without any source or L1 checks"),
+             "The normal human flow is review/merge", "Without any source or L1 checks"),
         ):
             with self.subTest(relative=relative), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)

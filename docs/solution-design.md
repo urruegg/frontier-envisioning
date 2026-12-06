@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.21 |
-| Date | 2026-12-05 |
+| Version | 1.22 |
+| Date | 2026-12-06 |
 | Author | Urs Rüegg (original product document); Copilot (AI-assisted split, accessibility maintenance, selective intake, 1.9.1 prose and 1.9.2 candidate notes); AI assistant (1.10.0 candidate prose preparation); Copilot SDK (verification evidence); Copilot (AI-assisted #61 process correction prose); AI assistant (AI-assisted #70 release evidence guidance); Copilot (AI-assisted #78 Factory candidate prose); Copilot (AI-assisted #81 distribution/routing prose); AI assistant (AI-assisted #95 compatibility checkpoint) |
-| Status | Approved 1.13.0 source implemented and verified at 42fccf0; no formal GitHub approval implied; human merge/publication and manual host acceptance remain separate |
+| Status | Published 1.13.0 at source 7a534ddb; no formal GitHub approval implied; version-qualified host acceptance remains separate |
 | Scope | Offline adaptive UX and Workspace flow, current wiki/reference and verification; historical architecture and evidence preserved |
 | References | [Product requirements](prd.md), [Product context](prd.md#product-context-and-provenance), [Docs](README.md), [D2 plan](plans/2026-11-09-documentation-foundation-plan.md), [Layout amendment](specs/2026-11-10-documentation-layout-design.md), [1.7 intake plan](plans/2026-11-10-handover-1.7-intake-plan.md), [SPRINT-004](sprints/SPRINT-004-handover-1.9-preview-finops.md), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [SPRINT-006](sprints/SPRINT-006-version-1.9.2.md), [Baseline spec](specs/2026-11-12-agent-finops-baseline-design.md), [SPRINT-007](sprints/SPRINT-007-agent-finops-baseline.md), [Correction spec](specs/2026-11-17-process-governance-sap-grounding-design.md), [Correction plan](plans/2026-11-17-process-governance-sap-grounding-plan.md), [SPRINT-011](sprints/SPRINT-011-process-grounding-and-optional-systems.md), [Prose #61](https://github.com/urruegg/frontier-envisioning/issues/61), [Release evidence spec](specs/2026-11-24-release-evidence-simplification-design.md), [Human adoption handover](engineering/release-evidence-adoption.md) |
 
@@ -20,7 +20,8 @@ The approved [CP13 specification](specs/2026-12-05-control-plane-ux-design.md)
 and [WS13 specification](specs/2026-12-05-frontier-workspace-design.md), exact
 unchanged [plan 0.3](plans/2026-12-05-control-plane-workspace-1130-plan.md) and
 [SPRINT-017](sprints/SPRINT-017-control-plane-workspace.md) govern this
-unreleased 1.13.0 candidate. Actual PR #113 `aeb4098` approval/readiness at
+approved 1.13.0 development record, now published on 6 December 2026.
+Actual PR #113 `aeb4098` approval/readiness at
 14:14:36 +01:00 binds plan SHA256
 `f1a0f36b1e3ca0b54a6dd0a1ed3ef8a4a324d4ce3b0f4a3050546ceb945d2a39`;
 it is not formal self-approval or release authority.
@@ -71,7 +72,11 @@ acknowledgement. Metadata/status/harness does not prove permissions, approval
 or a loader. Published 1.12.0's original UX Preview remains immutable.
 Current source verification and outstanding manual host checks are qualified
 under B.9 and the [verified hand-off](sprints/SPRINT-017-control-plane-workspace.md#verified-candidate-hand-off);
-no historical result is extended.
+no historical result is extended. [Human-merged #114](https://github.com/urruegg/frontier-envisioning/pull/114)
+is included in [published v1.13.0](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.13.0),
+source `7a534ddb`, [release run 47619123728](https://github.com/urruegg/frontier-envisioning/actions/runs/47619123728).
+The original candidate block title and dated checkpoints are retained;
+publication is not a live MCP/React/SwiftUI generator or native/tenant approval.
 
 ### 1.12.2 Repository wiki and reference flow
 
@@ -1838,6 +1843,18 @@ The [sprint hand-off](sprints/SPRINT-017-control-plane-workspace.md#verified-can
 separates source verification from manual Cowork/tenant/device acceptance and
 human merge/release. This paragraph is documentation-only closeout, not a
 new runtime, published release or extension of historical evidence.
+
+**Current publication qualification, 6 December 2026.** The person-operated
+[release run 47619123728](https://github.com/urruegg/frontier-envisioning/actions/runs/47619123728)
+published normal [v1.13.0](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.13.0)
+at 07:09:24 UTC, source `7a534ddb`. The plugin is 886,447 bytes/SHA256
+`eed1aa6c4d43b1d92975bd619f37b860d05b69dfd5d227d6d480156acc887687`.
+The four release downloads and four reproduction artefacts are distinct;
+later [strict CI 47624375891](https://github.com/urruegg/frontier-envisioning/actions/runs/47624375891)
+verified all four 1.13.0 reproduction artefacts unchanged. This is not new
+Cowork/device acceptance. Exact 1.11.1 manual acceptance is separately
+[human-reported on #96](https://github.com/urruegg/frontier-envisioning/pull/96#issuecomment-7287250776),
+not an independent assistant test or a 1.13.0 host certification.
 
 **Current qualification, 24 November 2026.** The table below retains the original
 release results/counts. Unreleased 1.10.1 uses the separate
