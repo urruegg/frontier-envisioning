@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Urs Rüegg
 # SPDX-License-Identifier: MIT
-"""Validate local reviewed inputs and atomically export a passive factory source ZIP.
+"""Retain the historical 1.x producer behind a C2 static compatibility refusal.
 
-No acquisition, template execution, application generation or deployment is performed.
+C2 registers ``frontier-software-factory`` and returns
+``FACTORY_BOOTSTRAP_UNAVAILABLE`` before input reads or output writes. Historical
+producer helpers below remain source compatibility data; this entry point does
+not perform acquisition, export, repository bootstrap or deployment.
 """
 from __future__ import annotations
 

@@ -189,11 +189,13 @@ These instructions are not evidence of an actual Cowork installation.
 
 - **Independent optional extensions:** ordinary core, value, identity,
   blueprint, design and process work does not require Factory, Workspace, UX or FinOps.
-  Factory is only for an explicit starter-repository/ZIP/handover request,
-  not a new default after a PRD or an automatic cost operation.
-- **Factory is source handover, not a business runtime.** The offline producer
-  preserves a compatible full foundation and reviewed inputs; it creates no
-  SDK, application, tenant loader, remote repository or deployed resource.
+  Software Factory is routed only on explicit later Factory work, not a new
+  default after a PRD or an automatic cost operation.
+- **Factory C2 is registration, not a handover runtime.** The current
+  `frontier-software-factory` entry returns `FACTORY_BOOTSTRAP_UNAVAILABLE`
+  before I/O. Historical 1.x source handover and future RP/bootstrap
+  capabilities are separate; C2 creates no SDK, application, archive,
+  tenant loader, remote repository or deployed resource.
   Read the [candidate procedure and input limitation](plugin/README.md#optional-software-factory-preview--offline-candidate).
   Actual Cowork discovery, installation, acquisition and export are not performed.
 - **Workspace is offline planning, not provisioning.** Request

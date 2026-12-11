@@ -73,8 +73,9 @@ automatically to close a handover gap or claim financial/build readiness.
 Independent ordinary value does not become Preview because an unconsumed
 baseline is present; legacy-derived Preview value keeps its provenance and
 must not be reused as clean ordinary value.
-Factory is optional Preview for an explicit starter-repository ZIP request,
-not an automatic step after a PRD or a cost operation.
+Software Factory is optional Preview. C2 only registers
+`frontier-software-factory` and returns `FACTORY_BOOTSTRAP_UNAVAILABLE` before
+I/O; later handover/export scope is not an automatic step after a PRD.
 UX and Workspace are also explicit requests, never automatic engagement steps.
 ```
 

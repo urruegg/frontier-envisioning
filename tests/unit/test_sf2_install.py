@@ -57,6 +57,9 @@ class SoftwareFactoryInstall(unittest.TestCase):
             "plugin/README.md",
             "docs/wiki/installation.md",
             "docs/wiki/overview.md",
+            "README.md",
+            "docs/starter-prompts.md",
+            "plugin/skills/frontier-software-factory/scripts/export_factory.py",
         )
         for relative in active:
             with self.subTest(relative=relative):
@@ -70,6 +73,9 @@ class SoftwareFactoryInstall(unittest.TestCase):
             "plugin/README.md",
             "docs/wiki/installation.md",
             "docs/wiki/overview.md",
+            "README.md",
+            "docs/starter-prompts.md",
+            "plugin/skills/frontier-software-factory/scripts/export_factory.py",
         ):
             with self.subTest(no_old_active_claim=relative):
                 text = (ROOT / relative).read_text(encoding="utf-8")
@@ -79,6 +85,9 @@ class SoftwareFactoryInstall(unittest.TestCase):
                     text,
                 )
                 self.assertNotIn("offline producer, skill procedure and registration are implemented", text)
+                self.assertNotIn("Validate local reviewed inputs and atomically export", text)
+                self.assertNotIn("Factory is source handover, not a business runtime", text)
+                self.assertNotIn("Factory is optional Preview for an explicit starter-repository ZIP request", text)
         installation = (ROOT / "docs/wiki/installation.md").read_text(encoding="utf-8")
         self.assertIn("working/frontier-software-factory", installation)
         overview = (ROOT / "docs/wiki/overview.md").read_text(encoding="utf-8")
