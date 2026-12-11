@@ -197,13 +197,11 @@
     },
     "text": {
       "type": "string",
-      "minLength": 1,
-      "maxLength": 4000
+      "minLength": 1
     },
     "authoredId": {
       "type": "string",
-      "minLength": 1,
-      "maxLength": 4000
+      "minLength": 1
     },
     "reference": {
       "type": "object",

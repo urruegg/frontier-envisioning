@@ -180,6 +180,24 @@ class RequirementsPackageContracts(unittest.TestCase):
             ):
                 model.validate_package(package, profile=self.fixture.profile())
 
+    def test_partial_qualification_is_reference_error_before_shape(self):
+        for key in ("rp_id", "rp_revision"):
+            package = self.fixture.package()
+            reference = package["work_packages"][0]["coverage"][0]["acceptance"]
+            reference[key] = "RP-2026-000" if key == "rp_id" else 1
+
+            with self.subTest(key=key), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_REFERENCE_INVALID$"
+            ):
+                model.validate_package(package, profile=self.fixture.profile())
+
+    def test_root_scalar_is_package_error_before_membership(self):
+        for package in (None, 7, "package", []):
+            with self.subTest(package=package), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+            ):
+                model.validate_package(package, profile=self.fixture.profile())
+
     def test_inventory_and_present_signoff_are_bounded_not_absent(self):
         for field, value in (
             ("mode", "0755"),
@@ -197,6 +215,46 @@ class RequirementsPackageContracts(unittest.TestCase):
                     malformed_inventory, profile=self.fixture.profile()
                 )
 
+        valid_long = "a" * 255 + "/" + "b" * 255
+        package = self.fixture.package()
+        package["material_inventory"][0]["path"] = valid_long
+        self.assertEqual(
+            model.validate_package(package, profile=self.fixture.profile())[
+                "material_inventory"
+            ][0]["path"],
+            valid_long,
+        )
+
+        invalid_paths = (
+            "",
+            "/absolute.json",
+            "//server/share.json",
+            r"\\server\share.json",
+            "C:/drive.json",
+            "file:stream.json",
+            "a/../b.json",
+            "a/./b.json",
+            "a//b.json",
+            "a/\x00.json",
+            "a/\x1f.json",
+            "a/\x80.json",
+            "a/" + "b" * 256,
+            "a/" + "b" * 4095,
+        )
+        for path in invalid_paths:
+            package = self.fixture.package()
+            package["material_inventory"][0]["path"] = path
+            with self.subTest(path=repr(path)), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+            ):
+                model.validate_package(package, profile=self.fixture.profile())
+
+        at_limit = "/".join(["a" * 255] * 15 + ["b" * 254, "c"])
+        self.assertEqual(len(at_limit.encode("utf-8")), 4096)
+        package = self.fixture.package()
+        package["material_inventory"][0]["path"] = at_limit
+        model.validate_package(package, profile=self.fixture.profile())
+
         for signoff in (None, {}, {"disposition": "approved"}):
             package = self.fixture.package()
             package["business_signoff"] = signoff
@@ -204,6 +262,15 @@ class RequirementsPackageContracts(unittest.TestCase):
                 common.FactoryError, r"^SF2_SIGNOFF_INVALID$"
             ):
                 model.validate_package(package, profile=self.fixture.profile())
+
+    def test_package_strings_are_limited_only_by_total_package_bytes(self):
+        package = self.fixture.package()
+        package["features"][0]["id"] = "F" * 5000
+        package["acceptance"][0]["feature"]["id"] = "F" * 5000
+
+        checked = model.validate_package(package, profile=self.fixture.profile())
+
+        self.assertEqual(checked["features"][0]["id"], "F" * 5000)
 
     def test_schema_files_use_only_the_bounded_evaluator_vocabulary(self):
         for name, value in (
@@ -237,6 +304,64 @@ class RequirementsPackageContracts(unittest.TestCase):
             schema = common.decode((F / "references" / name).read_bytes())
             with self.subTest(schema=name):
                 self.assertTrue(common.conforms(schema, value))
+
+    def test_export_schema_rejects_malformed_dynamic_approval_values(self):
+        schema = common.decode(
+            (F / "references" / "requirements-export.schema.json").read_bytes()
+        )
+        request = {
+            "schema": "frontier-requirements-export/1.0",
+            "export_id": "caldova-requirements-r1",
+            "created_at": "2026-12-11T12:00:00Z",
+            "customer_scope": "Caldova service request review",
+            "evidence_kind": "synthetic",
+            "package": "requirements-package.json",
+            "source_root": "source",
+            "baseline_root": "baseline",
+            "profile": "profile.json",
+            "attachments": [],
+            "sharing_review": {
+                "customer_scope": "Caldova service request review",
+                "metadata_approved": {
+                    "reviewer_role": "Synthetic reviewer",
+                    "date": "2026-12-11T12:00:00Z",
+                    "evidence": "synthetic-only",
+                    "decision": "approved",
+                },
+                "artifact_approvals": {},
+            },
+        }
+        for approvals in (
+            {"other:path": None},
+            {"other:path": True},
+            {"other:path": {}},
+            {"other:path": {"reviewer_role": "Synthetic reviewer"}},
+        ):
+            candidate = copy.deepcopy(request)
+            candidate["sharing_review"]["artifact_approvals"] = approvals
+            with self.subTest(approvals=approvals):
+                self.assertFalse(common.conforms(schema, candidate))
+
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_EXPORT_INVALID$"
+        ):
+            model.validate_export_request(
+                {
+                    **request,
+                    "sharing_review": {
+                        **request["sharing_review"],
+                        "artifact_approvals": {"other:path": None},
+                    },
+                }
+            )
+
+        for missing in ("metadata_approved", "artifact_approvals"):
+            candidate = copy.deepcopy(request)
+            del candidate["sharing_review"][missing]
+            with self.subTest(missing=missing), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_EXPORT_INVALID$"
+            ):
+                model.validate_export_request(candidate)
 
 
 if __name__ == "__main__":

@@ -7,17 +7,16 @@ import copy
 import json
 from pathlib import Path
 import re
+import unicodedata
 
 from factory_common import (
     MIB,
     FactoryError,
-    claim_path,
     conforms,
     decode,
     digest,
     encoded,
     need,
-    parts,
     read,
 )
 
@@ -139,6 +138,35 @@ def canonical_bytes(package):
     return _bytes(_canonical_shape(package))
 
 
+def _partial_reference_failure(package):
+    if not isinstance(package, dict):
+        return
+    references = []
+    features = package.get("features", ())
+    acceptance = package.get("acceptance", ())
+    work_packages = package.get("work_packages", ())
+    for item in features if isinstance(features, list) else ():
+        if isinstance(item, dict) and isinstance(item.get("domain"), dict):
+            references.append(item["domain"])
+    if isinstance(package.get("domain"), dict):
+        references.append(package["domain"])
+    for item in acceptance if isinstance(acceptance, list) else ():
+        if isinstance(item, dict) and isinstance(item.get("feature"), dict):
+            references.append(item["feature"])
+    for item in work_packages if isinstance(work_packages, list) else ():
+        if not isinstance(item, dict):
+            continue
+        if isinstance(item.get("subsystem"), dict):
+            references.append(item["subsystem"])
+        coverage = item.get("coverage", ())
+        for edge in coverage if isinstance(coverage, list) else ():
+            if isinstance(edge, dict) and isinstance(edge.get("acceptance"), dict):
+                references.append(edge["acceptance"])
+    for reference in references:
+        present = ("rp_id" in reference, "rp_revision" in reference)
+        need(present[0] == present[1], "SF2_REFERENCE_INVALID")
+
+
 def _shape_failure(package, schema, profile):
     if "business_signoff" in package:
         signoff = package["business_signoff"]
@@ -184,17 +212,28 @@ def _reference_failure(package):
 
 
 def _inventory_path(spellings, value):
-    try:
-        split = parts(value)
-        need(value == "/".join(split), "SF2_PACKAGE_INVALID")
-        need(
-            len(value.encode("utf-8")) <= 4096
-            and all(len(part.encode("utf-8")) <= 255 for part in split),
-            "SF2_PACKAGE_INVALID",
-        )
-        claim_path(spellings, value)
-    except FactoryError:
-        raise FactoryError("SF2_PACKAGE_INVALID") from None
+    need(
+        isinstance(value, str)
+        and bool(value)
+        and not value.startswith(("/", "\\"))
+        and "\\" not in value
+        and ":" not in value
+        and not any(unicodedata.category(char) == "Cc" for char in value),
+        "SF2_PACKAGE_INVALID",
+    )
+    components = value.split("/")
+    need(
+        all(component and component not in (".", "..") for component in components),
+        "SF2_PACKAGE_INVALID",
+    )
+    need(
+        len(value.encode("utf-8")) <= 4096
+        and all(len(component.encode("utf-8")) <= 255 for component in components),
+        "SF2_PACKAGE_INVALID",
+    )
+    key = value.casefold()
+    need(key not in spellings, "SF2_PACKAGE_INVALID")
+    spellings.add(key)
 
 
 def _unique(rows, namespace):
@@ -234,7 +273,7 @@ def _semantic_failure(package, package_set):
     for feature in package["features"]:
         need(feature["domain"] == package["domain"], "SF2_PACKAGE_INVALID")
     _reference_failure(package)
-    spellings = {}
+    spellings = set()
     for item in package["material_inventory"]:
         _inventory_path(spellings, item["path"])
         need(type(item["bytes"]) is int and item["bytes"] >= 0, "SF2_PACKAGE_INVALID")
@@ -279,14 +318,33 @@ def canonical_inventory(inventory):
 
 def validate_package(package, *, package_set=(), profile):
     """Validate a bounded RP and return a detached, C0-ordered copy."""
+    need(isinstance(package, dict), "SF2_PACKAGE_INVALID")
     try:
         raw = encoded(package)
     except FactoryError:
         raise FactoryError("SF2_PACKAGE_INVALID") from None
     need(len(raw) <= MIB, "SF2_PACKAGE_INVALID")
+    _partial_reference_failure(package)
     schema = _installed_schema()
     _shape_failure(package, schema, profile)
     _semantic_failure(package, package_set)
     checked = _canonical_shape(copy.deepcopy(package))
     need(len(encoded(checked)) <= MIB, "SF2_PACKAGE_INVALID")
     return checked
+
+
+def validate_export_request(request):
+    """Validate the bounded C0 export request shape with static export errors."""
+    if not isinstance(request, dict):
+        raise FactoryError("SF2_EXPORT_INVALID") from None
+    try:
+        raw = read(
+            Path(__file__).resolve().parent.parent,
+            "references/requirements-export.schema.json",
+            MIB,
+        )
+        need(len(encoded(request)) <= MIB, "SF2_EXPORT_INVALID")
+        need(conforms(decode(raw), request), "SF2_EXPORT_INVALID")
+    except FactoryError:
+        raise FactoryError("SF2_EXPORT_INVALID") from None
+    return copy.deepcopy(request)

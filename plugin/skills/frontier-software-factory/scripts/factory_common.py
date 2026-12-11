@@ -228,6 +228,8 @@ def _vocabulary(rule, depth=0):
     for field in ("oneOf", "allOf"):
         for child in rule.get(field, []):
             _vocabulary(child, depth + 1)
+    if isinstance(rule.get("additionalProperties"), dict):
+        _vocabulary(rule["additionalProperties"], depth + 1)
     for field in ("if", "then", "else", "items"):
         if field in rule:
             _vocabulary(rule[field], depth + 1)
@@ -273,9 +275,16 @@ def conforms(rule, value, root=None, depth=0):
         properties = rule.get("properties", {})
         if not set(rule.get("required", [])) <= value.keys():
             return False
-        if rule.get("additionalProperties") is False and not value.keys() <= properties.keys():
+        additional = rule.get("additionalProperties")
+        if additional is False and not value.keys() <= properties.keys():
             return False
         if any(not match(properties[key], item) for key, item in value.items() if key in properties):
+            return False
+        if isinstance(additional, dict) and any(
+            not match(additional, item)
+            for key, item in value.items()
+            if key not in properties
+        ):
             return False
     if isinstance(value, list):
         if not rule.get("minItems", 0) <= len(value) <= rule.get("maxItems", len(value)):
