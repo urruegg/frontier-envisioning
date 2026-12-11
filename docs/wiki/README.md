@@ -38,7 +38,7 @@ maturity and optionality. Direct procedures:
 - [Agent Identity](skills/frontier-agent-identity.md): review names, colours and identity kits.
 - [Value Case](skills/frontier-value-case.md): assess sourced benefits and cost gaps.
 - [Process](skills/frontier-process.md): propose requested ontology and data products.
-- [Agent Factory](skills/frontier-agent-factory.md): package an explicitly requested reviewed starter ZIP.
+- [Software Factory](skills/frontier-software-factory.md): registered C2 compatibility boundary; product export contracts follow in later work.
 - [User Experience](skills/frontier-user-experience.md): model and simulate selected role/scenario experiences.
 - [Workspace](skills/frontier-workspace.md): check explicit offline listings and propose internal layouts with a separate private record.
 

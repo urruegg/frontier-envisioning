@@ -299,8 +299,8 @@ def main(argv=None) -> int:
     print(json.dumps({
         "error": "FACTORY_BOOTSTRAP_UNAVAILABLE",
         "guidance": (
-            "Software Factory 2.0 exports reviewed Requirements Packages; "
-            "full repository bootstrap requires the later compatible receiver profile."
+            "Software Factory C2 only registers the 2.0 skill name and this static "
+            "compatibility refusal; Requirements Package export and bootstrap require later contracts."
         ),
     }, sort_keys=True))
     return 1

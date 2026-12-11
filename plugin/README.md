@@ -74,7 +74,7 @@ manifest `devPreview` is a separate, unchanged development packaging protocol.
 | `frontier-agent-identity` | GA — proposed branding and identity kit |
 | `frontier-value-case` | GA — ordinary value evidence |
 | `frontier-process` | GA — optional process/ontology proposals |
-| `frontier-software-factory` | Registered optional Preview — reviewed Requirements Package handover; separate bootstrap compatibility only |
+| `frontier-software-factory` | Registered optional Preview — C2 rename/registration and static compatibility refusal; later contracts required |
 | `frontier-user-experience` | Optional GA UX1 — role/scenario model and selected offline UX page; no app source generator or live host integration |
 | `frontier-workspace` | Optional Preview — explicit offline check/internal plan and separate private record; no remote creation |
 
@@ -414,9 +414,9 @@ Proposals bypass neither existing saves nor customer projection/share review.
 
 **Software Factory**, registered name `frontier-software-factory`, is
 an optional Preview shipped skill alongside Workspace, not the existing Blueprint's Agent Factory journey.
-Use it for an explicitly requested reviewed Requirements Package handover.
-Full repository bootstrap is separate and currently returns a static compatibility
-refusal until a compatible receiver is acquired, pinned and validated. PRD, architecture and ADR work goes
+This C2 slice registers the name and retains a static compatibility refusal.
+It does not implement Requirements Package export or repository bootstrap.
+Both require later reviewed contracts and receiver work. PRD, architecture and ADR work goes
 to Solution Design. A vague repository request needs clarification, not live
 creation. Frontier engagement Work IQ goes to Context Discovery; a generic
 organisation-wide request is not captured by a keyword or customer name.
@@ -763,7 +763,7 @@ frontier-envisioning-plugin-2.0.0.zip
     ├── frontier-agent-identity/      agent names, colours and icons: identity kit, renderer, validate and stamp scripts
     ├── frontier-value-case/          business value in CHF: value tree, assumption register, NPV, ROI, workshop merge
     ├── frontier-process/             optional process ontology, proposed CDM mappings and local data-product/agent kit
-    ├── frontier-software-factory/    optional Preview package handover; bootstrap compatibility pending
+    ├── frontier-software-factory/    optional Preview C2 registration; static compatibility refusal
     ├── frontier-user-experience/     optional GA UX model and offline page; no app source generator
     └── frontier-workspace/           optional Preview offline plan/check; separate private record, no remote creation
 ```

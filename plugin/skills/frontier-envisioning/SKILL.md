@@ -90,9 +90,9 @@ User: "Prepare the Frontier envisioning for Caldova, workshop on 12 November"
 - Only role-based UX modelling, surface recommendations or the UX showcase: use optional GA [frontier-user-experience](../frontier-user-experience/SKILL.md)
 - Only the PRD, solution design or ADRs: use frontier-solution-design instead
 - Only agent names/icons or branding review: use frontier-agent-identity instead
-- Explicit reviewed Requirements Package handover: use optional Preview
-  [frontier-software-factory](../frontier-software-factory/SKILL.md); full repository
-  bootstrap is separate, and neither route auto-runs after a PRD
+- Explicit later Software Factory work: use optional Preview
+  [frontier-software-factory](../frontier-software-factory/SKILL.md); C2 currently
+  provides registration and a static compatibility refusal, never auto-run after a PRD
 - Explicit engagement workspace plan/check: use optional Preview [frontier-workspace](../frontier-workspace/SKILL.md); never invoke automatically or treat proposals as remote creation
 - A general question about Microsoft's agent architecture with no customer: answer directly
 - Scheduling the workshop or sending invitations: calendar skills

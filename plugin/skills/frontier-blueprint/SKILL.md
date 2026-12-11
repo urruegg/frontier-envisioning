@@ -221,8 +221,8 @@ readiness. Do not start a cost operation merely because a handover gap exists.
 - PRD, solution design, ADRs or a design repository: use **frontier-solution-design**
 - Reviewing, rebranding or approving agent names, or stamping them into solutions: use **frontier-agent-identity**
 - Business value/ROI: **frontier-value-case**; FinOps cost modelling/financial guardrails are unavailable in this release, not routed to an installed skill
-- Explicit reviewed Requirements Package handover: **frontier-software-factory**;
-  full repository bootstrap is separate, not an application generator or automatic next step
+- Explicit later Software Factory work: **frontier-software-factory**;
+  C2 provides registration/static refusal only, not an application generator or automatic next step
 - A generic slide or one-pager: use the pptx or document skills
 - A plain HTML page without the blueprint method: use the html skill
 

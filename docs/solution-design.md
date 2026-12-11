@@ -608,18 +608,19 @@ gap does not gain financial readiness or tenant permission.
 
 ### Public CLI, resource bounds and independent statuses
 
-The actual [exporter](../plugin/skills/frontier-software-factory/scripts/export_factory.py)
-and [reference contract](../plugin/skills/frontier-software-factory/references/handover-contract.md)
-define the local interface:
+The C2 [retained entry point](../plugin/skills/frontier-software-factory/scripts/export_factory.py)
+does not yet expose the historical producer. Its compatibility contract is:
 
 ```powershell
-python <installed-skill>\scripts\export_factory.py --request request.json --template template.zip --source-root originals --baseline-root approved --out Caldova-factory.zip
+python <installed-skill>\scripts\export_factory.py
 ```
 
-The retained optional `--acknowledge-finops-preview` is source-compatibility
-reference, not runnable 1.11.0 financial validation. Ordinary non-financial
-export needs no cost acknowledgement; an omitted financial owner validator
-is an explicit error even with the flag. There is no network, execute,
+The command returns `FACTORY_BOOTSTRAP_UNAVAILABLE` with structured guidance
+before parsing arguments, reading inputs or writing output. This is a static
+C2 refusal, not a Requirements Package export. The
+[historical reference contract](../plugin/skills/frontier-software-factory/references/handover-contract.md)
+and retained arguments remain compatibility/source data until C3 and later
+receiver work define the new export surface. There is no network, execute,
 force-accept, skip-profile, drop, unsafe or arbitrary-profile switch.
 The stdlib Python 3.11+ producer performs no acquisition, dependency setup
 or downloaded-code execution. Trusted bundled sibling helpers allow local

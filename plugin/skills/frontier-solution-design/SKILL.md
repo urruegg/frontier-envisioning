@@ -74,16 +74,18 @@ User: "Write the PRD and solution design for the Caldova MVP"
 - Gathering context or analysing a transcript: use **frontier-context-discovery**
 - A generic architecture explainer without a customer: answer directly from [references/frontier-reference-architecture.md](references/frontier-reference-architecture.md)
 - Building the agent itself in Copilot Studio: this skill stops at design
-- An explicitly requested full starter-repository ZIP handover after reviewed design:
-  use optional Preview [frontier-software-factory](../frontier-software-factory/SKILL.md)
+- An explicitly requested later Software Factory handover after reviewed design:
+  route to optional Preview [frontier-software-factory](../frontier-software-factory/SKILL.md);
+  C2 returns only a static compatibility refusal
 
 ## Workflow
 
 ### Step 1: Inputs
 For vague "set up a repo" requests, clarify Markdown design documents versus
-an offline full starter-repository ZIP before any scaffold command. Route only
-an explicitly requested full ZIP from reviewed artefacts to optional Preview
-frontier-software-factory. Neither option performs live repository setup or generates application code.
+later Software Factory handover before any scaffold command. Route an explicit
+request to optional Preview `frontier-software-factory`; C2 does not export and
+returns a static compatibility refusal. Neither option performs live repository
+setup or generates application code.
 
 1. The normalized blueprint (`blueprint.normalized.json`) of the latest version, ideally `meta.status = validated`; the workshop transcript and feedback; the context pack.
 2. The MVP scope: agents flagged `mvp`, or the agent ids the user names. Confirm only if two blueprints or versions compete.
@@ -132,11 +134,12 @@ record used in the workshop, retaining risk source bindings and retired IDs.
 1. Default: the three markdown deliverables, published with `CopyArtifact(surface="output", …)` from `working/frontier/<slug>/design/` (confirm `"ok": true`; check the `copied` count for folders).
 2. When the user wants Word documents, hand the finished markdown to the docx agent with the customer's branding; when they want a repository, also produce `README.md`, `AGENTS.md` (the rules every agent satisfies) and the folder map from [references/design-rules.md](references/design-rules.md).
 3. Offer to keep the design folder with the engagement in OneDrive (`frontier-envisioning/<slug>/design`).
-4. A plain design repository is not a full Factory foundation handover. Only on
-   an explicit starter-repository ZIP request, offer optional Preview
-   [frontier-software-factory](../frontier-software-factory/SKILL.md) with the final
-   reviewed files unchanged. Never invoke it automatically after a PRD or add
-   export flags to this scaffold. Ordinary design requires neither Factory nor FinOps.
+4. A plain design repository is not a full Factory foundation handover. An
+   explicit later request may route to optional Preview
+   [frontier-software-factory](../frontier-software-factory/SKILL.md), where C2
+   only reports `FACTORY_BOOTSTRAP_UNAVAILABLE`. Never invoke it automatically
+   after a PRD or add export flags to this scaffold. Ordinary design requires
+   neither Factory nor FinOps.
 
 ## Output format (reply)
 

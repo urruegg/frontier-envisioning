@@ -9,20 +9,21 @@ from tests.unit._util import ROOT, load
 NAMES = (
     "frontier-envisioning", "frontier-context-discovery", "frontier-blueprint",
     "frontier-solution-design", "frontier-agent-identity", "frontier-value-case",
-    "frontier-process", "frontier-agent-factory", "frontier-user-experience",
+    "frontier-process", "frontier-software-factory", "frontier-user-experience",
     "frontier-workspace",
 )
 GUIDES = (
     "overview", "installation", "method", "architecture-data",
     "ux-identity", "engineering", "troubleshooting",
 )
+LEGACY = "skills/frontier-agent-factory.md"
 
 
 class Wiki108(unittest.TestCase):
     def test_pages_metadata_navigation_and_skill_contracts(self):
         checker = load("tools/check_docs.py")
         wiki = ROOT / "docs/wiki"
-        expected = {"README.md", "skills/README.md"}
+        expected = {"README.md", "skills/README.md", LEGACY}
         expected |= {name + ".md" for name in GUIDES}
         expected |= {"skills/" + name + ".md" for name in NAMES}
         actual = {path.relative_to(wiki).as_posix() for path in wiki.rglob("*.md")}
@@ -35,21 +36,16 @@ class Wiki108(unittest.TestCase):
                 self.assertEqual(checker.link_errors(ROOT, path, text), [])
                 self.assertNotIn("docs/analysis", text)
                 self.assertNotIn("../../../analysis/", text)
-                if relative.startswith("skills/frontier-"):
+                if relative.startswith("skills/frontier-") and relative != LEGACY:
                     for heading in (
                         "Purpose and routing", "Inputs", "Steps and commands",
                         "Outputs", "Caldova example", "Review and failures", "Limits",
                     ):
                         self.assertIn("## " + heading, text)
                     name = path.stem
-                    source_name = (
-                        "frontier-software-factory"
-                        if name == "frontier-agent-factory"
-                        else name
-                    )
-                    source = ROOT / "plugin/skills" / source_name / "SKILL.md"
+                    source = ROOT / "plugin/skills" / name / "SKILL.md"
                     self.assertNotEqual(text, source.read_text(encoding="utf-8"))
-                    self.assertIn(f"../../../plugin/skills/{source_name}/SKILL.md", text)
+                    self.assertIn(f"../../../plugin/skills/{name}/SKILL.md", text)
                     self.assertIn("Caldova", text)
                     self.assertIn("../../brandkit/README.md", text)
                 for script in re.findall(r"(?:plugin/skills/|tools/)[\w./-]+\.py", text):
@@ -58,5 +54,8 @@ class Wiki108(unittest.TestCase):
         for name in NAMES:
             self.assertIn(f"({name}.md)", catalogue)
         self.assertNotIn("(frontier-finops.md)", catalogue)
+        legacy = (wiki / LEGACY).read_text(encoding="utf-8")
+        self.assertIn("historical compatibility pointer", legacy)
+        self.assertIn("frontier-software-factory.md", legacy)
         for entry in (ROOT / "README.md", ROOT / "docs/README.md"):
             self.assertIn("wiki/README.md", entry.read_text(encoding="utf-8"))

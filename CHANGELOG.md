@@ -4,7 +4,13 @@ Releases of the Frontier Envisioning plugin. Engineering changes to the reposito
 
 ## 2.0.0 — unreleased
 
-- 
+- **Software Factory C2 rename and finite registration (#121).** The current
+  optional Preview skill is registered as `frontier-software-factory`; the
+  2.0.0 package retains ten skills, eight GA and optional Preview
+  Software Factory/Workspace, with FinOps source-only. Historical schema IDs,
+  source pins and 1.13.0 profiles remain unchanged. The retained bootstrap
+  entry now refuses statically before I/O, and preflight reports an old
+  installed `frontier-agent-factory` copy for explicit human removal.
 
 ## 1.13.0 — 2026-12-06
 

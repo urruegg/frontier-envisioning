@@ -144,7 +144,7 @@ FinOps source and regression tests remain outside this distribution; see the
 | `frontier-agent-identity` | GA — proposed branding and identity kit |
 | `frontier-value-case` | GA — ordinary value evidence and assumptions |
 | `frontier-process` | GA — optional process/ontology proposals |
-| `frontier-agent-factory` | Registered optional Preview — Envisioning Agent Factory |
+| `frontier-software-factory` | Registered optional Preview — Software Factory; C2 compatibility refusal pending later contracts |
 | `frontier-user-experience` | Optional GA in current source; published 1.12.0 retains Preview metadata — evidence-linked model/offline page |
 | `frontier-workspace` | Optional Preview — explicitly requested offline plan/check, not host provisioning |
 

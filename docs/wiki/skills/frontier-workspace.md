@@ -29,7 +29,7 @@ Never invoke automatically after an engagement or PRD. Context belongs to
 [Solution Design](frontier-solution-design.md), branding to
 [Identity](frontier-agent-identity.md), simulations to
 [UX](frontier-user-experience.md) and full starter ZIPs to
-[Factory](frontier-agent-factory.md). Core work needs none of these proposals.
+[Factory](frontier-software-factory.md). Core work needs none of these proposals.
 
 ## Inputs
 

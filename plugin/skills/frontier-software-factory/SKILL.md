@@ -1,10 +1,10 @@
 ---
 name: frontier-software-factory
 description: |
-  Exports explicitly reviewed Requirements Packages from Frontier envisioning
-  artefacts by default. A full repository bootstrap is a separate explicit request
-  and requires a compatible receiver profile. Optional Preview. Use for "export
-  the reviewed requirements package" or "prepare the Software Factory handover".
+  Registers the optional Preview 2.0 Software Factory name and compatibility
+  boundary. The retained entry point currently refuses before reads or writes;
+  Requirements Package export and bootstrap require later contracts. Use for
+  "route Software Factory work" or "check the Software Factory compatibility boundary".
   Do NOT use for PRDs or ADRs (frontier-solution-design), HTML (frontier-blueprint),
   application code, live repository or tenant operations, deployment, or FinOps.
 license: MIT
@@ -24,10 +24,9 @@ metadata:
 
 *1.11.1 scoped routing/guardrail maintenance: Copilot AI-assisted, 28 November 2026; no new host results; original authorship retained.*
 
-Optional Preview, for an explicitly requested reviewed Requirements Package.
-Full repository bootstrap is separate, optional and unavailable until a compatible
-receiver profile is actually acquired, pinned and validated. The retained legacy
-bootstrap entry refuses statically rather than falling back to the old producer.
+Optional Preview. C2 only establishes the canonical `frontier-software-factory`
+registration and replaces the legacy producer default with a static refusal.
+No Requirements Package or repository bootstrap capability exists in this slice.
 This skill is not a business runtime, SDK, application generator or tenant loader. Ordinary
 core, value, identity, Blueprint, design and process work needs neither Factory
 nor FinOps. Never auto-invoke Factory after a PRD.
@@ -153,15 +152,15 @@ guard. Supply compatible authoritative original/customer Blueprint projections
 through genuine upstream review/transformation evidence, and separate
 authoritative financial packets. Do not rewrite reviewed inputs during export.
 
-## Step 5: Export the reviewed package with the installed offline producer
+## Step 5: Observe the C2 compatibility refusal
 
 Apply [fixed limits and safe output](#fixed-limits-and-safe-output) before
 this phase; preserve a previous good output on every failure.
 
 Resolve the actual installed skill directory in the available host; do not
-import repository `tools` or `tests`. The 2.0 default is Requirements Package export. The old full-repository
-bootstrap entry below is retained only as a static compatibility refusal until
-the separately approved receiver work is complete. Run:
+import repository `tools` or `tests`. The retained old full-repository
+entry is a static compatibility refusal until later Requirements Package and
+receiver work is complete. Run:
 
 ```text
 python <installed-skill>/scripts/export_factory.py

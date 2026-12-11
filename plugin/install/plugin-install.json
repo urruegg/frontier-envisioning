@@ -16,7 +16,7 @@
    "name": "frontier-envisioning",
    "folder": "skills/frontier-envisioning",
    "files": {
-    "SKILL.md": "2f74759269e8640023ec877e368bf8626d7a3467f3d9c7b89e2b71b383b1baa8",
+    "SKILL.md": "e0bfe19d97bec29a62ea79852fb02a15504066bf04e4109cd89a82751ce0b2e5",
     "references/hairo-model.md": "0d06a2ab5f1c1ef1e8db4d6354aedf907ea6a7048b81c1595bced230000e8bfb",
     "references/method.md": "c96ae3df63ccb0f948cbecaefe9b6b1fcbfd5a397fdc0421f2f5454a46c3de4d"
    },
@@ -44,7 +44,7 @@
    "name": "frontier-blueprint",
    "folder": "skills/frontier-blueprint",
    "files": {
-    "SKILL.md": "044678052c06b465c0d73d163ea3b9f4bb54fdf6b753d707aa7a31ff0553ebfa",
+    "SKILL.md": "d25c70ce6a74e040761ef35afbed1f340bb7ede58a6d454ba2d4dc966795ca5e",
     "examples/caldova-blueprint.json": "6005c5ecd4aa089a6b6af72a0bc7777054bd1fd545bf0ce78009682f44462f4a",
     "references/authoring-guide.md": "dee2fab505334af2dd75e911b6b10e09fb1ab973bc3b020baa9091a625a5a317",
     "references/blueprint-schema.md": "96f6dc32c91aa59134a37a7bf6e854877a9645579b9dfcca3a75f6448835a1ab",
@@ -68,7 +68,7 @@
    "name": "frontier-solution-design",
    "folder": "skills/frontier-solution-design",
    "files": {
-    "SKILL.md": "a0f14ecc566319e551ec8aa68c6681e1f9401e927ce815d65450002619ed894b",
+    "SKILL.md": "4b1d3d4b364465e48f3a1c8ed47f9a1085ea8e64ba7426c009a802941bb90056",
     "references/design-rules.md": "f9772287e3e92d29d613ff50d056a558f6db3db9cc34eabc10617bc6bda2bc38",
     "references/frontier-reference-architecture.md": "9cc88d6b80965ffb8f7ca7ac29037d432c14f7c7f091107d21fdee4ec9bfd6a9",
     "scripts/prd_model.py": "a8105006d4a9ffd7698537716d98539cc9d9dc05a08c6b8256e07ab98abd5d97",
@@ -150,12 +150,12 @@
    "name": "frontier-software-factory",
    "folder": "skills/frontier-software-factory",
    "files": {
-    "SKILL.md": "a16ac399de4c0e5fa1df900249f66acbf863433b36ff423a486bd86ebc9af68b",
+    "SKILL.md": "1eb5af7840c99f73c6fd72c43944b2c1c8fec1614324f6ee7b610ada8cf7c501",
     "examples/caldova-handover.json": "5eeb8f55d5d28e8f8ea19d5e874d4384d60dbe925ed149330bb2acc2605a4dc0",
     "references/handover-contract.md": "c273798760d1c8f1f5d7f62f0ef79beadd2f908384426c1e572ca5344c1407b8",
     "references/intake.schema.json": "04d8e85767c03e7cc101b85e67bcd9377fa5f069842c0e01ce92f9acf12c923f",
     "references/template-profile.json": "c699b53e4e7863000517282af69f92a50b9be6700eea6d5b60eb4a7eae77387d",
-    "scripts/export_factory.py": "a2f43817e942b702173d102c52fb226ab45b8fa7cd4244229c87fae51b387ab4",
+    "scripts/export_factory.py": "d6f9376175dd66ddaea9e01ccd754eaf3c00a4b641b6aebb589d034a0dc05ca3",
     "scripts/factory_archive.py": "053d9a6054a9baab9a0b544f8482039ab3aa426dda6be56af265bc30b57df8ae",
     "scripts/factory_common.py": "17ab2e2a4aa478d737779458ce3ae3bdb129e38c39538e821c850203ab74ecac",
     "scripts/factory_contract.py": "1c2432769ad77720d68d8565d7ed7807b1389aa033b1d961c056be6087e82cc0",

@@ -12,10 +12,41 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from tests.unit._util import load
+from tests.unit._util import ROOT, load
 
 
 class SoftwareFactoryInstall(unittest.TestCase):
+    def test_current_catalogues_and_claims_stop_at_c2_refusal(self):
+        current_docs = (
+            "README.md",
+            "docs/wiki/README.md",
+            "docs/wiki/skills/README.md",
+            "docs/brandkit/README.md",
+        )
+        for relative in current_docs:
+            with self.subTest(relative=relative):
+                text = (ROOT / relative).read_text(encoding="utf-8")
+                self.assertIn("frontier-software-factory", text)
+                self.assertNotIn("frontier-agent-factory](frontier-agent-factory.md)", text)
+        claim_inputs = (
+            "plugin/skills/frontier-software-factory/SKILL.md",
+            "plugin/README.md",
+            "plugin/package/manifest.json",
+            "plugin/install/prepare_install.py",
+            "plugin/skills/frontier-software-factory/scripts/export_factory.py",
+            "tools/build_release.py",
+        )
+        for relative in claim_inputs:
+            with self.subTest(relative=relative):
+                text = (ROOT / relative).read_text(encoding="utf-8").lower()
+                self.assertNotIn("requirements package export is the default", text)
+                self.assertNotIn("exports explicitly reviewed requirements packages", text)
+                self.assertNotIn("routes reviewed requirements packages", text)
+                self.assertNotIn("software factory 2.0 exports", text)
+        design = (ROOT / "docs/solution-design.md").read_text(encoding="utf-8")
+        self.assertIn("FACTORY_BOOTSTRAP_UNAVAILABLE", design)
+        self.assertNotIn("python <installed-skill>\\scripts\\export_factory.py --request", design)
+
     def build_package(self, root):
         package = load("tools/build_package.py")
         output = io.StringIO()
@@ -129,8 +160,8 @@ class SoftwareFactoryInstall(unittest.TestCase):
         self.assertEqual(json.loads(run.stdout), {
             "error": "FACTORY_BOOTSTRAP_UNAVAILABLE",
             "guidance": (
-                "Software Factory 2.0 exports reviewed Requirements Packages; "
-                "full repository bootstrap requires the later compatible receiver profile."
+                "Software Factory C2 only registers the 2.0 skill name and this static "
+                "compatibility refusal; Requirements Package export and bootstrap require later contracts."
             ),
         })
         self.assertFalse(output.exists())

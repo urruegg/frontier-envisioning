@@ -39,7 +39,7 @@ Additional Folder Open path: [https://raw.githubusercontent.com/microsoft/fluent
 | [frontier-agent-identity](../../wiki/skills/frontier-agent-identity.md) — Identity profile/card | `PaintBrush` | `contact-card` | [SVG](frontier-agent-identity.svg) | ![frontier-agent-identity reference illustration](frontier-agent-identity.png) |
 | [frontier-value-case](../../wiki/skills/frontier-value-case.md) — Value and trends | `DataTrending` | `data-trending` | [SVG](frontier-value-case.svg) | ![frontier-value-case reference illustration](frontier-value-case.png) |
 | [frontier-process](../../wiki/skills/frontier-process.md) — Process steps | `DataUsage` | `task-list-ltr` | [SVG](frontier-process.svg) | ![frontier-process reference illustration](frontier-process.png) |
-| [frontier-agent-factory](../../wiki/skills/frontier-agent-factory.md) — Agent starter handover | `Box` | `bot-add` | [SVG](frontier-agent-factory.svg) | ![frontier-agent-factory reference illustration](frontier-agent-factory.png) |
+| [frontier-software-factory](../../wiki/skills/frontier-software-factory.md) — Software Factory compatibility boundary | `Box` | `bot-add` | [SVG](frontier-agent-factory.svg) | ![frontier-agent-factory historical reference illustration](frontier-agent-factory.png) |
 | [frontier-user-experience](../../wiki/skills/frontier-user-experience.md) — Role and conversation experience | `DesignIdeas` | `person-chat` | [SVG](frontier-user-experience.svg) | ![frontier-user-experience reference illustration](frontier-user-experience.png) |
 | [frontier-workspace](../../wiki/skills/frontier-workspace.md) — Engagement workspace | `FolderOpen` | `folder-open` | [SVG](frontier-workspace.svg) | ![frontier-workspace reference illustration](frontier-workspace.png) |
 
