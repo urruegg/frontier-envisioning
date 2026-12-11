@@ -369,6 +369,30 @@ class RequirementsPackageContracts(unittest.TestCase):
                     profile=self.fixture.profile(),
                 )
 
+    def test_package_set_accepts_only_list_or_tuple_container(self):
+        current = self.fixture.package()
+        prior = self.fixture.package()
+        current["revision"] = 2
+        current["supersedes"] = {"rp_id": prior["rp_id"], "revision": 1}
+
+        for container in ([prior], (prior,)):
+            checked = model.validate_package(
+                current,
+                package_set=container,
+                profile=self.fixture.profile(),
+            )
+            self.assertEqual(checked["revision"], 2)
+
+        for malformed in (None, 1, "packages", {"prior": prior}, {1, 2}):
+            with self.subTest(malformed=malformed), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+            ):
+                model.validate_package(
+                    current,
+                    package_set=malformed,
+                    profile=self.fixture.profile(),
+                )
+
     def test_package_set_new_identity_can_supersede_changed_scope(self):
         prior = self.fixture.package()
         current = copy.deepcopy(prior)
@@ -527,6 +551,24 @@ class RequirementsPackageContracts(unittest.TestCase):
             package["business_signoff"] = signoff
             with self.subTest(signoff=signoff), self.assertRaisesRegex(
                 common.FactoryError, r"^SF2_SIGNOFF_INVALID$"
+            ):
+                model.validate_package(package, profile=self.fixture.profile())
+
+    def test_inventory_rejects_prefix_and_case_collisions(self):
+        for first, second in (
+            ("a", "a/b"),
+            ("A", "a/b"),
+            ("a/B", "A"),
+            ("é", "É/child"),
+        ):
+            package = self.fixture.package()
+            template = package["material_inventory"][0]
+            package["material_inventory"] = [
+                {**copy.deepcopy(template), "path": first},
+                {**copy.deepcopy(template), "path": second},
+            ]
+            with self.subTest(first=first, second=second), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_PACKAGE_INVALID$"
             ):
                 model.validate_package(package, profile=self.fixture.profile())
 

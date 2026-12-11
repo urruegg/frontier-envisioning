@@ -278,7 +278,15 @@ def validate_export_path(value):
 def _inventory_path(spellings, value):
     validate_export_path(value)
     key = value.casefold()
-    need(key not in spellings, "SF2_PACKAGE_INVALID")
+    need(
+        not any(
+            key == existing
+            or key.startswith(existing + "/")
+            or existing.startswith(key + "/")
+            for existing in spellings
+        ),
+        "SF2_PACKAGE_INVALID",
+    )
     spellings.add(key)
 
 
@@ -328,6 +336,7 @@ def _semantic_failure(package, package_set):
         _inventory_path(spellings, item["path"])
         need(type(item["bytes"]) is int and item["bytes"] >= 0, "SF2_PACKAGE_INVALID")
 
+    need(isinstance(package_set, (list, tuple)), "SF2_PACKAGE_INVALID")
     other_packages = list(package_set)
     package_index = {}
     for item in other_packages:
