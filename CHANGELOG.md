@@ -2,6 +2,10 @@
 
 Releases of the Frontier Envisioning plugin. Engineering changes to the repository are recorded in the pull requests.
 
+## 2.0.0 — unreleased
+
+- 
+
 ## 1.13.0 — unreleased
 
 - **Adaptive offline control planes (#110/#111).** Desktop five-plane shell

@@ -7,7 +7,7 @@ license: MIT
 metadata:
   category: productivity
   icon: FolderOpen
-  version: "1.13.0"
+  version: "2.0.0"
   plugin: frontier-envisioning
   maturity: preview
   optional: "true"
