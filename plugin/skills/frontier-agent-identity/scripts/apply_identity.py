@@ -60,6 +60,18 @@ def _status(pal: dict, x: dict):
 def build_identity(bp: dict, kit: Path, colours: bool = False, package: str | None = None) -> dict:
     cfg = json.loads((kit / "config" / "agent-identity.json").read_text(encoding="utf-8"))
     pal = json.loads((kit / "config" / "palette.json").read_text(encoding="utf-8"))
+    docs, val = _kit_modules(kit)
+    if not docs and not val:
+        raise ValueError("identity kit scripts unavailable; naming profile cannot be consumed")
+    scripts = kit / "scripts"
+    if str(scripts) not in sys.path:
+        sys.path.insert(0, str(scripts))
+    try:
+        import identity_lib as L  # kit script, standard library only
+        L.validate_config_profile(cfg, kit)
+    finally:
+        if sys.path[0] == str(scripts):
+            sys.path.remove(str(scripts))
     envs_cfg = cfg["environments"]
     prod = next((e["name"] for e in envs_cfg if e.get("production")), envs_cfg[-1]["name"])
     by_id = {x["id"]: x for x in cfg["agents"] if x.get("derived")}
@@ -117,7 +129,6 @@ def build_identity(bp: dict, kit: Path, colours: bool = False, package: str | No
         if colours and dom.get("id") in pal.get("journeys", {}):
             dom["color"] = pal["journeys"][dom["id"]]["background"]
 
-    docs, val = _kit_modules(kit)
     naming = cfg.get("naming") or {}
     pal_env = pal.get("environments") or {}
     envs = [_clean({"name": e["name"], "postfix": e.get("postfix"), "production": e["name"] == prod,
@@ -146,6 +157,7 @@ def build_identity(bp: dict, kit: Path, colours: bool = False, package: str | No
         package = zips[0].name if len(zips) == 1 else None
     bp["identity"] = _clean({
         "kit": label, "version": cfg.get("version"), "date": cfg.get("date"), "status": cfg.get("status"),
+        "naming_profile": cfg.get("naming_profile"),
         "customer": (cfg.get("customer") or {}).get("short"), "rule": rule, "max_length": naming.get("maxDisplayLength"),
         "prefix": naming.get("publisherPrefix"), "prefix_note": naming.get("prefixDecision"), "solution_prefix": naming.get("solutionPrefix"),
         "environments": envs, "journeys": journeys,
@@ -167,7 +179,11 @@ def main(argv=None) -> int:
     ap.add_argument("--package", help="file name of the zipped identity package, shown on the identity page")
     a = ap.parse_args(argv)
     bp = json.loads(Path(a.blueprint).read_text(encoding="utf-8"))
-    summary = build_identity(bp, Path(a.kit), a.colours, a.package)
+    try:
+        summary = build_identity(bp, Path(a.kit), a.colours, a.package)
+    except ValueError as exc:
+        print(f"ERROR {exc}", file=sys.stderr)
+        return 1
     Path(a.out).write_text(json.dumps(bp, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(dict(summary, out=a.out), indent=1))
     return 0

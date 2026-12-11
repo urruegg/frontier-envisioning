@@ -69,6 +69,10 @@ def validate(root: Path, skip_files: bool = False) -> dict:
     cfg, palette = L.load_config(root)
     lib = L.load_glyphs(root)
     errors, warnings = [], []
+    try:
+        L.validate_config_profile(cfg, root)
+    except ValueError as exc:
+        errors.append(f"N0 {exc}")
     n = cfg["naming"]
     rx_chars = re.compile(n["allowedDisplayCharacters"])
     prefix = n["publisherPrefix"]

@@ -47,7 +47,7 @@ class DistributionPrivacy(unittest.TestCase):
                     code = packager.main(["--dist", str(root / "dist")])
                 self.assertEqual(code, 1, output.getvalue())
                 reason = ("cache" if change == "cache" else
-                          "21 files besides root SKILL.md exceed the limit of 20")
+                          "24 files besides root SKILL.md exceed the limit of 23")
                 self.assertIn(reason, output.getvalue())
                 self.assertEqual(inventory.read_bytes(), before)
                 self.assertFalse((root / "dist").exists())
@@ -56,7 +56,7 @@ class DistributionPrivacy(unittest.TestCase):
         checker = load("tools/check_repo.py")
         for change, reason in (
             ("quote", "quoted"), ("cache", "cache"),
-            ("overflow", "21 files besides root SKILL.md exceed the limit of 20"),
+            ("overflow", "24 files besides root SKILL.md exceed the limit of 23"),
         ):
             with self.subTest(change=change), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)

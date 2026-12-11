@@ -130,6 +130,12 @@ class CandidatePolicy1122(unittest.TestCase):
                                            if row["folder"] != "skills/frontier-workspace"]
                 manifest_path.write_text(json.dumps(manifest), encoding="utf-8", newline="\n")
             skill = plugin / "skills/frontier-agent-identity"
+            for relative in (
+                "kit/config/naming-profile.json",
+                "kit/config/naming-profile.schema.json",
+                "kit/scripts/naming_profile.py",
+            ):
+                (skill / relative).unlink()
             path = skill / "SKILL.md"
             original = path.read_text(encoding="utf-8")
             self.assertIn('  optional: "false"', original)

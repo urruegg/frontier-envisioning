@@ -66,6 +66,8 @@ def main(argv=None) -> int:
     shutil.copytree(KIT / "scripts", out / "scripts", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     shutil.copytree(KIT / "pipelines", out / "pipelines")
     shutil.copy2(KIT / "config" / "agent-identity.schema.json", out / "config" / "agent-identity.schema.json")
+    shutil.copy2(KIT / "config" / "naming-profile.json", out / "config" / "naming-profile.json")
+    shutil.copy2(KIT / "config" / "naming-profile.schema.json", out / "config" / "naming-profile.schema.json")
     cfg = json.loads(Path(a.config).read_text(encoding="utf-8"))
     palette = json.loads(Path(a.palette).read_text(encoding="utf-8"))
     root_in_repo = a.identity_root or (cfg.get("repository") or {}).get("identityRoot") or "identity"

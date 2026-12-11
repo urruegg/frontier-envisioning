@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Frontier naming profile (frontier-naming-profile/1.0)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "profile_id",
+    "revision",
+    "profile_language",
+    "display_name_terms",
+    "phases",
+    "roles",
+    "environments",
+    "terminology"
+  ],
+  "properties": {
+    "schema": {
+      "const": "frontier-naming-profile/1.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "profile_language": {
+      "const": "en"
+    },
+    "display_name_terms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domain",
+        "subsystem",
+        "tech_stack",
+        "feature",
+        "work_package",
+        "requirements_package",
+        "capability_baseline",
+        "coding_agent",
+        "checker"
+      ],
+      "properties": {
+        "domain": {"type": "string", "minLength": 1},
+        "subsystem": {"type": "string", "minLength": 1},
+        "tech_stack": {"type": "string", "minLength": 1},
+        "feature": {"type": "string", "minLength": 1},
+        "work_package": {"type": "string", "minLength": 1},
+        "requirements_package": {"type": "string", "minLength": 1},
+        "capability_baseline": {"type": "string", "minLength": 1},
+        "coding_agent": {"type": "string", "minLength": 1},
+        "checker": {"type": "string", "minLength": 1}
+      }
+    },
+    "phases": {
+      "type": "array",
+      "minItems": 13,
+      "maxItems": 13,
+      "prefixItems": [
+        {"type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": {"id": {"const": "triage"}, "label": {"type": "string", "minLength": 1}}},
+        {"type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": {"id": {"const": "specification"}, "label": {"type": "string", "minLength": 1}}},
+        {"type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": {"id": {"const": "gate-spec"}, "label": {"type": "string", "minLength": 1}}},
+        {"type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": {"id": {"const": "planning"}, "label": {"type": "string", "minLength": 1}}},
+        {"type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": {"id": {"const": "test-design"}, "label": {"type": "string", "minLength": 1}}},
+        {"type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": {"id": {"const": "implementation"}, "label": {"type": "string", "minLength": 1}}},
+        {"type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": {"id": {"const": "review"}, "label": {"type": "string", "minLength": 1}}},
+        {"type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": {"id": {"const": "integration"}, "label": {"type": "string", "minLength": 1}}},
+        {"type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": {"id": {"const": "sit"}, "label": {"type": "string", "minLength": 1}}},
+        {"type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": {"id": {"const": "acceptance"}, "label": {"type": "string", "minLength": 1}}},
+        {"type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": {"id": {"const": "gate-go-live"}, "label": {"type": "string", "minLength": 1}}},
+        {"type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": {"id": {"const": "release"}, "label": {"type": "string", "minLength": 1}}},
+        {"type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": {"id": {"const": "operate-learn"}, "label": {"type": "string", "minLength": 1}}}
+      ],
+      "items": false
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "kind"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},
+          "label": {"type": "string", "minLength": 1},
+          "kind": {"enum": ["coding-agent", "checker", "persona", "human-decision"]}
+        }
+      }
+    },
+    "environments": {
+      "type": "array",
+      "minItems": 1,
+      "allOf": [
+        {"contains": {"properties": {"production": {"const": true}}}, "minContains": 1, "maxContains": 1}
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "postfix", "production"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "postfix": {"type": "string", "minLength": 1},
+          "production": {"type": "boolean"}
+        }
+      }
+    },
+    "terminology": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["preferred", "avoid", "applies_to"],
+        "properties": {
+          "preferred": {"type": "string", "minLength": 1},
+          "avoid": {
+            "type": "array",
+            "minItems": 1,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "applies_to": {"enum": ["generated-text", "engineering-metadata", "display"]}
+        }
+      }
+    }
+  }
+}

@@ -238,8 +238,20 @@ def skill_file_errors(base: Path, files: object, label: str, *, budget: bool = T
     except (OSError, ValueError) as error:
         return [f"{label}: cannot read regular file tree: {error}"]
     extras = len(actual) - int("SKILL.md" in actual)
-    if budget and extras > 20:
-        problems.append(f"{label}: {extras} files besides root SKILL.md exceed the limit of 20 "
+    identity_profile = {
+        "kit/config/naming-profile.json",
+        "kit/config/naming-profile.schema.json",
+        "kit/scripts/naming_profile.py",
+    }
+    exact_identity_profile = (
+        base.name == "frontier-agent-identity"
+        and identity_profile <= actual.keys()
+        and identity_profile <= expected.keys()
+        and actual.keys() == expected.keys()
+    )
+    file_limit = 23 if exact_identity_profile else 20
+    if budget and extras > file_limit:
+        problems.append(f"{label}: {extras} files besides root SKILL.md exceed the limit of {file_limit} "
                         f"({len(actual)} total files)")
     for relative in sorted(actual.keys() | expected.keys()):
         if cache_or_temporary(relative):

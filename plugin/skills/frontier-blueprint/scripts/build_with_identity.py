@@ -1048,6 +1048,7 @@ def customer_kit_paths(config):
              if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"}
     paths.update({
         "config/agent-identity.schema.json", "config/agent-identity.json", "config/palette.json",
+        "config/naming-profile.json", "config/naming-profile.schema.json",
         "brand/palette.css", "README.md", "CHANGELOG.md", "THIRD-PARTY-NOTICES.md", "catalog.html",
         "github/instructions/agent-identity.instructions.md",
         "docs/naming-convention.md", "docs/color-schema.md", "docs/icons-and-visuals.md",
