@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.29 |
+| Version | 1.30 |
 | Date | 2026-12-11 |
 | Author | Copilot SDK in VS Code; AI-assisted maintenance; AI assistant (AI-assisted #87 and #119 planning catalogue maintenance) |
 | Status | Maintained catalogue; approval belongs to the linked records, not this guide |
@@ -12,9 +12,11 @@
 The new [Software Factory 2.0.0 intake](2026-12-11-software-factory-2.md) and
 [written design](../specs/2026-12-11-software-factory-2-design.md) are tracked in
 [epic #119](https://github.com/urruegg/frontier-envisioning/issues/119).
-The 11 December commit/push request approves the presented anonymised design and
-selects subagent-driven execution. Exact-plan approval and readiness remain
-separate gates; no product implementation or source-material publication is implied.
+The 11 December commit/push request approved the presented anonymised design.
+Human-merged PR #128 at `a7fa56e` and the current proceed request approve
+historical exact plan 0.3 only. Current C0 draft 0.4 is explicitly unapproved;
+G0/G1 remain open for approval of the exact two full-file SHA256 values. No product implementation,
+protected label or source-material publication is implied.
 
 Current #110 design/exact-plan/readiness is approved at PR113 `aeb4098`,
 5 December 14:14:36 +01:00. [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md)
@@ -44,7 +46,7 @@ wiki/brandkit acceptance; exact plan approval remains pending.
 
 | Idea | State | Governing work |
 |---|---|---|
-| [Software Factory 2.0.0](2026-12-11-software-factory-2.md) | Presented design approved for commit/push; exact plan/readiness pending | [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [P1-P11 design/acceptance](../specs/2026-12-11-software-factory-2-design.md); `@urruegg` accountable; skill/template `frontier-software-factory`, one RP per Domain/scope; no product implementation or protected label inferred |
+| [Software Factory 2.0.0](2026-12-11-software-factory-2.md) | Current C0 0.4 draft explicitly unapproved; historical plan 0.3 approved; G0/G1 and Task1 stopped | [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [P1-P11 design/acceptance](../specs/2026-12-11-software-factory-2-design.md), [human-merged PR #128](https://github.com/urruegg/frontier-envisioning/pull/128); `@urruegg` accountable; approval comment must record both spec+plan SHA256 values after parent computation; no implementation or protected label |
 | [Control plane and offline Workspace](2026-12-05-control-plane-workspace-1130.md) | Design/exact-plan/readiness approved; reviewed units, final integration in progress | [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [M UX #111](https://github.com/urruegg/frontier-envisioning/issues/111), [M Workspace #112](https://github.com/urruegg/frontier-envisioning/issues/112), [UX spec](../specs/2026-12-05-control-plane-ux-design.md), [Workspace spec](../specs/2026-12-05-frontier-workspace-design.md), [unchanged exact plan 0.3](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [SPRINT-017 actual progress](../sprints/SPRINT-017-control-plane-workspace.md), [approval receipt](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7438638393); `@urruegg`, CP13-01–08/WS13-01–08; PR113 `aeb4098`, plan `f1a0f36b…`; no milestone, protected label or release inferred |
 | [Solution wiki and skill brandkit](2026-12-05-wiki-skill-brandkit.md) | Written proposal at `4d9ae3e` approved at 07:52:42 +01:00 on 5 December; subagent choice recorded; exact detailed plan approval/readiness pending | [Draft #108](https://github.com/urruegg/frontier-envisioning/issues/108), [formal spec](../specs/2026-12-05-wiki-skill-brandkit-design.md), [draft plan](../plans/2026-12-05-wiki-skill-brandkit-plan.md), [SPRINT-016](../sprints/SPRINT-016-wiki-skill-brandkit.md), [approval evidence](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7433777629), [Draft #109](https://github.com/urruegg/frontier-envisioning/pull/109); confirmed target 1.12.2; no Ready label or implementation |
 | [Role-based user experience](2026-12-03-user-experience.md) | Umbrella, UX1 and plan approved; UX1 implementation review; no protected Ready label inferred | [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [design](../specs/2026-12-03-user-experience-design.md), [UX1 specification](../specs/2026-12-03-user-experience-foundation-design.md), [approved UX1 plan](../plans/2026-12-03-user-experience-foundation-plan.md), [SPRINT-015](../sprints/SPRINT-015-user-experience.md); UX2-UX4 remain separate |

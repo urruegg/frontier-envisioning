@@ -2,14 +2,17 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.3 |
+| Version | 0.4 |
 | Date | 2026-12-11 |
 | Author | AI assistant; AI-assisted, read-only repository research and implementation planning |
-| Status | DRAFT; exact plan pending human approval and readiness; not implemented |
+| Status | Draft C0 amendment 0.4, unapproved; historical exact plan 0.3 approved; G0/G1 open; no implementation |
 | Scope | Frontier Envisioning **2.0.0**, not 1.14.0: all selected P1–P11, including package-first contracts, explicit migration, independent capability reporting, offline board and required delivery/validation of user-optional bootstrap |
 | References | [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [publication/design receipt](https://github.com/urruegg/frontier-envisioning/issues/119#issuecomment-7617648191), [published design commit](https://github.com/urruegg/frontier-envisioning/commit/28a4e65515dd4d945e03984b2f73431b3f6d01a8), [idea](../ideas/2026-12-11-software-factory-2.md), [design](../specs/2026-12-11-software-factory-2-design.md), [SPRINT-018](../sprints/SPRINT-018-software-factory-2.md), [plans](README.md), [ideas catalogue](../ideas/README.md), [specifications](../specs/README.md), [sprints catalogue](../sprints/README.md), [AGENTS](../../AGENTS.md), [PRD A.12](../prd.md#a12-release-plan), [PRD A.13](../prd.md#a13-open-decisions), [architecture and B.9](../solution-design.md#b9-quality-and-testing), [ADR catalogue](../adr/README.md) |
 
-> **For agentic workers:** REQUIRED: Use `superpowers:subagent-driven-development` for the selected execution mode, or `superpowers:executing-plans` for an explicitly agreed sequential hand-off. Use available skills only; otherwise follow the equivalent AGENTS method. Neither mode permits execution before approval of this exact plan and verified human readiness.
+> **For agentic workers:** Historical plan 0.3 is human-approved. Current C0
+> amendment 0.4 is unapproved. G0 and G1 remain open and Task1 is stopped until
+> a person explicitly approves the exact spec/plan pair of full-file SHA256
+> values. Use the selected later execution mode only after that receipt.
 
 ## Goal
 
@@ -53,10 +56,10 @@ The parent owns publication, idea/spec/sprint reconciliation and remote work.
 This planning worker edits only this document and its catalogue; no commands,
 production changes, commits, issues, pushes or additional workers are performed.
 
-The issue was read directly during planning: it is an open planning epic,
-explicitly **not Ready**, with `enhancement`, `area:engineering` and `priority:P1`;
-no ready/approval label was observed. Recheck authenticated current state before
-execution; this observation does not establish a later state. `@urruegg` is
+At the planning checkpoint, the issue was read directly as an open planning
+epic, explicitly **not Ready**, with `enhancement`, `area:engineering` and
+`priority:P1`; no ready/approval label was observed. That historical observation
+does not establish later state or a protected label. `@urruegg` is
 accountable, not an invented issue assignee or engagement reviewer.
 
 The parent published design revision 0.3 at
@@ -65,23 +68,31 @@ The parent published design revision 0.3 at
 records actual approval/tracking without changing requirements. Earlier
 local-only/no-issue checkpoints remain history, not current restrictions on
 the approved generic planning publication. No source material is cleared.
-The eight real M child issues linked below were also read: all are drafts,
-explicitly not Ready; none proves exact-plan approval.
+The eight real M child issues linked below were also read at that checkpoint:
+all were drafts and explicitly not Ready; that observation did not prove or
+disprove the later exact-plan authorisation recorded here.
 
 Plan revision 0.2 was committed/pushed as `ca112e1` with a pending-approval
 fingerprint. Revision 0.3 is a scope-faithful correction: the person already
 selected **all P1–P11 for 2.0.0**. Bootstrap is optional for plugin users to
 invoke, not optional to implement and validate for the full requested release.
-This correction records no new approval; all code execution gates remain
-unapproved. The parent owns the corrected fingerprint, comment and PR record;
-the published 0.2 fingerprint must not be presented as approval of this revision.
+The subsequent human merge of planning PR #128 from `a7fa56e` and the explicit
+message “okay pr approved and you can proceed” approve historical exact plan
+0.3. Revision 0.4 is a later C0 amendment and is not approved by that evidence.
+It adds no product code.
+No protected label, GitHub formal review, receiver availability, release or
+deployment is implied, and authors cannot self-approve.
 
 ### Gates
 
+These entries are plan0.3 execution gates with the C0 0.4 amendment. Current
+readiness, evidence chronology and exact-head validation are governed by
+SPRINT-018 0.4; draft-time observations below are not current status claims.
+
 | Gate | Required evidence and action | Blocks |
 |---|---|---|
-| G0 — linked readiness | Parent completes SPRINT-018 with #119, idea, published reviewed spec, exact plan, owner, bounded acceptance and affected files. Record actual human readiness and separately verify label fields; ask a person, never set `status:ready` or `approved:*`. | Every implementation worker |
-| G1 — exact contracts | Resolve C0's field decisions in reviewed contract prose/fixtures, update spec and this plan if material, then obtain explicit human approval of the **resulting exact written plan** and contract revision. Any blocking `type:decision`/PRD A.13 item stops affected work. | All product/schema work |
+| G0 — linked readiness | OPEN. Historical plan 0.3 is approved, but the current C0 revision/normalised Task0 changed the governing contract. Await issue evidence plus explicit human approval of both exact full-file SHA256 values; protected label state remains separate. | Every implementation worker |
+| G1 — exact contracts | OPEN. C0 revision 0.4 proposes exact choices. The parent must compute the full-file SHA256 values for the spec then plan, and a person must explicitly approve both exact files before code. | All product/schema work |
 | G2 — baseline/tooling | Parent has restored an isolated Python 3.11 environment with requirements and run `npm ci`; initial template/lint/docs/neutrality pass. Full check continues with no failures reported so far, but **no completed pass yet**. Record its result and exact interpreter/tool versions; no production workaround for earlier `tools` shadowing. An unresolved baseline is not a feature RED or a full-pass claim. | Credible test evidence and final acceptance |
 | G3 — each slice | Real issue/sprint evidence for the approved bounded slice; actual focused RED/GREEN; specification review followed by quality review; parent integration against the approved contract. | Dependent slices |
 | G4 — required bootstrap/receiver acceptance | G4a: after T1, human template rename/settings/release, actual newly acquired compatible pin and exact contract/schema/validator review. G4b: actual T2 receiver execution before bootstrap acceptance. Renaming is not compatibility. | SF2-T and full requested 2.0 completion/release recommendation; not template-independent coding after its own gates |
@@ -195,54 +206,70 @@ shadowing and failing old fixtures are **not** acceptable feature RED evidence.
 
 ## 4. Numbered test-first work
 
-The following tasks remain unchecked until actual approved execution.
+Task0 remains open below pending C0 review. Later tasks remain unchecked until
+actual approved execution and their evidence is recorded.
 
 ### Task 0 — SF2-C0: exact contract review, before code (S, parent/human)
 
-**Files, prose only at this stage:** a new explicitly reviewed contract appendix
-in the existing `docs/specs/2026-12-11-software-factory-2-design.md`, its metadata/
-catalogue; this plan; PRD A.13 and SPRINT-018 through the parent. Preserve the
-published 0.3 approval checkpoint. Do not write schemas or fixture/code
-implementations while blocking field choices are unresolved.
+**Files, prose only:** the proposed contract appendix in
+`docs/specs/2026-12-11-software-factory-2-design.md`, its metadata/catalogue;
+this plan; and SPRINT-018. Preserve the published 0.3 approval checkpoint. No
+schema, fixture or production-code implementation belongs to this task.
 
-- [ ] Record these concrete questions with options and the recommendation below.
-  Ask the person to decide; do not mark them resolved from this plan.
+- [x] Record the bounded choices below as C0 proposals. Human evidence approves
+  plan 0.3, but not this later appendix.
 
-| Decision to freeze at G1 | Recommended bounded representation, still proposed |
+| Contract area proposed for G1 | Proposed bounded representation |
 |---|---|
-| RP revision/scope identity | `schema`, `rp_id`, positive integer `revision`, qualified `supersedes`, scalar `domain`, explicit `handover_scope`, exact `naming_profile` ID/revision. Decide changed Domain/scope means a new RP identity or explicitly linked replacement; never reinterpret an accepted revision. No auto-allocation from Feature order. |
-| Qualified references | Preserve authored `id` plus `source` and `source_version`; cross-package AC links also carry `rp_id`/`rp_revision`. Freeze duplicate-ID namespace, Subsystem reference shape and split-link fields. Imported FR/NFR/AC/use-case IDs are not slugified or renumbered. |
-| Feature/WP/coverage wire shape | Scalar Domain per Feature, scalar Subsystem per WP; optional Initiative; `coverage` edges with `role` enum `PRIMARY`/`CONTRIBUTOR`/`REFERENCE`. Freeze explicit selected/excluded applicability and dependency/supersession references. PRIMARY is exactly once per in-scope AC, not exclusive contribution. |
-| Review and inventory binding | `business_signoff` absent for a draft, or an exact revision/scope/material-inventory reference with reviewer role/date/disposition/evidence. Inventory hashes selected attachment bytes, not its containing JSON. If a semantic-content digest is used, freeze an explicitly separate projection excluding sign-off, inventory and receipt fields. Freeze canonical bytes and external receipt filename/fields; no recursive containing-file/archive digest. |
-| Readiness and optional HTML | Freeze applicability (`applicable`, `not-applicable`, `to-confirm`), required owner-role/gap/evidence shapes and which unknowns block signed-off hand-over. Optional mockup map explicitly references attachment path, element ID and qualified AC. Decide safe HTML inventory parser limits/duplicate-ID rules; do not execute HTML. |
-| Capability Baseline | `records` scoped by exact RP revision, Subsystem, optional WP, environment and phase. Recommend thirteen phase slugs plus `status` enum `not-started`/`in-progress`/`blocked`/`completed`/`not-applicable`; absence alone derives `not-yet-reported`. Freeze applicability, evidence types for build/release/production, `source`/`source_version`/`as_of`, explicit report supersession and conflict key. No implicit latest/optimistic merge or freshness TTL. |
-| Naming and exemptions | Exact profile ID/revision, environment/name constraints, thirteen phase labels, role/checker terms and actual prohibited vocabulary. Decide current canon method/reference-lane treatment separately from business Domain/agent identities. Freeze schema paths eligible for machine-ID/history/licence/attributed-quote exemptions and quote attribution requirements. Never invent the prohibited list from unavailable private material. |
-| Blueprint and identity compatibility | Recommend retaining root `frontier-blueprint/1.0` with an optional, strictly validated `software_factory` block, schema `frontier-software-factory-view/1.0`; core absence keeps existing behaviour. Decide this explicitly, or approve a root-schema migration and revise affected-file/tests here. Identity remains `frontier-agent-identity/1.0` only if its generated profile binding is additive; otherwise approve/version its schema separately. Product version is 2.0.0 regardless. |
-| Export/request surface | Freeze `frontier-requirements-export/1.0` request fields, RP JSON/Markdown/attachment paths, external receipt and draft-versus-signed-off output wording. Recommend separate RP export and explicit bootstrap CLIs, no template argument/default on RP export. Existing receiver intake 1.0 is not the RP contract. |
+| RP revision/scope identity | `schema`, `rp_id`, positive integer `revision`, qualified `supersedes`, scalar `domain`, explicit `handover_scope`, exact `naming_profile` ID/revision. Domain or scope change creates a new RP identity; never reinterpret an accepted revision. No auto-allocation from Feature order. |
+| Qualified references | Preserve authored `id`, `source` and `source_version`; cross-package AC links also carry `rp_id`/`rp_revision`. Duplicate authored IDs are invalid inside the selected package/source namespace. Subsystem and split links are explicit typed references. Imported FR/NFR/AC/use-case IDs are not slugified or renumbered. |
+| Feature/WP/coverage wire shape | Scalar Domain per Feature, scalar Subsystem per WP; optional Initiative; `coverage` edges with `role` enum `PRIMARY`/`CONTRIBUTOR`/`REFERENCE`. Selected/excluded applicability and dependency/supersession references are explicit. PRIMARY is exactly once per in-scope AC, not exclusive contribution. |
+| Review and inventory binding | Absent sign-off means draft. Present sign-off has exactly `role,date,disposition,evidence,rp_id,rp_revision,scope,material_inventory_sha256`; non-empty strings, RFC3339 date-time, `approved`/`rejected` and lower-64 hash apply. Missing/malformed/mismatch is `SF2_SIGNOFF_INVALID`; approved permits signed-off output, rejected remains rejected. Inventory entry exact order is `path,role,classification,sha256,bytes,mode`. |
+| Readiness and optional HTML | Applicability is `applicable`, `not-applicable` or `to-confirm`; role, gap and evidence are required, with named blocking unknowns. Optional mockup mapping references attachment path, element ID and qualified AC. HTML is UTF-8, at most 1 MiB/20,000 elements/depth 64, with unique IDs, no resource/active elements, data-only `id` and optionally selected text extraction, and no execution. |
+| Capability Baseline | Exact top-level `schema,baseline_id,supersedes,records` and record order `id,rp_id,rp_revision,subsystem_id,wp_id,environment,phase,status,evidence,source,source_version,as_of`. IDs are lowercase identity tokens; `supersedes` is lower token or `null`; revision positive; `wp_id` required token or `null`; enums fixed. Evidence is ordered `{id,type,value,source,observed_at}`, with lower-token ID, five types, finite JSON-scalar value, source string and RFC3339 time. Completed/release and conflict rules remain exact as in C0. |
+| Naming and exemptions | Exact profile order `schema,profile_id,revision,profile_language,display_name_terms,phases,roles,environments,terminology`; lower-token IDs, positive revision and exact `en`. Display-name object has the nine exact keys; phase entries `{id,label}`, role entries `{id,label,kind}`, environment `{name,postfix,production}` and terminology `{preferred,avoid,applies_to}`. Kind/applicability enums, non-empty types and no-extra-field rule are in C0. |
+| Blueprint and identity compatibility | Retain root `frontier-blueprint/1.0` plus an optional, strictly validated `software_factory` block at `frontier-software-factory-view/1.0`; core absence keeps existing behaviour. Identity remains `frontier-agent-identity/1.0` through additive profile binding. Product version is 2.0.0. |
+| Export/request surface | Sharing review has exact `{customer_scope,metadata_approved,artifact_approvals}`. Its approval map is one-to-one for every `package` plus attachment material path, keyed `<role>:<path>`; missing/extra/duplicate keys, rejection or malformed approval is `SF2_EXPORT_INVALID`. No boolean approval. All emitted copied/transformed artefacts require matching approved source lineage; unknown output paths fail. Portable POSIX paths are constrained exactly as in C0; local roots are omitted. Exact receipt ends `output_manifest_sha256,status`; no archive/self hash. |
 
 The design's schema identifiers are `frontier-requirements-package/1.0`,
 `frontier-capability-baseline/1.0` and `frontier-naming-profile/1.0`. Retain
 them unless a separately reviewed amendment changes them; product 2.0.0 does
 not make these schema versions 2.0.
 
-- [ ] Parent checks the choices against the approved design/P1–P11, including
-  source lineage, original sharing restrictions and external-receipt ordering.
-- [ ] Write the exact selected field table, enum/canonicalisation rules and
+Canonical C0 JSON is UTF-8/LF, two spaces, no trailing whitespace, final LF,
+`ensure_ascii=false` deterministic Unicode and only JSON-required escaping.
+Numbers are finite; canonical integers have no leading zeros. Known objects
+retain exact schema field order and are never lexicographically reordered.
+Only dynamic maps keyed by arbitrary IDs use UTF-8 key-byte ordering. Inventory
+arrays sort by `path` UTF-8 bytes and reference arrays by
+`namespace,source,source_version,id`; other arrays retain their stated semantic
+order. The spec appendix is authoritative for the exact request, receipt,
+inventory and sign-off type definitions.
+
+- [ ] Human reviews the proposed choices against the approved
+  design/P1–P11, including source lineage, original sharing restrictions and
+  external-receipt ordering. Record any true contradiction rather than
+  assuming none.
+- [x] Write the exact proposed field table, enum/canonicalisation rules and
   small **prose** valid/invalid examples. No implied permission or copied
   synthetic sign-offs. Keep only Caldova Industrial AG examples.
-- [ ] Human reviews the contract and any spec/plan amendment. Parent records the
-  exact reviewed revision/fingerprint, actual approval and readiness evidence.
-  Stop here until G0/G1; this task is planning closure, not ready implementation.
-- [ ] Proportionate validation: parent runs `python tools/dev.py docs --strict`.
-  Expect zero local errors after parent-owned records exist; this cannot verify
-  human decisions or remote readiness. Record unanswered decisions as blockers,
-  not TODO code paths.
+- [ ] Parent computes the two full-file SHA256 values, in order, for
+  `docs/specs/2026-12-11-software-factory-2-design.md` and
+  `docs/plans/2026-12-11-software-factory-2-plan.md`. Human explicitly approves
+  both values in the human approval comment **after computation**. No such
+  comment or C0 approval exists yet. A later byte change to either reopens
+  C0/G0/G1. Plan 0.3 evidence is historical only and cannot close the current
+  amendment. Do not set
+  a protected label or infer formal GitHub self-review.
+- [x] Parent returned `python tools/dev.py docs --strict`: 0 errors. This local
+  documentation result does not approve C0, verify the required file hashes or provide
+  receiver availability/readiness-label evidence.
 
-**API vocabulary for later samples, proposed until G1:** `requirements_model`
+**Proposed API vocabulary for later samples, bounded by pending C0/G0/G1:** `requirements_model`
 exposes `validate_package(package, *, package_set=(), profile) -> dict`
 (detached validated copy), `validate_wbs(package, *, package_set=()) -> None`,
 and `readiness_gaps(package) -> list`; invalid data raises the existing
-`factory_common.FactoryError` with static `SF2_*` codes.
+`factory_common.FactoryError` with one exact category from the proposed C0 list.
 `requirements_projection.markdown(package) -> str` and
 `verify_projection(package, raw_markdown) -> None` own projection parity.
 `capability_baseline.validate_baseline(baseline, *, package_set) -> dict` and
@@ -250,10 +277,14 @@ and `readiness_gaps(package) -> list`; invalid data raises the existing
 reported status. Naming library `validate_profile(profile) -> dict`,
 `identity_settings(profile) -> dict`, and
 `check_generated_text(document, profile) -> list` are specific, not a framework.
-Exact return DTOs/error codes join G1; samples below express behaviour rather
-than a complete implementation or final schema.
+Spec 0.4 proposes the exact error-category names below. Exact return DTOs and the mapping
+inside `FactoryError` are implementation details for Task3; samples below
+express behaviour rather than a complete implementation or final schema.
 
 ### Task 1 — SF2-C1: first approved product edit is the 2.0 bump (S, builder)
+
+**STOP:** Task1 is not authorised to start while C0/G0/G1 are open. Plan 0.3
+approval is historical and does not release this current blocked C0 contract.
 
 **Files:** tool-produced changes in
 `plugin/.claude-plugin/plugin.json`, `plugin/package/manifest.json`, all eleven
@@ -351,7 +382,7 @@ def test_projection_and_ids_are_not_second_authorities(self):
     self.assertEqual(checked["acceptance"][0]["id"], "AC-001")
     raw = projection.markdown(checked).encode("utf-8")
     projection.verify_projection(checked, raw)
-    with self.assertRaisesRegex(FactoryError, "^SF2_PROJECTION$"):
+    with self.assertRaisesRegex(FactoryError, "^SF2_PROJECTION_MISMATCH$"):
         projection.verify_projection(checked, raw + b"\nChanged scope\n")
 ```
 
@@ -1258,7 +1289,13 @@ validation; a passing template-independent lane alone is insufficient.
 | P10 optional HTML/projection/digests | C3, P1–P2, T2; absent HTML succeeds, mismatched selected bytes/Markdown fails, external receipt only |
 | P11 gates/regulated guidance | A2, R1, D1; recorded business review is not Gate Spec/Go-Live or repository permission |
 
-Final error names are frozen at G1; these categories must remain distinct:
+The proposed C0 error family for G1 approval must remain exact and distinct:
+`SF2_PACKAGE_INVALID`, `SF2_REFERENCE_INVALID`, `SF2_PRIMARY_COVERAGE`,
+`SF2_READINESS_BLOCKED`, `SF2_PROJECTION_MISMATCH`, `SF2_HTML_INVALID`,
+`SF2_BASELINE_INVALID`, `SF2_BASELINE_CONFLICT`, `SF2_BASELINE_SHAPE`,
+`SF2_PROFILE_REQUIRED`, `SF2_NAMING_INVALID`, `SF2_SIGNOFF_INVALID`,
+`SF2_RECEIVER_ATTACHMENT` and
+`SF2_EXPORT_INVALID`. Future samples may refer only to these.
 
 | Input/effect | Required result |
 |---|---|
@@ -1286,8 +1323,10 @@ Final error names are frozen at G1; these categories must remain distinct:
 - Shared-file ownership and task order are serial at integration boundaries.
   No new generic helper/framework, cloud runtime or product dependency is
   assumed; prose work uses document checks, not fictional RED tests.
-- Still blocked: exact written-plan approval/readiness, C0 contract decisions,
-  current full-baseline result and parent traceability validation. Required
+- Still blocked: C0/G0/G1 contract amendment approval and the exact spec/plan
+  full-file SHA256 pair, current
+  full-baseline result and parent traceability validation. Plan 0.3 itself is
+  human-approved. Required
   SF2-T delivery/actual compatible new receiver validation additionally blocks
   full requested 2.0 completion/release recommendation, not independently
   approved template-independent coding.
@@ -1298,9 +1337,10 @@ Final error names are frozen at G1; these categories must remain distinct:
   operations, Cowork acceptance, merge/release and deployment remain human-owned.
 
 This document is **not implemented**. This planning worker ran no validation
-commands and claims no full-suite pass. The parent must validate links after
-SPRINT-018 integration, record exact command/results and ask the person to
-approve the exact reviewed plan before any worker starts.
+commands and claims no full-suite pass. The parent must compute the final C0
+fingerprint after these edits, record exact validation results and ask the
+person to approve that exact C0 revision/fingerprint before G1 closes or any
+product worker starts.
 
 Final mandatory commands, after all approved integration and generation.
 Expect zero documentation errors and `ALL GATES PASSED` only after a real

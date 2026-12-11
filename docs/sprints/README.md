@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.37 |
+| Version | 1.38 |
 | Date | 2026-12-11 |
 | Author | Copilot SDK in VS Code; AI-assisted maintenance; AI assistant (AI-assisted #87 planning catalogue maintenance and #95 checkpoint maintenance) |
 | Status | Maintained catalogue; approval belongs to the linked records, not this guide |
@@ -11,8 +11,10 @@
 
 New [SPRINT-018](SPRINT-018-software-factory-2.md) records
 [epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), eight
-real draft work items and the approved 2.0.0 design. Exact-plan approval and
-readiness remain pending; no product implementation or protected label is implied.
+real work items and the approved 2.0.0 design. Human-merged PR #128 and the current proceed request approve historical exact
+plan 0.3 only. Task0/C0 draft 0.4 is explicitly unapproved; G0/G1 remain blocked
+pending human approval of the exact spec+plan full-file SHA256 pair. No product
+implementation or protected label is implied.
 
 Current [SPRINT-017](SPRINT-017-control-plane-workspace.md) records actual
 written-spec/exact-plan/readiness approval and reviewed Workspace/renderer
@@ -55,7 +57,7 @@ Older dependency statements retain their dated checkpoints.
 
 | Sprint | Goal | State |
 |---|---|---|
-| [SPRINT-018](SPRINT-018-software-factory-2.md) | Package-first Software Factory hand-over, canonical rename and separate reported engineering status in 2.0.0 | [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [idea](../ideas/2026-12-11-software-factory-2.md), [design](../specs/2026-12-11-software-factory-2-design.md), [draft exact plan](../plans/2026-12-11-software-factory-2-plan.md); `@urruegg` accountable; SF2-C/N/A/P/B/R/T/D draft issues linked in sprint; presented design approved/pushed, exact-plan approval/readiness pending, no implementation |
+| [SPRINT-018](SPRINT-018-software-factory-2.md) | Current readiness/evidence source for Software Factory 2.0; package-first hand-over and reported engineering status | [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [issue #121](https://github.com/urruegg/frontier-envisioning/issues/121), [idea](../ideas/2026-12-11-software-factory-2.md), [design 0.4](../specs/2026-12-11-software-factory-2-design.md), [plan 0.4](../plans/2026-12-11-software-factory-2-plan.md), [merged PR #128](https://github.com/urruegg/frontier-envisioning/pull/128); `@urruegg`; C0 draft unapproved, historical plan 0.3 approved, G0/G1 open and Task1 stopped; approval comment must record both hashes after computation; local docs 0 errors |
 | [SPRINT-017](SPRINT-017-control-plane-workspace.md) | Two approved bounded M slices: reviewed HTML control planes and optional Preview offline Workspace; final integration pending | [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [UX #111](https://github.com/urruegg/frontier-envisioning/issues/111), [Workspace #112](https://github.com/urruegg/frontier-envisioning/issues/112), [idea](../ideas/2026-12-05-control-plane-workspace-1130.md), [UX spec](../specs/2026-12-05-control-plane-ux-design.md), [Workspace spec](../specs/2026-12-05-frontier-workspace-design.md), [unchanged approved plan](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [actual approval/readiness](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7438638393); `@urruegg`, CP13-01–08/WS13-01–08; PR113 `aeb4098`, plan0.3 `f1a0f36b…`, 5 December 14:14:36 +01:00; Workspace `fe9609b`, renderer `8037dbb`, reference R1/R2 cleared; no milestone, protected label, whole gate or release inferred |
 | [SPRINT-016](SPRINT-016-wiki-skill-brandkit.md) | Public technical repository wiki and licensed current-source nine-skill identity reference; confirmed 1.12.2 | [Draft #108](https://github.com/urruegg/frontier-envisioning/issues/108), [approved proposal](../ideas/2026-12-05-wiki-skill-brandkit.md), [formal spec](../specs/2026-12-05-wiki-skill-brandkit-design.md), [draft exact plan](../plans/2026-12-05-wiki-skill-brandkit-plan.md), [actual approval](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7433777629), [Draft #109](https://github.com/urruegg/frontier-envisioning/pull/109); `@urruegg` accountable; proposal approved/subagent choice, exact plan approval/readiness pending; AC-W108-01–08, no Ready label or implementation |
 | [SPRINT-015](SPRINT-015-user-experience.md) | Evidence-linked user experience page and separate MCP, React and SwiftUI starters | [Epic #99](https://github.com/urruegg/frontier-envisioning/issues/99), [UX1 #100](https://github.com/urruegg/frontier-envisioning/issues/100), [idea](../ideas/2026-12-03-user-experience.md), [approved umbrella `106912e`](../specs/2026-12-03-user-experience-design.md), [approved UX1 `93b552d`](../specs/2026-12-03-user-experience-foundation-design.md), [approved UX1 plan](../plans/2026-12-03-user-experience-foundation-plan.md); `@urruegg` accountable; 1.12.0/P1, actual plan and amended Task 0 baseline approved on 3 December; UX1 execution authorised, later generators separate |
