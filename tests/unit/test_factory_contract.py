@@ -140,6 +140,10 @@ class FactoryCommon(Behaviour):
                 "$defs": {"approval": {"type": "string", "pattern": "review", "minLength": 8}},
                 "properties": {"review": {"oneOf": [{"$ref": "#/$defs/approval"}, {"type": "null"}]}}}
         self.assertTrue(self.works(c.conforms, rule, {"review": "a review"}))
+        anchored = {"type": "string", "pattern": "^review$"}
+        self.assertTrue(self.works(c.conforms, anchored, "review"))
+        self.assertFalse(self.works(c.conforms, anchored, "review\n"))
+        self.assertFalse(self.works(c.conforms, anchored, "a review"))
         for value in ({"review": 3}, {"review": "no"}, {}, {"review": None, "extra": True}):
             self.assertFalse(self.works(c.conforms, rule, value))
         self.assertFalse(self.works(c.conforms, {"type": "integer"}, True))

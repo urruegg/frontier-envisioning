@@ -296,8 +296,12 @@ def conforms(rule, value, root=None, depth=0):
     if isinstance(value, str):
         if not rule.get("minLength", 0) <= len(value) <= rule.get("maxLength", len(value)):
             return False
-        if "pattern" in rule and re.search(rule["pattern"], value) is None:
-            return False
+        if "pattern" in rule:
+            pattern = rule["pattern"]
+            matcher = (re.fullmatch if pattern.startswith("^") and pattern.endswith("$")
+                       else re.search)
+            if matcher(pattern, value) is None:
+                return False
         if "format" in rule:
             try:
                 if rule["format"] == "date-time":

@@ -324,16 +324,39 @@ def _semantic_failure(package, package_set):
         need(type(item["bytes"]) is int and item["bytes"] >= 0, "SF2_PACKAGE_INVALID")
 
     other_packages = list(package_set)
-    package_keys = {
-        (item["rp_id"], item["revision"])
-        for item in other_packages
-        if isinstance(item, dict)
-        and isinstance(item.get("rp_id"), str)
-        and type(item.get("revision")) is int
-    }
+    package_index = {}
+    for item in other_packages:
+        need(
+            isinstance(item, dict)
+            and isinstance(item.get("rp_id"), str)
+            and type(item.get("revision")) is int,
+            "SF2_PACKAGE_INVALID",
+        )
+        key = (item["rp_id"], item["revision"])
+        need(key not in package_index, "SF2_PACKAGE_INVALID")
+        package_index[key] = item
+    current_key = (package["rp_id"], package["revision"])
+    need(current_key not in package_index, "SF2_PACKAGE_INVALID")
+    prior_same_rp = [
+        item for (rp_id, _revision), item in package_index.items()
+        if rp_id == package["rp_id"]
+    ]
+    if prior_same_rp:
+        need(
+            supersedes is not None
+            and supersedes["rp_id"] == package["rp_id"],
+            "SF2_PACKAGE_INVALID",
+        )
+        target = package_index.get((supersedes["rp_id"], supersedes["revision"]))
+        need(target is not None, "SF2_REFERENCE_INVALID")
+        need(
+            target["domain"] == package["domain"]
+            and target["handover_scope"] == package["handover_scope"],
+            "SF2_PACKAGE_INVALID",
+        )
     if other_packages and supersedes is not None:
         need(
-            (supersedes["rp_id"], supersedes["revision"]) in package_keys,
+            (supersedes["rp_id"], supersedes["revision"]) in package_index,
             "SF2_REFERENCE_INVALID",
         )
 

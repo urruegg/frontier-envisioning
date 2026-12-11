@@ -255,6 +255,62 @@ class RequirementsPackageContracts(unittest.TestCase):
             ):
                 model.validate_package(package, profile=self.fixture.profile())
 
+    def test_package_set_rejects_duplicate_and_invalid_same_rp_revision_links(self):
+        prior = self.fixture.package()
+        current = copy.deepcopy(prior)
+        current["revision"] = 2
+
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+        ):
+            model.validate_package(
+                prior,
+                package_set=(copy.deepcopy(prior),),
+                profile=self.fixture.profile(),
+            )
+
+        current["supersedes"] = None
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+        ):
+            model.validate_package(
+                current,
+                package_set=(prior,),
+                profile=self.fixture.profile(),
+            )
+
+        for field in ("domain", "handover_scope"):
+            changed = copy.deepcopy(current)
+            changed["supersedes"] = {"rp_id": prior["rp_id"], "revision": 1}
+            if field == "domain":
+                changed["domain"]["id"] = "domain-other"
+                changed["features"][0]["domain"]["id"] = "domain-other"
+            else:
+                changed["handover_scope"] = "changed-scope"
+            with self.subTest(field=field), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+            ):
+                model.validate_package(
+                    changed,
+                    package_set=(prior,),
+                    profile=self.fixture.profile(),
+                )
+
+    def test_package_set_new_identity_can_supersede_changed_scope(self):
+        prior = self.fixture.package()
+        current = copy.deepcopy(prior)
+        current["rp_id"] = "RP-2026-002"
+        current["handover_scope"] = "service-request-review-and-fulfilment"
+        current["supersedes"] = {"rp_id": prior["rp_id"], "revision": prior["revision"]}
+
+        checked = model.validate_package(
+            current,
+            package_set=(prior,),
+            profile=self.fixture.profile(),
+        )
+
+        self.assertEqual(checked["supersedes"], current["supersedes"])
+
     def test_profile_binding_must_match_exact_profile_revision(self):
         package = self.fixture.package()
         package["naming_profile"] = {"profile_id": "other", "revision": 1}
@@ -442,6 +498,12 @@ class RequirementsPackageContracts(unittest.TestCase):
             schema = common.decode((F / "references" / name).read_bytes())
             with self.subTest(schema=name):
                 self.assertTrue(common.conforms(schema, value))
+
+    def test_anchored_schema_patterns_reject_trailing_newline(self):
+        rule = {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+
+        self.assertTrue(common.conforms(rule, "a" * 64))
+        self.assertFalse(common.conforms(rule, "a" * 64 + "\n"))
 
     def test_export_schema_rejects_malformed_dynamic_approval_values(self):
         schema = common.decode(
