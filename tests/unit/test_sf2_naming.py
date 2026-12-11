@@ -143,16 +143,18 @@ class Sf2Naming(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "profile"):
             self.naming.validate_identity_config(cfg, self.profile)
 
-    def test_seed_explicit_envs_and_prefix_must_agree_with_profile_defaults(self):
-        accepted, out = self.seed("--envs", "DEV,TEST,PROD", "--prefix", "cal")
+    def test_seed_explicit_envs_agree_but_prefix_remains_independent(self):
+        accepted, out = self.seed("--envs", "DEV,TEST,PROD", "--prefix", "other")
         self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
         self.assertTrue((out / "agent-identity.json").is_file())
+        cfg = json.loads((out / "agent-identity.json").read_text(encoding="utf-8"))
+        self.assertEqual(cfg["naming"]["publisherPrefix"], "other")
         rejected, _ = self.seed("--envs", "DEV,PROD")
         self.assertEqual(rejected.returncode, 1)
         self.assertIn("naming profile environment conflict", rejected.stdout + rejected.stderr)
-        rejected, _ = self.seed("--prefix", "other")
-        self.assertEqual(rejected.returncode, 1)
-        self.assertIn("naming profile publisher prefix conflict", rejected.stdout + rejected.stderr)
+        invalid, _ = self.seed("--prefix", "x")
+        self.assertEqual(invalid.returncode, 1)
+        self.assertIn("publisher prefix", invalid.stdout + invalid.stderr)
 
     def test_seed_accepts_explicit_bundled_profile_path(self):
         accepted, out = self.seed(profile=PROFILE)
@@ -191,6 +193,164 @@ class Sf2Naming(unittest.TestCase):
             )
             with self.assertRaisesRegex(ValueError, "profile"):
                 self.naming.validate_profile(reordered)
+
+    def test_schema_matches_runtime_canonical_constraints(self):
+        schema = json.loads(
+            (IDENTITY / "kit/config/naming-profile.schema.json").read_text(encoding="utf-8"),
+        )
+        phase_schema = schema["properties"]["phases"]
+        self.assertEqual(len(phase_schema["prefixItems"]), 13)
+        self.assertEqual(
+            [(entry["properties"]["id"]["const"], entry["properties"]["label"]["const"])
+             for entry in phase_schema["prefixItems"]],
+            [(entry["id"], entry["label"]) for entry in self.profile["phases"]],
+        )
+        environments = schema["properties"]["environments"]
+        self.assertTrue(environments["minItems"] == 3)
+        self.assertEqual(
+            environments["prefixItems"][-1],
+            {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["name", "postfix", "production"],
+                "properties": {
+                    "name": {"const": "PROD"},
+                    "postfix": {"const": "PROD"},
+                    "production": {"const": True},
+                },
+            },
+        )
+        self.assertEqual(
+            [entry["properties"]["kind"]["const"]
+             for entry in schema["properties"]["roles"]["prefixItems"]],
+            ["coding-agent", "checker", "persona", "human-decision"],
+        )
+        self.assertEqual(
+            schema["properties"]["terminology"]["prefixItems"][0]["properties"]["applies_to"]["const"],
+            "generated-text",
+        )
+
+    def test_runtime_rejects_non_prod_profile_without_final_prod(self):
+        malformed = json.loads(json.dumps(self.profile))
+        malformed["environments"][-1]["name"] = "LIVE"
+        with self.assertRaisesRegex(ValueError, "PROD"):
+            self.naming.validate_profile(malformed)
+
+    def test_legacy_unbound_kit_does_not_require_new_profile_library(self):
+        with tempfile.TemporaryDirectory() as directory:
+            kit = Path(directory) / "legacy-kit"
+            shutil.copytree(IDENTITY / "kit", kit)
+            (kit / "config/naming-profile.json").unlink()
+            (kit / "config/naming-profile.schema.json").unlink()
+            (kit / "scripts/naming_profile.py").unlink()
+            for relative in ("kit/scripts/identity_lib.py", "kit/scripts/validate_identity.py"):
+                historical = subprocess.run(
+                    ["git", "show", "5938af2:plugin/skills/frontier-agent-identity/" + relative],
+                    cwd=ROOT,
+                    capture_output=True,
+                    check=True,
+                ).stdout
+                (kit / relative.removeprefix("kit/")).write_bytes(historical)
+            (kit / "config/agent-identity.json").write_bytes(
+                (IDENTITY / "examples/caldova-agent-identity.json").read_bytes(),
+            )
+            (kit / "config/palette.json").write_bytes(
+                (IDENTITY / "examples/caldova-palette.json").read_bytes(),
+            )
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    str(IDENTITY / "scripts/apply_identity.py"),
+                    "--blueprint",
+                    str(BLUEPRINT),
+                    "--kit",
+                    str(kit),
+                    "--out",
+                    str(Path(directory) / "blueprint.json"),
+                ],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=30,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_make_kit_preserves_explicit_selected_profile_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            custom_profile = json.loads(json.dumps(self.profile))
+            custom_profile["profile_id"] = "caldova-software-factory"
+            custom_profile["revision"] = 2
+            selected = root / "selected-profile.json"
+            selected.write_text(json.dumps(custom_profile, indent=4) + "\n", encoding="utf-8")
+            result, config_dir = self.seed(profile=selected)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            out = root / "identity-kit"
+            made = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    str(IDENTITY / "scripts/make_kit.py"),
+                    "--config",
+                    str(config_dir / "agent-identity.json"),
+                    "--palette",
+                    str(config_dir / "palette.json"),
+                    "--naming-profile",
+                    str(selected),
+                    "--out",
+                    str(out),
+                    "--no-png",
+                ],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=120,
+            )
+            self.assertEqual(made.returncode, 0, made.stdout + made.stderr)
+            self.assertEqual(
+                (out / "config/naming-profile.json").read_bytes(),
+                selected.read_bytes(),
+            )
+            generated = json.loads((out / "config/agent-identity.json").read_text(encoding="utf-8"))
+            self.assertEqual(
+                generated["naming_profile"],
+                {"profile_id": "caldova-software-factory", "revision": 2},
+            )
+
+    def test_make_kit_refuses_config_profile_binding_conflict_cleanly(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            result, config_dir = self.seed()
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            different = json.loads(json.dumps(self.profile))
+            different["profile_id"] = "different-profile"
+            selected = root / "different-profile.json"
+            selected.write_text(json.dumps(different, indent=2) + "\n", encoding="utf-8")
+            made = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    str(IDENTITY / "scripts/make_kit.py"),
+                    "--config",
+                    str(config_dir / "agent-identity.json"),
+                    "--palette",
+                    str(config_dir / "palette.json"),
+                    "--naming-profile",
+                    str(selected),
+                    "--out",
+                    str(root / "identity-kit"),
+                    "--no-png",
+                ],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=30,
+            )
+            self.assertEqual(made.returncode, 1)
+            self.assertIn("naming profile binding conflict", made.stderr)
+            self.assertNotIn("Traceback", made.stderr)
+            self.assertFalse((root / "identity-kit").exists())
 
     def test_apply_and_validate_refuse_profile_conflicts(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -319,12 +319,6 @@ def main(argv=None) -> int:
     prod = envs[-1]
     report = []
     profile_prefix = (re.sub(r"[^a-z]", "", short.lower())[:3] or "cst").lower()
-    if a.prefix and a.prefix.lower() != profile_prefix:
-        print(
-            f"ERROR naming profile publisher prefix conflict: {a.prefix.lower()!r} != {profile_prefix!r}",
-            file=sys.stderr,
-        )
-        return 1
     prefix = (a.prefix or profile_prefix).lower()
     if not re.fullmatch(r"[a-z][a-z0-9]{1,7}", prefix):
         print(f"ERROR publisher prefix {prefix!r}: 2-8 lower-case letters or digits, starting with a letter")

@@ -33,6 +33,17 @@ DISPLAY_TERMS = (
     "coding_agent",
     "checker",
 )
+DISPLAY_VALUES = (
+    "Domain",
+    "Subsystem",
+    "Tech Stack",
+    "Feature",
+    "Work Package",
+    "Requirements Package",
+    "Capability Baseline",
+    "Coding Agent",
+    "Checker",
+)
 PHASES = (
     ("triage", "Triage"),
     ("specification", "Specification"),
@@ -49,6 +60,24 @@ PHASES = (
     ("operate-learn", "Operate & Learn"),
 )
 ROLE_KINDS = {"coding-agent", "checker", "persona", "human-decision"}
+ROLES = (
+    {"id": "coding-agent", "label": "Coding Agent", "kind": "coding-agent"},
+    {"id": "checker", "label": "Checker", "kind": "checker"},
+    {"id": "persona", "label": "Persona", "kind": "persona"},
+    {"id": "human-decision", "label": "Human decision", "kind": "human-decision"},
+)
+ENVIRONMENTS = (
+    {"name": "DEV", "postfix": "DEV", "production": False},
+    {"name": "TEST", "postfix": "TEST", "production": False},
+    {"name": "PROD", "postfix": "PROD", "production": True},
+)
+TERMINOLOGY = (
+    {
+        "preferred": "Software Factory",
+        "avoid": ["Agent Factory", "factory floor", "production line", "assembly line"],
+        "applies_to": "generated-text",
+    },
+)
 APPLIES_TO = {"generated-text", "engineering-metadata", "display"}
 TOKEN = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 
@@ -81,6 +110,8 @@ def validate_profile(profile: dict) -> dict:
         raise _invalid("display_name_terms fields or order")
     for key, value in terms.items():
         _nonempty(value, f"display_name_terms.{key}")
+    if tuple(terms.values()) != DISPLAY_VALUES:
+        raise _invalid("display_name_terms values")
 
     phases = profile["phases"]
     if not isinstance(phases, list) or len(phases) != len(PHASES):
@@ -104,6 +135,8 @@ def validate_profile(profile: dict) -> dict:
         if role["kind"] not in ROLE_KINDS:
             raise _invalid(f"role {role['id']} kind")
         seen_roles.add(role["id"])
+    if tuple(roles) != ROLES:
+        raise _invalid("roles values or order")
 
     environments = profile["environments"]
     if not isinstance(environments, list) or not environments:
@@ -118,8 +151,8 @@ def validate_profile(profile: dict) -> dict:
             raise _invalid("environment uniqueness or production")
         seen_envs.add(environment["name"])
         production += environment["production"]
-    if production != 1 or not environments[-1]["production"]:
-        raise _invalid("exactly the final environment must be production")
+    if production != 1 or tuple(environments) != ENVIRONMENTS:
+        raise _invalid("environments must be DEV, TEST and final production PROD")
 
     terminology = profile["terminology"]
     if not isinstance(terminology, list) or not terminology:
@@ -133,6 +166,8 @@ def validate_profile(profile: dict) -> dict:
             raise _invalid("terminology avoid")
         if entry["applies_to"] not in APPLIES_TO:
             raise _invalid("terminology applies_to")
+    if tuple(terminology) != TERMINOLOGY:
+        raise _invalid("terminology values or order")
     return profile
 
 

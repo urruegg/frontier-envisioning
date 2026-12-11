@@ -63,15 +63,19 @@ def build_identity(bp: dict, kit: Path, colours: bool = False, package: str | No
     docs, val = _kit_modules(kit)
     if not docs and not val:
         raise ValueError("identity kit scripts unavailable; naming profile cannot be consumed")
-    scripts = kit / "scripts"
-    if str(scripts) not in sys.path:
-        sys.path.insert(0, str(scripts))
-    try:
-        import identity_lib as L  # kit script, standard library only
-        L.validate_config_profile(cfg, kit)
-    finally:
-        if sys.path[0] == str(scripts):
-            sys.path.remove(str(scripts))
+    if cfg.get("naming_profile") is not None:
+        scripts = kit / "scripts"
+        if str(scripts) not in sys.path:
+            sys.path.insert(0, str(scripts))
+        try:
+            import identity_lib as L  # kit script, standard library only
+            validator = getattr(L, "validate_config_profile", None)
+            if not callable(validator):
+                raise ValueError("selected naming profile requires a profile-aware identity kit")
+            validator(cfg, kit)
+        finally:
+            if sys.path[0] == str(scripts):
+                sys.path.remove(str(scripts))
     envs_cfg = cfg["environments"]
     prod = next((e["name"] for e in envs_cfg if e.get("production")), envs_cfg[-1]["name"])
     by_id = {x["id"]: x for x in cfg["agents"] if x.get("derived")}
