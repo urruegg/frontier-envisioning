@@ -232,26 +232,27 @@ def _reference_failure(package):
             )
 
 
-def _inventory_path(spellings, value):
-    need(
+def c0_portable_path(value):
+    """Return whether a string satisfies the C0 portable POSIX path semantics."""
+    if not (
         isinstance(value, str)
         and bool(value)
         and not value.startswith(("/", "\\"))
         and "\\" not in value
         and ":" not in value
-        and not any(unicodedata.category(char) == "Cc" for char in value),
-        "SF2_PACKAGE_INVALID",
-    )
+        and not any(unicodedata.category(char) == "Cc" for char in value)
+    ):
+        return False
     components = value.split("/")
-    need(
-        all(component and component not in (".", "..") for component in components),
-        "SF2_PACKAGE_INVALID",
+    return (
+        all(component and component not in (".", "..") for component in components)
+        and len(value.encode("utf-8")) <= 4096
+        and all(len(component.encode("utf-8")) <= 255 for component in components)
     )
-    need(
-        len(value.encode("utf-8")) <= 4096
-        and all(len(component.encode("utf-8")) <= 255 for component in components),
-        "SF2_PACKAGE_INVALID",
-    )
+
+
+def _inventory_path(spellings, value):
+    need(c0_portable_path(value), "SF2_PACKAGE_INVALID")
     key = value.casefold()
     need(key not in spellings, "SF2_PACKAGE_INVALID")
     spellings.add(key)

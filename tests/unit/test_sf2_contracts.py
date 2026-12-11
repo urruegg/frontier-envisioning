@@ -426,6 +426,43 @@ class RequirementsPackageContracts(unittest.TestCase):
             with self.subTest(missing=missing):
                 self.assertFalse(common.conforms(schema, candidate))
 
+    def test_export_schema_limits_only_portable_path_utf8_bytes(self):
+        schema = common.decode(
+            (F / "references" / "requirements-export.schema.json").read_bytes()
+        )
+        path_rule = schema["$defs"]["path"]
+        text = "x" * 5000
+
+        self.assertTrue(common.conforms(schema["$defs"]["text"], text))
+        for value in ("package.json", "profile.json", "attachments/mockup.html"):
+            with self.subTest(path=value):
+                self.assertTrue(common.conforms(path_rule, value, schema))
+                self.assertTrue(model.c0_portable_path(value))
+
+        exact = "/".join(["a" * 255] * 15 + ["b" * 254, "c"])
+        self.assertEqual(len(exact.encode("utf-8")), 4096)
+        self.assertTrue(model.c0_portable_path(exact))
+        self.assertFalse(model.c0_portable_path(exact + "d"))
+        self.assertFalse(model.c0_portable_path("é" * 128 + "/" + "é" * 128))
+
+        for path in (
+            "",
+            "/absolute.json",
+            "//server/share.json",
+            r"\\server\share.json",
+            r"attachments\mockup.html",
+            "C:/drive.json",
+            "file:stream.json",
+            "a/../b.json",
+            "a/./b.json",
+            "a//b.json",
+            "a/\x00.json",
+            "a/\x80.json",
+        ):
+            with self.subTest(path=repr(path)):
+                self.assertFalse(common.conforms(path_rule, path, schema))
+                self.assertFalse(model.c0_portable_path(path))
+
 
 if __name__ == "__main__":
     unittest.main()
