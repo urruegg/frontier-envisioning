@@ -2,12 +2,19 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.29 |
-| Date | 2026-12-05 |
-| Author | Copilot SDK in VS Code; AI-assisted maintenance; AI assistant (AI-assisted #87 planning catalogue maintenance) |
+| Version | 1.30 |
+| Date | 2026-12-11 |
+| Author | Copilot SDK in VS Code; AI-assisted maintenance; AI assistant (AI-assisted #87 and #119 planning catalogue maintenance) |
 | Status | Maintained catalogue; approval belongs to the linked records, not this guide |
-| Scope | Agreed behaviour, acceptance and constraints for new work packages |
+| Scope | Specifications and local drafts for behaviour, acceptance and constraints of new work packages |
 | References | [Docs](../README.md), [Idea catalogue](../ideas/README.md), [Plan catalogue](../plans/README.md), [Sprint catalogue](../sprints/README.md), [Issue](https://github.com/urruegg/frontier-envisioning/issues/6), [Compatibility #87](https://github.com/urruegg/frontier-envisioning/issues/87), [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [Idea](../ideas/2026-12-05-control-plane-workspace-1130.md), [UX spec](2026-12-05-control-plane-ux-design.md), [Workspace spec](2026-12-05-frontier-workspace-design.md), [Exact plan](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md) |
+
+The new [Software Factory 2.0.0 specification](2026-12-11-software-factory-2-design.md)
+and [intake](../ideas/2026-12-11-software-factory-2.md) are tracked in
+[epic #119](https://github.com/urruegg/frontier-envisioning/issues/119).
+The 11 December commit/push request approves the presented anonymised design and
+selects subagent-driven execution. Exact-plan approval/readiness remains separate;
+no code implementation or underlying source-material publication is implied.
 
 Current #110 written specs/exact-plan/readiness are approved at PR113 `aeb4098`.
 [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md) records reviewed
@@ -39,6 +46,7 @@ wiki/brandkit acceptance; exact plan approval remains pending.
 
 | Spec | Design state | Execution state |
 |---|---|---|
+| [Software Factory 2.0.0](2026-12-11-software-factory-2-design.md) | Presented design approved for commit/push on 11 December | [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [intake](../ideas/2026-12-11-software-factory-2.md); target 2.0.0, skill/template `frontier-software-factory`; `@urruegg` accountable; exact-plan approval and readiness pending, no implementation or underlying source publication |
 | [CP13 control-plane UX](2026-12-05-control-plane-ux-design.md) | Approved offline desktop/phone/tablet design; renderer `8037dbb` reviewed, whole integration pending | [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [M UX #111](https://github.com/urruegg/frontier-envisioning/issues/111), [idea](../ideas/2026-12-05-control-plane-workspace-1130.md), [Workspace spec](2026-12-05-frontier-workspace-design.md), [unchanged plan 0.3](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md), [actual written-spec/plan/readiness receipt](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7438638393); `@urruegg`, CP13-01–08; PR113 `aeb4098`, `f1a0f36b…`; focused 22 DOM/28 browser, not final L1/L2 |
 | [WS13 offline Workspace](2026-12-05-frontier-workspace-design.md) | Approved optional Preview stdlib plan/check/kit and exact ten-skill 1.13.0; Workspace `fe9609b` reviewed, reference R1/R2 cleared | [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [M Workspace #112](https://github.com/urruegg/frontier-envisioning/issues/112), [idea](../ideas/2026-12-05-control-plane-workspace-1130.md), [UX spec](2026-12-05-control-plane-ux-design.md), [unchanged plan 0.3](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md), [actual written-spec/plan/readiness receipt](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7438638393); `@urruegg`, WS13-01–08; actual 205/223 byte proof and 72 finite reference tests, not whole gates or host acceptance |
 | [Solution wiki and skill identity reference](2026-12-05-wiki-skill-brandkit-design.md) | Faithful formalisation of the proposal at `4d9ae3e`, actually approved on 5 December; no new material scope | [#108](https://github.com/urruegg/frontier-envisioning/issues/108), [idea](../ideas/2026-12-05-wiki-skill-brandkit.md), [draft exact plan](../plans/2026-12-05-wiki-skill-brandkit-plan.md), [SPRINT-016](../sprints/SPRINT-016-wiki-skill-brandkit.md), [actual approval](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7433777629), [Draft #109](https://github.com/urruegg/frontier-envisioning/pull/109); confirmed 1.12.2; detailed plan approval/readiness pending |
