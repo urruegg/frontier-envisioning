@@ -437,13 +437,16 @@ class RequirementsPackageContracts(unittest.TestCase):
         for value in ("package.json", "profile.json", "attachments/mockup.html"):
             with self.subTest(path=value):
                 self.assertTrue(common.conforms(path_rule, value, schema))
-                self.assertTrue(model.c0_portable_path(value))
+                self.assertEqual(model.validate_export_path(value), value)
 
         exact = "/".join(["a" * 255] * 15 + ["b" * 254, "c"])
         self.assertEqual(len(exact.encode("utf-8")), 4096)
-        self.assertTrue(model.c0_portable_path(exact))
-        self.assertFalse(model.c0_portable_path(exact + "d"))
-        self.assertFalse(model.c0_portable_path("é" * 128 + "/" + "é" * 128))
+        self.assertEqual(model.validate_export_path(exact), exact)
+        for oversized in (exact + "d", "é" * 128 + "/" + "é" * 128):
+            with self.subTest(oversized=oversized[:20]), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+            ):
+                model.validate_export_path(oversized)
 
         for path in (
             "",
@@ -461,7 +464,42 @@ class RequirementsPackageContracts(unittest.TestCase):
         ):
             with self.subTest(path=repr(path)):
                 self.assertFalse(common.conforms(path_rule, path, schema))
-                self.assertFalse(model.c0_portable_path(path))
+                with self.assertRaisesRegex(
+                    common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+                ):
+                    model.validate_export_path(path)
+
+        for path in (exact, exact + "d", "é" * 128 + "/" + "é" * 128):
+            with self.subTest(schema_path=path[:20]):
+                if path == exact:
+                    self.assertTrue(common.conforms(path_rule, path, schema))
+                else:
+                    self.assertTrue(common.conforms(path_rule, path, schema))
+                    with self.assertRaisesRegex(
+                        common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+                    ):
+                        model.validate_export_path(path)
+
+    def test_export_schema_applies_path_definition_only_to_path_fields(self):
+        schema = common.decode(
+            (F / "references" / "requirements-export.schema.json").read_bytes()
+        )
+
+        self.assertNotIn("maxLength", schema["$defs"]["text"])
+        self.assertEqual(schema["properties"]["package"], {"$ref": "#/$defs/path"})
+        self.assertEqual(schema["properties"]["profile"], {"$ref": "#/$defs/path"})
+        self.assertEqual(
+            schema["properties"]["attachments"]["items"],
+            {"$ref": "#/$defs/path"},
+        )
+        self.assertEqual(
+            schema["properties"]["source_root"],
+            {"$ref": "#/$defs/text"},
+        )
+        self.assertEqual(
+            schema["properties"]["baseline_root"],
+            {"$ref": "#/$defs/text"},
+        )
 
 
 if __name__ == "__main__":

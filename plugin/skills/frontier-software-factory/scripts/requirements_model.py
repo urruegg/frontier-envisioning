@@ -251,8 +251,14 @@ def c0_portable_path(value):
     )
 
 
-def _inventory_path(spellings, value):
+def validate_export_path(value):
+    """Validate and return one C0 export path; no request-level semantics."""
     need(c0_portable_path(value), "SF2_PACKAGE_INVALID")
+    return value
+
+
+def _inventory_path(spellings, value):
+    validate_export_path(value)
     key = value.casefold()
     need(key not in spellings, "SF2_PACKAGE_INVALID")
     spellings.add(key)
