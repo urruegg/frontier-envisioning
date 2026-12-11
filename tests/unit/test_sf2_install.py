@@ -159,6 +159,14 @@ class SoftwareFactoryInstall(unittest.TestCase):
                 encoding="utf-8",
             )
             old_bytes = old.read_bytes()
+            finops = installed / "frontier-finops/SKILL.md"
+            finops.parent.mkdir(parents=True)
+            finops.write_text(
+                '---\nname: frontier-finops\nmetadata:\n'
+                '  version: "1.10.1"\n---\nLegacy installed FinOps copy.\n',
+                encoding="utf-8",
+            )
+            finops_bytes = finops.read_bytes()
             working = root / "working"
             for path in (package / "skills").iterdir():
                 shutil.copytree(path, working / path.name, dirs_exist_ok=True)
@@ -174,18 +182,32 @@ class SoftwareFactoryInstall(unittest.TestCase):
                     command, cwd=root, capture_output=True, text=True,
                     encoding="utf-8", check=False,
                 )
-                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
                 report = json.loads(run.stdout)
-                self.assertTrue(report["verified"])
-                self.assertEqual(report["legacy_installed"][0]["status"],
-                                 "requires-human-removal")
-                self.assertEqual(report["legacy_installed"][0]["installed_version"],
-                                 "1.13.0")
-                self.assertIn("A person must inspect and explicitly remove",
-                              report["legacy_installed"][0]["action"])
+                self.assertFalse(report["verified"])
+                self.assertTrue(report["package_verified"])
+                self.assertIs(report["staged_verified"], staged is not None)
+                self.assertEqual(report["copy_calls"], [])
+                migrations = report["installed_migrations"]
+                self.assertEqual(
+                    {row["name"] for row in migrations},
+                    {"frontier-agent-factory", "frontier-finops"},
+                )
+                self.assertTrue(all(row["status"] == "requires_human_migration"
+                                    for row in migrations))
+                factory = next(row for row in migrations
+                               if row["name"] == "frontier-agent-factory")
+                self.assertEqual(factory["installed_version"], "1.13.0")
+                self.assertIn("must inspect and explicitly migrate or remove",
+                              factory["action"])
+                self.assertTrue(report["migration_required"])
+                self.assertTrue(any("human migration" in blocker
+                                    for blocker in report["blockers"]))
+                self.assertIn("Do not save", report["after_install"])
                 self.assertFalse(any("frontier-agent-factory" in call
                                      for call in report["copy_calls"]))
                 self.assertEqual(old.read_bytes(), old_bytes)
+                self.assertEqual(finops.read_bytes(), finops_bytes)
 
     def test_old_bootstrap_entry_refuses_statically_before_input_reads_or_writes(self):
         from tests.unit._util import ROOT

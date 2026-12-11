@@ -261,10 +261,6 @@ class FactoryPackage(unittest.TestCase):
             root = Path(directory)
             installed, _ = build_candidate(root)
             installer = installed / "install/prepare_install.py"
-            old = root / "user/skills/frontier-finops/SKILL.md"
-            old.parent.mkdir(parents=True)
-            old.write_bytes(b'---\nname: frontier-finops\nmetadata:\n  version: "1.9.2"\n---\n')
-            old_bytes = old.read_bytes()
             shadow = root / "shadow"
             shadow.mkdir()
             for name in ("fe_lib", "build_package", "factory_common"):
@@ -347,12 +343,11 @@ class FactoryPackage(unittest.TestCase):
             for phase in (report, verified, failure, missing_report):
                 self.assertEqual(phase["installation"], "not-verified")
                 self.assertEqual(phase["onedrive_sync"], "not-verified")
-            self.assertEqual(old.read_bytes(), old_bytes)
             self.assertEqual(mutated_before, {
                 path: path.read_bytes() if path.is_file() else None for path in root.rglob("*")
             })
 
-    def test_exact_installed_equality_is_advisory_and_retains_old_finops(self):
+    def test_exact_installed_equality_and_extra_owned_skill_requires_human_migration(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             installed, _ = build_candidate(root)
@@ -366,12 +361,24 @@ class FactoryPackage(unittest.TestCase):
             result = installed_command(
                 installed / "install/prepare_install.py", ["--root", installed, "--installed", user], root,
             )
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
             report = json.loads(result.stdout)
             self.assertIs(report["package_verified"], True)
             self.assertIs(report["staged_verified"], False)
             self.assertEqual(report["copy_calls"], [])
             self.assert_current_profile(report["skills"])
+            self.assertEqual(
+                [row["name"] for row in report["installed_migrations"]],
+                ["frontier-finops"],
+            )
+            self.assertEqual(
+                report["installed_migrations"][0]["status"],
+                "requires_human_migration",
+            )
+            self.assertTrue(report["migration_required"])
+            self.assertTrue(any("requires human migration" in blocker
+                                for blocker in report["blockers"]))
+            self.assertIn("Do not save", report["after_install"])
             for row in report["skills"]:
                 self.assertEqual(row["status"], "reinstall")
                 self.assertEqual(row["installed_version"], CURRENT_VERSION)
@@ -380,6 +387,7 @@ class FactoryPackage(unittest.TestCase):
                 self.assertIsNone(row["source"])
             self.assertEqual(report["installation"], "not-verified")
             self.assertEqual(report["onedrive_sync"], "not-verified")
+            self.assertEqual(old.read_bytes(), before[old])
             self.assertEqual(before, {
                 path: path.read_bytes() if path.is_file() else None for path in root.rglob("*")
             })

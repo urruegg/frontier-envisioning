@@ -18,10 +18,13 @@ guidance. Unrelated working siblings and quarantined packages are not drafts.
 Symlink/reparse paths, caches, temporary files and tree escapes are rejected.
 
 stdout schema frontier-cowork-preflight/1.0 distinguishes package/staged
-verification from advisory installed metadata and full inventory equality.
+verification, exact installed inventory equality and migration blockers for
+Frontier-owned folders absent from the selected finite profile.
 Neither phase verifies installation or OneDrive sync; actual staging, host
 saves/receipts and sync are outside Python. Equal installed versions mean
-reinstall advice, not save success or Preview acknowledgement.
+reinstall advice, not save success or Preview acknowledgement. Migration
+blockers withhold every copy/save call and require human action; Python never
+removes or migrates an installed folder.
 
 Exit 0 = requested preflight passed; 1 = invalid bytes/schema/tree/staging;
 2 = CLI usage or the explicit root's install inventory is absent. Expected
@@ -42,6 +45,19 @@ from pathlib import Path
 
 PLUGIN = "frontier-envisioning"
 DEFAULT_INSTALLED = "/mnt/user-config/skills"
+RELEASE_SKILLS_1100 = frozenset("skills/" + name for name in (
+    "frontier-envisioning",
+    "frontier-context-discovery",
+    "frontier-blueprint",
+    "frontier-solution-design",
+    "frontier-agent-identity",
+    "frontier-value-case",
+    "frontier-finops",
+    "frontier-process",
+))
+RETAINED_SOURCE_1100 = frozenset()
+RELEASE_SKILLS_1101 = RELEASE_SKILLS_1100
+RETAINED_SOURCE_1101 = RETAINED_SOURCE_1100
 RELEASE_SKILLS_1110 = frozenset("skills/" + name for name in (
     "frontier-envisioning",
     "frontier-context-discovery",
@@ -69,6 +85,8 @@ RELEASE_SKILLS_200 = (
 )
 RETAINED_SOURCE_200 = RETAINED_SOURCE_1130
 FINITE_SKILLS = {
+    "1.10.0": (RELEASE_SKILLS_1100, RETAINED_SOURCE_1100),
+    "1.10.1": (RELEASE_SKILLS_1101, RETAINED_SOURCE_1101),
     "1.11.0": (RELEASE_SKILLS_1110, RETAINED_SOURCE_1110),
     "1.11.1": (RELEASE_SKILLS_1111, RETAINED_SOURCE_1111),
     "1.12.0": (RELEASE_SKILLS_1120, RETAINED_SOURCE_1120),
@@ -268,7 +286,7 @@ def unsupported_inventory_version(version: object) -> bool:
         isinstance(version, str) and VERSION_PATTERN.fullmatch(version) is not None
         # Canonical digit strings compare numerically by length, then spelling.
         and tuple((len(part), part) for part in version.split(".")) >= (
-            (1, "1"), (2, "11"), (1, "0"),
+            (1, "1"), (2, "10"), (1, "0"),
         )
         and version not in FINITE_SKILLS
     )
@@ -303,39 +321,63 @@ def skill_inventory_errors(
     return problems
 
 
-def legacy_installed_report(installed_root: Path) -> list[dict]:
-    """Describe an old Factory copy without scheduling or removing it."""
-    name = "frontier-agent-factory"
-    base = installed_root / name
+def installed_migration_report(installed_root: Path, version: str) -> list[dict]:
+    """Report installed Frontier skills absent from the selected finite profile."""
+    if version not in FINITE_SKILLS:
+        return []
+    expected = {Path(folder).name for folder in FINITE_SKILLS[version][0]}
     try:
         root = checked_directory(installed_root)
     except FileNotFoundError:
         return []
     except (OSError, ValueError):
         return []
-    if name not in {path.name for path in root.iterdir()}:
-        return []
-    installed_version = None
-    problems = []
-    try:
-        fields = frontmatter(checked_child(base, "SKILL.md"))
-        installed_version = fields.get("version")
-        if fields.get("name") != name or not isinstance(installed_version, str):
-            problems.append(f"{base}/SKILL.md: invalid legacy Factory name/version metadata")
-        tree_hashes(base)
-    except (OSError, ValueError) as error:
-        problems.append(f"{base}: legacy installed state unreadable/invalid: {error}")
-    return [{
-        "name": name,
-        "status": "requires-human-removal",
-        "installed_version": installed_version,
-        "installed_equal": None,
-        "installed_problems": problems,
-        "action": (
-            "A person must inspect and explicitly remove the old installed Factory folder "
-            "before relying on the Software Factory install; this preflight never removes it."
-        ),
-    }]
+    rows = []
+    for base in sorted(root.iterdir()):
+        if not base.name.casefold().startswith("frontier-"):
+            continue
+        try:
+            if not stat.S_ISDIR(checked_stat(base).st_mode):
+                continue
+        except (OSError, ValueError) as error:
+            rows.append({
+                "name": base.name,
+                "status": "requires_human_migration",
+                "installed_version": None,
+                "installed_equal": None,
+                "installed_problems": [f"{base}: installed state unreadable/invalid: {error}"],
+                "target_version": version,
+                "action": (
+                    "A person must inspect and explicitly migrate or remove this installed Frontier path "
+                    f"before completing installation of the finite {version} profile; this preflight never deletes it."
+                ),
+            })
+            continue
+        if base.name in expected:
+            continue
+        installed_version = None
+        problems = []
+        try:
+            fields = frontmatter(checked_child(base, "SKILL.md"))
+            installed_version = fields.get("version")
+            if fields.get("name") != base.name or not isinstance(installed_version, str):
+                problems.append(f"{base}/SKILL.md: invalid installed Frontier skill name/version metadata")
+            tree_hashes(base)
+        except (OSError, ValueError) as error:
+            problems.append(f"{base}: installed state unreadable/invalid: {error}")
+        rows.append({
+            "name": base.name,
+            "status": "requires_human_migration",
+            "installed_version": installed_version,
+            "installed_equal": None,
+            "installed_problems": problems,
+            "target_version": version,
+            "action": (
+                "A person must inspect and explicitly migrate or remove this installed Frontier folder "
+                f"before completing installation of the finite {version} profile; this preflight never deletes it."
+            ),
+        })
+    return rows
 
 
 def main(argv=None) -> int:
@@ -351,7 +393,8 @@ def main(argv=None) -> int:
         "verified": False, "package_verified": False, "staged_verified": False,
         "installation": "not-verified", "onedrive_sync": "not-verified",
         "problems": [], "skills": [], "copy_calls": [], "preview_notice": "",
-        "legacy_installed": [],
+        "installed_migrations": [], "legacy_installed": [],
+        "migration_required": False, "blockers": [],
         "after_install": "Do not install: resolve the reported preflight problems using the original release ZIP.",
     }
     problems: list[str] = result["problems"]
@@ -503,8 +546,19 @@ def main(argv=None) -> int:
                            "installed_problems": installed_problems,
                            **maturity})
 
-    if version == "2.0.0":
-        result["legacy_installed"] = legacy_installed_report(installed_dir)
+    result["installed_migrations"] = installed_migration_report(installed_dir, version)
+    result["legacy_installed"] = [
+        row for row in result["installed_migrations"]
+        if row["name"] == "frontier-agent-factory"
+    ]
+    result["migration_required"] = bool(result["installed_migrations"])
+    result["blockers"] = [
+        (
+            f"installed {row['name']}: requires human migration; it is absent from "
+            f"the finite {version} profile"
+        )
+        for row in result["installed_migrations"]
+    ]
     result["package_verified"] = not problems and bool(skills_out)
     if a.staged_root is not None and result["package_verified"]:
         try:
@@ -529,7 +583,7 @@ def main(argv=None) -> int:
         except (OSError, ValueError) as error:
             problems.append(f"staged {a.staged_root}: invalid/unavailable draft directory: {error}")
         result["staged_verified"] = not problems
-        if result["staged_verified"]:
+        if result["staged_verified"] and not result["migration_required"]:
             for sk in skills_out:
                 sk["source"] = f'working/{sk["name"]}'
             result["copy_calls"] = [
@@ -539,7 +593,7 @@ def main(argv=None) -> int:
             ]
     result["verified"] = result["package_verified"] and (
         a.staged_root is None or result["staged_verified"]
-    )
+    ) and not result["migration_required"]
     notices = []
     if any(s.get("requires_preview_ack") is True for s in skills_out):
         notices.append(
@@ -571,7 +625,14 @@ def main(argv=None) -> int:
             "grant financial acknowledgement, certify access or permit sharing."
         )
     result["preview_notice"] = " ".join(notices)
-    if result["verified"]:
+    if result["migration_required"]:
+        result["after_install"] = (
+            "Do not save: package bytes may be valid, but installed Frontier skills outside "
+            f"the finite {version} profile require explicit human migration or removal. "
+            "This preflight never deletes or migrates installed folders, and installation "
+            "and OneDrive sync are not verified."
+        )
+    elif result["verified"]:
         next_step = (
             "Package verified; authorised whole-draft staging and staged verification are required before any save. "
             if a.staged_root is None else
