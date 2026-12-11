@@ -98,6 +98,8 @@ def timestamp(value):
     need(isinstance(value, str) and re.fullmatch(
         r"\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:[Zz]|[+-]\d{2}:\d{2})", value
     ) is not None, "FACTORY_DATE")
+    need(int(value[11:13]) <= 23 and int(value[14:16]) <= 59
+         and int(value[17:19]) <= 59, "FACTORY_DATE")
     # datetime accepts offsets whose minutes overflow; RFC3339 does not.
     if value[-1].lower() != "z":
         need(int(value[-5:-3]) <= 23 and int(value[-2:]) <= 59, "FACTORY_DATE")

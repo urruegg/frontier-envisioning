@@ -1,0 +1,243 @@
+# Copyright (c) 2026 Urs Rüegg
+# SPDX-License-Identifier: MIT
+"""Focused strict-contract tests for Software Factory 2.0 Requirements Packages."""
+from __future__ import annotations
+
+import copy
+import importlib
+from pathlib import Path
+import sys
+import unittest
+
+from tests.sf2_fixture import Fixture
+from tests.unit._util import ROOT
+
+F = ROOT / "plugin/skills/frontier-software-factory"
+sys.path.insert(0, str(F / "scripts"))
+common = importlib.import_module("factory_common")
+model = importlib.import_module("requirements_model")
+projection = importlib.import_module("requirements_projection")
+
+
+class RequirementsPackageContracts(unittest.TestCase):
+    def setUp(self):
+        self.fixture = Fixture()
+
+    def test_projection_and_ids_are_not_second_authorities(self):
+        package = self.fixture.package()
+        before = copy.deepcopy(package)
+        checked = model.validate_package(package, profile=self.fixture.profile())
+
+        self.assertEqual(package, before)
+        self.assertIsNot(checked, package)
+        self.assertEqual(checked["acceptance"][0]["id"], "AC-CAL-17")
+        raw = projection.markdown(checked).encode("utf-8")
+        projection.verify_projection(checked, raw)
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_PROJECTION_MISMATCH$"
+        ):
+            projection.verify_projection(checked, raw + b"\nChanged scope\n")
+
+    def test_valid_draft_has_no_signoff_and_uses_canonical_order(self):
+        package = self.fixture.package()
+        checked = model.validate_package(package, profile=self.fixture.profile())
+
+        self.assertNotIn("business_signoff", checked)
+        self.assertEqual(
+            list(checked),
+            [
+                "schema",
+                "rp_id",
+                "revision",
+                "supersedes",
+                "domain",
+                "handover_scope",
+                "naming_profile",
+                "features",
+                "acceptance",
+                "work_packages",
+                "material_inventory",
+            ],
+        )
+        self.assertTrue(projection.markdown(checked).endswith("\n"))
+
+    def test_valid_rejected_signoff_remains_rejected_in_projection(self):
+        package = self.fixture.package()
+        package["business_signoff"] = self.fixture.signoff_for(package)
+
+        checked = model.validate_package(package, profile=self.fixture.profile())
+
+        self.assertIn("- Status: rejected\n", projection.markdown(checked))
+
+    def test_signoff_mismatch_has_its_static_error(self):
+        package = self.fixture.package()
+        package["business_signoff"] = self.fixture.signoff_for(package)
+        package["business_signoff"]["rp_revision"] = 2
+
+        with self.assertRaisesRegex(common.FactoryError, r"^SF2_SIGNOFF_INVALID$"):
+            model.validate_package(package, profile=self.fixture.profile())
+
+    def test_detached_validation_reorders_known_records_not_originals(self):
+        package = self.fixture.package()
+        package["material_inventory"].append(
+            {
+                "path": "docs/prd.md",
+                "role": "prd",
+                "classification": None,
+                "sha256": "b" * 64,
+                "bytes": 12,
+                "mode": "0644",
+            }
+        )
+        before = copy.deepcopy(package)
+
+        checked = model.validate_package(package, profile=self.fixture.profile())
+
+        self.assertEqual(package, before)
+        self.assertEqual(
+            [row["path"] for row in checked["material_inventory"]],
+            ["attachments/service-review.html", "docs/prd.md"],
+        )
+
+    def test_malformed_package_identity_and_shape_are_static(self):
+        changes = (
+            ("rp_id", "not an rp"),
+            ("revision", 0),
+            ("revision", True),
+            ("domain", []),
+            ("handover_scope", ""),
+            ("handover_scope", "\ud800"),
+            ("supersedes", {"rp_id": "RP-2026-000"}),
+        )
+        for field, value in changes:
+            package = self.fixture.package()
+            package[field] = value
+            with self.subTest(field=field, value=value), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+            ):
+                model.validate_package(package, profile=self.fixture.profile())
+
+    def test_profile_binding_must_match_exact_profile_revision(self):
+        package = self.fixture.package()
+        package["naming_profile"] = {"profile_id": "other", "revision": 1}
+
+        with self.assertRaisesRegex(common.FactoryError, r"^SF2_PROFILE_REQUIRED$"):
+            model.validate_package(package, profile=self.fixture.profile())
+
+    def test_unknown_fields_are_never_ignored(self):
+        cases = []
+        package = self.fixture.package()
+        package["unreviewed"] = True
+        cases.append(package)
+        package = self.fixture.package()
+        package["features"][0]["display_order"] = 1
+        cases.append(package)
+        package = self.fixture.package()
+        package["work_packages"][0]["coverage"][0]["note"] = "extra"
+        cases.append(package)
+        package = self.fixture.package()
+        package["material_inventory"][0]["source_root"] = "C:\\private"
+        cases.append(package)
+
+        for package in cases:
+            with self.subTest(keys=list(package)), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+            ):
+                model.validate_package(package, profile=self.fixture.profile())
+
+    def test_feature_and_work_package_dimensions_are_scalar(self):
+        for collection, field in (
+            ("features", "domain"),
+            ("work_packages", "subsystem"),
+        ):
+            package = self.fixture.package()
+            package[collection][0][field] = [package[collection][0][field]]
+            with self.subTest(collection=collection), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+            ):
+                model.validate_package(package, profile=self.fixture.profile())
+
+    def test_source_references_require_exact_qualification(self):
+        cases = []
+        package = self.fixture.package()
+        del package["acceptance"][0]["source_version"]
+        cases.append(package)
+        package = self.fixture.package()
+        package["work_packages"][0]["coverage"][0]["acceptance"]["rp_id"] = (
+            "RP-2026-000"
+        )
+        cases.append(package)
+        package = self.fixture.package()
+        package["features"][0]["id"] = ""
+        cases.append(package)
+        package = self.fixture.package()
+        package["features"].append(copy.deepcopy(package["features"][0]))
+        cases.append(package)
+
+        for package in cases:
+            with self.subTest(package=package), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_(PACKAGE|REFERENCE)_INVALID$"
+            ):
+                model.validate_package(package, profile=self.fixture.profile())
+
+    def test_inventory_and_present_signoff_are_bounded_not_absent(self):
+        for field, value in (
+            ("mode", "0755"),
+            ("bytes", -1),
+            ("path", r"attachments\service-review.html"),
+            ("path", "../service-review.html"),
+            ("path", "a/" + "b" * 256),
+        ):
+            malformed_inventory = self.fixture.package()
+            malformed_inventory["material_inventory"][0][field] = value
+            with self.subTest(field=field, value=value), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+            ):
+                model.validate_package(
+                    malformed_inventory, profile=self.fixture.profile()
+                )
+
+        for signoff in (None, {}, {"disposition": "approved"}):
+            package = self.fixture.package()
+            package["business_signoff"] = signoff
+            with self.subTest(signoff=signoff), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_SIGNOFF_INVALID$"
+            ):
+                model.validate_package(package, profile=self.fixture.profile())
+
+    def test_schema_files_use_only_the_bounded_evaluator_vocabulary(self):
+        for name, value in (
+            ("requirements-package.schema.json", self.fixture.package()),
+            (
+                "requirements-export.schema.json",
+                {
+                    "schema": "frontier-requirements-export/1.0",
+                    "export_id": "caldova-requirements-r1",
+                    "created_at": "2026-12-11T12:00:00Z",
+                    "customer_scope": "Caldova service request review",
+                    "evidence_kind": "synthetic",
+                    "package": "requirements-package.json",
+                    "source_root": "source",
+                    "baseline_root": "baseline",
+                    "profile": "profile.json",
+                    "attachments": [],
+                    "sharing_review": {
+                        "customer_scope": "Caldova service request review",
+                        "metadata_approved": {
+                            "reviewer_role": "Synthetic reviewer",
+                            "date": "2026-12-11T12:00:00Z",
+                            "evidence": "synthetic-only",
+                            "decision": "approved",
+                        },
+                        "artifact_approvals": {},
+                    },
+                },
+            ),
+        ):
+            schema = common.decode((F / "references" / name).read_bytes())
+            with self.subTest(schema=name):
+                self.assertTrue(common.conforms(schema, value))
+
+
+if __name__ == "__main__":
+    unittest.main()
