@@ -6,7 +6,7 @@ Releases of the Frontier Envisioning plugin. Engineering changes to the reposito
 
 - 
 
-## 1.13.0 — unreleased
+## 1.13.0 — 2026-12-06
 
 - **Adaptive offline control planes (#110/#111).** Desktop five-plane shell
   with one app-header role selector, EN/DE chrome only, named compact

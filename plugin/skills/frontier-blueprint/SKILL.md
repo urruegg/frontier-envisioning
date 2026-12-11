@@ -45,7 +45,7 @@ The HTML follows the Innovation Hub journey; optional data determines the view s
 Agent identity icons mark agents everywhere; Microsoft product icons mark products, design areas and factory tools (only the icons used are embedded).
 
 Part labels and descriptions can be overridden with `parts`.
-**Unreleased development build 1.12.1.** Build metadata is not publication evidence.
+**Unreleased development build 2.0.0.** Build metadata is not publication evidence.
 Eight non-FinOps skills, including optional UX, are GA product wrappers;
 Factory remains optional Preview. GA is not a guarantee of result confidence,
 provider GA, release/deployment or external/IP clearance.
