@@ -99,6 +99,84 @@ class RequirementsPackageContracts(unittest.TestCase):
             ["attachments/service-review.html", "docs/prd.md"],
         )
 
+    def test_reference_arrays_are_permutation_equivalent(self):
+        package = self.fixture.package()
+        first = copy.deepcopy(package)
+        first["features"].extend(
+            [
+                {
+                    **copy.deepcopy(package["features"][0]),
+                    "id": "FEAT-CAL-2",
+                    "source": "aardvark-prd",
+                    "source_version": "synthetic-2",
+                },
+                {
+                    **copy.deepcopy(package["features"][0]),
+                    "id": "FEAT-CAL-0",
+                    "source": "caldova-prd",
+                    "source_version": "synthetic-0",
+                },
+            ]
+        )
+        first["acceptance"].extend(
+            [
+                {
+                    **copy.deepcopy(package["acceptance"][0]),
+                    "id": "AC-CAL-18",
+                    "source": "aardvark-prd",
+                    "source_version": "synthetic-2",
+                },
+                {
+                    **copy.deepcopy(package["acceptance"][0]),
+                    "id": "AC-CAL-16",
+                    "source": "caldova-prd",
+                    "source_version": "synthetic-0",
+                },
+            ]
+        )
+        first["work_packages"].extend(
+            [
+                {
+                    **copy.deepcopy(package["work_packages"][0]),
+                    "id": "WP-CAL-3",
+                    "source": "aardvark-planning",
+                    "source_version": "synthetic-2",
+                },
+                {
+                    **copy.deepcopy(package["work_packages"][0]),
+                    "id": "WP-CAL-0",
+                    "source": "caldova-planning",
+                    "source_version": "synthetic-0",
+                },
+            ]
+        )
+        expected = {
+            "features": ("FEAT-CAL-2", "FEAT-CAL-0", "FEAT-CAL-1"),
+            "acceptance": ("AC-CAL-18", "AC-CAL-16", "AC-CAL-17"),
+            "work_packages": ("WP-CAL-3", "WP-CAL-0", "WP-CAL-1", "WP-CAL-2"),
+        }
+        for field in expected:
+            first[field].reverse()
+        baseline = model.canonical_bytes(
+            model.validate_package(first, profile=self.fixture.profile())
+        )
+
+        for offset in range(1, 4):
+            permuted = copy.deepcopy(first)
+            for field in expected:
+                permuted[field] = (
+                    permuted[field][offset:] + permuted[field][:offset]
+                )
+            checked = model.validate_package(
+                permuted, profile=self.fixture.profile()
+            )
+            self.assertEqual(model.canonical_bytes(checked), baseline)
+            for collection, ids in expected.items():
+                self.assertEqual(
+                    tuple(row["id"] for row in checked[collection]),
+                    ids,
+                )
+
     def test_malformed_package_identity_and_shape_are_static(self):
         changes = (
             ("rp_id", "not an rp"),
@@ -342,26 +420,11 @@ class RequirementsPackageContracts(unittest.TestCase):
             with self.subTest(approvals=approvals):
                 self.assertFalse(common.conforms(schema, candidate))
 
-        with self.assertRaisesRegex(
-            common.FactoryError, r"^SF2_EXPORT_INVALID$"
-        ):
-            model.validate_export_request(
-                {
-                    **request,
-                    "sharing_review": {
-                        **request["sharing_review"],
-                        "artifact_approvals": {"other:path": None},
-                    },
-                }
-            )
-
         for missing in ("metadata_approved", "artifact_approvals"):
             candidate = copy.deepcopy(request)
             del candidate["sharing_review"][missing]
-            with self.subTest(missing=missing), self.assertRaisesRegex(
-                common.FactoryError, r"^SF2_EXPORT_INVALID$"
-            ):
-                model.validate_export_request(candidate)
+            with self.subTest(missing=missing):
+                self.assertFalse(common.conforms(schema, candidate))
 
 
 if __name__ == "__main__":

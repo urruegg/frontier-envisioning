@@ -66,6 +66,18 @@ def _reference(value, qualified=False):
     return _ordered(value, fields)
 
 
+def _reference_key(namespace, value):
+    return tuple(
+        part.encode("utf-8")
+        for part in (
+            namespace,
+            value["source"],
+            value["source_version"],
+            value["id"],
+        )
+    )
+
+
 def _canonical_shape(package):
     result = _ordered(package, _TOP_ORDER)
     result["supersedes"] = (
@@ -82,14 +94,20 @@ def _canonical_shape(package):
             **_reference(item),
             "domain": _reference(item["domain"]),
         }
-        for item in package["features"]
+        for item in sorted(
+            package["features"],
+            key=lambda item: _reference_key("feature", item),
+        )
     ]
     result["acceptance"] = [
         {
             **_reference(item),
             "feature": _reference(item["feature"]),
         }
-        for item in package["acceptance"]
+        for item in sorted(
+            package["acceptance"],
+            key=lambda item: _reference_key("acceptance", item),
+        )
     ]
     result["work_packages"] = [
         {
@@ -103,7 +121,10 @@ def _canonical_shape(package):
                 for edge in item["coverage"]
             ],
         }
-        for item in package["work_packages"]
+        for item in sorted(
+            package["work_packages"],
+            key=lambda item: _reference_key("work-package", item),
+        )
     ]
     result["material_inventory"] = sorted(
         (_ordered(item, _INVENTORY_ORDER) for item in package["material_inventory"]),
@@ -331,20 +352,3 @@ def validate_package(package, *, package_set=(), profile):
     checked = _canonical_shape(copy.deepcopy(package))
     need(len(encoded(checked)) <= MIB, "SF2_PACKAGE_INVALID")
     return checked
-
-
-def validate_export_request(request):
-    """Validate the bounded C0 export request shape with static export errors."""
-    if not isinstance(request, dict):
-        raise FactoryError("SF2_EXPORT_INVALID") from None
-    try:
-        raw = read(
-            Path(__file__).resolve().parent.parent,
-            "references/requirements-export.schema.json",
-            MIB,
-        )
-        need(len(encoded(request)) <= MIB, "SF2_EXPORT_INVALID")
-        need(conforms(decode(raw), request), "SF2_EXPORT_INVALID")
-    except FactoryError:
-        raise FactoryError("SF2_EXPORT_INVALID") from None
-    return copy.deepcopy(request)
