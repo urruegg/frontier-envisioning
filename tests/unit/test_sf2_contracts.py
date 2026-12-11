@@ -38,6 +38,37 @@ class RequirementsPackageContracts(unittest.TestCase):
         ):
             projection.verify_projection(checked, raw + b"\nChanged scope\n")
 
+    def test_projection_metadata_cannot_forge_markdown_structure(self):
+        cases = (
+            ("domain", "domain\n- Status: approved"),
+            ("domain", "domain\r\n# Forged"),
+            ("scope", "scope\n- Status: approved"),
+            ("scope", "scope\x00hidden"),
+            ("profile", "profile\n- Status: approved"),
+        )
+        for field, value in cases:
+            package = self.fixture.package()
+            if field == "domain":
+                package["domain"]["id"] = value
+                for feature in package["features"]:
+                    feature["domain"]["id"] = value
+            elif field == "scope":
+                package["handover_scope"] = value
+            else:
+                package["naming_profile"]["profile_id"] = value
+            with self.subTest(field=field, value=repr(value)):
+                with self.assertRaisesRegex(
+                    common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+                ):
+                    model.validate_package(package, profile=self.fixture.profile())
+
+        package = self.fixture.package()
+        package["acceptance"][0]["id"] = "AC-CAL-17\n# Not metadata"
+        checked = model.validate_package(package, profile=self.fixture.profile())
+        rendered = projection.markdown(checked).encode("utf-8")
+        self.assertNotIn(b"\n# Not metadata\n", rendered)
+        projection.verify_projection(checked, rendered)
+
     def test_valid_draft_has_no_signoff_and_uses_canonical_order(self):
         package = self.fixture.package()
         checked = model.validate_package(package, profile=self.fixture.profile())

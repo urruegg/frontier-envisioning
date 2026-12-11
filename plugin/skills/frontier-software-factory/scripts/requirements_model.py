@@ -251,6 +251,16 @@ def c0_portable_path(value):
     )
 
 
+def _single_line(value, code="SF2_PACKAGE_INVALID"):
+    need(
+        isinstance(value, str)
+        and bool(value.strip())
+        and not any(unicodedata.category(char) == "Cc" for char in value),
+        code,
+    )
+    return value
+
+
 def validate_export_path(value):
     """Validate and return one C0 export path; no request-level semantics."""
     need(c0_portable_path(value), "SF2_PACKAGE_INVALID")
@@ -273,6 +283,10 @@ def _unique(rows, namespace):
 
 
 def _semantic_failure(package, package_set):
+    _single_line(package["rp_id"])
+    _single_line(package["domain"]["id"])
+    _single_line(package["handover_scope"])
+    _single_line(package["naming_profile"]["profile_id"])
     need(
         re.fullmatch(r"RP-\d{4}-\d{3}", package["rp_id"]) is not None
         and type(package["revision"]) is int
