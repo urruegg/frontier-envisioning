@@ -596,6 +596,47 @@ class CoworkInstall(unittest.TestCase):
         self.assertIsNone(row["installed_equal"])
         self.assertTrue(row["installed_problems"])
 
+    def test_installed_root_listing_denial_is_a_structured_blocker(self):
+        self.installed.mkdir()
+        original_iterdir = Path.iterdir
+
+        def iterdir(path):
+            if path == self.installed:
+                raise PermissionError("synthetic denied installed root listing")
+            return original_iterdir(path)
+
+        before = self.snapshot()
+        with mock.patch.object(Path, "iterdir", iterdir):
+            code, result = self.invoke()
+        self.assertEqual(code, 1, result)
+        self.assertFalse(result["verified"])
+        self.assertTrue(result["migration_required"])
+        self.assertTrue(result["package_verified"])
+        self.assertEqual(result["copy_calls"], [])
+        self.assertTrue(any("installed root" in blocker and "denied" in blocker
+                            for blocker in result["blockers"]), result)
+        self.assertIn("Do not save", result["after_install"])
+        self.assertEqual(self.snapshot(), before)
+
+    def test_installed_root_check_denial_is_a_structured_blocker(self):
+        self.installed.mkdir()
+        original_checked = self.installer.checked_directory
+
+        def checked_directory(path):
+            if path == self.installed:
+                raise PermissionError("synthetic denied installed root check")
+            return original_checked(path)
+
+        with mock.patch.object(self.installer, "checked_directory", checked_directory):
+            code, result = self.invoke()
+        self.assertEqual(code, 1, result)
+        self.assertFalse(result["verified"])
+        self.assertTrue(result["migration_required"])
+        self.assertTrue(result["package_verified"])
+        self.assertEqual(result["copy_calls"], [])
+        self.assertTrue(any("installed root" in blocker and "denied" in blocker
+                            for blocker in result["blockers"]), result)
+
     def test_reparse_package_or_draft_paths_are_rejected_without_following(self):
         working = self.stage()
         original_lstat = Path.lstat

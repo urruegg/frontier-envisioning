@@ -330,10 +330,36 @@ def installed_migration_report(installed_root: Path, version: str) -> list[dict]
         root = checked_directory(installed_root)
     except FileNotFoundError:
         return []
-    except (OSError, ValueError):
-        return []
+    except (OSError, ValueError) as error:
+        return [{
+            "name": "installed-root",
+            "status": "requires_human_migration",
+            "installed_version": None,
+            "installed_equal": None,
+            "installed_problems": [f"{installed_root}: installed root unreadable/invalid: {error}"],
+            "target_version": version,
+            "action": (
+                "A person must inspect the installed root and restore safe read access or explicitly "
+                f"migrate it for the finite {version} profile; this preflight never deletes it."
+            ),
+        }]
     rows = []
-    for base in sorted(root.iterdir()):
+    try:
+        entries = sorted(root.iterdir())
+    except (OSError, ValueError) as error:
+        return [{
+            "name": "installed-root",
+            "status": "requires_human_migration",
+            "installed_version": None,
+            "installed_equal": None,
+            "installed_problems": [f"{installed_root}: installed root unreadable/invalid: {error}"],
+            "target_version": version,
+            "action": (
+                "A person must inspect the installed root and restore safe read access or explicitly "
+                f"migrate it for the finite {version} profile; this preflight never deletes it."
+            ),
+        }]
+    for base in entries:
         if not base.name.casefold().startswith("frontier-"):
             continue
         try:
@@ -556,6 +582,7 @@ def main(argv=None) -> int:
         (
             f"installed {row['name']}: requires human migration; it is absent from "
             f"the finite {version} profile"
+            + (": " + "; ".join(row["installed_problems"]) if row["installed_problems"] else "")
         )
         for row in result["installed_migrations"]
     ]

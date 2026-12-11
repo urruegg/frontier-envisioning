@@ -47,6 +47,25 @@ class SoftwareFactoryInstall(unittest.TestCase):
         self.assertIn("FACTORY_BOOTSTRAP_UNAVAILABLE", design)
         self.assertNotIn("python <installed-skill>\\scripts\\export_factory.py --request", design)
 
+    def test_software_factory_skill_starts_with_refusal_before_historical_steps(self):
+        skill = (ROOT / "plugin/skills/frontier-software-factory/SKILL.md").read_text(
+            encoding="utf-8"
+        )
+        refusal = skill.index("## C2 procedure: refuse immediately")
+        self.assertLess(
+            refusal,
+            skill.index("The retained 1.11.0 distribution"),
+        )
+        self.assertLess(
+            refusal,
+            skill.index("## Historical 1.x reference only"),
+        )
+        active_prefix = skill[:skill.index("## Historical 1.x reference only")]
+        self.assertIn("FACTORY_BOOTSTRAP_UNAVAILABLE", active_prefix)
+        self.assertNotIn("## Step 1: Locate", active_prefix)
+        self.assertNotIn("## Step 2: Discover", active_prefix)
+        self.assertNotIn("Only after output actually exists", active_prefix)
+
     def test_active_routing_docs_and_wiki_state_use_c2_refusal_boundary(self):
         active = (
             "plugin/skills/frontier-blueprint/SKILL.md",
