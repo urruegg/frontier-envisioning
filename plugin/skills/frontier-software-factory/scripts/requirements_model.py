@@ -211,6 +211,9 @@ def _shape_failure(package, schema, profile):
 def _reference_failure(package):
     references = [
         package["domain"],
+        *package["features"],
+        *package["acceptance"],
+        *package["work_packages"],
         *(item["domain"] for item in package["features"]),
         *(item["feature"] for item in package["acceptance"]),
         *(item["subsystem"] for item in package["work_packages"]),
@@ -221,6 +224,8 @@ def _reference_failure(package):
         ),
     ]
     for reference in references:
+        for field in ("id", "source", "source_version"):
+            _single_line(reference[field])
         present = ("rp_id" in reference, "rp_revision" in reference)
         need(present[0] == present[1], "SF2_REFERENCE_INVALID")
         if present[0]:
@@ -326,10 +331,10 @@ def _semantic_failure(package, package_set):
     other_packages = list(package_set)
     package_index = {}
     for item in other_packages:
+        _package_index_fields(item)
         need(
-            isinstance(item, dict)
-            and isinstance(item.get("rp_id"), str)
-            and type(item.get("revision")) is int,
+            item["rp_id"] != package["rp_id"]
+            or item["revision"] < package["revision"],
             "SF2_PACKAGE_INVALID",
         )
         key = (item["rp_id"], item["revision"])
@@ -362,6 +367,8 @@ def _semantic_failure(package, package_set):
 
     signoff = package.get("business_signoff")
     if signoff is not None:
+        for field in ("role", "evidence", "scope"):
+            _single_line(signoff[field], "SF2_SIGNOFF_INVALID")
         need(
             signoff["rp_id"] == package["rp_id"]
             and signoff["rp_revision"] == package["revision"]
@@ -373,6 +380,36 @@ def _semantic_failure(package, package_set):
             signoff["material_inventory_sha256"] == inventory_digest,
             "SF2_SIGNOFF_INVALID",
         )
+
+
+def _package_index_fields(item):
+    """Validate package-set identity fields before any indexing."""
+    need(
+        isinstance(item, dict)
+        and set(item) >= {
+            "schema",
+            "rp_id",
+            "revision",
+            "domain",
+            "handover_scope",
+        }
+        and item.get("schema") == SCHEMA
+        and isinstance(item.get("rp_id"), str)
+        and type(item.get("revision")) is int
+        and item["revision"] > 0
+        and isinstance(item.get("domain"), dict)
+        and set(item["domain"]) >= {"id", "source", "source_version"}
+        and isinstance(item.get("handover_scope"), str),
+        "SF2_PACKAGE_INVALID",
+    )
+    need(
+        re.fullmatch(r"RP-\d{4}-\d{3}", item["rp_id"]) is not None,
+        "SF2_PACKAGE_INVALID",
+    )
+    _single_line(item["rp_id"])
+    _single_line(item["handover_scope"])
+    for field in ("id", "source", "source_version"):
+        _single_line(item["domain"][field])
 
 
 def canonical_inventory(inventory):

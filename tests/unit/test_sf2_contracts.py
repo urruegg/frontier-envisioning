@@ -62,12 +62,7 @@ class RequirementsPackageContracts(unittest.TestCase):
                 ):
                     model.validate_package(package, profile=self.fixture.profile())
 
-        package = self.fixture.package()
-        package["acceptance"][0]["id"] = "AC-CAL-17\n# Not metadata"
-        checked = model.validate_package(package, profile=self.fixture.profile())
-        rendered = projection.markdown(checked).encode("utf-8")
-        self.assertNotIn(b"\n# Not metadata\n", rendered)
-        projection.verify_projection(checked, rendered)
+
 
     def test_projection_escapes_inline_html_and_markdown_metadata(self):
         package = self.fixture.package()
@@ -136,6 +131,52 @@ class RequirementsPackageContracts(unittest.TestCase):
 
         with self.assertRaisesRegex(common.FactoryError, r"^SF2_SIGNOFF_INVALID$"):
             model.validate_package(package, profile=self.fixture.profile())
+
+    def test_whitespace_only_reference_and_signoff_text_is_rejected(self):
+        for location, field in (
+            ("domain", "id"),
+            ("domain", "source"),
+            ("domain", "source_version"),
+            ("feature", "id"),
+            ("feature", "source"),
+            ("feature", "source_version"),
+            ("acceptance", "id"),
+            ("acceptance", "source"),
+            ("acceptance", "source_version"),
+            ("work-package", "id"),
+            ("work-package", "source"),
+            ("work-package", "source_version"),
+            ("subsystem", "id"),
+            ("subsystem", "source"),
+            ("subsystem", "source_version"),
+        ):
+            package = self.fixture.package()
+            if location == "domain":
+                target = package["domain"]
+            elif location == "feature":
+                target = package["features"][0]
+            elif location == "acceptance":
+                target = package["acceptance"][0]
+            elif location == "work-package":
+                target = package["work_packages"][0]
+            else:
+                target = package["work_packages"][0]["subsystem"]
+            target[field] = " \t "
+            if location == "domain":
+                package["features"][0]["domain"][field] = " \t "
+            with self.subTest(location=location, field=field), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+            ):
+                model.validate_package(package, profile=self.fixture.profile())
+
+        for field in ("role", "evidence", "scope"):
+            package = self.fixture.package()
+            package["business_signoff"] = self.fixture.signoff_for(package)
+            package["business_signoff"][field] = " \t "
+            with self.subTest(signoff=field), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_SIGNOFF_INVALID$"
+            ):
+                model.validate_package(package, profile=self.fixture.profile())
 
     def test_detached_validation_reorders_known_records_not_originals(self):
         package = self.fixture.package()
@@ -293,6 +334,38 @@ class RequirementsPackageContracts(unittest.TestCase):
                 model.validate_package(
                     changed,
                     package_set=(prior,),
+                    profile=self.fixture.profile(),
+                )
+
+    def test_package_set_entries_are_shape_safe_before_indexing(self):
+        current = self.fixture.package()
+        current["revision"] = 2
+        current["supersedes"] = {"rp_id": current["rp_id"], "revision": 1}
+        malformed = (
+            None,
+            {},
+            {"rp_id": "RP-2026-001", "revision": 1},
+            {
+                "rp_id": "RP-2026-001",
+                "revision": 1,
+                "domain": None,
+                "handover_scope": "service-request-review",
+            },
+            {
+                "rp_id": "RP-2026-001",
+                "revision": 1,
+                "domain": self.fixture.package()["domain"],
+                "handover_scope": "   ",
+            },
+        )
+
+        for entry in malformed:
+            with self.subTest(entry=entry), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+            ):
+                model.validate_package(
+                    current,
+                    package_set=(entry,),
                     profile=self.fixture.profile(),
                 )
 
