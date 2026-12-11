@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.2 |
+| Version | 0.3 |
 | Date | 2026-12-11 |
 | Author | AI assistant; AI-assisted, read-only repository research and implementation planning |
 | Status | DRAFT; exact plan pending human approval and readiness; not implemented |
-| Scope | Frontier Envisioning **2.0.0**, not 1.14.0: package-first Software Factory contracts, explicit migration, independent capability reporting, offline board, optional bootstrap and verification |
+| Scope | Frontier Envisioning **2.0.0**, not 1.14.0: all selected P1–P11, including package-first contracts, explicit migration, independent capability reporting, offline board and required delivery/validation of user-optional bootstrap |
 | References | [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [publication/design receipt](https://github.com/urruegg/frontier-envisioning/issues/119#issuecomment-7617648191), [published design commit](https://github.com/urruegg/frontier-envisioning/commit/28a4e65515dd4d945e03984b2f73431b3f6d01a8), [idea](../ideas/2026-12-11-software-factory-2.md), [design](../specs/2026-12-11-software-factory-2-design.md), [SPRINT-018](../sprints/SPRINT-018-software-factory-2.md), [plans](README.md), [ideas catalogue](../ideas/README.md), [specifications](../specs/README.md), [sprints catalogue](../sprints/README.md), [AGENTS](../../AGENTS.md), [PRD A.12](../prd.md#a12-release-plan), [PRD A.13](../prd.md#a13-open-decisions), [architecture and B.9](../solution-design.md#b9-quality-and-testing), [ADR catalogue](../adr/README.md) |
 
 > **For agentic workers:** REQUIRED: Use `superpowers:subagent-driven-development` for the selected execution mode, or `superpowers:executing-plans` for an explicitly agreed sequential hand-off. Use available skills only; otherwise follow the equivalent AGENTS method. Neither mode permits execution before approval of this exact plan and verified human readiness.
@@ -68,6 +68,14 @@ the approved generic planning publication. No source material is cleared.
 The eight real M child issues linked below were also read: all are drafts,
 explicitly not Ready; none proves exact-plan approval.
 
+Plan revision 0.2 was committed/pushed as `ca112e1` with a pending-approval
+fingerprint. Revision 0.3 is a scope-faithful correction: the person already
+selected **all P1–P11 for 2.0.0**. Bootstrap is optional for plugin users to
+invoke, not optional to implement and validate for the full requested release.
+This correction records no new approval; all code execution gates remain
+unapproved. The parent owns the corrected fingerprint, comment and PR record;
+the published 0.2 fingerprint must not be presented as approval of this revision.
+
 ### Gates
 
 | Gate | Required evidence and action | Blocks |
@@ -76,8 +84,8 @@ explicitly not Ready; none proves exact-plan approval.
 | G1 — exact contracts | Resolve C0's field decisions in reviewed contract prose/fixtures, update spec and this plan if material, then obtain explicit human approval of the **resulting exact written plan** and contract revision. Any blocking `type:decision`/PRD A.13 item stops affected work. | All product/schema work |
 | G2 — baseline/tooling | Parent has restored an isolated Python 3.11 environment with requirements and run `npm ci`; initial template/lint/docs/neutrality pass. Full check continues with no failures reported so far, but **no completed pass yet**. Record its result and exact interpreter/tool versions; no production workaround for earlier `tools` shadowing. An unresolved baseline is not a feature RED or a full-pass claim. | Credible test evidence and final acceptance |
 | G3 — each slice | Real issue/sprint evidence for the approved bounded slice; actual focused RED/GREEN; specification review followed by quality review; parent integration against the approved contract. | Dependent slices |
-| G4 — optional receiver | G4a: after T1, human template rename/settings/release, actual newly acquired compatible pin and exact contract/schema/validator review. G4b: actual T2 receiver execution before bootstrap acceptance. Renaming is not compatibility. | SF2-T only; not the default RP route |
-| G5 — integrated acceptance | Installed ZIP isolation, byte repeats, focused Python/DOM, strict docs, full L1, site/browser L2 and head-qualified maintainer sign-off. Actual delivery/host/release evidence remains separately qualified. | Completion/release recommendation |
+| G4 — required bootstrap/receiver acceptance | G4a: after T1, human template rename/settings/release, actual newly acquired compatible pin and exact contract/schema/validator review. G4b: actual T2 receiver execution before bootstrap acceptance. Renaming is not compatibility. | SF2-T and full requested 2.0 completion/release recommendation; not template-independent coding after its own gates |
+| G5 — integrated acceptance | All eight required work packages and P1–P11, including delivered SF2-T and G4b evidence; installed ZIP isolation, byte repeats, focused Python/DOM, strict docs, full L1, site/browser L2 and head-qualified maintainer sign-off. Actual delivery/host/release evidence remains separately qualified. | Full-request completion/release recommendation; partial-lane checks do not satisfy this gate |
 
 No commands were run by this planning worker. The earlier parent-reported full
 gate failed during pytest collection because a global Python site introduced
@@ -117,14 +125,18 @@ N2 + A2 -> P1 -> P2 -> P3
 C3 + A2 -> B1
 B1 + N3 + P2 -> B2 -> R1 -> R2
 P3 + R2 -> D1 -> D2a -> D2b -> D3
-P2 -> T1 -> human G4a -> T2 -> G4b -> optional D3 receiver lane
+P2 -> T1 -> human G4a -> T2 -> G4b -> D3
 ```
 
-SF2-T is optional and separately gated. D1–D3 can complete the approved
-template-independent scope while bootstrap is explicitly unavailable; they
-cannot claim optional bootstrap delivered or silently remove its advertised
-compatibility gap. If the person requires SF2-T in the 2.0 release, its actual
-receiver evidence becomes a release blocker, not a reason to block RP coding.
+Both lanes join at D3 for full-request acceptance. Missing SF2-T human receiver
+evidence does not block template-independent coding after its own approval/
+readiness gates. D1–D2b work and D3 partial integration checks may progress and
+record a delivered template-independent lane while SF2-T remains blocked.
+That is **partial delivery**, not completion of this plan, all P1–P11 or the
+requested 2.0 release. SF2-T implementation and actual validation are already
+required; G4b must pass before D3 can finish or recommend the full release.
+Only a real later human scope amendment, recorded in governing records and
+reflected in the exact plan/approval, can change that release scope.
 
 | Work package / tasks | Owner route where supported | Exclusive files / integration rule |
 |---|---|---|
@@ -134,7 +146,7 @@ receiver evidence becomes a release blocker, not a reason to block RP coding.
 | [SF2-P #125](https://github.com/urruegg/frontier-envisioning/issues/125): P1–P3 | frontier-builder | Producer/projection/publication/migration; shared `factory_projection.py` serially with T2 |
 | [SF2-B #122](https://github.com/urruegg/frontier-envisioning/issues/122): B1–B2 | frontier-builder | Baseline and board data model; B2 alone edits Blueprint builders, schema and both shared PRD copies |
 | [SF2-R #123](https://github.com/urruegg/frontier-envisioning/issues/123): R1–R2 | frontier-renderer | `src/renderer/*`, focused DOM/browser cases; parent alone runs shared generation |
-| [SF2-T #127](https://github.com/urruegg/frontier-envisioning/issues/127): T1–T2, optional | Parent plus frontier-builder | New receiving profile and bootstrap adapter; no receiver-repository edits delegated by this plan |
+| [SF2-T #127](https://github.com/urruegg/frontier-envisioning/issues/127): T1–T2, required delivery; invocation optional | Parent plus frontier-builder | New receiving profile and bootstrap adapter, actual receiver acceptance required for full 2.0 completion; no receiver-repository edits delegated by this plan |
 | [SF2-D #126](https://github.com/urruegg/frontier-envisioning/issues/126): D1–D3 | docs-agent prose; builder/checkers; parent integration | Current docs, demo/package/raster integration and final evidence; serial shared-tool ownership |
 
 Use the requested subagent-driven mode only when the harness supports it;
@@ -929,7 +941,7 @@ existing `@playwright/test` dependency. R1 provides the node:test DOM sample.
   errors and offline network requests. Physical devices, screen readers and
   Cowork remain explicitly unperformed unless actually tested.
 
-### Task 16 — SF2-T1: OPTIONAL human receiver coordination (S, parent/human)
+### Task 16 — SF2-T1: required receiver coordination for user-optional bootstrap (S, parent/human)
 
 **Files:** proposed `F/references/receiver-compatibility.md`, current design/
 PRD A.13 and SPRINT-018 through the parent. No source/template repository edit,
@@ -950,12 +962,13 @@ new profile fingerprint or guessed receiver command yet.
 - [ ] Human contract-review gate: approve the concrete bootstrap adapter/profile
   supplement and any exact-plan amendment before T2. Existing receiver 1.0 and
   profile 0.1 are historical compatibility references, not this new contract.
-  Missing/incompatible evidence keeps only SF2-T blocked.
+  Missing/incompatible evidence blocks SF2-T and full requested 2.0 acceptance/
+  release recommendation, not independently approved template-independent coding.
 - [ ] Validate prose with `python tools/dev.py docs --strict`.
   Expect zero local errors, not actual receiver/host proof. No fictional
   failing code test is needed for human coordination.
 
-### Task 17 — SF2-T2: OPTIONAL pinned bootstrap adapter and real receiver (M, builder)
+### Task 17 — SF2-T2: required bootstrap adapter and real receiver validation (M, builder)
 
 **Files after G4a:** proposed `F/scripts/bootstrap_factory.py`,
 `F/references/software-factory-template-profile.json`,
@@ -1001,7 +1014,8 @@ def test_selected_unsupported_html_refuses_without_fallback(self):
   `FRONTIER_SOFTWARE_FACTORY_RECEIVER_REQUIRED=1` from actual approved local
   prerequisites. These are proposed new variables; retain legacy
   `FRONTIER_FACTORY_*` tests/pins unchanged, not retargeted to a new receiver.
-  Missing partial/required inputs are errors; opt-out skip is not acceptance.
+  Missing partial/required inputs are errors. Full requested 2.0 acceptance
+  requires this new receiver lane enabled; an opt-out skip is not acceptance.
 - [ ] Run `python -B -m unittest tests.pipeline.test_sf2_receiver -v`.
   The suite invokes the **actual G4-pinned receiver command**, checks its exact
   source/runtime/fingerprints, validates the extracted bootstrap against actual
@@ -1120,8 +1134,9 @@ adapters, not production APIs. Missing profile must fail before output.
 - [ ] Add a bounded pipeline case: actual RP CLI → validated RP bytes/projection
   → explicitly supplied synthetic baseline → actual Blueprint rebuild →
   asserted exact board revision/source/environment. Include absent/error/
-  historical controls. If T2 is unavailable, receiver step is explicitly
-  **not performed**, not a mock passing as real receiver.
+  historical controls. While T2 is unavailable, record the receiver step as
+  **not performed** and this as partial-lane evidence only, not a mock passing
+  as real receiver or satisfaction of full requested 2.0 acceptance.
 - [ ] Same command GREEN, then
   `python -B -m unittest tests.pipeline.test_sf2_handover -v` and
   `python tools/dev.py selftest`.
@@ -1184,11 +1199,13 @@ placeholder digest; no test imports a TestCase merely to run its suite twice.
 evidence in `docs/solution-design.md` B.9 and SPRINT-018, current catalogues and
 draft PR through the parent. No protected workflow/settings/release changes.
 
-- [ ] Confirm every included issue has actual G0–G3 evidence and ordered
-  specification/quality reviews cleared; consolidate findings rather than
-  treating worker claims as approval. Review source-qualified diffs for stray
-  customer data, generic helpers, accidental duplicate tests, authority leaks,
-  shared-copy drift, generated-file edits and historical rewrites.
+- [ ] Confirm all eight required child issues, including SF2-T #127, have actual
+  G0–G3 evidence and ordered specification/quality reviews cleared; consolidate
+  findings rather than treating worker claims as approval. Missing SF2-T/G4b
+  permits partial integration evidence, not completion of this task or the full
+  request. Review source-qualified diffs for stray customer data, generic
+  helpers, duplicate tests, authority leaks, shared-copy drift, generated-file
+  edits and historical rewrites.
 - [ ] Rerun focused Python and DOM suites against the integrated tree, using
   the isolated interpreter. Example focused command:
   `python -B -m unittest tests.unit.test_sf2_contracts tests.unit.test_sf2_naming tests.unit.test_sf2_coverage tests.unit.test_sf2_readiness tests.unit.test_sf2_export tests.unit.test_sf2_export_safety tests.unit.test_sf2_migration tests.unit.test_sf2_baseline tests.unit.test_sf2_board tests.unit.test_sf2_package tests.pipeline.test_sf2_handover -v`.
@@ -1198,28 +1215,41 @@ draft PR through the parent. No protected workflow/settings/release changes.
   success with explicit skip/failure accounting, actual screenshots and no
   unhandled console/CSP failures. Earlier 1.13 or focused successes are not
   current-tree L1/L2 results.
-- [ ] If T2 is included, run its required actual receiving-template integration
-  suite separately. Demonstrate RP → **real receiver** → separately reported
-  exact baseline → rebuilt board, using actual required-source checks and
-  mutation negatives. A synthetic report of a release/production state is
+- [ ] Run T2's **required** actual receiving-template integration separately:
+  `python -B -m unittest tests.pipeline.test_sf2_receiver -v`, with T2's real
+  prerequisites and `FRONTIER_SOFTWARE_FACTORY_RECEIVER_REQUIRED=1`.
+  Demonstrate RP → **real receiver** → separately reported exact baseline →
+  rebuilt board, using actual required-source checks and mutation negatives.
+  Require delivered bootstrap and executed/passing receiver cases, not skips/
+  mocks. Without that evidence, full requested 2.0 completion and release
+  recommendation remain blocked unless a real later human scope amendment
+  changes the governing scope. A synthetic release/production report remains
   display-test data, never actual release, delivery or Cowork acceptance.
 - [ ] Check automatic exact-source CI when available. Create/update a draft PR
   with the repository template, #119/child links, agent disclosure, real command
   summaries, screenshots, outstanding human-only work and immutable-history
   assurance. Parent owns commits/pushes/remote operations, not this plan worker.
-- [ ] Request head-qualified maintainer sign-off against passing checks.
+- [ ] Only after all selected P1–P11, SF2-T/G4b and G5's technical verification
+  evidence are complete, request head-qualified maintainer sign-off to finish
+  G5 for full-request completion/release recommendation against passing checks.
+  Earlier lane sign-off is partial only.
   A person merges; only a person manages ready/approval labels, template
   settings/releases, release tags/publication and deployment. No formal
   self-approval, policy activation or actual host acceptance is inferred.
 
 ## 5. Acceptance coverage and expected failure categories
 
+All P1–P11 below are selected release scope. Optional inputs or user operations
+do not make their implementation/acceptance optional. Full-request completion
+requires all eight work packages, including SF2-T delivery and actual receiver
+validation; a passing template-independent lane alone is insufficient.
+
 | Design acceptance | Primary tasks / proof |
 |---|---|
-| P1 canonical rename/Preview | C1–C2, D1–D2a; exact 2.0 installed inventory; T1 for actual template identity |
+| P1 canonical rename/Preview | C1–C2, D1–D2a; exact 2.0 installed inventory; required T1 actual template identity and T2 compatibility/receiver proof |
 | P2 thirteen phases/roles/checkers | N1/N3, B2, R1–R2; phases do not allocate agents or permission |
 | P3 orthogonal dimensions | C3, A1–A2; split/reference/mapping negatives |
-| P4 package-first immutable review | C3, A2, P1–P3; default no-template/no-repository, new revision needs new review |
+| P4 package-first immutable review | C3, A2, P1–P3, required T2; default no-template/no-repository, new revision needs new review; explicit bootstrap embeds the same packages and passes actual receiver validation |
 | P5 independent state/evidence | B1–B2, R1–R2; absent/error/history/environment/date/notes controls |
 | P6 exactly-once PRIMARY | A1; missing/two PRIMARY refuse, contributor/reference accepted |
 | P7 stable IDs/mockup links | C3, A1–A2, P2; qualified source IDs, dangling/duplicate element mapping refuses |
@@ -1246,7 +1276,9 @@ Final error names are frozen at G1; these categories must remain distinct:
 
 ## 6. Planning self-review and remaining blockers
 
-- Coverage checked against all P1–P11 and real child issue outcomes.
+- Coverage checked against all selected P1–P11 and all eight required child
+  issues; user-optional bootstrap remains mandatory release implementation/
+  acceptance. Partial-lane success cannot close the full request.
 - Existing helper/CLI names are distinguished from proposed modules, fields,
   selectors and test-local adapters. C0/G1 and T1/G4 intentionally require
   human contract closure; no schema hashes, receiver pins or pass counts are
@@ -1255,8 +1287,10 @@ Final error names are frozen at G1; these categories must remain distinct:
   No new generic helper/framework, cloud runtime or product dependency is
   assumed; prose work uses document checks, not fictional RED tests.
 - Still blocked: exact written-plan approval/readiness, C0 contract decisions,
-  current full-baseline result and parent traceability validation. Optional
-  bootstrap additionally requires actual compatible new receiver evidence.
+  current full-baseline result and parent traceability validation. Required
+  SF2-T delivery/actual compatible new receiver validation additionally blocks
+  full requested 2.0 completion/release recommendation, not independently
+  approved template-independent coding.
   Finite 2.0 raster approval requires real measured inputs, not version bypass.
 - #8 remains closed. Check harness-specific drift; the current host's protected
   legacy wording needs human reconciliation against that history, not an
