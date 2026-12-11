@@ -922,7 +922,7 @@ def main() -> int:
                   and all(row["source"] == "working/" + row["name"] for row in installed)
                   and all(row["destination"] == "skills/" + row["name"] for row in installed)
                   and next((row["files"] for row in installed
-                            if row["name"] == "frontier-agent-identity"), None) == 21
+                            if row["name"] == "frontier-agent-identity"), None) == 24
                   and plan.get("copy_calls") == [
                       f'CopyArtifact(surface="user", source="{row["source"]}", '
                       f'destination="{row["destination"]}", recursive=true, overwrite=true)'

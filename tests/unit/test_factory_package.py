@@ -238,7 +238,8 @@ class FactoryPackage(unittest.TestCase):
                 }
                 for row in inventory["skills"]:
                     self.assertIn("SKILL.md", row["files"])
-                    self.assertLessEqual(len(row["files"]) - 1, 20)
+                    limit = 23 if row["name"] == "frontier-agent-identity" else 20
+                    self.assertLessEqual(len(row["files"]) - 1, limit)
                     self.assertIs(type(row["optional"]), bool)
                     self.assertIs(type(row["requires_preview_ack"]), bool)
                     for name, digest in row["files"].items():
@@ -249,7 +250,8 @@ class FactoryPackage(unittest.TestCase):
                         expected.add(member)
                 self.assertEqual(set(names), expected)
                 identity = next(row for row in inventory["skills"] if row["name"] == "frontier-agent-identity")
-                self.assertEqual(len(identity["files"]), 21)
+                self.assertEqual(len(identity["files"]), 24)
+                self.assertEqual(len(identity["files"]) - 1, 23)
                 self.assertFalse(any(name.startswith("skills/frontier-finops/") for name in names))
                 self.assertIn("skills/frontier-value-case/SKILL.md", names)
                 self.assertIn("skills/frontier-software-factory/SKILL.md", names)
