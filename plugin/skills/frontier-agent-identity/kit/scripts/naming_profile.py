@@ -80,6 +80,41 @@ TERMINOLOGY = (
 )
 APPLIES_TO = {"generated-text", "engineering-metadata", "display"}
 TOKEN = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
+GENERATED_TEXT_KEYS = frozenset({
+    "description",
+    "label",
+    "message",
+    "notes",
+    "objective",
+    "quote",
+    "rationale",
+    "summary",
+    "text",
+    "title",
+})
+EXEMPT_KEY_CLASSES = frozenset({
+    "history",
+    "licence",
+    "licences",
+    "license",
+    "licenses",
+    "provenance",
+})
+EXEMPT_LEAF_KEYS = frozenset({
+    "element_id",
+    "export_id",
+    "id",
+    "legacy_id",
+    "path",
+    "profile_id",
+    "rp_id",
+    "schema",
+    "source",
+    "source_id",
+    "source_version",
+    "uri",
+    "url",
+})
 
 
 def _invalid(message: str) -> ValueError:
@@ -220,6 +255,89 @@ def validate_identity_config(config: dict, profile: dict) -> dict:
     if actual_envs != expected["environments"]:
         raise ValueError("naming profile environment conflict")
     return config
+
+
+def _schema_path(path, key):
+    if isinstance(key, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
+        return f"{path}.{key}"
+    return f"{path}[{json.dumps(key, ensure_ascii=False)}]"
+
+
+def _attributed(parent, key):
+    return (
+        key in {"quote", "text"}
+        and isinstance(parent.get("attribution"), str)
+        and bool(parent["attribution"].strip())
+    )
+
+
+def _contains_term(text, term):
+    pattern = rf"(?<!\w){re.escape(term.casefold())}(?!\w)"
+    return re.search(pattern, text.casefold()) is not None
+
+
+def check_generated_text(
+    document,
+    profile: dict,
+    mode="internal",
+    customer=None,
+) -> list[dict]:
+    """Return safe paths for profile terms found in generated schema text.
+
+    Machine identifiers, structural history/provenance/licence records and
+    attributed quotations are not generated-text fields. Customer mode refuses
+    findings with one static error; internal mode never echoes payload values.
+    """
+    if customer is not None:
+        if type(customer) is not bool:
+            raise ValueError("terminology check customer flag invalid")
+        mode = "customer" if customer else "internal"
+    if type(mode) is bool:
+        mode = "customer" if mode else "internal"
+    if mode not in {"internal", "customer"}:
+        raise ValueError("terminology check mode invalid")
+    checked = validate_profile(profile)
+    entries = [
+        entry for entry in checked["terminology"]
+        if entry["applies_to"] == "generated-text"
+    ]
+    findings = []
+
+    def walk(value, path="$", parent=None, exempt=False):
+        if isinstance(value, dict):
+            for key, child in value.items():
+                child_path = _schema_path(path, key)
+                walk(
+                    child,
+                    child_path,
+                    value,
+                    exempt or key in EXEMPT_KEY_CLASSES,
+                )
+        elif isinstance(value, list):
+            for index, child in enumerate(value):
+                walk(child, f"{path}[{index}]", parent, exempt)
+        elif isinstance(value, str):
+            key = path.rsplit(".", 1)[-1].split("[", 1)[0]
+            if (
+                exempt
+                or key in EXEMPT_LEAF_KEYS
+                or key.endswith("_id")
+                or key not in GENERATED_TEXT_KEYS
+                or _attributed(parent or {}, key)
+            ):
+                return
+            for entry in entries:
+                if any(_contains_term(value, term) for term in entry["avoid"]):
+                    findings.append({
+                        "path": path,
+                        "preferred": entry["preferred"],
+                        "applies_to": entry["applies_to"],
+                    })
+
+    walk(document)
+    if findings and mode == "customer":
+        raise ValueError("SF2_NAMING_INVALID")
+    return findings
 
 
 def main(argv=None) -> int:

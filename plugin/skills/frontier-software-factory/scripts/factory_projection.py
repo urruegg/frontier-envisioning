@@ -16,6 +16,30 @@ from factory_common import (
     need, portable, read, text, timestamp_key,
 )
 
+
+def check_generated_terminology(document, profile, customer=False):
+    """Apply N1's profile-backed generated-text checker to a Factory output."""
+    path = (
+        Path(__file__).resolve().parents[2]
+        / "frontier-agent-identity/kit/scripts/naming_profile.py"
+    )
+    try:
+        spec = importlib.util.spec_from_file_location("_sf2_factory_naming", path)
+        need(spec is not None and spec.loader is not None, "SF2_PROFILE_REQUIRED")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module.check_generated_text(
+            document,
+            profile,
+            mode="customer" if customer else "internal",
+        )
+    except ValueError as exc:
+        if str(exc) == "SF2_NAMING_INVALID":
+            raise FactoryError("SF2_NAMING_INVALID") from None
+        raise
+    except OSError as exc:
+        raise FactoryError("SF2_PROFILE_REQUIRED") from exc
+
 SKILLS = Path(__file__).resolve().parents[2]
 EXCLUSION_POLICY = (
     "Only the compatible foundation and explicitly declared, reviewed baseline files are copied. "
@@ -257,13 +281,19 @@ def check_ordinary(name, raw):
         decode(raw, 16 * MIB)
 
 
-def export_metadata(request, intake, producer_version, financial_status):
+def export_metadata(
+    request,
+    intake,
+    producer_version,
+    financial_status,
+    profile=None,
+):
     """The one prospective export projection, also used for sharing validation.
 
     Deliberately excludes absolute CLI paths and non-exported authority staging paths.
     """
     financial = request["financial"]
-    return copy.deepcopy({
+    metadata = copy.deepcopy({
         "schema": "frontier-agent-factory-handover/1.0",
         "producer": {"name": "frontier-envisioning", "plugin_version": producer_version},
         "export_id": request["export_id"], "intake_id": intake["intake_id"],
@@ -288,6 +318,9 @@ def export_metadata(request, intake, producer_version, financial_status):
         },
         "opaque_review_limit": "Human sharing evidence is not semantic DLP certification.",
     })
+    if profile is not None:
+        check_generated_terminology(metadata, profile, customer=True)
+    return metadata
 
 
 def _refs(node, bp):

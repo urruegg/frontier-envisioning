@@ -16,11 +16,15 @@ def md_meta(value):
     return "".join("\\" + char if char in _INLINE_ESCAPES else char for char in text)
 
 
-def markdown(package):
+def markdown(package, profile=None):
     """Project validated RP JSON as stable Markdown plus its canonical source."""
+    if profile is not None:
+        from factory_projection import check_generated_terminology
+
+        check_generated_terminology(package, profile, customer=True)
     payload = canonical_bytes(package).decode("utf-8")
     domain = package["domain"]["id"]
-    profile = package["naming_profile"]
+    profile_binding = package["naming_profile"]
     signoff = package.get("business_signoff")
     status = "draft" if signoff is None else signoff["disposition"]
     return (
@@ -28,8 +32,8 @@ def markdown(package):
         f"revision {md_meta(package['revision'])}\n\n"
         f"- Domain: {md_meta(domain)}\n"
         f"- Handover scope: {md_meta(package['handover_scope'])}\n"
-        f"- Naming profile: {md_meta(profile['profile_id'])} "
-        f"revision {md_meta(profile['revision'])}\n"
+        f"- Naming profile: {md_meta(profile_binding['profile_id'])} "
+        f"revision {md_meta(profile_binding['revision'])}\n"
         f"- Status: {md_meta(status)}\n\n"
         "## Canonical package\n\n"
         "```json\n"

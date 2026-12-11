@@ -98,6 +98,20 @@ does not mutate the supplied package.
 with `SF2_PROJECTION_MISMATCH`; Markdown is never repaired or promoted to an
 authority.
 
+When a full N1 naming profile is supplied, the requirements and Factory
+projections apply its generated-text terminology entries before returning
+customer bytes. Internal checks return findings containing only a safe schema
+path, preferred term and applicability. Customer checks refuse any finding with
+the static `SF2_NAMING_INVALID` code.
+
+Generated prose is scoped to exact text fields (`description`, `label`,
+`message`, `notes`, `objective`, `quote`, `rationale`, `summary`, `text`,
+`title`). Machine IDs and source/path/schema leaves, `history`,
+`provenance`, licence structural classes and quotations with a non-empty
+attribution are narrow exemptions. A `quote` or `text` field without valid
+attribution is checked. Exemption flags do not clear adjacent prose, and
+restricted sharing/classification validation remains independent.
+
 ## Static errors
 
 | Category | C3 use |
@@ -107,6 +121,7 @@ authority.
 | `SF2_PROFILE_REQUIRED` | Exact supplied profile binding is missing or mismatched |
 | `SF2_SIGNOFF_INVALID` | Present sign-off is malformed or mismatched |
 | `SF2_PROJECTION_MISMATCH` | Markdown is not the exact canonical projection |
+| `SF2_NAMING_INVALID` | Customer generated text violates the supplied profile |
 
-WBS, readiness, baseline, naming-profile semantics, HTML and export validation
-are owned by later approved tasks.
+WBS, readiness, baseline, HTML and export validation are owned by later
+approved tasks.
