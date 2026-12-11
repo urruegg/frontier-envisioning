@@ -16,7 +16,7 @@
    "name": "frontier-envisioning",
    "folder": "skills/frontier-envisioning",
    "files": {
-    "SKILL.md": "e0bfe19d97bec29a62ea79852fb02a15504066bf04e4109cd89a82751ce0b2e5",
+    "SKILL.md": "f489c8ab625ff519ac20b71e6a881c05cd8b42897176bdc34d4ee3f713d19c80",
     "references/hairo-model.md": "0d06a2ab5f1c1ef1e8db4d6354aedf907ea6a7048b81c1595bced230000e8bfb",
     "references/method.md": "c96ae3df63ccb0f948cbecaefe9b6b1fcbfd5a397fdc0421f2f5454a46c3de4d"
    },
@@ -44,7 +44,7 @@
    "name": "frontier-blueprint",
    "folder": "skills/frontier-blueprint",
    "files": {
-    "SKILL.md": "d25c70ce6a74e040761ef35afbed1f340bb7ede58a6d454ba2d4dc966795ca5e",
+    "SKILL.md": "c58207f4d73d9bc33da45475b2c8d78979ef1e04603d7d20220ba2ec19af12d4",
     "examples/caldova-blueprint.json": "6005c5ecd4aa089a6b6af72a0bc7777054bd1fd545bf0ce78009682f44462f4a",
     "references/authoring-guide.md": "dee2fab505334af2dd75e911b6b10e09fb1ab973bc3b020baa9091a625a5a317",
     "references/blueprint-schema.md": "96f6dc32c91aa59134a37a7bf6e854877a9645579b9dfcca3a75f6448835a1ab",
@@ -170,7 +170,7 @@
    "name": "frontier-user-experience",
    "folder": "skills/frontier-user-experience",
    "files": {
-    "SKILL.md": "cda93d827784a9f5db2a3a587009e235a0a27c903e7dc2d32b95590b22205aff",
+    "SKILL.md": "766dba711e7cf702a3406898d547619075333dfaad47c8d651bb4e2123adc8e5",
     "examples/caldova-user-experience.json": "62503f5ae90e49d1d6d53556c8a8261fd83823d13c44df48a4467f18bb5c5eb4",
     "references/user-experience-method.md": "1d5401e423932ff9b3a0d98d10fe45a866a7873d83fb516ab2cfaac6546ba602",
     "scripts/apply_user_experience.py": "5ef28751e99a341fadaa1bfa3097157ff8d4aa1a948d049ba7ea05f3b800e759",

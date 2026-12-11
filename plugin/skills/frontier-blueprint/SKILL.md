@@ -88,9 +88,9 @@ Route UX-only requests to optional GA
 new draft, authored role/scenario/action contracts, relevant surface
 recommendations and actual user selection. General Blueprint HTML remains
 here. Context gathering belongs to Context Discovery, PRD/design to Solution
-Design, names/icons to Identity and ordinary value to Value Case. Factory is
-only an explicitly requested reviewed full starter-repository ZIP producer,
-not an app code generator.
+Design, names/icons to Identity and ordinary value to Value Case. Software
+Factory is explicit later work; C2 returns `FACTORY_BOOTSTRAP_UNAVAILABLE`
+before I/O, not an app, repository or RP export.
 
 Offer UX only when requested, not automatically for an engagement or demo.
 After selection, build using the **original canonical Blueprint without

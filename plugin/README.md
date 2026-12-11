@@ -422,14 +422,21 @@ creation. Frontier engagement Work IQ goes to Context Discovery; a generic
 organisation-wide request is not captured by a keyword or customer name.
 It is not the next automatic step after a PRD and does not invoke FinOps.
 It adds no business-agent runtime, SDK, application or tenant loader.
-The offline producer, skill procedure and registration are implemented;
-current focused extracted-package and required reference-receiver proof completed.
-Require current whole-gate evidence separately; fresh real-host health remains pending. Factory's
+C2 implements registration and the static compatibility refusal only. Historical
+1.x focused extracted-package and reference-receiver evidence is retained, but
+does not prove the current 2.0 export contract. Require current whole-gate
+evidence separately; fresh real-host health remains pending. Factory's
 consolidated [exclusions and guardrails](skills/frontier-software-factory/SKILL.md#guardrails)
 retain the existing controls. See the
 [retained request and intake contract](skills/frontier-software-factory/references/handover-contract.md).
 
-### Acquire once, then freeze
+Current 2.0.0 C2 behavior is only registration of the
+`frontier-software-factory` name and a static `FACTORY_BOOTSTRAP_UNAVAILABLE`
+response before argument processing, input reads or output writes. The material
+below is historical 1.x producer/receiver compatibility guidance, not a C2
+export implementation or a claim of Requirements Package production.
+
+### Historical 1.x: acquire once, then freeze
 
 For each new handover, an actually available authorised host discovers the
 uniquely latest published stable release of
@@ -464,7 +471,7 @@ no downloaded code. It can run outside this repository with its required
 trusted bundled sibling helpers. A missing requested component is an error,
 not a repository-only import or a silently omitted file.
 
-### Reviewed inputs and passive output
+### Historical 1.x: reviewed inputs and passive output
 
 Supply final reviewed PRD, solution design, ADRs and applicable readiness,
 identity, Blueprint, value, process and financial material. Preserve authored
@@ -509,7 +516,7 @@ CRLF and provided bytes are preserved. Changes use a new ID and `supersedes`,
 not edits to accepted history. Unavailable historical originals are explicitly
 not verified.
 
-### Privacy, financial evidence and authority
+### Historical 1.x: privacy, financial evidence and authority
 
 Selection uses customer-safe entities after whole-original-ancestry and
 schema-owned privacy projection. Guards cover current/history structured
@@ -544,14 +551,17 @@ A customer review starter with a financial gap is not financially ready.
 Recorded financial review or planning readiness is never budget, purchase,
 build, deployment or tenant permission.
 
-### Local command and limits
+### Historical 1.x: local command and limits
 
 ```powershell
-python <installed-skill>\scripts\export_factory.py --request request.json --template template.zip --source-root originals --baseline-root approved --out Caldova-factory.zip
+python <installed-skill>\scripts\export_factory.py
 ```
 
-The retained optional flag `--acknowledge-finops-preview` is source-compatibility
-reference, not a way to enable unavailable 1.11.0/1.11.1 FinOps validation.
+The C2 command above returns `FACTORY_BOOTSTRAP_UNAVAILABLE` before reading
+arguments or paths. The retained optional flag `--acknowledge-finops-preview`
+and historical five-input command belong to 1.x source-compatibility tests;
+they are reference data, not a way to enable unavailable 1.11.0/1.11.1
+FinOps validation.
 Ordinary non-financial export needs no cost acknowledgement.
 There is no execute, network, force-accept, skip-profile, drop, unsafe or
 arbitrary-profile flag.

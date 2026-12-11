@@ -47,6 +47,44 @@ class SoftwareFactoryInstall(unittest.TestCase):
         self.assertIn("FACTORY_BOOTSTRAP_UNAVAILABLE", design)
         self.assertNotIn("python <installed-skill>\\scripts\\export_factory.py --request", design)
 
+    def test_active_routing_docs_and_wiki_state_use_c2_refusal_boundary(self):
+        active = (
+            "plugin/skills/frontier-blueprint/SKILL.md",
+            "plugin/skills/frontier-envisioning/SKILL.md",
+            "plugin/skills/frontier-solution-design/SKILL.md",
+            "plugin/skills/frontier-user-experience/SKILL.md",
+            "docs/getting-started.md",
+            "plugin/README.md",
+            "docs/wiki/installation.md",
+            "docs/wiki/overview.md",
+        )
+        for relative in active:
+            with self.subTest(relative=relative):
+                text = (ROOT / relative).read_text(encoding="utf-8")
+                self.assertIn("FACTORY_BOOTSTRAP_UNAVAILABLE", text)
+                self.assertIn("frontier-software-factory", text)
+        for relative in (
+            "plugin/skills/frontier-envisioning/SKILL.md",
+            "plugin/skills/frontier-user-experience/SKILL.md",
+            "docs/getting-started.md",
+            "plugin/README.md",
+            "docs/wiki/installation.md",
+            "docs/wiki/overview.md",
+        ):
+            with self.subTest(no_old_active_claim=relative):
+                text = (ROOT / relative).read_text(encoding="utf-8")
+                self.assertNotIn("full starter-repository ZIP producer", text)
+                self.assertNotIn(
+                    "python <installed-skill>\\scripts\\export_factory.py --request",
+                    text,
+                )
+                self.assertNotIn("offline producer, skill procedure and registration are implemented", text)
+        installation = (ROOT / "docs/wiki/installation.md").read_text(encoding="utf-8")
+        self.assertIn("working/frontier-software-factory", installation)
+        overview = (ROOT / "docs/wiki/overview.md").read_text(encoding="utf-8")
+        self.assertIn("Current 2.0.0 source", overview)
+        self.assertIn("Historical published 1.13.0", overview)
+
     def build_package(self, root):
         package = load("tools/build_package.py")
         output = io.StringIO()

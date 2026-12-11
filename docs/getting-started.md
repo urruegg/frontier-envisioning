@@ -195,13 +195,12 @@ Fabric ontology, data-agent and operations capabilities remain Preview;
 unchecked mappings need verification. Identity names, colours and icons are
 branding proposals, not Entra identity provisioning.
 
-**Factory Preview:** an explicit starter-repository ZIP request uses
+**Factory Preview:** C2 routes an explicit Software Factory request through
 [the offline Factory procedure](../plugin/README.md#optional-software-factory-preview--offline-candidate).
-Each new handover needs latest stable source discovery through an actually
-available authorised host and a pinned receipt; explicit immutable bootstrap
-is allowed only after a healthy, complete lookup finds no stable release.
-The offline CLI performs no network, template execution, remote creation or
-tenant deployment and adds no runtime or finance calculator.
+Current 2.0 behavior is only the canonical
+`frontier-software-factory` registration and a static
+`FACTORY_BOOTSTRAP_UNAVAILABLE` refusal before I/O. RP export and bootstrap
+require later reviewed contracts.
 
 **User Experience:** GA designation is retained in current 1.13.0 source;
 published 1.12.0 retains Preview metadata. Requested-only offline simulations of selected

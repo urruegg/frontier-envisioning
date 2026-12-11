@@ -24,6 +24,8 @@ reads the downloaded local file. Keep the published assets immutable.
 The release contains ten skills/eight GA including optional UX, with optional
 Preview Factory/Workspace. Historical 1.12.0 keeps its nine-skill inventory
 and original Preview UX metadata.
+Current 2.0.0 source instead registers `frontier-software-factory`; the C2
+entry point returns `FACTORY_BOOTSTRAP_UNAVAILABLE` before I/O.
 
 **1.13.0 is published**, 886,447 bytes/SHA256
 `eed1aa6c4d43b1d92975bd619f37b860d05b69dfd5d227d6d480156acc887687`.
@@ -55,16 +57,18 @@ the script's own directory. Require exit 0 and `package_verified=true`.
 Package-only output has `staged_verified=false`, `copy_calls=[]` and null
 skill save sources. This authorises no save.
 
-After actual authorisation, use the available host/workspace filesystem
-capability to stage **all ten complete 1.13.0 skills** as case-exact direct children
+For the current 2.0.0 source candidate, after actual authorisation use the
+available host/workspace filesystem capability to stage **all ten complete
+candidate skills** as case-exact direct children
 `working/frontier-envisioning`, `working/frontier-context-discovery`,
 `working/frontier-blueprint`, `working/frontier-solution-design`,
 `working/frontier-agent-identity`, `working/frontier-value-case`,
-`working/frontier-process`, `working/frontier-agent-factory` and
+`working/frontier-process`, `working/frontier-software-factory` and
 `working/frontier-user-experience` and `working/frontier-workspace`.
-Eight are GA, including optional Process/UX; Factory/Workspace are optional
-Preview. For the immutable 1.12.0 ZIP use its original nine-skill inventory,
-not the current 1.13.0 list. FinOps is not registered, copied or installed.
+Eight are GA, including optional Process/UX; Software Factory/Workspace are
+optional Preview. This is the current 2.0 list. For the immutable 1.13.0 ZIP,
+retain historical `frontier-agent-factory`; for 1.12.0 retain its original
+nine-skill inventory. FinOps is not registered, copied or installed.
 
 Each selected draft must be clean, with no stale/cache/temporary files, and
 must not overlap the package. Preserve unrelated working siblings and user
@@ -113,6 +117,8 @@ silently filter caches to make a package pass.
    Blueprint demo, an identity demo, scoped envisioning, PRD-only and
    explicitly requested UX and Workspace check/plan. “Set up a repo” should
    trigger clarification; PRD-only must invoke neither Factory nor Workspace.
+   The current Software Factory route is C2-only and returns
+   `FACTORY_BOOTSTRAP_UNAVAILABLE` before I/O.
 
 Record package, staged drafts, saves, installed equality, sync and fresh-chat
 health as separate results. Missing tools or read access leave the affected

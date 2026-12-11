@@ -246,8 +246,9 @@ Plan CSV is a mapped handover format, not a live connector or native import cert
 
 After final reviewed design, offer the optional Preview
 [Software Factory handover](../frontier-software-factory/SKILL.md) only for an explicit
-starter-repository ZIP request. It preserves reviewed files; it does not
-re-scaffold them or trigger costs, remote creation, tenant work or deployment.
+later Factory request. At C2 it returns `FACTORY_BOOTSTRAP_UNAVAILABLE` before
+I/O; it does not preserve, export, re-scaffold or trigger remote creation,
+tenant work or deployment.
 Core work does not require Factory or User Experience, and neither starts
 FinOps cost operations.
 
