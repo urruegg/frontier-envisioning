@@ -244,11 +244,14 @@ def c0_portable_path(value):
     ):
         return False
     components = value.split("/")
-    return (
-        all(component and component not in (".", "..") for component in components)
-        and len(value.encode("utf-8")) <= 4096
-        and all(len(component.encode("utf-8")) <= 255 for component in components)
-    )
+    try:
+        return (
+            all(component and component not in (".", "..") for component in components)
+            and len(value.encode("utf-8")) <= 4096
+            and all(len(component.encode("utf-8")) <= 255 for component in components)
+        )
+    except UnicodeEncodeError:
+        return False
 
 
 def _single_line(value, code="SF2_PACKAGE_INVALID"):

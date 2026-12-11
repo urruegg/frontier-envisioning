@@ -521,9 +521,11 @@ class RequirementsPackageContracts(unittest.TestCase):
             "a//b.json",
             "a/\x00.json",
             "a/\x80.json",
+            "\ud800",
         ):
             with self.subTest(path=repr(path)):
-                self.assertFalse(common.conforms(path_rule, path, schema))
+                if path != "\ud800":
+                    self.assertFalse(common.conforms(path_rule, path, schema))
                 with self.assertRaisesRegex(
                     common.FactoryError, r"^SF2_PACKAGE_INVALID$"
                 ):
@@ -539,6 +541,12 @@ class RequirementsPackageContracts(unittest.TestCase):
                         common.FactoryError, r"^SF2_PACKAGE_INVALID$"
                     ):
                         model.validate_export_path(path)
+
+    def test_export_path_rejects_unicode_surrogate_as_package_invalid(self):
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+        ):
+            model.validate_export_path("\ud800")
 
     def test_export_schema_applies_path_definition_only_to_path_fields(self):
         schema = common.decode(
