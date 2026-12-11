@@ -7,7 +7,7 @@ original authorship and historical phases retained.*
 
 ## FinOps not included in 1.11.0
 
-**Current 1.13.0 candidate:** ten registered skills, eight GA including optional
+**Current 2.0.0 candidate:** ten registered skills, eight GA including optional
 Process/UX and optional Preview Factory/Workspace. Eleven source folders include
 FinOps, not registered/copied/installed. All ten acknowledgement fields are false;
 this grants no financial permission. Published 1.12.0 keeps original UX Preview.

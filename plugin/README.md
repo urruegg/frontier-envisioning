@@ -16,7 +16,7 @@ and icons. Once MVP scope is validated, it supports PRD, solution design,
 architecture decisions and IT readiness handover; earlier documents are drafts.
 Identity branding is not Entra identity provisioning.
 
-**New in the 1.13.0 candidate:** adaptive offline control planes and optional
+**Introduced in the historical 1.13.0 predecessor:** adaptive offline control planes and optional
 Workspace plan/check. Explicit identity/dates/raw hashes and complete listing
 permissions/pages precede six internal review files and a whole separate
 private record. No remote creation or financial operation is performed.

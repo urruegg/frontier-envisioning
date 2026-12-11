@@ -29,7 +29,7 @@ metadata:
 
 *CP13 procedure maintenance: AI assistant, AI-assisted, 5 December 2026; original authorship retained.*
 
-Optional GA UX1 for the unreleased 1.13.0 candidate. GA is the maintainer's
+Optional GA UX1 for the unreleased 2.0.0 candidate. GA is the maintainer's
 product designation for this offline scope, not provider/native/tenant
 certification. Published 1.12.0 retains its original Preview metadata.
 Author an evidence-linked role/scenario model and
