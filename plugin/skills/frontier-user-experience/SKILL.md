@@ -8,7 +8,7 @@ description: |
   Do NOT use for gathering context (frontier-context-discovery), general Blueprint HTML
   (frontier-blueprint), PRD/design (frontier-solution-design), names/icons
   (frontier-agent-identity), ordinary value (frontier-value-case), or a reviewed
-  full-repository ZIP (frontier-agent-factory, not an app generator), or workspace
+  Software Factory handover (frontier-software-factory, not an app generator), or workspace
   plan/check (frontier-workspace).
   Live integrations, MCP/React/SwiftUI source generators and FinOps operations
   are unavailable.
@@ -46,7 +46,7 @@ the UX showcase are requested, not automatically for every engagement or demo.
 General Blueprint HTML stays with **frontier-blueprint**; context gathering
 with **frontier-context-discovery**; PRD/design with **frontier-solution-design**;
 names/icons with **frontier-agent-identity**; ordinary value with
-**frontier-value-case**. **frontier-agent-factory** remains an explicitly
+**frontier-value-case**. **frontier-software-factory** remains an explicitly
 requested full starter-repository ZIP producer from reviewed inputs, not an
 app code generator. FinOps cost operations are unavailable in this release.
 Explicit workspace plan/check belongs to optional Preview **frontier-workspace**;

@@ -11,7 +11,7 @@ import zipfile
 from tests.unit._util import load
 
 ROOT = Path(__file__).resolve().parents[1]
-F = ROOT / "plugin/skills/frontier-agent-factory"
+F = ROOT / "plugin/skills/frontier-software-factory"
 AT = "2026-11-25T12:00:00Z"
 COMMIT = "0bb2b1ba13cff77ee0bc3f271baddd3f89f9165d"
 

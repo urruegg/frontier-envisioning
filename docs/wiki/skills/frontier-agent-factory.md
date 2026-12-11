@@ -7,7 +7,7 @@
 | Author | AI assistant; AI-assisted documentation |
 | Status | Maintained Preview skill guide; no acquisition or transfer approval |
 | Scope | Explicit offline full starter-repository ZIP from pinned source and reviewed originals |
-| References | [Catalogue](README.md), [Wiki](../README.md), [Current skill](../../../plugin/skills/frontier-agent-factory/SKILL.md), [Skill reference brandkit](../../brandkit/README.md) |
+| References | [Catalogue](README.md), [Wiki](../README.md), [Current skill](../../../plugin/skills/frontier-software-factory/SKILL.md), [Skill reference brandkit](../../brandkit/README.md) |
 
 Hand a receiving team a complete pinned foundation with preserved reviewed
 documents and honest intake gaps, not newly generated application code.
@@ -40,9 +40,9 @@ not this skill.
 - **Optional:** applicable prior accepted records and additional reviewed
   artefacts; missing roles/gaps must be declared truthfully.
 
-Read the [handover contract](../../../plugin/skills/frontier-agent-factory/references/handover-contract.md),
-[fixed template profile](../../../plugin/skills/frontier-agent-factory/references/template-profile.json)
-and [synthetic Caldova request](../../../plugin/skills/frontier-agent-factory/examples/caldova-handover.json)
+Read the [handover contract](../../../plugin/skills/frontier-software-factory/references/handover-contract.md),
+[fixed template profile](../../../plugin/skills/frontier-software-factory/references/template-profile.json)
+and [synthetic Caldova request](../../../plugin/skills/frontier-software-factory/examples/caldova-handover.json)
 before authoring. The latter's receipts/approvals and tiny fixture checksum
 are not real approval, acquisition or authentic upstream bytes.
 Declare all eight receiver roles per solution; PRD/design cannot be N/A.
@@ -72,10 +72,11 @@ engine or a reason to invent zero budgets/false N/A.
 4. From the **repository root**, with those inputs actually prepared:
 
    ```powershell
-   python plugin/skills/frontier-agent-factory/scripts/export_factory.py --request working/frontier/caldova/factory/request.json --template working/frontier/caldova/factory/template.zip --source-root working/frontier/caldova/factory/originals --baseline-root working/frontier/caldova/factory/baselines --out working/frontier/caldova/factory/caldova-starter.zip
+   python plugin/skills/frontier-software-factory/scripts/export_factory.py
    ```
 
-   Installed usage runs from `frontier-agent-factory` with
+   Installed usage now runs from `frontier-software-factory`; this historical
+   page remains a 1.x contract pointer, with
    `scripts/export_factory.py`, trusted bundled helpers and actual absolute
    local paths. The producer is offline Python 3.11+ stdlib, not an acquirer.
    Keep the fresh output distinct from inputs/outside both roots.
@@ -132,5 +133,5 @@ GitHub.com/GitHub Enterprise Cloud, not native Azure DevOps or GHES certificatio
 Public visibility and M365 read access are not transfer clearance.
 
 **Back:** [Catalogue](README.md). **Next:** receiving-team review under the
-[contract](../../../plugin/skills/frontier-agent-factory/references/handover-contract.md),
+[contract](../../../plugin/skills/frontier-software-factory/references/handover-contract.md),
 or [troubleshooting](../troubleshooting.md).

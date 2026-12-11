@@ -8,7 +8,7 @@ description: |
   "create the solution design and ADRs". Repository document scaffolding means
   Markdown design documents, not a full starter ZIP. For an explicit full
   starter-repository ZIP from reviewed artefacts, use optional Preview
-  frontier-agent-factory. For vague "set up a repo", clarify intent.
+  frontier-software-factory. For vague "set up a repo", clarify intent.
   Do NOT use for blueprint HTML (frontier-blueprint), discovery
   (frontier-context-discovery), application code or live repository setup.
 license: MIT
@@ -75,7 +75,7 @@ User: "Write the PRD and solution design for the Caldova MVP"
 - A generic architecture explainer without a customer: answer directly from [references/frontier-reference-architecture.md](references/frontier-reference-architecture.md)
 - Building the agent itself in Copilot Studio: this skill stops at design
 - An explicitly requested full starter-repository ZIP handover after reviewed design:
-  use optional Preview [frontier-agent-factory](../frontier-agent-factory/SKILL.md)
+  use optional Preview [frontier-software-factory](../frontier-software-factory/SKILL.md)
 
 ## Workflow
 
@@ -83,7 +83,7 @@ User: "Write the PRD and solution design for the Caldova MVP"
 For vague "set up a repo" requests, clarify Markdown design documents versus
 an offline full starter-repository ZIP before any scaffold command. Route only
 an explicitly requested full ZIP from reviewed artefacts to optional Preview
-frontier-agent-factory. Neither option performs live repository setup or generates application code.
+frontier-software-factory. Neither option performs live repository setup or generates application code.
 
 1. The normalized blueprint (`blueprint.normalized.json`) of the latest version, ideally `meta.status = validated`; the workshop transcript and feedback; the context pack.
 2. The MVP scope: agents flagged `mvp`, or the agent ids the user names. Confirm only if two blueprints or versions compete.
@@ -134,7 +134,7 @@ record used in the workshop, retaining risk source bindings and retired IDs.
 3. Offer to keep the design folder with the engagement in OneDrive (`frontier-envisioning/<slug>/design`).
 4. A plain design repository is not a full Factory foundation handover. Only on
    an explicit starter-repository ZIP request, offer optional Preview
-   [frontier-agent-factory](../frontier-agent-factory/SKILL.md) with the final
+   [frontier-software-factory](../frontier-software-factory/SKILL.md) with the final
    reviewed files unchanged. Never invoke it automatically after a PRD or add
    export flags to this scaffold. Ordinary design requires neither Factory nor FinOps.
 

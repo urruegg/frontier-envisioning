@@ -1,0 +1,140 @@
+# Copyright (c) 2026 Urs Rüegg
+# SPDX-License-Identifier: MIT
+"""The 2.0 package registers one Software Factory identity and finite maturity."""
+import contextlib
+import io
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+from tests.unit._util import load
+
+
+class SoftwareFactoryInstall(unittest.TestCase):
+    def build_package(self, root):
+        package = load("tools/build_package.py")
+        output = io.StringIO()
+        dist = root / "dist"
+        with contextlib.redirect_stdout(output):
+            code = package.main(["--dist", str(dist)])
+        self.assertEqual(code, 0, output.getvalue())
+        return dist / "frontier-envisioning-plugin-2.0.0.zip"
+
+    def test_built_inventory_has_ten_skills_eight_ga_and_one_factory_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive_path = self.build_package(Path(directory))
+            with zipfile.ZipFile(archive_path) as archive:
+                inventory = json.loads(archive.read("install/plugin-install.json"))
+            names = {row["name"] for row in inventory["skills"]}
+            self.assertEqual(inventory["version"], "2.0.0")
+            self.assertEqual(names, {
+                "frontier-envisioning",
+                "frontier-context-discovery",
+                "frontier-blueprint",
+                "frontier-solution-design",
+                "frontier-agent-identity",
+                "frontier-value-case",
+                "frontier-process",
+                "frontier-software-factory",
+                "frontier-user-experience",
+                "frontier-workspace",
+            })
+            self.assertNotIn("frontier-agent-factory", names)
+            self.assertNotIn("frontier-finops", names)
+            self.assertEqual(len(names), 10)
+            self.assertEqual(
+                sum(row["maturity"] == "ga" for row in inventory["skills"]), 8
+            )
+            self.assertEqual(
+                {row["name"] for row in inventory["skills"]
+                 if row["maturity"] == "preview"},
+                {"frontier-software-factory", "frontier-workspace"},
+            )
+            optional = {
+                "frontier-process",
+                "frontier-software-factory",
+                "frontier-user-experience",
+                "frontier-workspace",
+            }
+            for row in inventory["skills"]:
+                self.assertIs(row["optional"], row["name"] in optional)
+                self.assertIs(row["requires_preview_ack"], False)
+
+    def test_installer_reports_old_copy_for_human_removal_in_package_and_staged_modes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive_path = self.build_package(root)
+            package = root / "installed-package"
+            with zipfile.ZipFile(archive_path) as archive:
+                archive.extractall(package)
+            installed = root / "user-skills"
+            old = installed / "frontier-agent-factory/SKILL.md"
+            old.parent.mkdir(parents=True)
+            old.write_text(
+                '---\nname: frontier-agent-factory\nmetadata:\n'
+                '  version: "1.13.0"\n---\nLegacy installed copy.\n',
+                encoding="utf-8",
+            )
+            old_bytes = old.read_bytes()
+            working = root / "working"
+            for path in (package / "skills").iterdir():
+                shutil.copytree(path, working / path.name, dirs_exist_ok=True)
+            for staged in (None, working):
+                command = [
+                    sys.executable, "-S", "-B",
+                    str(package / "install/prepare_install.py"),
+                    "--root", str(package), "--installed", str(installed),
+                ]
+                if staged is not None:
+                    command += ["--staged-root", str(staged)]
+                run = subprocess.run(
+                    command, cwd=root, capture_output=True, text=True,
+                    encoding="utf-8", check=False,
+                )
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                report = json.loads(run.stdout)
+                self.assertTrue(report["verified"])
+                self.assertEqual(report["legacy_installed"][0]["status"],
+                                 "requires-human-removal")
+                self.assertEqual(report["legacy_installed"][0]["installed_version"],
+                                 "1.13.0")
+                self.assertIn("A person must inspect and explicitly remove",
+                              report["legacy_installed"][0]["action"])
+                self.assertFalse(any("frontier-agent-factory" in call
+                                     for call in report["copy_calls"]))
+                self.assertEqual(old.read_bytes(), old_bytes)
+
+    def test_old_bootstrap_entry_refuses_statically_before_input_reads_or_writes(self):
+        from tests.unit._util import ROOT
+        missing = Path(ROOT) / "does-not-exist"
+        output = missing / "factory.zip"
+        run = subprocess.run(
+            [
+                sys.executable, "-S", "-B",
+                str(ROOT / "plugin/skills/frontier-software-factory/scripts/export_factory.py"),
+                "--request", str(missing / "request.json"),
+                "--template", str(missing / "template.zip"),
+                "--source-root", str(missing / "source"),
+                "--baseline-root", str(missing / "baseline"),
+                "--out", str(output),
+            ],
+            capture_output=True, text=True, encoding="utf-8", check=False,
+        )
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+        self.assertEqual(json.loads(run.stdout), {
+            "error": "FACTORY_BOOTSTRAP_UNAVAILABLE",
+            "guidance": (
+                "Software Factory 2.0 exports reviewed Requirements Packages; "
+                "full repository bootstrap requires the later compatible receiver profile."
+            ),
+        })
+        self.assertFalse(output.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

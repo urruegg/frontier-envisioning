@@ -9,7 +9,8 @@ description: |
   HTML to frontier-blueprint, PRD/design to frontier-solution-design,
   names/icons to frontier-agent-identity, value to frontier-value-case,
   ontology to frontier-process, UX to frontier-user-experience, explicit workspace
-  plan/check to frontier-workspace, or starter ZIP to frontier-agent-factory.
+  plan/check to frontier-workspace, or Software Factory handover to
+  frontier-software-factory.
   FinOps operations are unavailable.
 license: MIT
 metadata:
@@ -89,7 +90,9 @@ User: "Prepare the Frontier envisioning for Caldova, workshop on 12 November"
 - Only role-based UX modelling, surface recommendations or the UX showcase: use optional GA [frontier-user-experience](../frontier-user-experience/SKILL.md)
 - Only the PRD, solution design or ADRs: use frontier-solution-design instead
 - Only agent names/icons or branding review: use frontier-agent-identity instead
-- Explicit reviewed full starter-repository ZIP handover: use optional Preview [frontier-agent-factory](../frontier-agent-factory/SKILL.md); it is not an app code generator and never auto-runs after a PRD
+- Explicit reviewed Requirements Package handover: use optional Preview
+  [frontier-software-factory](../frontier-software-factory/SKILL.md); full repository
+  bootstrap is separate, and neither route auto-runs after a PRD
 - Explicit engagement workspace plan/check: use optional Preview [frontier-workspace](../frontier-workspace/SKILL.md); never invoke automatically or treat proposals as remote creation
 - A general question about Microsoft's agent architecture with no customer: answer directly
 - Scheduling the workshop or sending invitations: calendar skills
@@ -242,7 +245,7 @@ readiness and WIP limits display planning state; they do not approve execution.
 Plan CSV is a mapped handover format, not a live connector or native import certification.
 
 After final reviewed design, offer the optional Preview
-[Agent Factory handover](../frontier-agent-factory/SKILL.md) only for an explicit
+[Software Factory handover](../frontier-software-factory/SKILL.md) only for an explicit
 starter-repository ZIP request. It preserves reviewed files; it does not
 re-scaffold them or trigger costs, remote creation, tenant work or deployment.
 Core work does not require Factory or User Experience, and neither starts

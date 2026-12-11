@@ -2,7 +2,7 @@
 name: frontier-workspace
 description: |
   Plan and check an optional offline engagement workspace from explicit listing and private engagement inputs. Use when asked to "plan the engagement workspace" or "check the engagement workspace".
-  Do NOT use for context discovery (frontier-context-discovery), solution documents (frontier-solution-design), branding (frontier-agent-identity), UX simulations (frontier-user-experience), starter repositories (frontier-agent-factory), or financial operations. Never invoke automatically.
+  Do NOT use for context discovery (frontier-context-discovery), solution documents (frontier-solution-design), branding (frontier-agent-identity), UX simulations (frontier-user-experience), Software Factory handover (frontier-software-factory), or financial operations. Never invoke automatically.
 license: MIT
 metadata:
   category: productivity

@@ -63,6 +63,11 @@ RELEASE_SKILLS_1122 = RELEASE_SKILLS_1121
 RETAINED_SOURCE_1122 = RETAINED_SOURCE_1121
 RELEASE_SKILLS_1130 = RELEASE_SKILLS_1122 | frozenset({"skills/frontier-workspace"})
 RETAINED_SOURCE_1130 = RETAINED_SOURCE_1122
+RELEASE_SKILLS_200 = (
+    RELEASE_SKILLS_1130 - {"skills/frontier-agent-factory"}
+    | {"skills/frontier-software-factory"}
+)
+RETAINED_SOURCE_200 = RETAINED_SOURCE_1130
 FINITE_SKILLS = {
     "1.11.0": (RELEASE_SKILLS_1110, RETAINED_SOURCE_1110),
     "1.11.1": (RELEASE_SKILLS_1111, RETAINED_SOURCE_1111),
@@ -70,6 +75,7 @@ FINITE_SKILLS = {
     "1.12.1": (RELEASE_SKILLS_1121, RETAINED_SOURCE_1121),
     "1.12.2": (RELEASE_SKILLS_1122, RETAINED_SOURCE_1122),
     "1.13.0": (RELEASE_SKILLS_1130, RETAINED_SOURCE_1130),
+    "2.0.0": (RELEASE_SKILLS_200, RETAINED_SOURCE_200),
 }
 VERSION_PATTERN = re.compile(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}")
 NAME_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -297,6 +303,41 @@ def skill_inventory_errors(
     return problems
 
 
+def legacy_installed_report(installed_root: Path) -> list[dict]:
+    """Describe an old Factory copy without scheduling or removing it."""
+    name = "frontier-agent-factory"
+    base = installed_root / name
+    try:
+        root = checked_directory(installed_root)
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError):
+        return []
+    if name not in {path.name for path in root.iterdir()}:
+        return []
+    installed_version = None
+    problems = []
+    try:
+        fields = frontmatter(checked_child(base, "SKILL.md"))
+        installed_version = fields.get("version")
+        if fields.get("name") != name or not isinstance(installed_version, str):
+            problems.append(f"{base}/SKILL.md: invalid legacy Factory name/version metadata")
+        tree_hashes(base)
+    except (OSError, ValueError) as error:
+        problems.append(f"{base}: legacy installed state unreadable/invalid: {error}")
+    return [{
+        "name": name,
+        "status": "requires-human-removal",
+        "installed_version": installed_version,
+        "installed_equal": None,
+        "installed_problems": problems,
+        "action": (
+            "A person must inspect and explicitly remove the old installed Factory folder "
+            "before relying on the Software Factory install; this preflight never removes it."
+        ),
+    }]
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", required=True, help="folder the package was extracted to, e.g. working/frontier-plugin")
@@ -310,6 +351,7 @@ def main(argv=None) -> int:
         "verified": False, "package_verified": False, "staged_verified": False,
         "installation": "not-verified", "onedrive_sync": "not-verified",
         "problems": [], "skills": [], "copy_calls": [], "preview_notice": "",
+        "legacy_installed": [],
         "after_install": "Do not install: resolve the reported preflight problems using the original release ZIP.",
     }
     problems: list[str] = result["problems"]
@@ -420,33 +462,37 @@ def main(argv=None) -> int:
             "maturity": "preview", "optional": True, "requires_preview_ack": True,
         }:
             problems.append(f"package {base}: current FinOps must be optional Preview with acknowledgement required")
-        if name == "frontier-agent-factory" and (
+        if name in {"frontier-agent-factory", "frontier-software-factory"} and (
             maturity.get("maturity") != "preview"
             or maturity.get("optional") is not True
             or maturity.get("requires_preview_ack") is not False
         ):
             problems.append(f"package {base}: current Factory must be optional Preview without a cost acknowledgement gate")
         if name == "frontier-user-experience" and (
-            maturity.get("maturity") != ("ga" if version in {"1.12.1", "1.12.2", "1.13.0"} else "preview")
+            maturity.get("maturity") != ("ga" if version in {"1.12.1", "1.12.2", "1.13.0", "2.0.0"} else "preview")
             or maturity.get("optional") is not True
             or maturity.get("requires_preview_ack") is not False
         ):
             problems.append(f"package {base}: current UX must retain its version's maturity, optionality and false financial acknowledgement")
         if name == "frontier-workspace" and (
-            version != "1.13.0"
+            version not in {"1.13.0", "2.0.0"}
             or maturity.get("maturity") != "preview"
             or maturity.get("optional") is not True
             or maturity.get("requires_preview_ack") is not False
         ):
-            problems.append(f"package {base}: Workspace must be optional Preview for 1.13.0 without a cost acknowledgement gate")
-        if name not in {"frontier-finops", "frontier-agent-factory", "frontier-user-experience", "frontier-workspace"} and (
+            problems.append(f"package {base}: Workspace must be optional Preview for its named version without a cost acknowledgement gate")
+        if name not in {
+            "frontier-finops", "frontier-agent-factory", "frontier-software-factory",
+            "frontier-user-experience", "frontier-workspace",
+        } and (
             maturity.get("maturity") != "ga"
             or type(maturity.get("optional")) is not bool
             or maturity.get("requires_preview_ack") is not False
         ):
             problems.append(f"package {base}: GA core must have explicit maturity and no Preview acknowledgement gate")
         if version in FINITE_SKILLS and name not in {
-            "frontier-finops", "frontier-agent-factory", "frontier-user-experience", "frontier-workspace",
+            "frontier-finops", "frontier-agent-factory", "frontier-software-factory",
+            "frontier-user-experience", "frontier-workspace",
         }:
             if maturity.get("optional") is not (name == "frontier-process"):
                 problems.append(f"package {base}: optional must be {name == 'frontier-process'}")
@@ -457,6 +503,8 @@ def main(argv=None) -> int:
                            "installed_problems": installed_problems,
                            **maturity})
 
+    if version == "2.0.0":
+        result["legacy_installed"] = legacy_installed_report(installed_dir)
     result["package_verified"] = not problems and bool(skills_out)
     if a.staged_root is not None and result["package_verified"]:
         try:
@@ -498,13 +546,19 @@ def main(argv=None) -> int:
             "Frontier FinOps is Preview; its grounding and model are not GA and need refinement. "
             "Installation is not acknowledgement of use; explicit acknowledgement is required before cost operations."
         )
-    if any(s.get("name") == "frontier-agent-factory" for s in skills_out):
+    if any(s.get("name") == "frontier-software-factory" for s in skills_out):
+        notices.append(
+            "Software Factory is optional Preview, not GA. Reviewed Requirements Package export is the default; "
+            "full repository bootstrap is a separate explicit request. Installation grants no source-transfer, "
+            "review, repository, tenant or deployment permission. Actual Cowork validation is not performed."
+        )
+    elif any(s.get("name") == "frontier-agent-factory" for s in skills_out):
         notices.append(
             "Envisioning Agent Factory is optional Preview, not GA. Installation grants no source-transfer, "
             "review, repository, tenant or deployment permission. Actual Cowork validation is not performed."
         )
     if any(s.get("name") == "frontier-user-experience" for s in skills_out):
-        ux_maturity = "ga" if version in {"1.12.1", "1.12.2", "1.13.0"} else "preview"
+        ux_maturity = "ga" if version in {"1.12.1", "1.12.2", "1.13.0", "2.0.0"} else "preview"
         notices.append(
             f"User Experience is optional {'GA' if ux_maturity == 'ga' else 'Preview'}. "
             "GA is a product designation, not host or tenant acceptance. Model validation is not a complete showcase, "

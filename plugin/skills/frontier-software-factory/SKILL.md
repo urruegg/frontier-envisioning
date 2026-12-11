@@ -1,14 +1,12 @@
 ---
-name: frontier-agent-factory
+name: frontier-software-factory
 description: |
-  Prepares an explicitly requested full starter-repository ZIP from a pinned
-  compatible template and reviewed Frontier envisioning artefacts. Optional Preview.
-  Use for "prepare a full Caldova starter-repository ZIP" or "package the reviewed
-  MVP as a full starter ZIP". Do NOT use for writing PRDs, target architecture or
-  ADRs (frontier-solution-design), HTML (frontier-blueprint), application code,
-  live repository or tenant operations, or deployment. For vague "set up a repo",
-  clarify document work versus an offline full ZIP; do not perform live setup.
-  FinOps cost operations are not included in this release.
+  Exports explicitly reviewed Requirements Packages from Frontier envisioning
+  artefacts by default. A full repository bootstrap is a separate explicit request
+  and requires a compatible receiver profile. Optional Preview. Use for "export
+  the reviewed requirements package" or "prepare the Software Factory handover".
+  Do NOT use for PRDs or ADRs (frontier-solution-design), HTML (frontier-blueprint),
+  application code, live repository or tenant operations, deployment, or FinOps.
 license: MIT
 metadata:
   category: productivity
@@ -20,16 +18,17 @@ metadata:
   requires_preview_ack: "false"
 ---
 
-# Envisioning Agent Factory
+# Software Factory
 
-*1.11.0 distribution/routing maintenance: Copilot AI-assisted, 26 November 2026; original authorship retained.*
+*2.0.0 rename/routing maintenance: AI assistant, AI-assisted, 11 December 2026; original 1.x authorship and historical references retained.*
 
 *1.11.1 scoped routing/guardrail maintenance: Copilot AI-assisted, 28 November 2026; no new host results; original authorship retained.*
 
-Optional Preview, only for an explicitly requested full starter-repository ZIP
-from reviewed envisioning artefacts. The offline producer packages a complete
-compatible receiving foundation and reviewed intake documents. It is
-not a business runtime, SDK, application generator or tenant loader. Ordinary
+Optional Preview, for an explicitly requested reviewed Requirements Package.
+Full repository bootstrap is separate, optional and unavailable until a compatible
+receiver profile is actually acquired, pinned and validated. The retained legacy
+bootstrap entry refuses statically rather than falling back to the old producer.
+This skill is not a business runtime, SDK, application generator or tenant loader. Ordinary
 core, value, identity, Blueprint, design and process work needs neither Factory
 nor FinOps. Never auto-invoke Factory after a PRD.
 
@@ -154,20 +153,22 @@ guard. Supply compatible authoritative original/customer Blueprint projections
 through genuine upstream review/transformation evidence, and separate
 authoritative financial packets. Do not rewrite reviewed inputs during export.
 
-## Step 5: Run only the installed offline producer
+## Step 5: Export the reviewed package with the installed offline producer
 
 Apply [fixed limits and safe output](#fixed-limits-and-safe-output) before
 this phase; preserve a previous good output on every failure.
 
 Resolve the actual installed skill directory in the available host; do not
-import repository `tools` or `tests`. Run the following with host-appropriate
-path separators and actual local paths:
+import repository `tools` or `tests`. The 2.0 default is Requirements Package export. The old full-repository
+bootstrap entry below is retained only as a static compatibility refusal until
+the separately approved receiver work is complete. Run:
 
 ```text
-python <installed-skill>/scripts/export_factory.py --request request.json --template template.zip --source-root originals --baseline-root approved --out Caldova-factory.zip
+python <installed-skill>/scripts/export_factory.py
 ```
 
-These are the five required flags. The retained optional
+The compatibility entry currently returns `FACTORY_BOOTSTRAP_UNAVAILABLE`
+before reading input paths or writing output. The retained optional
 `--acknowledge-finops-preview` flag is source-compatibility reference, not a
 way to enable unavailable 1.11.0/1.11.1 financial validation. There is no execute, network,
 skip-profile, force, drop, unsafe or arbitrary-profile option. Keep output

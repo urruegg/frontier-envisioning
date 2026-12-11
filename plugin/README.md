@@ -40,7 +40,7 @@ organisation catalogue publication or tenant deployment.
 
 The 2.0.0 candidate registers **ten skills in this same plugin: eight GA
 wrappers, including optional Process/User Experience, and optional Preview
-Envisioning Agent Factory/Workspace**. The maintainer requested GA for the delivered offline UX1
+Software Factory/Workspace**. The maintainer requested GA for the delivered offline UX1
 scope; this is not provider, native or tenant certification.
 UX supplies an evidence-linked role/scenario model,
 new-draft and apply CLIs, original-ancestry audience projection and an optional
@@ -50,8 +50,9 @@ it generates no MCP, React or SwiftUI app sources. See the
 [UX procedure](skills/frontier-user-experience/SKILL.md).
 Require full L1/L2 and exact-package evidence for the reviewed candidate;
 actual host acceptance is a separate check.
-The offline Factory producer, skill procedure and maturity/installer metadata
-are implemented. At the recorded 1.11.1 checkpoint, focused code and reference-receiver checks
+The offline Software Factory procedure and maturity/installer metadata are
+registered; its full repository compatibility entry is statically retired
+until the separately approved receiver profile is available. At the recorded 1.11.1 checkpoint, focused code and reference-receiver checks
 passed; full L1/L2, current-head CI, the final rebuilt ZIP and fresh real-host
 acceptance remain outstanding. Reviewed `7ad10f1` CI is historical 1.11.0
 evidence, not 1.11.1 validation; see the
@@ -73,7 +74,7 @@ manifest `devPreview` is a separate, unchanged development packaging protocol.
 | `frontier-agent-identity` | GA — proposed branding and identity kit |
 | `frontier-value-case` | GA — ordinary value evidence |
 | `frontier-process` | GA — optional process/ontology proposals |
-| `frontier-agent-factory` | Registered optional Preview — Envisioning Agent Factory; offline producer implemented |
+| `frontier-software-factory` | Registered optional Preview — reviewed Requirements Package handover; separate bootstrap compatibility only |
 | `frontier-user-experience` | Optional GA UX1 — role/scenario model and selected offline UX page; no app source generator or live host integration |
 | `frontier-workspace` | Optional Preview — explicit offline check/internal plan and separate private record; no remote creation |
 
@@ -409,12 +410,13 @@ No SDK/network/create/share/member/label, financial or consent action occurs.
 Remote status remains `not-performed`, engine reference `unverified`.
 Proposals bypass neither existing saves nor customer projection/share review.
 
-## Optional Agent Factory Preview — offline candidate
+## Optional Software Factory Preview — offline candidate
 
-**Envisioning Agent Factory**, registered name `frontier-agent-factory`, is
+**Software Factory**, registered name `frontier-software-factory`, is
 an optional Preview shipped skill alongside Workspace, not the existing Blueprint's Agent Factory journey.
-Use it only for an explicitly requested full starter-repository ZIP from reviewed
-artefacts and a pinned compatible template. PRD, architecture and ADR work goes
+Use it for an explicitly requested reviewed Requirements Package handover.
+Full repository bootstrap is separate and currently returns a static compatibility
+refusal until a compatible receiver is acquired, pinned and validated. PRD, architecture and ADR work goes
 to Solution Design. A vague repository request needs clarification, not live
 creation. Frontier engagement Work IQ goes to Context Discovery; a generic
 organisation-wide request is not captured by a keyword or customer name.
@@ -423,9 +425,9 @@ It adds no business-agent runtime, SDK, application or tenant loader.
 The offline producer, skill procedure and registration are implemented;
 current focused extracted-package and required reference-receiver proof completed.
 Require current whole-gate evidence separately; fresh real-host health remains pending. Factory's
-consolidated [exclusions and guardrails](skills/frontier-agent-factory/SKILL.md#guardrails)
+consolidated [exclusions and guardrails](skills/frontier-software-factory/SKILL.md#guardrails)
 retain the existing controls. See the
-[request and intake contract](skills/frontier-agent-factory/references/handover-contract.md).
+[retained request and intake contract](skills/frontier-software-factory/references/handover-contract.md).
 
 ### Acquire once, then freeze
 
@@ -761,7 +763,7 @@ frontier-envisioning-plugin-2.0.0.zip
     ├── frontier-agent-identity/      agent names, colours and icons: identity kit, renderer, validate and stamp scripts
     ├── frontier-value-case/          business value in CHF: value tree, assumption register, NPV, ROI, workshop merge
     ├── frontier-process/             optional process ontology, proposed CDM mappings and local data-product/agent kit
-    ├── frontier-agent-factory/       optional Preview offline producer; real-host health pending
+    ├── frontier-software-factory/    optional Preview package handover; bootstrap compatibility pending
     ├── frontier-user-experience/     optional GA UX model and offline page; no app source generator
     └── frontier-workspace/           optional Preview offline plan/check; separate private record, no remote creation
 ```

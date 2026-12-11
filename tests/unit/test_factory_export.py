@@ -30,7 +30,15 @@ def exporter(test):
 
 
 def invoke(fixture, *extra, cli=CLI, cwd=None):
-    command = [sys.executable, str(cli), "--request", str(fixture["request_file"]),
+    harness = (
+        "import runpy,sys; "
+        "script=sys.argv.pop(1); "
+        "import pathlib; sys.path.insert(0, str(pathlib.Path(script).parent)); "
+        "module=runpy.run_path(script); "
+        "raise SystemExit(module['_legacy_main'](sys.argv[1:]))"
+    )
+    command = [sys.executable, "-c", harness, str(cli),
+               "--request", str(fixture["request_file"]),
                "--template", str(fixture["template"]), "--source-root", str(fixture["source"]),
                "--baseline-root", str(fixture["baseline"]), "--out", str(fixture["out"]), *extra]
     return subprocess.run(command, cwd=cwd, capture_output=True, encoding="utf-8", check=False)
@@ -162,7 +170,12 @@ class Export(unittest.TestCase):
         self.refusal(f)
 
     def test_usage_fixed_json_and_malformed_nested_request_precedes_materialize(self):
-        run = subprocess.run([sys.executable, str(CLI), "--unknown", "private-fixture-token"],
+        harness = ("import runpy,sys,pathlib; script=sys.argv.pop(1); "
+                   "sys.path.insert(0,str(pathlib.Path(script).parent)); "
+                   "module=runpy.run_path(script); "
+                   "raise SystemExit(module['_legacy_main'](sys.argv[1:]))")
+        run = subprocess.run([sys.executable, "-c", harness, str(CLI),
+                              "--unknown", "private-fixture-token"],
                              capture_output=True, encoding="utf-8", check=False)
         self.assertEqual(run.returncode, 2)
         self.assertEqual(json.loads(run.stdout)["error"], "FACTORY_USAGE")
@@ -171,7 +184,7 @@ class Export(unittest.TestCase):
         save(self.f)
         with mock.patch.object(self.contract, "materialize", side_effect=AssertionError("too early")):
             with mock.patch("sys.stdout", new_callable=io.StringIO) as stdout:
-                code = self.m.main(["--request", str(self.f["request_file"]),
+                code = self.m._legacy_main(["--request", str(self.f["request_file"]),
                                     "--template", str(self.f["template"]),
                                     "--source-root", str(self.f["source"]),
                                     "--baseline-root", str(self.f["baseline"]),
@@ -183,7 +196,7 @@ class Export(unittest.TestCase):
     def test_programmer_errors_not_relabelled(self):
         with mock.patch.object(self.m, "assemble", side_effect=KeyError("programmer defect")):
             with self.assertRaises(KeyError):
-                self.m.main(["--request", str(self.f["request_file"]), "--template", str(self.f["template"]),
+                self.m._legacy_main(["--request", str(self.f["request_file"]), "--template", str(self.f["template"]),
                              "--source-root", str(self.f["source"]), "--baseline-root", str(self.f["baseline"]),
                              "--out", str(self.f["out"])])
 
@@ -254,13 +267,13 @@ class Export(unittest.TestCase):
 
     def test_installed_core_works_without_optional_finops_and_ignores_cwd_shadow(self):
         installed = self.root / "installed/skills"
-        for skill in ("frontier-agent-factory", "frontier-blueprint", "frontier-process", "frontier-value-case"):
+        for skill in ("frontier-software-factory", "frontier-blueprint", "frontier-process", "frontier-value-case"):
             shutil.copytree(F.parent / skill, installed / skill)
         trap = self.root / "shadow"
         trap.mkdir()
         (trap / "canon.py").write_text("raise AssertionError('cwd executed')\n", encoding="utf-8")
         (trap / "build_blueprint.py").write_text("raise AssertionError('cwd executed')\n", encoding="utf-8")
-        self.success(cli=installed / "frontier-agent-factory/scripts/export_factory.py", cwd=trap)
+        self.success(cli=installed / "frontier-software-factory/scripts/export_factory.py", cwd=trap)
 
     def test_template_code_is_passive_even_with_member_trap(self):
         with zipfile.ZipFile(self.f["template"]) as template:

@@ -194,7 +194,7 @@ These instructions are not evidence of an actual Cowork installation.
 - **Factory is source handover, not a business runtime.** The offline producer
   preserves a compatible full foundation and reviewed inputs; it creates no
   SDK, application, tenant loader, remote repository or deployed resource.
-  Read the [candidate procedure and input limitation](plugin/README.md#optional-agent-factory-preview--offline-candidate).
+  Read the [candidate procedure and input limitation](plugin/README.md#optional-software-factory-preview--offline-candidate).
   Actual Cowork discovery, installation, acquisition and export are not performed.
 - **Workspace is offline planning, not provisioning.** Request
   [plan/check](docs/wiki/skills/frontier-workspace.md) explicitly. Identity,

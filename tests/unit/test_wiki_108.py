@@ -42,9 +42,14 @@ class Wiki108(unittest.TestCase):
                     ):
                         self.assertIn("## " + heading, text)
                     name = path.stem
-                    source = ROOT / "plugin/skills" / name / "SKILL.md"
+                    source_name = (
+                        "frontier-software-factory"
+                        if name == "frontier-agent-factory"
+                        else name
+                    )
+                    source = ROOT / "plugin/skills" / source_name / "SKILL.md"
                     self.assertNotEqual(text, source.read_text(encoding="utf-8"))
-                    self.assertIn(f"../../../plugin/skills/{name}/SKILL.md", text)
+                    self.assertIn(f"../../../plugin/skills/{source_name}/SKILL.md", text)
                     self.assertIn("Caldova", text)
                     self.assertIn("../../brandkit/README.md", text)
                 for script in re.findall(r"(?:plugin/skills/|tools/)[\w./-]+\.py", text):

@@ -279,7 +279,7 @@ def _guidance(code):
     return "Review local input structure, compatibility, scope, sharing and explicit evidence; no output was published."
 
 
-def main(argv=None) -> int:
+def _legacy_main(argv=None) -> int:
     try:
         args = _parse(argv)
         summary = _export(args)
@@ -292,6 +292,18 @@ def main(argv=None) -> int:
         return 1
     print(json.dumps(summary, ensure_ascii=True, sort_keys=True))
     return 0
+
+
+def main(argv=None) -> int:
+    """Retire the old full-repository default until receiver Task2 is approved."""
+    print(json.dumps({
+        "error": "FACTORY_BOOTSTRAP_UNAVAILABLE",
+        "guidance": (
+            "Software Factory 2.0 exports reviewed Requirements Packages; "
+            "full repository bootstrap requires the later compatible receiver profile."
+        ),
+    }, sort_keys=True))
+    return 1
 
 
 if __name__ == "__main__":

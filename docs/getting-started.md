@@ -196,7 +196,7 @@ unchecked mappings need verification. Identity names, colours and icons are
 branding proposals, not Entra identity provisioning.
 
 **Factory Preview:** an explicit starter-repository ZIP request uses
-[the offline Factory procedure](../plugin/README.md#optional-agent-factory-preview--offline-candidate).
+[the offline Factory procedure](../plugin/README.md#optional-software-factory-preview--offline-candidate).
 Each new handover needs latest stable source discovery through an actually
 available authorised host and a pinned receipt; explicit immutable bootstrap
 is allowed only after a healthy, complete lookup finds no stable release.

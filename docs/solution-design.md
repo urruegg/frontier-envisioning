@@ -608,8 +608,8 @@ gap does not gain financial readiness or tenant permission.
 
 ### Public CLI, resource bounds and independent statuses
 
-The actual [exporter](../plugin/skills/frontier-agent-factory/scripts/export_factory.py)
-and [reference contract](../plugin/skills/frontier-agent-factory/references/handover-contract.md)
+The actual [exporter](../plugin/skills/frontier-software-factory/scripts/export_factory.py)
+and [reference contract](../plugin/skills/frontier-software-factory/references/handover-contract.md)
 define the local interface:
 
 ```powershell

@@ -435,7 +435,7 @@ def baseline_cli_checks(package: Path, work: Path, check) -> None:
 
 
 def factory_cli_checks(package: Path, work: Path, check) -> None:
-    """Developer fixture creates inputs; only the extracted production CLI exports."""
+    """The retired repository bootstrap is a static compatibility refusal."""
     previous = list(sys.path)
     try:
         sys.path.insert(0, str(ROOT))
@@ -443,43 +443,37 @@ def factory_cli_checks(package: Path, work: Path, check) -> None:
         fixture = fixture_module.prepare(work / "factory")
     finally:
         sys.path[:] = previous
-    exporter = package / "skills/frontier-agent-factory/scripts/export_factory.py"
+    exporter = package / "skills/frontier-software-factory/scripts/export_factory.py"
     args = ["--request", str(fixture["request_file"]),
             "--template", str(fixture["template"]), "--source-root", str(fixture["source"]),
             "--baseline-root", str(fixture["baseline"]), "--out", str(fixture["out"])]
-    first = installed_run(exporter, args, work)
-    check("installed Factory exports a review starter", first.returncode == 0, first.stdout[-300:])
-    if first.returncode:
-        return
-    before = fixture["out"].read_bytes()
-    summary = json.loads(first.stdout)
-    check("Factory reports unperformed host/receiver checks truthfully",
-          summary["intake_disposition"] == "needs-clarification" and
-          summary["cowork_validation"] == summary["receiver_validation"] == "not-performed")
-    second = installed_run(exporter, args, work)
-    check("installed Factory frozen inputs reproduce exact ZIP bytes",
-          second.returncode == 0 and fixture["out"].read_bytes() == before, second.stdout[-300:])
-    check("Factory ZIP digest is computed, not a manual user step",
-          summary["zip_sha256"] == hashlib.sha256(before).hexdigest())
-    with zipfile.ZipFile(fixture["out"]) as archive:
-        check("Factory preserves passive foundation and vendor material",
-              {"LICENSE", ".agents/skills/LICENSE.superpowers",
-               ".agents/superpowers.lock.json", "START_HERE.md",
-               "handover/manifest.json"} <= set(archive.namelist()))
-    row = fixture["request"]["intake"]["artifacts"][0]
-    row["source"]["path"] = "selected.html"
-    (fixture["source"] / "selected.html").write_bytes(b"<html>not an ordinary equivalent</html>")
-    fixture_module.save(fixture)
+    before = {path: path.read_bytes() for folder in (fixture["source"], fixture["baseline"])
+              for path in folder.rglob("*") if path.is_file()}
     refused = installed_run(exporter, args, work)
-    check("Factory refuses selected HTML without damaging previous good ZIP",
-          refused.returncode == 1 and fixture["out"].read_bytes() == before, refused.stdout[-300:])
+    summary = json.loads(refused.stdout) if refused.returncode == 1 else {}
+    check("installed Software Factory retires the old bootstrap entry",
+          refused.returncode == 1 and summary.get("error") == "FACTORY_BOOTSTRAP_UNAVAILABLE",
+          refused.stdout[-300:])
+    check("Software Factory compatibility refusal is static structured JSON",
+          len(refused.stdout.splitlines()) == 1 and refused.stderr == "", refused.stdout[-300:])
+    check("Software Factory refusal does not create bootstrap output",
+          not fixture["out"].exists(), refused.stdout[-300:])
+    check("Software Factory refusal preserves every input byte",
+          all(path.read_bytes() == raw for path, raw in before.items()), refused.stdout[-300:])
+    malformed = installed_run(exporter, ["--unknown", "private-fixture-token"], work)
+    check("Software Factory refusal does not echo or parse legacy arguments",
+          malformed.returncode == 1 and "private-fixture-token" not in malformed.stdout + malformed.stderr,
+          malformed.stdout[-300:])
+    check("new package no longer ships the old registered folder",
+          (package / "skills/frontier-software-factory").is_dir()
+          and not (package / "skills/frontier-agent-factory").exists(), "")
 
 
 def installed_core_check(package: Path, work: Path, check) -> None:
     """Only call on our temporary extracted package, after installer verification."""
     skills = package / "skills"
     check("installed package already excludes FinOps", not (skills / "frontier-finops").exists())
-    shutil.rmtree(skills / "frontier-agent-factory")
+    shutil.rmtree(skills / "frontier-software-factory")
     shutil.rmtree(skills / "frontier-user-experience")
     check("installed core does not require optional UX", not (skills / "frontier-user-experience").exists())
     sample = skills / "frontier-blueprint/examples/caldova-blueprint.json"
@@ -904,7 +898,7 @@ def main() -> int:
                 plan = json.loads(out) if code == 0 else {}
             expected = json.loads((ROOT / "plugin/package/manifest.json").read_text(encoding="utf-8"))["agentSkills"]
             installed = plan.get("skills", [])
-            factory = next((x for x in installed if x.get("name") == "frontier-agent-factory"), {})
+            factory = next((x for x in installed if x.get("name") == "frontier-software-factory"), {})
             ux = next((x for x in installed if x.get("name") == "frontier-user-experience"), {})
             workspace = next((x for x in installed if x.get("name") == "frontier-workspace"), {})
             check("install check passes on the packaged candidate",

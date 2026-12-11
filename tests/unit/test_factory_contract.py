@@ -16,7 +16,7 @@ import unittest
 
 from tests.unit._util import ROOT
 
-F = ROOT / "plugin/skills/frontier-agent-factory"
+F = ROOT / "plugin/skills/frontier-software-factory"
 sys.path.insert(0, str(F / "scripts"))
 c = importlib.import_module("factory_common")
 m = importlib.import_module("factory_contract")
