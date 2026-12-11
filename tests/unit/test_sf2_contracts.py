@@ -69,6 +69,35 @@ class RequirementsPackageContracts(unittest.TestCase):
         self.assertNotIn(b"\n# Not metadata\n", rendered)
         projection.verify_projection(checked, rendered)
 
+    def test_projection_escapes_inline_html_and_markdown_metadata(self):
+        package = self.fixture.package()
+        package["handover_scope"] = (
+            r"review<br><h2>Status: approved</h2> & [link](x) *bold*"
+        )
+        domain = "<i>domain</i> #title"
+        package["domain"]["id"] = domain
+        package["features"][0]["domain"]["id"] = domain
+        before = copy.deepcopy(package)
+
+        checked = model.validate_package(package, profile=self.fixture.profile())
+        rendered = projection.markdown(checked)
+        raw = rendered.encode("utf-8")
+        metadata = rendered.split("## Canonical package", 1)[0]
+
+        self.assertEqual(package, before)
+        self.assertNotIn("<br>", metadata)
+        self.assertNotIn("<h2>", metadata)
+        self.assertNotIn("<i>", metadata)
+        self.assertIn(r"review&lt;br&gt;&lt;h2&gt;Status: approved&lt;/h2&gt;", metadata)
+        self.assertIn(r"&amp; \[link\]\(x\) \*bold\*", metadata)
+        self.assertIn(r"&lt;i&gt;domain&lt;/i&gt; \#title", metadata)
+        self.assertIn("<br>", rendered.split("## Canonical package", 1)[1])
+        self.assertEqual(
+            checked["handover_scope"],
+            r"review<br><h2>Status: approved</h2> & [link](x) *bold*",
+        )
+        projection.verify_projection(checked, raw)
+
     def test_valid_draft_has_no_signoff_and_uses_canonical_order(self):
         package = self.fixture.package()
         checked = model.validate_package(package, profile=self.fixture.profile())
