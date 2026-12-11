@@ -7,7 +7,7 @@
 | Author | AI assistant; AI-assisted synthesis of current human design decisions and repository documentation |
 | Status | Presented design approved for commit/push on 11 December; exact implementation plan and readiness pending; not implemented |
 | Scope | Proposed Frontier Envisioning 2.0.0 Requirements Package, Software Factory hand-over, naming, readiness and capability-state contracts; no implementation |
-| References | [Catalogue](README.md), [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [Intake](../ideas/2026-12-11-software-factory-2.md), [PRD](../prd.md), [Solution design](../solution-design.md), [Working agreement](../../AGENTS.md), [Engineering method](../engineering/copilot-and-superpowers.md), [Metadata contract](2026-11-09-docs-governance-and-accessibility-design.md), [Layout contract](2026-11-10-documentation-layout-design.md) |
+| References | [Catalogue](README.md), [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [Intake](../ideas/2026-12-11-software-factory-2.md), [Draft plan](../plans/2026-12-11-software-factory-2-plan.md), [SPRINT-018](../sprints/SPRINT-018-software-factory-2.md), [PRD](../prd.md), [Solution design](../solution-design.md), [Working agreement](../../AGENTS.md), [Engineering method](../engineering/copilot-and-superpowers.md), [Metadata contract](2026-11-09-docs-governance-and-accessibility-design.md), [Layout contract](2026-11-10-documentation-layout-design.md) |
 
 Make reviewed envisioning requirements the hand-over unit, independently of a
 starter repository. Separate business scope, proposed engineering boundaries

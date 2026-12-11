@@ -7,7 +7,7 @@
 | Author | AI assistant; AI-assisted intake from current human decisions and repository documentation |
 | Status | Presented design approved for commit/push on 11 December; exact-plan approval/readiness pending; not implemented |
 | Scope | Package-first Software Factory hand-over for Frontier Envisioning 2.0.0; epic #119 planning |
-| References | [Catalogue](README.md), [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [Written design](../specs/2026-12-11-software-factory-2-design.md), [PRD](../prd.md), [Solution design](../solution-design.md), [Working agreement](../../AGENTS.md), [Engineering method](../engineering/copilot-and-superpowers.md) |
+| References | [Catalogue](README.md), [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [Written design](../specs/2026-12-11-software-factory-2-design.md), [Draft plan](../plans/2026-12-11-software-factory-2-plan.md), [SPRINT-018](../sprints/SPRINT-018-software-factory-2.md), [PRD](../prd.md), [Solution design](../solution-design.md), [Working agreement](../../AGENTS.md), [Engineering method](../engineering/copilot-and-superpowers.md) |
 
 ## Problem, evidence and outcome
 
