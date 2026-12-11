@@ -2,12 +2,12 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.3 |
+| Version | 0.4 |
 | Date | 2026-12-11 |
 | Author | AI assistant; AI-assisted intake from current human decisions and repository documentation |
-| Status | Presented design approved for commit/push on 11 December; exact-plan approval/readiness pending; not implemented |
+| Status | Draft C0 0.4 explicitly unapproved; historical plan 0.3 approved; G0/G1 open; not implemented |
 | Scope | Package-first Software Factory hand-over for Frontier Envisioning 2.0.0; epic #119 planning |
-| References | [Catalogue](README.md), [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [Written design](../specs/2026-12-11-software-factory-2-design.md), [Draft plan](../plans/2026-12-11-software-factory-2-plan.md), [SPRINT-018](../sprints/SPRINT-018-software-factory-2.md), [PRD](../prd.md), [Solution design](../solution-design.md), [Working agreement](../../AGENTS.md), [Engineering method](../engineering/copilot-and-superpowers.md) |
+| References | [Catalogue](README.md), [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [Issue #121](https://github.com/urruegg/frontier-envisioning/issues/121), [Current C0 design 0.4 draft](../specs/2026-12-11-software-factory-2-design.md), [Current plan 0.4 draft; plan 0.3 historically approved](../plans/2026-12-11-software-factory-2-plan.md), [SPRINT-018](../sprints/SPRINT-018-software-factory-2.md), [PR #128](https://github.com/urruegg/frontier-envisioning/pull/128), [PRD](../prd.md), [Solution design](../solution-design.md), [Working agreement](../../AGENTS.md), [Engineering method](../engineering/copilot-and-superpowers.md) |
 
 ## Problem, evidence and outcome
 
@@ -33,16 +33,16 @@ full starter-repository bootstrap embeds the same packages.
 | Cardinality | One `RP-YYYY-nnn` per Domain and hand-over scope, not per Feature; immutable revisions and supersession. |
 | Sections 1-3 | Human approved conversational boundaries, package/baseline contracts and method/compatibility design on 11 December. |
 | Section 4 / written review | Initially unavailable; superseded at 11:28:44 +01:00 by the explicit request quoted below, approving the presented design for commit/push. |
-| Current authorisation | Publish the anonymised design and prepare subagent-driven implementation. Exact-plan approval and real readiness remain prerequisites to delegated code work. |
+| Current authorisation | Human-merged PR #128 at `a7fa56e` and the proceed request approve historical exact plan 0.3 only. Current C0 draft 0.4 is explicitly unapproved and blocked before code pending human approval of the exact two full-file SHA256 values. |
 | Distribution | Generic Caldova-only product/planning records may be committed/pushed; underlying internal inputs, real engagements and unrelated material are excluded. |
 
 Actual 11 December request:
 
 > okay commit and push, afterwards please start with sub agent driven implementation
 
-Revision 0.3 records this approval and real epic tracking without changing the
-product requirements. It is not approval of a not-yet-written exact plan, formal
-GitHub self-approval or evidence that a protected label changed.
+Revision 0.3 recorded that publication approval and real epic tracking without
+changing the product requirements. Revision 0.4 records proposed C0 selections, not C0 closure. Neither constitutes formal GitHub approval,
+evidence of a protected label, receiver availability, release or deployment.
 
 `@urruegg` is accountable for repository decisions. Actual engagement owner roles,
 business sign-off, sharing review and delivery evidence cannot be invented.
@@ -73,27 +73,27 @@ The full adopted/adapted [P1-P11 review map](../specs/2026-12-11-software-factor
 and testable acceptance are in the written draft. A repository-first-only output,
 display-only rename, phase-persona authority and notes-as-production-status are
 not the selected design. FinOps exclusion and offline UX/Workspace remain.
-Exact draft field names remain proposed until written review; these precision
-clarifications do not imply further human approval.
+Exact contract fields are proposed in the unapproved appendix in spec 0.4.
+Later implementation details may proceed only after explicit approval of the
+normalised spec/Task0 file pair.
 
 ## Exact next gates
 
-[Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119) exists.
-Detailed implementation planning and bounded issue/sprint preparation may proceed;
-the completed plan needs explicit approval and a ready real issue before delegated
-implementation.
+[Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119) and
+[issue #121](https://github.com/urruegg/frontier-envisioning/issues/121) govern
+this work. Historical plan 0.3 is approved; current Task0/C0 and G0/G1 are open.
+Task1 and all remaining product implementation stay blocked until explicit
+approval of the exact full spec and plan SHA256 values.
 Receiving-template rename/contract/pin coordination and actual delivery/host
 evidence remain unresolved. Existing linked packages are precedents, not new approval.
 The [publication discrepancy](../README.md#using-the-plugin) does not clear inputs.
 The explicit commit/push instruction covers these anonymised product records,
 not the underlying source or a change to repository visibility/settings.
 
-The documentation subagent ran no commands. On 11 December the parent ran
-`python tools/dev.py docs --strict`: 0 errors, without verifying external issues
-or approval. The required `python tools/dev.py check` passed template drift,
-repository rules, documentation and neutrality, but ended with three pytest
-collection errors because an unrelated system `tools` package shadowed this
-repository; Ruff/ESLint were unavailable. An isolated interpreter removed that
-shadowing, but its product-baseline unittest run showed errors/failure and was
-stopped without final totals rather than widening this design task. No full L1
-pass or product-code fix is claimed.
+The documentation subagent ran no commands. The intake's 11 December validation
+lines are an older snapshot: `python tools/dev.py docs --strict` returned 0
+errors, while the earlier full-gate attempt ended at unrelated `tools`
+shadowing and the isolated diagnostic was stopped. Those details do not describe
+the latest current head. [SPRINT-018 0.4](../sprints/SPRINT-018-software-factory-2.md#current-evidence-chronology)
+is the current readiness/evidence source and records that the current amended C0
+head still needs parent validation. C0 remains unapproved and G0/G1 remain open.

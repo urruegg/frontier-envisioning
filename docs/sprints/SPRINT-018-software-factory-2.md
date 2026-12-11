@@ -2,12 +2,12 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.2 |
+| Version | 0.4 |
 | Date | 2026-12-11 |
 | Author | AI assistant; AI-assisted planning and actual decision/evidence recording |
-| Status | Design published; exact implementation plan and readiness pending; no product implementation |
+| Status | Current C0 0.4 draft explicitly unapproved; historical plan 0.3 approved; G0/G1 open; Task1 stopped; no implementation |
 | Scope | Eight proposed bounded M work packages for product 2.0.0; no milestone or release-date commitment |
-| References | [Catalogue](README.md), [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [Idea](../ideas/2026-12-11-software-factory-2.md), [Design](../specs/2026-12-11-software-factory-2-design.md), [Plan](../plans/2026-12-11-software-factory-2-plan.md), [Decision receipt](https://github.com/urruegg/frontier-envisioning/issues/119#issuecomment-7617648191), [PRD](../prd.md), [Architecture/B.9](../solution-design.md), [Working agreement](../../AGENTS.md) |
+| References | [Catalogue](README.md), [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [Issue #121](https://github.com/urruegg/frontier-envisioning/issues/121), [Idea](../ideas/2026-12-11-software-factory-2.md), [Design](../specs/2026-12-11-software-factory-2-design.md), [Plan](../plans/2026-12-11-software-factory-2-plan.md), [Decision receipt](https://github.com/urruegg/frontier-envisioning/issues/119#issuecomment-7617648191), [PR #128](https://github.com/urruegg/frontier-envisioning/pull/128), [PRD](../prd.md), [Architecture/B.9](../solution-design.md), [Working agreement](../../AGENTS.md) |
 
 ## Outcome and authority
 
@@ -25,20 +25,28 @@ Design/intake/catalogues were committed and pushed as
 `28a4e65515dd4d945e03984b2f73431b3f6d01a8` on
 `docs/119-software-factory-2`; `ls-remote` verified the same remote head.
 
-That request selects subagent-driven execution and clears only anonymised
-product/planning records for commit/push. It cannot approve a plan that had not
-yet been written or prove a readiness/approval label changed. The new exact plan
-needs actual review/approval before delegated product implementation. These
-draft issues are not Ready, and no protected labels have been set.
+That request selected subagent-driven execution and cleared only anonymised
+product/planning records for commit/push. It could not approve a plan that had
+not yet been written. Later, the human merged planning
+[PR #128](https://github.com/urruegg/frontier-envisioning/pull/128) from
+`a7fa56e` and said “okay pr approved and you can proceed”, approving exact plan
+0.3. It does not approve the later C0 0.4 amendment. G0 and G1 remain open
+without applying a protected label. The issues are not described as having
+`status:ready` or `approved:*` unless separately verified; those labels are not
+changed here.
 
-The exact plan is now revision **0.3**, SHA256
+The approved exact-plan baseline is revision **0.3**, SHA256
 `78df0159395e97da46210cbe7933c592d323b55f2f1d5459028241e8b01b292a`.
 It supersedes draft 0.2 at `ca112e1` with a scope-faithful correction:
 bootstrap is optional for plugin users, but its implementation and actual
 receiver validation remain part of the requested full 2.0.0 delivery.
 Template-independent work may proceed only after its own approval/readiness;
 that lane alone cannot satisfy all P1-P11 or justify a full-release recommendation.
-No exact-plan approval is recorded by this correction.
+The 0.3 plan was subsequently human-authorised. Later draft 0.4 proposes C0
+selections and preserves the approval history but is explicitly unapproved. It
+does not constitute formal GitHub approval,
+because PR authors cannot self-approve, and does not prove receiver
+availability, release or deployment.
 
 ## Work items and testable acceptance
 
@@ -49,7 +57,7 @@ not an invented business/transfer approver.
 
 | Issue | Idea | Spec | Plan | Owner | Dependencies | State | PR/evidence |
 |---|---|---|---|---|---|---|---|
-| [SF2-C #121](https://github.com/urruegg/frontier-envisioning/issues/121) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | Exact-plan approval/readiness; wire-contract review before consumers | Draft. Pin versioned wire contracts, preserve source identities, perform first approved plugin bump and canonical registration/routing rename with RED/GREEN tests. | [Design receipt](https://github.com/urruegg/frontier-envisioning/issues/119#issuecomment-7617648191); no implementation |
+| [SF2-C #121](https://github.com/urruegg/frontier-envisioning/issues/121) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | G0/G1 open pending approval of exact spec+plan SHA256 pair; then G2 | Blocked pre-code. C0 0.4 is an unapproved draft of proposed wire contracts; Task1 and C1–C3 are stopped. First plugin bump and canonical rename require G0/G1 closure and focused RED/GREEN evidence. | [Design receipt](https://github.com/urruegg/frontier-envisioning/issues/119#issuecomment-7617648191), [merged PR #128](https://github.com/urruegg/frontier-envisioning/pull/128) at `a7fa56e`; historical plan 0.3 approval only, no production code |
 | [SF2-N #124](https://github.com/urruegg/frontier-envisioning/issues/124) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-C | Draft. One profile owns identity/SDLC/environment naming; test conflicts and narrow quote/history exemptions; customer violations block. | No implementation or approval label |
 | [SF2-A #120](https://github.com/urruegg/frontier-envisioning/issues/120) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-C, SF2-N | Draft. Exactly one PRIMARY WP per in-scope AC; contributors allowed; reject cycles/dangling links; readiness retains unknowns and blocks signed-off hand-over only where applicable. | No implementation; plugin proposes files, not issues |
 | [SF2-P #125](https://github.com/urruegg/frontier-envisioning/issues/125) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-C, SF2-N, SF2-A | Draft. Template-independent RP JSON/Markdown/inventory, external final digest, deterministic safe output and explicit non-destructive legacy migration without inherited authority. | No implementation; bootstrap is separate |
@@ -68,12 +76,14 @@ not an invented business/transfer approver.
   `docs-agent` eligible prose. Reviewer output is advisory and never human
   sign-off or permission.
 - Keep design/plan/readiness decisions and actual label fields separate.
-  No `status:ready` or `approved:*` label has been applied by the parent.
+  Plan 0.3 human authorisation is evidenced above; C0 0.4 is not approved. No `status:ready` or `approved:*`
+  label is applied or inferred by this documentation change.
 - Do not change hooks, review settings, repository visibility, licences,
   release manifests or immutable evidence. Protected session-start instructions
   still name legacy routing; human #8 history is not proof of every harness.
-- No tag, release, merge, approval, deployment or new application is authorised.
-  Bootstrap/receiver gaps remain explicit rather than weakening checks.
+- No tag, release, merge, deployment, protected approval label or new
+  application is authorised. Plan 0.3 approval does not close C0/G1 or weaken
+  bootstrap/receiver checks or later evidence gates.
 
 ## Validation checkpoints
 
@@ -105,12 +115,36 @@ ending **ALL GATES PASSED**. No production or test source was changed.
 
 This focused success does not retroactively turn the failed full run into a
 pass. The parent must rerun the full command with the corrected environment
-and put its exact summary in the [draft planning PR #128](https://github.com/urruegg/frontier-envisioning/pull/128).
+and record its exact summary in the next implementation PR. PR #128 is human-
+merged planning evidence, not current execution evidence.
 The plan's pending-baseline wording records its drafting checkpoint; this sprint
 and the PR own subsequent execution evidence.
+
+Task0/C0 ran no commands in this documentation-only workspace. The parent
+returned `python tools/dev.py docs --strict`: **0 errors** for local metadata,
+links, catalogues and sprint traceability. C0 remains blocked until the parent
+computes full-file SHA256 values for the spec and plan in that path order. The
+human approval comment must record **both values after computation**; no such
+C0 approval comment exists yet. A byte change to either reopens G0/G1. Sprint
+and catalogue content are not C0 contract authority. No
+product test, full gate, receiver check, release or deployment result is
+claimed by C0.
 
 The 23 Python skips were eight native Windows symlink-privilege cases, seven
 Linux-only cases, five unrequested retained receiver integrations, two superseded
 owner-dispatch cases and one unavailable retained-release-evidence case.
-Neither documentation checks nor a clean environment grants implementation
-readiness. Actual receiving-template/Cowork acceptance remains separate.
+Current documentation checks and a clean environment do not replace C0
+fingerprint approval, later gate evidence, protected labels or receiving-
+template/Cowork acceptance.
+
+## Current evidence chronology
+
+SPRINT-018 revision 0.4 is the current source for Software Factory 2.0 readiness,
+status, validation evidence and the C0 blocker. Earlier draft-time gate
+paragraphs in the 0.3 spec or plan are historical snapshots and are superseded
+here for current readiness claims. They do not remove the explicit C0/G0/G1
+stop. The latest parent-returned exact-head evidence for an earlier C0 draft is
+the strict local documentation check: 0 errors. The subsequently amended
+current 0.4 head must be validated again by the parent. Historical exact-plan
+approval remains plan 0.3 merged at `a7fa56e`; it is not current C0 approval.
+The current 0.4 appendix/Task0 pair has no computed/approved hash pair yet.
