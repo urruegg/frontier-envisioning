@@ -41,13 +41,13 @@ The Innovation Hub method for helping a customer see itself as a Frontier compan
 
 The full method, phases, gates and timings are in [references/method.md](references/method.md); the organisation model in [references/hairo-model.md](references/hairo-model.md).
 
-The 1.13.0 candidate registers ten skills: eight GA product wrappers,
+The 2.0.0 candidate registers ten skills: eight GA product wrappers,
 including optional Process/User Experience, and optional Preview Factory/Workspace.
 Eleven source folders remain in the repository, including source-only FinOps.
 GA is the maintainer's designation, not result confidence,
 provider GA, release/deployment or public/IP clearance. Fabric ontology/agent/
 operations Preview and unverified mappings remain explicit.
-**Unreleased development build 1.13.0.** Published 1.12.0 keeps its original
+**Unreleased development build 2.0.0.** Published 1.12.0 keeps its original
 UX Preview bytes. Build metadata is not publication evidence.
 Agent identity branding is not
 Entra identity provisioning; HubWorks is controlled source integration, not
