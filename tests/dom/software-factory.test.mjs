@@ -13,6 +13,7 @@ const temp = fs.mkdtempSync(path.join(os.tmpdir(), "frontier-sf2-dom-"));
 let noReport;
 let currentReport;
 let historicalConflict;
+let noAgents;
 
 function clone(value) {
   return structuredClone(value);
@@ -58,7 +59,7 @@ function record(packageValue, revision, status) {
   };
 }
 
-function project(block) {
+function project(block, withAgents = true) {
   const serial = String(project.serial++);
   const input = {
     meta: {
@@ -69,8 +70,19 @@ function project(block) {
     domains: [{
       id: "D1",
       name: "Service operations",
-      orchestrator: { id: "D1-LEAD", name: "Service operations lead" },
-      agents: [{ id: "D1-A01", name: "Service request assistant", status: "validated" }]
+      orchestrator: withAgents ? { id: "D1-LEAD", name: "Service operations lead" } : undefined,
+      agents: withAgents ? [{ id: "D1-A01", name: "Service request assistant", status: "validated" }] : [],
+      discovery: {
+        "Business & process": [{
+          id: "Q-SF2",
+          q: "Which exact package boundary is in scope?",
+          category: "Business & process",
+          why: "Keep the exported note attached to the workshop.",
+          visibility: "internal",
+          status: "open",
+          src: []
+        }]
+      }
     }],
     software_factory: block
   };
@@ -126,6 +138,7 @@ before(() => {
     ]
   };
   historicalConflict = project(history);
+  noAgents = project(clone(FIXTURE), false);
 });
 
 after(() => fs.rmSync(temp, { recursive: true, force: true }));
@@ -138,6 +151,86 @@ async function openFactory(projected, storage = {}) {
     }
   });
 }
+
+test("SF2-R1 exposes Plan for an exact valid projection with no agent cards", async () => {
+    const bp = await openFactory(noAgents);
+    try {
+      const plan = [...bp.doc.querySelectorAll("#rail button")].find((button) => txt(button) === "Plan");
+      assert.ok(plan, "Plan route is available for a valid SF2-only projection");
+      await bp.go("#/plan");
+      assert.ok(bp.view().querySelector("[data-sf2-board]"));
+      assert.match(txt(bp.view().querySelector('[data-sf2-axis="engineering"]')), /Not yet reported/i);
+      assert.equal(bp.view().querySelectorAll(".kbcell .kcard").length, 0);
+      assert.deepEqual(bp.errors, []);
+    } finally {
+      await bp.close();
+    }
+});
+
+test("SF2-R1 rejects malformed projected identities and evidence structures", async (t) => {
+    const mutations = [
+      ["card handover scope", (value) => { value.board.cards[0].handover_scope = "another-scope"; }],
+      ["package id", (value) => { value.package.rp_id = " "; }],
+      ["package revision", (value) => { value.package.revision = 0; }],
+      ["package handover scope", (value) => { value.package.handover_scope = ""; }],
+      ["record source", (value) => { value.board.cards[0].engineering.records[0].source = ""; }],
+      ["record source version", (value) => { value.board.cards[0].engineering.records[0].source_version = " "; }],
+      ["record as-of", (value) => { value.board.cards[0].engineering.records[0].as_of = ""; }],
+      ["profile environment", (value) => { value.board.cards[0].engineering.records[0].environment = "QA"; }],
+      ["evidence object", (value) => { value.board.cards[0].engineering.records[0].evidence = [true]; }],
+      ["evidence type", (value) => { value.board.cards[0].engineering.records[0].evidence[0].type = ""; }],
+      ["evidence source", (value) => { value.board.cards[0].engineering.records[0].evidence[0].source = " "; }]
+    ];
+    for (const [name, mutate] of mutations) {
+      await t.test(name, async () => {
+        const malformed = clone(currentReport);
+        mutate(malformed.factory);
+        const bp = await openFactory(malformed);
+        try {
+          await bp.go("#/plan");
+          const board = bp.view().querySelector("[data-sf2-board]");
+          assert.match(txt(board), /could not be drawn safely/i);
+          assert.equal(board.querySelector('[data-sf2-axis="engineering"]'), null);
+          assert.deepEqual(bp.errors, []);
+        } finally {
+          await bp.close();
+        }
+});
+    }
+  });
+
+test("SF2-R1 note export and persistence leave projected states unchanged", async () => {
+    const bp = await openFactory(currentReport);
+    const blobs = [];
+    try {
+      await bp.go("#/plan");
+      const before = txt(bp.view().querySelector("[data-sf2-board]"));
+      await bp.go("#/agents");
+      const note = bp.view().querySelector('textarea[id$="-note"]');
+      assert.ok(note);
+      note.value = "Workshop note only";
+      note.dispatchEvent(new bp.window.Event("input", { bubbles: true }));
+      bp.window.URL.createObjectURL = (blob) => { blobs.push(blob); return "blob:sf2-feedback"; };
+      bp.doc.addEventListener("click", (event) => {
+        if (event.target.closest("a[download]")) event.preventDefault();
+      });
+      await bp.go("#/discovery");
+      const exportButton = [...bp.view().querySelectorAll("button")].find(
+        (button) => txt(button) === "Export workshop feedback (JSON)");
+      assert.ok(exportButton);
+      exportButton.click();
+      assert.equal(blobs.length, 1);
+      const exported = JSON.parse(await blobs[0].text());
+      assert.equal(exported.validations["agent:D1-LEAD"].note, "Workshop note only");
+      await bp.go("#/plan");
+      assert.equal(txt(bp.view().querySelector("[data-sf2-board]")), before);
+      assert.match(txt(bp.view().querySelector('[data-sf2-axis="envisioning"]')), /Hypothesis/i);
+      assert.match(txt(bp.view().querySelector('[data-sf2-axis="engineering"]')), /Completed/i);
+      assert.deepEqual(bp.errors, []);
+    } finally {
+      await bp.close();
+    }
+});
 
 test("SF2-R1 absent report is not populated by notes or workshop state", async () => {
   const bp = await openFactory(noReport, {

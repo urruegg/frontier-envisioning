@@ -1938,6 +1938,7 @@ ICON["user-experience"] = '<rect x="3" y="3" width="18" height="14" rx="2"/><pat
 function icon(k){ var sp = document.createElement("span"); sp.className = "ic-wrap"; sp.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICON[k] || "") + '</svg>'; return sp; }
 
 /* ---------------- views and state ---------------- */
+var SF2_ENGINEERING = ["not-yet-reported","not-started","in-progress","blocked","completed","not-applicable","reported"];
 var VIEWS = [
   {id:"overview", label:"Overview", part:"Vision"},
   {id:"org", label:"Org model", part:"Vision"},
@@ -1952,7 +1953,7 @@ var VIEWS = [
   {id:"ontology", label:"Ontology", part:"Design", need:function(){ return ontEnts().length > 0; }},
   {id:"readiness", label:"IT readiness", part:"Design", need:function(){ return !!(BP.it_readiness && typeof BP.it_readiness === "object"); }},
   {id:"roadmap", label:"Roadmap", part:"Build", need:function(){ return has(BP.next_steps) || has(BP.mvp_options) || D.some(function(d){ return has(d.horizon_plan); }); }},
-  {id:"plan", label:"Plan", part:"Build", need:function(){ return ALL.length > 0; }},
+  {id:"plan", label:"Plan", part:"Build", need:function(){ return ALL.length > 0 || sf2Valid(BP.software_factory); }},
   {id:"finops", label:"FinOps", part:"Build", need:function(){ return AF_PRESENT || !!FO; }},
   {id:"attendees", label:"Attendees", part:"Workshop", need:function(){ return has(BP.attendees && BP.attendees.people); }},
   {id:"discovery", label:"Discovery", part:"Workshop", need:function(){ return D.some(function(d){ return has(d.discovery); }); }},
@@ -4903,12 +4904,16 @@ function refreshControl(id, fallback){
 }
 
 /* ---------------- Plan: projected Software Factory evidence, never new authority ---------------- */
-var SF2_ENGINEERING = ["not-yet-reported","not-started","in-progress","blocked","completed","not-applicable","reported"];
 function sf2Label(value, fallback){
   var text = String(value || fallback || TBC).replace(/[-_]+/g, " ");
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 function sf2Object(value){ return value && typeof value === "object" && !Array.isArray(value); }
+function sf2Text(value){ return typeof value === "string" && value.trim().length > 0; }
+function sf2EvidenceValid(e){
+  return sf2Object(e) && sf2Text(e.type) && sf2Text(e.source) &&
+    sf2Text(e.id) && sf2Text(e.observed_at);
+}
 function sf2Valid(S){
   if (!sf2Object(S) || S.schema !== "frontier-software-factory-view/1.0") return false;
   var P = S.profile, RP = S.package, B = S.board, cards = B && B.cards;
@@ -4918,26 +4923,38 @@ function sf2Valid(S){
     if (!sf2Object(x) || typeof x.id !== "string" || typeof x.label !== "string" || !x.id || !x.label || seen[x.id]) return false;
     seen[x.id] = true; return true;
   });
-  if (!phases || !Array.isArray(B.historical_reports) || typeof RP.rp_id !== "string" || !Number.isInteger(RP.revision)) return false;
+  var environments = {};
+  if (!Array.isArray(P.environments) || !P.environments.length || !P.environments.every(function(environment){
+    if (!sf2Object(environment) || !sf2Text(environment.name) || environments[environment.name]) return false;
+    environments[environment.name] = true; return true;
+  })) return false;
+  if (!phases || !Array.isArray(B.historical_reports) || !sf2Text(RP.rp_id) ||
+      !Number.isInteger(RP.revision) || RP.revision <= 0 || !sf2Text(RP.handover_scope)) return false;
   var c = cards[0], E = c && c.engineering;
-  if (!sf2Object(c) || String(c.rp_id || "").toLowerCase() !== RP.rp_id.toLowerCase() || c.rp_revision !== RP.revision) return false;
+  if (!sf2Object(c) || String(c.rp_id || "").trim().toLowerCase() !== RP.rp_id.trim().toLowerCase() ||
+      c.rp_revision !== RP.revision || c.handover_scope !== RP.handover_scope) return false;
   if (!sf2Object(E) || SF2_ENGINEERING.indexOf(E.status) < 0 || !Array.isArray(E.records) || typeof E.freshness !== "string") return false;
   var current = E.records.every(function(r){
-    return sf2Object(r) && String(r.rp_id || "").toLowerCase() === RP.rp_id.toLowerCase() &&
-      r.rp_revision === RP.revision && typeof r.environment === "string" &&
-      typeof r.phase === "string" && !!seen[r.phase] && typeof r.source === "string" &&
-      typeof r.source_version === "string" && typeof r.as_of === "string" &&
-      ["not-started","in-progress","blocked","completed","not-applicable"].indexOf(r.status) >= 0 && Array.isArray(r.evidence);
+    return sf2Object(r) && sf2Text(r.rp_id) &&
+      String(r.rp_id).trim().toLowerCase() === RP.rp_id.trim().toLowerCase() &&
+      r.rp_revision === RP.revision && !!environments[r.environment] &&
+      typeof r.phase === "string" && !!seen[r.phase] && sf2Text(r.source) &&
+      sf2Text(r.source_version) && sf2Text(r.as_of) &&
+      ["not-started","in-progress","blocked","completed","not-applicable"].indexOf(r.status) >= 0 &&
+      Array.isArray(r.evidence) && r.evidence.every(sf2EvidenceValid);
   });
-  if (!current || !(E.records.length || E.status === "not-yet-reported")) return false;
+  if (!current || (E.records.length ? E.status === "not-yet-reported" : E.status !== "not-yet-reported")) return false;
+  if (c.delivery !== null && c.delivery !== undefined && (!sf2Object(c.delivery) ||
+      String(c.delivery.rp_id || "").trim().toLowerCase() !== RP.rp_id.trim().toLowerCase() ||
+      c.delivery.rp_revision !== RP.revision || c.delivery.scope !== RP.handover_scope)) return false;
   var history = arr(S.package_set).reduce(function(out, p){ if (sf2Object(p) && typeof p.rp_id === "string") out[String(p.rp_id).toLowerCase() + "|" + p.revision] = true; return out; }, {});
   return B.historical_reports.every(function(report){
     return sf2Object(report) && Array.isArray(report.records) && report.records.every(function(r){
       var key = String(r && r.rp_id || "").toLowerCase() + "|" + (r && r.rp_revision);
-      return sf2Object(r) && history[key] && typeof r.environment === "string" && typeof r.phase === "string" &&
-        !!seen[r.phase] && typeof r.source === "string" && typeof r.source_version === "string" &&
-        typeof r.as_of === "string" && ["not-started","in-progress","blocked","completed","not-applicable"].indexOf(r.status) >= 0 &&
-        Array.isArray(r.evidence);
+      return sf2Object(r) && history[key] && !!environments[r.environment] && typeof r.phase === "string" &&
+        !!seen[r.phase] && sf2Text(r.source) && sf2Text(r.source_version) && sf2Text(r.as_of) &&
+        ["not-started","in-progress","blocked","completed","not-applicable"].indexOf(r.status) >= 0 &&
+        Array.isArray(r.evidence) && r.evidence.every(sf2EvidenceValid);
     });
   });
 }
