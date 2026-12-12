@@ -93,6 +93,11 @@ def _canonical_shape(package):
         {
             **_reference(item),
             "domain": _reference(item["domain"]),
+            **(
+                {"initiative": _reference(item["initiative"])}
+                if "initiative" in item
+                else {}
+            ),
         }
         for item in sorted(
             package["features"],
@@ -103,6 +108,11 @@ def _canonical_shape(package):
         {
             **_reference(item),
             "feature": _reference(item["feature"]),
+            **(
+                {"applicability": item["applicability"]}
+                if "applicability" in item
+                else {}
+            ),
         }
         for item in sorted(
             package["acceptance"],
@@ -120,6 +130,26 @@ def _canonical_shape(package):
                 }
                 for edge in item["coverage"]
             ],
+            **(
+                {
+                    "dependencies": [
+                        _reference(reference) for reference in item["dependencies"]
+                    ]
+                }
+                if "dependencies" in item
+                else {}
+            ),
+            **(
+                {
+                    "supersedes": (
+                        None
+                        if item["supersedes"] is None
+                        else _reference(item["supersedes"])
+                    )
+                }
+                if "supersedes" in item
+                else {}
+            ),
         }
         for item in sorted(
             package["work_packages"],
@@ -130,6 +160,22 @@ def _canonical_shape(package):
         (_ordered(item, _INVENTORY_ORDER) for item in package["material_inventory"]),
         key=lambda item: item["path"].encode("utf-8"),
     )
+    if "initiatives" in package:
+        result["initiatives"] = [
+            _reference(item)
+            for item in sorted(
+                package["initiatives"],
+                key=lambda item: _reference_key("initiative", item),
+            )
+        ]
+    if "subsystems" in package:
+        result["subsystems"] = [
+            _reference(item)
+            for item in sorted(
+                package["subsystems"],
+                key=lambda item: _reference_key("subsystem", item),
+            )
+        ]
     if "business_signoff" in package:
         result["business_signoff"] = _ordered(
             package["business_signoff"], _SIGNOFF_ORDER
@@ -296,6 +342,261 @@ def _unique(rows, namespace):
         key = (namespace, row["source"], row["source_version"], row["id"])
         need(key not in seen, "SF2_PACKAGE_INVALID")
         seen.add(key)
+
+
+_WBS_COLLECTIONS = {
+    "feature": "features",
+    "acceptance": "acceptance",
+    "work-package": "work_packages",
+}
+
+
+def _wbs_reference_key(value):
+    need(
+        isinstance(value, dict)
+        and set(value) in (
+            {"id", "source", "source_version"},
+            {"id", "source", "source_version", "rp_id", "rp_revision"},
+        ),
+        "SF2_REFERENCE_INVALID",
+    )
+    for field in ("id", "source", "source_version"):
+        _single_line(value[field], "SF2_REFERENCE_INVALID")
+    qualified = "rp_id" in value
+    if qualified:
+        need(
+            re.fullmatch(r"RP-\d{4}-\d{3}", value["rp_id"]) is not None
+            and type(value["rp_revision"]) is int
+            and value["rp_revision"] > 0,
+            "SF2_REFERENCE_INVALID",
+        )
+    return (
+        value["source"],
+        value["source_version"],
+        value["id"],
+    )
+
+
+def _wbs_package_identity(package):
+    need(
+        isinstance(package, dict)
+        and re.fullmatch(r"RP-\d{4}-\d{3}", package.get("rp_id", "")) is not None
+        and type(package.get("revision")) is int
+        and package["revision"] > 0,
+        "SF2_PACKAGE_INVALID",
+    )
+    return package["rp_id"], package["revision"]
+
+
+def _wbs_entity_key(value):
+    need(isinstance(value, dict), "SF2_PACKAGE_INVALID")
+    reference = {
+        field: value.get(field) for field in ("id", "source", "source_version")
+    }
+    return _wbs_reference_key(reference)
+
+
+def _wbs_cycle(edges, code="SF2_PACKAGE_INVALID"):
+    state = {}
+
+    def visit(node):
+        current = state.get(node, 0)
+        need(current != 1, code)
+        if current == 2:
+            return
+        state[node] = 1
+        for target in sorted(edges.get(node, ())):
+            visit(target)
+        state[node] = 2
+
+    for node in sorted(edges):
+        visit(node)
+
+
+def _wbs_resolve(reference, kind, local, packages, indexes):
+    key = _wbs_reference_key(reference)
+    qualified = "rp_id" in reference
+    if qualified:
+        package_key = (reference["rp_id"], reference["rp_revision"])
+        need(package_key in packages, "SF2_REFERENCE_INVALID")
+    else:
+        package_key = local
+        local_match = indexes[local][kind].get(key)
+        if local_match is not None:
+            return local_match
+        candidates = [
+            (candidate, index[kind][key])
+            for candidate, index in indexes.items()
+            if candidate != local and key in index[kind]
+        ]
+        need(not candidates, "SF2_REFERENCE_INVALID")
+    match = indexes[package_key][kind].get(key)
+    need(match is not None, "SF2_REFERENCE_INVALID")
+    return match
+
+
+def _validate_wbs_semantics(package, package_set):
+    need(isinstance(package, dict), "SF2_PACKAGE_INVALID")
+    need(isinstance(package_set, (list, tuple)), "SF2_PACKAGE_INVALID")
+    all_packages = [*package_set, package]
+    packages = {}
+    indexes = {}
+    for candidate in all_packages:
+        identity = _wbs_package_identity(candidate)
+        need(identity not in packages, "SF2_PACKAGE_INVALID")
+        packages[identity] = candidate
+        index = {kind: {} for kind in _WBS_COLLECTIONS}
+        for kind, collection in _WBS_COLLECTIONS.items():
+            rows = candidate.get(collection)
+            need(isinstance(rows, list), "SF2_PACKAGE_INVALID")
+            for row in rows:
+                need(isinstance(row, dict), "SF2_PACKAGE_INVALID")
+                key = _wbs_entity_key(row)
+                need(key not in index[kind], "SF2_PACKAGE_INVALID")
+                node = (identity, kind, key)
+                index[kind][key] = node
+        indexes[identity] = index
+
+    current = _wbs_package_identity(package)
+    package_edges = {}
+    for identity, candidate in sorted(packages.items()):
+        supersedes = candidate.get("supersedes")
+        need(supersedes is None or isinstance(supersedes, dict), "SF2_PACKAGE_INVALID")
+        if supersedes is not None:
+            need(
+                set(supersedes) == {"rp_id", "revision"}
+                and re.fullmatch(
+                    r"RP-\d{4}-\d{3}", supersedes.get("rp_id", "")
+                )
+                is not None
+                and type(supersedes.get("revision")) is int
+                and supersedes["revision"] > 0,
+                "SF2_PACKAGE_INVALID",
+            )
+            target = (supersedes["rp_id"], supersedes["revision"])
+            need(target in packages, "SF2_REFERENCE_INVALID")
+            package_edges[identity] = {target}
+    _wbs_cycle(package_edges)
+
+    subsystem_by_package = {}
+    for identity, candidate in packages.items():
+        declared = candidate.get("subsystems")
+        if declared is not None:
+            need(isinstance(declared, list), "SF2_PACKAGE_INVALID")
+            subsystem_by_package[identity] = {
+                _wbs_reference_key(item) for item in declared
+            }
+            need(
+                len(subsystem_by_package[identity]) == len(declared),
+                "SF2_PACKAGE_INVALID",
+            )
+
+        declared = candidate.get("initiatives")
+        if declared is not None:
+            need(isinstance(declared, list), "SF2_PACKAGE_INVALID")
+            initiatives = {_wbs_reference_key(item) for item in declared}
+            need(len(initiatives) == len(declared), "SF2_PACKAGE_INVALID")
+            for feature in candidate["features"]:
+                if "initiative" in feature:
+                    need(
+                        _wbs_reference_key(feature["initiative"]) in initiatives,
+                        "SF2_REFERENCE_INVALID",
+                    )
+
+    dependency_edges = {}
+    supersession_edges = {}
+    for identity, candidate in packages.items():
+        for feature in candidate["features"]:
+            need(
+                isinstance(feature.get("domain"), dict)
+                and feature["domain"] == candidate.get("domain"),
+                "SF2_PACKAGE_INVALID",
+            )
+            if "initiative" in feature:
+                _wbs_reference_key(feature["initiative"])
+
+        for acceptance in candidate["acceptance"]:
+            applicability = acceptance.get("applicability", "selected")
+            need(
+                applicability in ("selected", "excluded"),
+                "SF2_PACKAGE_INVALID",
+            )
+            _wbs_resolve(
+                acceptance.get("feature"), "feature", identity, packages, indexes
+            )
+
+        for work_package in candidate["work_packages"]:
+            subsystem = work_package.get("subsystem")
+            need(isinstance(subsystem, dict), "SF2_PACKAGE_INVALID")
+            subsystem_key = _wbs_reference_key(subsystem)
+            if identity in subsystem_by_package:
+                need(
+                    subsystem_key in subsystem_by_package[identity],
+                    "SF2_REFERENCE_INVALID",
+                )
+            coverage = work_package.get("coverage")
+            need(isinstance(coverage, list), "SF2_PACKAGE_INVALID")
+            for edge in coverage:
+                need(
+                    isinstance(edge, dict)
+                    and set(edge) == {"acceptance", "role"}
+                    and edge["role"] in ("PRIMARY", "CONTRIBUTOR", "REFERENCE"),
+                    "SF2_PACKAGE_INVALID",
+                )
+                _wbs_resolve(
+                    edge["acceptance"],
+                    "acceptance",
+                    identity,
+                    packages,
+                    indexes,
+                )
+            dependencies = work_package.get("dependencies", [])
+            need(isinstance(dependencies, list), "SF2_PACKAGE_INVALID")
+            source = indexes[identity]["work-package"][
+                _wbs_entity_key(work_package)
+            ]
+            dependency_edges[source] = {
+                _wbs_resolve(
+                    reference, "work-package", identity, packages, indexes
+                )
+                for reference in dependencies
+            }
+            supersedes = work_package.get("supersedes")
+            if supersedes is not None:
+                supersession_edges[source] = {
+                    _wbs_resolve(
+                        supersedes, "work-package", identity, packages, indexes
+                    )
+                }
+
+    _wbs_cycle(dependency_edges)
+    _wbs_cycle(supersession_edges)
+
+    primary = {}
+    for work_package in package["work_packages"]:
+        for edge in work_package["coverage"]:
+            if edge["role"] != "PRIMARY":
+                continue
+            target = _wbs_resolve(
+                edge["acceptance"], "acceptance", current, packages, indexes
+            )
+            primary.setdefault(target, 0)
+            primary[target] += 1
+    for key, target in indexes[current]["acceptance"].items():
+        row = next(
+            item
+            for item in package["acceptance"]
+            if _wbs_entity_key(item) == key
+        )
+        if row.get("applicability", "selected") == "selected":
+            need(primary.get(target) == 1, "SF2_PRIMARY_COVERAGE")
+
+    return copy.deepcopy(package)
+
+
+def validate_wbs(package, package_set=()):
+    """Validate exact PRIMARY accountability and retained WBS references."""
+    return _validate_wbs_semantics(package, package_set)
 
 
 def _semantic_failure(package, package_set):

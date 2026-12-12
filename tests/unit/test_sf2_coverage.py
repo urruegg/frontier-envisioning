@@ -1,0 +1,244 @@
+# Copyright (c) 2026 Urs Rüegg
+# SPDX-License-Identifier: MIT
+"""Accountable Work Breakdown Structure contract tests for SF2."""
+from __future__ import annotations
+
+import copy
+import importlib
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
+from sf2_fixture import Fixture  # noqa: E402
+
+F = (
+    Path(__file__).resolve().parents[2]
+    / "plugin"
+    / "skills"
+    / "frontier-software-factory"
+)
+sys.path.insert(0, str(F / "scripts"))
+common = importlib.import_module("factory_common")
+model = importlib.import_module("requirements_model")
+
+
+class RequirementsCoverage(unittest.TestCase):
+    def setUp(self):
+        self.fixture = Fixture()
+
+    @staticmethod
+    def reference(value):
+        return {
+            "id": value["id"],
+            "source": value["source"],
+            "source_version": value["source_version"],
+        }
+
+    def test_valid_c3_fixture_allows_one_primary_contributors_and_references(self):
+        package = self.fixture.package()
+        primary = package["work_packages"][0]["coverage"][0]
+        package["work_packages"][1]["coverage"] = [
+            {**copy.deepcopy(primary), "role": "CONTRIBUTOR"},
+            {**copy.deepcopy(primary), "role": "REFERENCE"},
+        ]
+        before = copy.deepcopy(package)
+
+        checked = model.validate_wbs(package)
+
+        self.assertEqual(checked, package)
+        self.assertEqual(package, before)
+        self.assertEqual(checked["acceptance"][0]["id"], "AC-CAL-17")
+        self.assertEqual(checked["work_packages"][0]["id"], "WP-CAL-1")
+
+    def test_c3_schema_preserves_optional_wbs_references_and_applicability(self):
+        package = self.fixture.package()
+        initiative = {
+            "id": "INIT-CAL-1",
+            "source": "caldova-portfolio",
+            "source_version": "synthetic-1",
+        }
+        package["features"][0]["initiative"] = initiative
+        package["acceptance"][0]["applicability"] = "selected"
+        package["work_packages"][1]["dependencies"] = [
+            self.reference(package["work_packages"][0])
+        ]
+
+        checked = model.validate_package(
+            package, profile=self.fixture.profile()
+        )
+
+        self.assertEqual(checked["features"][0]["initiative"], initiative)
+        self.assertEqual(checked["acceptance"][0]["applicability"], "selected")
+        self.assertEqual(
+            checked["work_packages"][1]["dependencies"],
+            [self.reference(package["work_packages"][0])],
+        )
+
+    def test_optional_initiative_and_scalar_feature_and_wp_dimensions(self):
+        package = self.fixture.package()
+        initiative = {
+            "id": "INIT-CAL-1",
+            "source": "caldova-portfolio",
+            "source_version": "synthetic-1",
+        }
+        package["features"][0]["initiative"] = initiative
+
+        self.assertEqual(
+            model.validate_wbs(package)["features"][0]["initiative"],
+            initiative,
+        )
+
+        for collection, field in (
+            ("features", "domain"),
+            ("work_packages", "subsystem"),
+        ):
+            malformed = self.fixture.package()
+            malformed[collection][0][field] = [malformed[collection][0][field]]
+            with self.subTest(collection=collection), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+            ):
+                model.validate_wbs(malformed)
+
+    def test_missing_duplicate_primary_and_out_of_scope_ac(self):
+        missing = self.fixture.package()
+        missing["work_packages"][0]["coverage"] = []
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_PRIMARY_COVERAGE$"
+        ):
+            model.validate_wbs(missing)
+
+        duplicate = self.fixture.package()
+        duplicate["work_packages"][1]["coverage"] = [
+            {
+                **copy.deepcopy(duplicate["work_packages"][0]["coverage"][0]),
+                "role": "PRIMARY",
+            }
+        ]
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_PRIMARY_COVERAGE$"
+        ):
+            model.validate_wbs(duplicate)
+
+        excluded = self.fixture.package()
+        excluded["acceptance"][0]["applicability"] = "excluded"
+        excluded["work_packages"][0]["coverage"] = []
+        self.assertEqual(model.validate_wbs(excluded)["acceptance"][0]["id"], "AC-CAL-17")
+
+    def test_rejects_dangling_acceptance_feature_and_wp_references(self):
+        cases = []
+        package = self.fixture.package()
+        package["work_packages"][0]["coverage"][0]["acceptance"]["id"] = "AC-MISSING"
+        cases.append(package)
+
+        package = self.fixture.package()
+        package["acceptance"][0]["feature"]["id"] = "FEAT-MISSING"
+        cases.append(package)
+
+        package = self.fixture.package()
+        package["work_packages"][0]["dependencies"] = [
+            {
+                "id": "WP-MISSING",
+                "source": "caldova-planning",
+                "source_version": "synthetic-1",
+            }
+        ]
+        cases.append(package)
+
+        package = self.fixture.package()
+        package["subsystems"] = [
+            self.reference(package["work_packages"][0]["subsystem"])
+        ]
+        package["work_packages"][0]["subsystem"]["id"] = "subsystem-missing"
+        cases.append(package)
+
+        for package in cases:
+            with self.subTest(package=package), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_REFERENCE_INVALID$"
+            ):
+                model.validate_wbs(package)
+
+    def test_rejects_duplicate_ids_in_source_namespace(self):
+        for collection in ("features", "acceptance", "work_packages"):
+            package = self.fixture.package()
+            package[collection].append(copy.deepcopy(package[collection][0]))
+            with self.subTest(collection=collection), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+            ):
+                model.validate_wbs(package)
+
+    def test_rejects_dependency_and_supersession_cycles(self):
+        package = self.fixture.package()
+        first, second = package["work_packages"]
+        first["dependencies"] = [self.reference(second)]
+        second["dependencies"] = [self.reference(first)]
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+        ):
+            model.validate_wbs(package)
+
+        first = self.fixture.package()
+        second = copy.deepcopy(first)
+        second["rp_id"] = "RP-2026-002"
+        first["supersedes"] = {
+            "rp_id": second["rp_id"],
+            "revision": second["revision"],
+        }
+        second["supersedes"] = {
+            "rp_id": first["rp_id"],
+            "revision": first["revision"],
+        }
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+        ):
+            model.validate_wbs(first, package_set=(second,))
+
+    def test_qualified_cross_package_reference_resolves_exact_revision(self):
+        package = self.fixture.package()
+        other = copy.deepcopy(package)
+        other["rp_id"] = "RP-2026-002"
+        reference = copy.deepcopy(package["acceptance"][0])
+        reference = {
+            **self.reference(reference),
+            "rp_id": other["rp_id"],
+            "rp_revision": other["revision"],
+        }
+        package["work_packages"][1]["coverage"] = [
+            {"acceptance": reference, "role": "CONTRIBUTOR"}
+        ]
+
+        checked = model.validate_wbs(package, package_set=(other,))
+
+        self.assertEqual(
+            checked["work_packages"][1]["coverage"][0]["acceptance"]["rp_id"],
+            "RP-2026-002",
+        )
+
+    def test_rejects_ambiguous_unqualified_or_wrong_revision_references(self):
+        package = self.fixture.package()
+        other = copy.deepcopy(package)
+        other["rp_id"] = "RP-2026-002"
+        package["acceptance"][0]["id"] = "AC-ONLY-LOCAL"
+        external = copy.deepcopy(other["acceptance"][0])
+        package["work_packages"][1]["coverage"] = [
+            {"acceptance": external, "role": "REFERENCE"}
+        ]
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_REFERENCE_INVALID$"
+        ):
+            model.validate_wbs(package, package_set=(other,))
+
+        qualified = copy.deepcopy(package)
+        external = copy.deepcopy(other["acceptance"][0])
+        external.update(rp_id=other["rp_id"], rp_revision=other["revision"] + 1)
+        qualified["work_packages"][1]["coverage"] = [
+            {"acceptance": external, "role": "REFERENCE"}
+        ]
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_REFERENCE_INVALID$"
+        ):
+            model.validate_wbs(qualified, package_set=(other,))
+
+
+if __name__ == "__main__":
+    unittest.main()

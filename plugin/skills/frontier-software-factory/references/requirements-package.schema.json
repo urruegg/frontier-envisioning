@@ -98,6 +98,9 @@
           },
           "domain": {
             "$ref": "#/$defs/reference"
+          },
+          "initiative": {
+            "$ref": "#/$defs/qualifiedReference"
           }
         }
       }
@@ -124,7 +127,13 @@
             "$ref": "#/$defs/text"
           },
           "feature": {
-            "$ref": "#/$defs/reference"
+            "$ref": "#/$defs/qualifiedReference"
+          },
+          "applicability": {
+            "enum": [
+              "selected",
+              "excluded"
+            ]
           }
         }
       }
@@ -176,8 +185,36 @@
                 }
               }
             }
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/qualifiedReference"
+            }
+          },
+          "supersedes": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/qualifiedReference"
+              }
+            ]
           }
         }
+      }
+    },
+    "initiatives": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reference"
+      }
+    },
+    "subsystems": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reference"
       }
     },
     "material_inventory": {
