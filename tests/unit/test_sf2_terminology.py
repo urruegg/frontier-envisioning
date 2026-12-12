@@ -67,12 +67,29 @@ class Sf2Terminology(unittest.TestCase):
         package["acceptance"][0]["feature"]["source_version"] = self.avoid
         package["acceptance"][0]["source"] = self.avoid
         for work_package in package["work_packages"]:
-            for coverage in work_package["coverage"]:
-                coverage["acceptance"]["source"] = self.avoid
+            for edge in work_package["coverage"]:
+                edge["acceptance"]["source"] = self.avoid
+        package["subsystems"][0]["id"] = self.avoid
         for work_package in package["work_packages"]:
             work_package["subsystem"]["id"] = self.avoid
-        package["subsystems"][0]["id"] = self.avoid
         package["material_inventory"][0]["path"] = f"attachments/{self.avoid}.json"
+        package["readiness"] = [
+            {
+                "id": item_id,
+                "applicability": "applicable",
+                "role": f"Synthetic {item_id} owner",
+                "gap": None,
+                "evidence": "synthetic-only",
+            }
+            for item_id in (
+                "integration-truth",
+                "dev-per-tech-stack",
+                "service-doubles",
+                "synthetic-data",
+                "ci-duration",
+                "preview-affordability",
+            )
+        ]
         package["business_signoff"] = Fixture().signoff_for(
             package,
             disposition="approved",
