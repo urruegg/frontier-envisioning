@@ -24,7 +24,7 @@ Use “Write the Caldova MVP PRD” or “Create solution design and ADRs”.
 “Scaffold a design repository” means Markdown documents here, not a complete
 foundation ZIP. Clarify “Set up a repo” before doing either.
 Route a specifically requested reviewed full starter ZIP to
-[Factory](frontier-agent-factory.md), HTML to [Blueprint](frontier-blueprint.md)
+[Factory](frontier-software-factory.md), HTML to [Blueprint](frontier-blueprint.md)
 and context retrieval to [Discovery](frontier-context-discovery.md).
 This skill does not generate application code or create live repositories.
 
@@ -105,4 +105,4 @@ designation, not provider/host acceptance or sharing clearance.
 
 **Back:** [Catalogue](README.md). **Next:** [Identity review](frontier-agent-identity.md)
 or, only when explicitly requested after reviewed design,
-[Factory](frontier-agent-factory.md).
+[Factory](frontier-software-factory.md).

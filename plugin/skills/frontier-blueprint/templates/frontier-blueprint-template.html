@@ -987,6 +987,34 @@ details.prdx[open]>summary{margin-bottom:6px}
 .kprog i{display:block;height:100%;background:var(--ok)}
 .knext{font-size:12px;color:var(--muted);line-height:1.35}
 ol.dor{margin:6px 0 0;padding-inline-start:20px;font-size:12.5px}
+.sf2-board{border:1px solid var(--line);border-inline-start:5px solid var(--accent);border-radius:8px;background:var(--panel);padding:12px 14px;margin:0 0 18px;min-width:0}
+.sf2-board .lead{margin-bottom:10px}
+.sf2-scope{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px;margin:10px 0 14px}
+.sf2-field,.sf2-axis,.sf2-evidence,.sf2-record{border:1px solid var(--line-soft);border-radius:6px;background:var(--band);min-width:0}
+.sf2-field{padding:7px 9px;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}
+.sf2-field b{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.sf2-field span{font-size:12.5px}
+.sf2-axes,.sf2-evidence-grid{display:grid;gap:9px}
+.sf2-axes{grid-template-columns:minmax(220px,.8fr) minmax(0,1.7fr);align-items:start}
+.sf2-axis{padding:10px}
+.sf2-axis h4,.sf2-evidence h5,.sf2-history h4{margin:0 0 6px}
+.sf2-state{display:inline-block;margin-bottom:5px}
+.sf2-evidence-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:9px}
+.sf2-evidence{padding:8px;overflow-wrap:anywhere}
+.sf2-records{display:grid;gap:7px}
+.sf2-record{padding:8px 9px;font-size:12.5px;background:var(--panel)}
+.sf2-record p{margin:3px 0}
+.sf2-record-head{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.sf2-record.historical{border-inline-start:4px solid var(--muted)}
+.sf2-phase-wrap{overflow-x:auto;max-width:100%;padding:3px 3px 6px;margin:7px 0 13px}
+.sf2-phase-wrap:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sf2-phases{display:grid;grid-template-columns:repeat(13,minmax(112px,1fr));gap:5px;min-width:1515px;list-style:none;margin:0;padding:0;counter-reset:sf2}
+.sf2-phases li{counter-increment:sf2;border:1px solid var(--line-soft);border-block-start:4px solid var(--accent);border-radius:6px;padding:7px 8px;background:var(--panel);font-size:12px;font-weight:700;min-height:34px;display:flex;align-items:flex-start;gap:5px}
+.sf2-phases li:before{content:counter(sf2);font-variant-numeric:tabular-nums;color:var(--muted)}
+.sf2-history{margin-top:11px;border-block-start:1px solid var(--line-soft);padding-top:10px}
+.sf2-error{border-inline-start-color:var(--bad)}
+@media(max-width:1050px){.sf2-axes{grid-template-columns:1fr}.sf2-evidence-grid{grid-template-columns:1fr}}
+@media print{.sf2-phase-wrap{overflow:visible}.sf2-phases{min-width:0;grid-template-columns:repeat(4,minmax(0,1fr))}.sf2-board,.sf2-axis,.sf2-evidence,.sf2-record{break-inside:avoid}}
 .pill.rsc.high{background:var(--bad-soft);color:var(--bad)}
 .pill.rsc.medium{background:var(--warn-soft);color:var(--warn)}
 .pill.rsc.low{background:var(--ok-soft);color:var(--ok)}
@@ -1910,6 +1938,10 @@ ICON["user-experience"] = '<rect x="3" y="3" width="18" height="14" rx="2"/><pat
 function icon(k){ var sp = document.createElement("span"); sp.className = "ic-wrap"; sp.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICON[k] || "") + '</svg>'; return sp; }
 
 /* ---------------- views and state ---------------- */
+var SF2_ENGINEERING = ["not-yet-reported","not-started","in-progress","blocked","completed","not-applicable","reported"];
+var SF2_ENVIRONMENTS = ["DEV","SIT","TEST","PROD"];
+var SF2_BUILD_PHASES = ["implementation","integration","sit"];
+var SF2_EVIDENCE_TYPES = ["source-file","check-result","release-record","environment-observation","human-decision"];
 var VIEWS = [
   {id:"overview", label:"Overview", part:"Vision"},
   {id:"org", label:"Org model", part:"Vision"},
@@ -1924,7 +1956,7 @@ var VIEWS = [
   {id:"ontology", label:"Ontology", part:"Design", need:function(){ return ontEnts().length > 0; }},
   {id:"readiness", label:"IT readiness", part:"Design", need:function(){ return !!(BP.it_readiness && typeof BP.it_readiness === "object"); }},
   {id:"roadmap", label:"Roadmap", part:"Build", need:function(){ return has(BP.next_steps) || has(BP.mvp_options) || D.some(function(d){ return has(d.horizon_plan); }); }},
-  {id:"plan", label:"Plan", part:"Build", need:function(){ return ALL.length > 0; }},
+  {id:"plan", label:"Plan", part:"Build", need:function(){ return ALL.length > 0 || Object.prototype.hasOwnProperty.call(BP,"software_factory"); }},
   {id:"finops", label:"FinOps", part:"Build", need:function(){ return AF_PRESENT || !!FO; }},
   {id:"attendees", label:"Attendees", part:"Workshop", need:function(){ return has(BP.attendees && BP.attendees.people); }},
   {id:"discovery", label:"Discovery", part:"Workshop", need:function(){ return D.some(function(d){ return has(d.discovery); }); }},
@@ -4874,6 +4906,269 @@ function refreshControl(id, fallback){
   if (el) el.focus({preventScroll:true});
 }
 
+/* ---------------- Plan: projected Software Factory evidence, never new authority ---------------- */
+function sf2Label(value, fallback){
+  var text = String(value || fallback || TBC).replace(/[-_]+/g, " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+function sf2Object(value){ return value && typeof value === "object" && !Array.isArray(value); }
+function sf2Text(value){ return typeof value === "string" && value.trim().length > 0; }
+function sf2Scalar(value){
+  return value === null || typeof value === "string" || typeof value === "boolean" ||
+    (typeof value === "number" && Number.isFinite(value));
+}
+function sf2TimestampKey(value){
+  if (typeof value !== "string") return null;
+  var match = value.match(/^(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(?:([Zz])|([+-])(\d{2}):(\d{2}))$/);
+  if (!match) return null;
+  var year = Number(match[1]), month = Number(match[2]), day = Number(match[3]),
+      hour = Number(match[4]), minute = Number(match[5]), second = Number(match[6]),
+      offHour = match[10] ? Number(match[10]) : 0, offMinute = match[11] ? Number(match[11]) : 0;
+  if (year < 1 || month < 1 || month > 12 || day < 1 || hour > 23 || minute > 59 ||
+      second > 59 || offHour > 23 || offMinute > 59) return null;
+  var date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  date.setUTCHours(hour, minute, second, 0);
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 ||
+      date.getUTCDate() !== day || date.getUTCHours() !== hour ||
+      date.getUTCMinutes() !== minute || date.getUTCSeconds() !== second) return null;
+  var offset = (offHour * 60 + offMinute) * 60 * (match[9] === "-" ? -1 : 1);
+  return [date.getTime() / 1000 - offset, String(match[7] || "").replace(/0+$/,"")];
+}
+function sf2TimestampAfter(left, right){
+  var a = sf2TimestampKey(left), b = sf2TimestampKey(right);
+  if (!a || !b) return true;
+  return a[0] > b[0] || (a[0] === b[0] && a[1] > b[1]);
+}
+function sf2Exact(a,b){
+  if (!sf2Object(a) || !sf2Object(b)) return a === b;
+  var ak = Object.keys(a), bk = Object.keys(b);
+  return ak.length === bk.length && ak.every(function(k){
+    return Object.prototype.hasOwnProperty.call(b,k) && b[k] === a[k];
+  });
+}
+function sf2EvidenceValid(e){
+  return sf2Object(e) && SF2_EVIDENCE_TYPES.indexOf(e.type) >= 0 && sf2Text(e.source) &&
+    sf2Text(e.id) && sf2TimestampKey(e.observed_at) !== null &&
+    Object.prototype.hasOwnProperty.call(e,"value") && sf2Scalar(e.value);
+}
+function sf2RecordEvidenceValid(record){
+  if (!Array.isArray(record.evidence) || !record.evidence.every(sf2EvidenceValid)) return false;
+  var asOf = sf2TimestampKey(record.as_of);
+  if (!asOf || record.evidence.some(function(e){ return sf2TimestampAfter(e.observed_at, record.as_of); })) return false;
+  if (record.status !== "completed") return true;
+  if (!record.evidence.length) return false;
+  var types = {};
+  record.evidence.forEach(function(e){ types[e.type] = true; });
+  if (SF2_BUILD_PHASES.indexOf(record.phase) >= 0 && !types["check-result"]) return false;
+  if (record.phase === "release" && (!types["release-record"] || !types["human-decision"])) return false;
+  if (record.environment === "PROD" && (!types["environment-observation"] || !types["human-decision"])) return false;
+  return true;
+}
+function sf2ScopeValid(RP, record){
+  if (!sf2Text(record.subsystem_id) || !sf2Text(record.subsystem_source) ||
+      !sf2Text(record.subsystem_source_version)) return false;
+  var subsystem = arr(RP.subsystems).filter(function(item){
+    return item.id === record.subsystem_id && item.source === record.subsystem_source &&
+      item.source_version === record.subsystem_source_version;
+  })[0];
+  if (!subsystem) return false;
+  if (record.wp_id === null) return record.wp_source === null && record.wp_source_version === null;
+  if (!sf2Text(record.wp_id) || !sf2Text(record.wp_source) || !sf2Text(record.wp_source_version)) return false;
+  return arr(RP.work_packages).some(function(item){
+    var binding = item.subsystem;
+    return item.id === record.wp_id && item.source === record.wp_source &&
+      item.source_version === record.wp_source_version && sf2Object(binding) &&
+      binding.id === record.subsystem_id && binding.source === record.subsystem_source &&
+      binding.source_version === record.subsystem_source_version;
+  });
+}
+function sf2Valid(S){
+  if (!sf2Object(S) || S.schema !== "frontier-software-factory-view/1.0") return false;
+  if (S.notes !== undefined && !sf2Text(S.notes)) return false;
+  var P = S.profile, RP = S.package, B = S.board, cards = B && B.cards;
+  if (!sf2Object(P) || P.schema !== "frontier-naming-profile/1.0" || !sf2Object(RP) || !sf2Object(B)) return false;
+  if (!Array.isArray(P.phases) || P.phases.length !== 13 || !Array.isArray(cards) || cards.length !== 1) return false;
+  var seen = {}, phases = P.phases.every(function(x){
+    if (!sf2Object(x) || typeof x.id !== "string" || typeof x.label !== "string" || !x.id || !x.label || seen[x.id]) return false;
+    seen[x.id] = true; return true;
+  });
+  var environments = {};
+  if (!Array.isArray(P.environments) || !P.environments.length || !P.environments.every(function(environment){
+    if (!sf2Object(environment) || !sf2Text(environment.name) || SF2_ENVIRONMENTS.indexOf(environment.name) < 0 ||
+        environments[environment.name]) return false;
+    environments[environment.name] = true; return true;
+  })) return false;
+  if (!phases || !Array.isArray(B.historical_reports) || !sf2Text(RP.rp_id) ||
+      !Number.isInteger(RP.revision) || RP.revision <= 0 || !sf2Text(RP.handover_scope)) return false;
+  if (!Array.isArray(RP.features) || !RP.features.every(function(feature){
+    return sf2Object(feature) && sf2Text(feature.id);
+  })) return false;
+  if (!Array.isArray(RP.subsystems) || !RP.subsystems.every(function(subsystem){
+    return sf2Object(subsystem) && sf2Text(subsystem.id);
+  }) || !Array.isArray(RP.work_packages) || !RP.work_packages.every(function(workPackage){
+    return sf2Object(workPackage) && sf2Text(workPackage.id);
+  })) return false;
+  if (RP.readiness !== undefined && (!Array.isArray(RP.readiness) || !RP.readiness.every(function(gap){
+    if (!sf2Object(gap) || !sf2Text(gap.id) || !sf2Text(gap.role) || !sf2Text(gap.evidence)) return false;
+    if (gap.applicability === "to-confirm") return sf2Text(gap.gap);
+    if (gap.applicability === "applicable") return gap.gap === null || sf2Text(gap.gap);
+    return gap.applicability === "not-applicable" && gap.gap === null;
+  }))) return false;
+  var canonical = S.envisioning, delivery = S.delivery, derived = "hypothesis";
+  if (canonical !== undefined) {
+    if (!sf2Object(canonical) || ["validated","designed"].indexOf(canonical.status) < 0 ||
+        canonical.rp_id !== RP.rp_id || canonical.rp_revision !== RP.revision ||
+        canonical.scope !== RP.handover_scope || sf2TimestampKey(canonical.date) === null ||
+        !sf2Text(canonical.evidence) || !sf2Text(canonical.source) ||
+        !sf2Text(canonical.source_version)) return false;
+    derived = canonical.status;
+  }
+  if (delivery !== undefined) {
+    if (!sf2Object(canonical) || canonical.status !== "designed" || !sf2Object(delivery) ||
+        delivery.rp_id !== RP.rp_id || delivery.rp_revision !== RP.revision ||
+        delivery.scope !== RP.handover_scope || sf2TimestampKey(delivery.date) === null ||
+        !sf2Text(delivery.receiving_role) || !sf2Text(delivery.destination) ||
+        !sf2Text(delivery.evidence) || !sf2Text(delivery.source) ||
+        !sf2Text(delivery.source_version) || sf2TimestampAfter(canonical.date, delivery.date)) return false;
+    derived = "handed-over";
+  }
+  var c = cards[0], E = c && c.engineering;
+  if (!sf2Object(c) || String(c.rp_id || "").trim().toLowerCase() !== RP.rp_id.trim().toLowerCase() ||
+      c.rp_revision !== RP.revision || c.handover_scope !== RP.handover_scope) return false;
+  if (c.envisioning !== derived) return false;
+  if (delivery === undefined ? c.delivery !== null : !sf2Exact(c.delivery,delivery)) return false;
+  if (!sf2Object(E) || SF2_ENGINEERING.indexOf(E.status) < 0 || !Array.isArray(E.records) ||
+      E.freshness !== "not assessed") return false;
+  var current = E.records.every(function(r){
+    return sf2Object(r) && sf2Text(r.rp_id) &&
+      String(r.rp_id).trim().toLowerCase() === RP.rp_id.trim().toLowerCase() &&
+      r.rp_revision === RP.revision && sf2ScopeValid(RP,r) &&
+      SF2_ENVIRONMENTS.indexOf(r.environment) >= 0 &&
+      typeof r.phase === "string" && !!seen[r.phase] && sf2Text(r.source) &&
+      sf2Text(r.source_version) && sf2TimestampKey(r.as_of) !== null &&
+      ["not-started","in-progress","blocked","completed","not-applicable"].indexOf(r.status) >= 0 &&
+      sf2RecordEvidenceValid(r);
+  });
+  if (!current) return false;
+  if (E.records.length === 0 && (E.status !== "not-yet-reported" || E.as_of !== null)) return false;
+  if (E.records.length === 1 && (E.status !== E.records[0].status || E.as_of !== E.records[0].as_of)) return false;
+  if (E.records.length > 1 && (E.status !== "reported" || E.as_of !== null)) return false;
+  var history = arr(S.package_set).reduce(function(out, p){ if (sf2Object(p) && typeof p.rp_id === "string") out[String(p.rp_id).toLowerCase() + "|" + p.revision] = p; return out; }, {});
+  return B.historical_reports.every(function(report){
+    return sf2Object(report) && Array.isArray(report.records) && report.records.every(function(r){
+      var key = String(r && r.rp_id || "").toLowerCase() + "|" + (r && r.rp_revision);
+      return sf2Object(r) && history[key] && sf2ScopeValid(history[key],r) &&
+        SF2_ENVIRONMENTS.indexOf(r.environment) >= 0 && typeof r.phase === "string" &&
+        !!seen[r.phase] && sf2Text(r.source) && sf2Text(r.source_version) && sf2TimestampKey(r.as_of) !== null &&
+        ["not-started","in-progress","blocked","completed","not-applicable"].indexOf(r.status) >= 0 &&
+        sf2RecordEvidenceValid(r);
+    });
+  });
+}
+function sf2Field(label, value){
+  return h("div",{class:"sf2-field"}, h("b",null,label), h("span",null,val(value)));
+}
+function sf2Evidence(kind, title, body){
+  return h("section",{class:"sf2-evidence sf2-" + kind,"data-sf2-evidence":kind},
+    h("h5",null,title), body);
+}
+function sf2Record(record, historical){
+  var evidence = arr(record.evidence).filter(function(e){
+    return e.type !== "human-decision" && !/checker/i.test(String(e.type) + " " + String(e.source));
+  });
+  return h("article",{class:"sf2-record" + (historical ? " historical" : "")},
+    h("div",{class:"sf2-record-head"},
+      h("b",null,sf2Label(record.status)), h("span",{class:"pill"},record.environment || TBC),
+      historical ? h("span",{class:"pill open"},"Historical") : null),
+    h("p",null,h("b",null,"Exact scope \u00b7 "), String(record.rp_id || "").toUpperCase(), " · Revision ", String(record.rp_revision || TBC)),
+    h("p",null,h("b",null,"Subsystem \u00b7 "), record.subsystem_id, " · ",
+      record.subsystem_source, " · ", record.subsystem_source_version),
+    record.wp_id ? h("p",null,h("b",null,"Work Package \u00b7 "), record.wp_id, " · ",
+      record.wp_source, " · ", record.wp_source_version) : h("p",{class:"note"},"Work Package · not bound"),
+    h("p",null,h("b",null,"Phase \u00b7 "), record.phase),
+    h("p",null,h("b",null,"Source \u00b7 "), record.source, " · ", record.source_version),
+    h("p",null,h("b",null,"As of \u00b7 "), record.as_of),
+    evidence.length ? h("ul",{class:"clean"},
+      evidence.map(function(e){
+        return h("li",null, h("b",null,e.id || "Evidence"), " · ", e.type || "evidence", " · ",
+          String(e.source || ""), " · ", String(e.observed_at || ""), " · value ",
+          JSON.stringify(e.value));
+      })) : h("p",{class:"note"},"No evidence records are supplied with this report."));
+}
+function sf2History(B){
+  var reports = arr(B.historical_reports).filter(function(r){ return arr(r.records).length; });
+  if (!reports.length) return null;
+  return h("section",{class:"sf2-history","data-sf2-history":""},
+    h("h4",null,"Historical reports · not current"),
+    h("p",{class:"note"},"These records are visibly retained for supplied older package revisions. They do not set the exact current revision."),
+    h("div",{class:"sf2-records"}, reports.map(function(report){
+      return arr(report.records).map(function(record){ return sf2Record(record,true); });
+    })));
+}
+function renderSoftwareFactory(){
+  if (!Object.prototype.hasOwnProperty.call(BP,"software_factory")) return null;
+  var S = BP.software_factory;
+  var fail = h("section",{class:"sf2-board sf2-error","data-sf2-board":"","aria-label":"Software Factory evidence board"},
+    h("h3",{class:"sub"},"Software Factory evidence board"),
+    h("p",{role:"status"},"The embedded Software Factory projection could not be drawn safely. Its exact revision, phase profile and projected evidence shape must be valid before status is shown."));
+  if (!sf2Valid(S)) return fail;
+  var RP = S.package, C = S.board.cards[0], E = C.engineering, phases = S.profile.phases;
+  var humanItems = [], checkerItems = [], checkItems = [];
+  arr(RP.readiness).forEach(function(gap){
+    humanItems.push(h("p",null,h("b",null,gap.role || "Human gate"), " · ", gap.gap || gap.applicability || TBC));
+  });
+  if (C.delivery) humanItems.push(h("p",null,h("b",null,"Recorded receiver"), " · ", C.delivery.receiving_role, " · ", C.delivery.destination));
+  arr(E.records).forEach(function(record){
+    arr(record.evidence).filter(function(e){ return e.type === "human-decision"; }).forEach(function(e){
+      humanItems.push(h("p",null,h("b",null,e.id || "Human decision"), " · ", e.source, " · ",
+        e.observed_at, " · value ", JSON.stringify(e.value)));
+    });
+    arr(record.evidence).filter(function(e){ return /checker/i.test(String(e.type) + " " + String(e.source)); }).forEach(function(e){
+      checkerItems.push(h("p",null,h("b",null,e.id || "Checker finding"), " · ", e.source, " · ",
+        e.observed_at, " · value ", JSON.stringify(e.value)));
+    });
+  });
+  if (!humanItems.length) humanItems = [h("p",{class:"note"},"No human gate evidence is projected. This view cannot approve a gate.")];
+  if (!checkerItems.length) checkerItems = [h("p",{class:"note"},"No Checker findings are projected. Checkers are read-only and cannot approve.")];
+  checkItems = E.records.length ? E.records.map(function(record){ return sf2Record(record,false); }) :
+    [h("p",{class:"note"},"No current exact-revision records. Status: Not yet reported." +
+      " Source, as-of and environment are not supplied.")];
+  var features = arr(RP.features), subsystems = arr(RP.subsystems), work = arr(RP.work_packages);
+  var axes = h("div",{class:"sf2-axes"},
+    h("section",{class:"sf2-axis","data-sf2-axis":"envisioning","aria-labelledby":"sf2-envisioning"},
+      h("h4",{id:"sf2-envisioning"},"Envisioning state"),
+      h("span",{class:"pill sf2-state"},sf2Label(C.envisioning)),
+      h("p",null,"Independent reviewed design state; it is not an engineering or runtime claim."),
+      C.delivery ? h("p",null,h("b",null,"Delivery evidence \u00b7 "), C.delivery.source, " · ", C.delivery.source_version, " · ", C.delivery.date) : h("p",{class:"note"},"No recorded delivery for this exact revision."),
+      S.notes ? h("p",{class:"note"},"Workshop note · not engineering authority: ", S.notes) : null),
+    h("section",{class:"sf2-axis","data-sf2-axis":"engineering","aria-labelledby":"sf2-engineering"},
+      h("h4",{id:"sf2-engineering"},"Reported engineering evidence"),
+      h("span",{class:"pill sf2-state"},sf2Label(E.status)),
+      h("p",{class:"note"},"Freshness: " + E.freshness + (E.as_of ? " · as of " + E.as_of : " · no as-of date")),
+      h("div",{class:"sf2-evidence-grid"},
+        sf2Evidence("human","Human gates",humanItems),
+        sf2Evidence("checker","Checker findings",checkerItems),
+        sf2Evidence("checks","Deterministic checks and observations",checkItems))));
+  return h("section",{class:"sf2-board","data-sf2-board":"","aria-label":"Software Factory evidence board"},
+    h("h3",{class:"sub"},"Software Factory · exact Requirements Package"),
+    h("p",{class:"lead"},"RP ", RP.rp_id, " · Revision ", RP.revision, " · ", RP.handover_scope,
+      ". The board reports evidence; it does not create assignments, approve gates or mutate engineering state."),
+    h("div",{class:"sf2-scope"},
+      sf2Field("Domain", (RP.domain && RP.domain.id) || TBC),
+      sf2Field("Features", features.length ? features.map(function(x){ return x.id; }).join(" · ") : TBC),
+      sf2Field("Subsystems", subsystems.length ? subsystems.map(function(x){ return x.id; }).join(" · ") : TBC),
+      sf2Field("Work Packages", work.length ? work.map(function(x){ return x.id; }).join(" · ") : TBC),
+      sf2Field("Tech Stack", RP.tech_stack || TBC),
+      sf2Field("Readiness gaps", arr(RP.readiness).length ? arr(RP.readiness).map(function(x){ return x.gap || x.applicability; }).join(" · ") : TBC)),
+    axes,
+    h("h4",null,"SDLC phases · profile " + S.profile.profile_id + " revision " + S.profile.revision),
+    h("div",{class:"sf2-phase-wrap",tabindex:"0",role:"region","aria-label":"Scrollable thirteen-phase Software Factory lifecycle",onkeydown:function(e){
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") e.stopPropagation();
+    }}, h("ol",{class:"sf2-phases"}, phases.map(function(phase){ return h("li",{"data-sf2-phase":phase.id}, phase.label); }))),
+    sf2History(S.board));
+}
+
 /* ---------------- Plan: live Agent Factory checks; CSV is a handover, not a native import ---------------- */
 var DEF_PHASES = [{id:"idea",name:"Idea",stages:["hypothesis","validated"],what:"Hypothesis to validated use case"},
   {id:"design",name:"Design",stages:["designed","ready"],what:"Design and Definition of Ready"},
@@ -4908,6 +5203,7 @@ function kanbanCard(a){
     h("span",{class:"knext"}, h("b",null,"Next \u00b7 "), nextStep(a)));
 }
 function renderPlan(){
+  var softwareFactory = renderSoftwareFactory();
   var cfg = boardCfg(), stages = [].concat.apply([], cfg.phases.map(function(p){ return arr(p.stages); })), lanes = planAgents(), cnt = {}, stEl = h("span",{class:"status",role:"status"});
   stages.forEach(function(k){ cnt[k] = 0; });
   var cells = lanes.map(function(x){
@@ -4925,7 +5221,7 @@ function renderPlan(){
     stages.forEach(function(k){ grid.appendChild(h("div",{class:"kbcell",role:"group","aria-label":x[0].name + " \u00b7 " + stageLabel(k) + ": " + x[1][k].length + " agents"}, x[1][k].map(kanbanCard))); });
   });
   var fd = facDom();
-  return [h("h2",{class:"sec"}, cfg.title), h("p",{class:"lead"}, cfg.intro, " ", evPills(FAC && FAC.src)),
+  return [softwareFactory, h("h2",{class:"sec"}, cfg.title), h("p",{class:"lead"}, cfg.intro, " ", evPills(FAC && FAC.src)),
     h("div",{class:"phsum"}, cfg.phases.map(function(p){ return h("div",{class:"phs ph-" + p.id}, h("b",null, String(arr(p.stages).reduce(function(n,k){ return n + (cnt[k] || 0); },0))), h("span",null, p.name), h("em",null, p.what || "")); })),
     h("div",{class:"filters"}, h("span",{class:"lbl note"},"Journey"), [["all","All journeys"]].concat(D.map(function(d){ return [d.id,d.name]; })).map(function(f){ var id = "plan-lane-" + f[0];
       return h("button",{type:"button",id:id,class:"btn","aria-pressed":String(state.planLane === f[0]),onclick:function(){ state.planLane = f[0]; refreshControl(id); }}, f[1]); }),

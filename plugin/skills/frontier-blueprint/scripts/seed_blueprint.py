@@ -6,6 +6,7 @@
 Usage:
   python seed_blueprint.py --context customer-context.json --out blueprint.json
          [--defaults ../templates/blueprint-defaults.json] [--scope-label Journey]
+         [--naming-profile naming-profile.json]
 
 The seed is deterministic scaffolding, not the hypothesis itself:
   * meta, evidence register, journeys (domains), stage names, KPIs, systems,
@@ -68,10 +69,19 @@ def main(argv=None) -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--defaults", default=str(DEFAULTS))
     ap.add_argument("--scope-label", default="Journey", help="label for a domain, e.g. Journey or Pillar")
+    ap.add_argument(
+        "--naming-profile",
+        help="optional validated SF2 naming profile for the current method reference",
+    )
     a = ap.parse_args(argv)
     try:
         ctx = json.loads(Path(a.context).read_text(encoding="utf-8-sig"))
         dfl = json.loads(Path(a.defaults).read_text(encoding="utf-8-sig"))
+        naming_profile = (
+            json.loads(Path(a.naming_profile).read_text(encoding="utf-8-sig"))
+            if a.naming_profile
+            else None
+        )
     except (OSError, ValueError) as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
@@ -201,7 +211,11 @@ def main(argv=None) -> int:
                 if b.get("desc") == "[Fill from the context pack]":
                     b["desc"] = ", ".join(d["name"] for d in domains) or b["desc"]
     bp["architecture"]["decisions"] = []
-    added = add_canon(bp, dfl)
+    try:
+        added = add_canon(bp, dfl, naming_profile=naming_profile)
+    except (OSError, ValueError) as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        return 2
     people = []
     for st in as_list(ctx.get("stakeholders")):
         if not st.get("name"):
@@ -224,7 +238,7 @@ def main(argv=None) -> int:
                            "people": people}
     todo.append("attendees: after the workshop, each participant's focus (journeys, use cases) and contributions from the transcript and whiteboards")
     if added:
-        todo.append("canon added (" + ", ".join(added) + "): adapt the Agent Factory to the customer's control plane, set the landing-zone stages and data classes per journey, review the canon ADRs, and agree IT-readiness owners and dates")
+        todo.append("canon added (" + ", ".join(added) + "): review the Software Factory reference method without assigning it to a business Domain or Work Package, set the landing-zone stages and data classes per journey, review the canon ADRs, and agree IT-readiness owners and dates")
     bp["architecture"]["open_decisions"] = [
         {"id": f"TD-{i + 1:02d}", "question": c.get("text"), "owner": ""} for i, c in enumerate(as_list(ctx.get("constraints")))]
     bp["mvp_options"] = []

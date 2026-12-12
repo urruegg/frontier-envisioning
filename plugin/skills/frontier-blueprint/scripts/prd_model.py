@@ -205,7 +205,7 @@ def derive(bp: dict, ids=None) -> dict:
                 if isinstance(q, dict) and str(q.get("status", "open")).lower() != "answered":
                     decisions.append({"id": f"D-{i:02d}", "question": f"{q.get('q')} ({d.get('name')} \u00b7 {cat})", "ref": q.get("id"), "owner": q.get("owner") or TC})
                     i += 1
-    return {
+    result = {
         "derived": True, "basis": f"Frontier Company Blueprint v{M.get('version', '0.1')} ({M.get('status', 'hypothesis')})",
         "mvp_agents": [a.get("id") for a, _ in agents],
         "vision": (bp.get("mission") or {}).get("statement") if isinstance(bp.get("mission"), dict) else None,
@@ -223,6 +223,31 @@ def derive(bp: dict, ids=None) -> dict:
         "dependencies": list(dict.fromkeys(deps)), "risks": risks, "decisions": decisions,
         "definition_of_ready": list(DOR), "release_plan_default": [list(r) for r in RELEASE_PLAN],
     }
+    software_factory = bp.get("software_factory")
+    if (
+        isinstance(software_factory, dict)
+        and software_factory.get("schema") == "frontier-software-factory-view/1.0"
+        and isinstance(software_factory.get("package"), dict)
+    ):
+        package = software_factory["package"]
+        result["software_factory_references"] = [{
+            "rp_id": package.get("rp_id"),
+            "rp_revision": package.get("revision"),
+            "scope": package.get("handover_scope"),
+            "domain": {
+                key: (package.get("domain") or {}).get(key)
+                for key in ("id", "source", "source_version")
+            } if isinstance(package.get("domain"), dict) else None,
+            "subsystems": [
+                {
+                    key: item.get(key)
+                    for key in ("id", "source", "source_version")
+                }
+                for item in as_list(package.get("subsystems"))
+                if isinstance(item, dict)
+            ],
+        }]
+    return result
 
 
 def _num(v, default):

@@ -16,6 +16,7 @@ import re
 from pathlib import Path
 
 import raster as R
+import naming_profile as NP
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -50,6 +51,17 @@ def save_json(path: Path, data) -> None:
 
 def load_config(root: Path = ROOT):
     return load_json(root / "config" / "agent-identity.json"), load_json(root / "config" / "palette.json")
+
+
+def validate_config_profile(cfg: dict, root: Path = ROOT) -> dict:
+    """Validate a selected profile binding; unbound legacy identity inputs remain historical."""
+    if "naming_profile" not in cfg:
+        return cfg
+    path = root / "config" / "naming-profile.json"
+    if not path.is_file():
+        raise ValueError("naming profile binding selected but bundled profile is missing")
+    profile = NP.load_profile(path)
+    return NP.validate_identity_config(cfg, profile)
 
 
 def load_glyphs(root: Path = ROOT):

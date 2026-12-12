@@ -1,0 +1,40 @@
+{
+  "schema": "frontier-capability-baseline/1.0",
+  "baseline_id": "caldova-service",
+  "supersedes": null,
+  "records": [
+    {
+      "id": "service-build",
+      "rp_id": "rp-2026-001",
+      "rp_revision": 1,
+      "subsystem_id": "subsystem-service-portal",
+      "subsystem_source": "caldova-solution-design",
+      "subsystem_source_version": "synthetic-1",
+      "wp_id": "wp-cal-1",
+      "wp_source": "caldova-planning",
+      "wp_source_version": "synthetic-1",
+      "environment": "DEV",
+      "phase": "implementation",
+      "status": "completed",
+      "evidence": [
+        {
+          "id": "build-check",
+          "type": "check-result",
+          "value": true,
+          "source": "synthetic-ci/build",
+          "observed_at": "2026-12-11T10:00:00Z"
+        },
+        {
+          "id": "build-decision",
+          "type": "human-decision",
+          "value": "accepted",
+          "source": "synthetic-review/12",
+          "observed_at": "2026-12-11T10:05:00Z"
+        }
+      ],
+      "source": "synthetic-engineering/board",
+      "source_version": "synthetic-2",
+      "as_of": "2026-12-11T11:00:00Z"
+    }
+  ]
+}

@@ -16,7 +16,7 @@ import unittest
 
 from tests.unit._util import ROOT
 
-F = ROOT / "plugin/skills/frontier-agent-factory"
+F = ROOT / "plugin/skills/frontier-software-factory"
 sys.path.insert(0, str(F / "scripts"))
 c = importlib.import_module("factory_common")
 m = importlib.import_module("factory_contract")
@@ -140,6 +140,10 @@ class FactoryCommon(Behaviour):
                 "$defs": {"approval": {"type": "string", "pattern": "review", "minLength": 8}},
                 "properties": {"review": {"oneOf": [{"$ref": "#/$defs/approval"}, {"type": "null"}]}}}
         self.assertTrue(self.works(c.conforms, rule, {"review": "a review"}))
+        anchored = {"type": "string", "pattern": "^review$"}
+        self.assertTrue(self.works(c.conforms, anchored, "review"))
+        self.assertFalse(self.works(c.conforms, anchored, "review\n"))
+        self.assertFalse(self.works(c.conforms, anchored, "a review"))
         for value in ({"review": 3}, {"review": "no"}, {}, {"review": None, "extra": True}):
             self.assertFalse(self.works(c.conforms, rule, value))
         self.assertFalse(self.works(c.conforms, {"type": "integer"}, True))

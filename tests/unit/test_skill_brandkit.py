@@ -24,8 +24,24 @@ OLD_GLYPHS = dict(zip(OLD_NATIVE, (
     "rocket", "database-search", "organization", "plug-connected", "contact-card",
     "data-trending", "task-list-ltr", "bot-add", "person-chat",
 ), strict=True))
-CURRENT_NATIVE = dict(OLD_NATIVE, **{"frontier-workspace": "FolderOpen"})
-CURRENT_GLYPHS = dict(OLD_GLYPHS, **{"frontier-workspace": "folder-open"})
+NATIVE_113 = dict(OLD_NATIVE, **{"frontier-workspace": "FolderOpen"})
+GLYPHS_113 = dict(OLD_GLYPHS, **{"frontier-workspace": "folder-open"})
+CURRENT_NATIVE = {
+    "frontier-envisioning": "Rocket",
+    "frontier-context-discovery": "DocumentSearch",
+    "frontier-blueprint": "Organization",
+    "frontier-solution-design": "BranchFork",
+    "frontier-agent-identity": "PaintBrush",
+    "frontier-value-case": "DataTrending",
+    "frontier-process": "DataUsage",
+    "frontier-software-factory": "Box",
+    "frontier-user-experience": "DesignIdeas",
+    "frontier-workspace": "FolderOpen",
+}
+CURRENT_GLYPHS = {
+    ("frontier-software-factory" if name == "frontier-agent-factory" else name): glyph
+    for name, glyph in GLYPHS_113.items()
+}
 
 
 class SkillBrandkit(unittest.TestCase):
@@ -33,7 +49,7 @@ class SkillBrandkit(unittest.TestCase):
     def setUpClass(cls):
         cls.module = load_module(ROOT / "tools/skill_brandkit.py", "brandkit_contract")
 
-    def source_copy(self, target, *, version="1.13.0"):
+    def source_copy(self, target, *, version="2.0.0"):
         self.assertTrue(callable(getattr(self.module, "native_for_version", None)),
                         "finite version-aware native mapping is missing")
         native = self.module.native_for_version(version)
@@ -41,23 +57,35 @@ class SkillBrandkit(unittest.TestCase):
             "tools/fe_lib.py", "tools/skill_brandkit.py", "plugin/package/manifest.json",
             f"{SCRIPTS}/raster.py", f"{SCRIPTS}/identity_lib.py",
             self.module.GLYPH_PATH,
-            *(f"plugin/skills/{name}/SKILL.md" for name in native),
         ]
+        source_skills = {
+            name: ("frontier-software-factory"
+                   if name == "frontier-agent-factory"
+                   and not (ROOT / f"plugin/skills/{name}/SKILL.md").exists()
+                   else name)
+            for name in native
+        }
+        for name, source_name in source_skills.items():
+            dest = target / f"plugin/skills/{name}/SKILL.md"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / f"plugin/skills/{source_name}/SKILL.md", dest)
         for relative in sources:
             dest = target / relative
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / relative, dest)
-        if version != "1.13.0":
+        if version != "2.0.0":
             # Synthetic old policy fixture, not historical source reproduction.
             path = target / "plugin/package/manifest.json"
             product = json.loads(path.read_bytes())
             product["version"] = version
             product["agentSkills"] = [{"folder": f"skills/{name}"} for name in native]
             path.write_bytes(self.module.json_bytes(product))
-            for name in native:
+            for name, source_name in source_skills.items():
                 path = target / f"plugin/skills/{name}/SKILL.md"
                 text = path.read_text(encoding="utf-8")
-                path.write_text(text.replace('version: "1.13.0"', f'version: "{version}"', 1),
+                if name != source_name:
+                    text = text.replace(f"name: {source_name}", f"name: {name}", 1)
+                path.write_text(text.replace('version: "2.0.0"', f'version: "{version}"', 1),
                                 encoding="utf-8", newline="\n")
 
     def test_exact_finite_mapping_preserves_old_nine_and_refuses_unnamed_versions(self):
@@ -71,33 +99,43 @@ class SkillBrandkit(unittest.TestCase):
         for version in ("1.12.1", "1.12.2"):
             self.assertEqual(module.native_for_version(version), OLD_NATIVE)
             self.assertEqual(module.glyphs_for_version(version), OLD_GLYPHS)
-        self.assertEqual(module.native_for_version("1.13.0"), CURRENT_NATIVE)
-        self.assertEqual(module.glyphs_for_version("1.13.0"), CURRENT_GLYPHS)
-        for version in ("1.12.0", "1.12.3", "1.13.1", "2.0.0", None, ["1.13.0"], True):
+        self.assertEqual(module.native_for_version("1.13.0"), NATIVE_113)
+        self.assertEqual(module.glyphs_for_version("1.13.0"), GLYPHS_113)
+        self.assertEqual(module.native_for_version("2.0.0"), CURRENT_NATIVE)
+        self.assertEqual(module.glyphs_for_version("2.0.0"), CURRENT_GLYPHS)
+        for version in ("1.12.0", "1.12.3", "1.13.1", "2.0.1", None, ["2.0.0"], True):
             for helper in (module.native_for_version, module.glyphs_for_version):
                 with self.subTest(version=version, helper=helper.__name__), self.assertRaises(ValueError):
                     helper(version)
-        native = module.native_for_version("1.13.0")
+        native = module.native_for_version("2.0.0")
         native["frontier-workspace"] = "Unknown"
-        self.assertEqual(module.native_for_version("1.13.0"), CURRENT_NATIVE)
+        self.assertEqual(module.native_for_version("1.13.0"), NATIVE_113)
+        self.assertEqual(module.native_for_version("2.0.0"), CURRENT_NATIVE)
 
     def test_synthetic_old_profiles_keep_nine_geometry_palette_and_manifest_shape(self):
         module = self.module
         current = module.expected_files()
-        for version in ("1.12.1", "1.12.2"):
+        for version in ("1.12.1", "1.12.2", "1.13.0"):
             with self.subTest(version=version), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp) / "source"
                 self.source_copy(root, version=version)
                 files = module.expected_files(root)
                 manifest = json.loads(files["manifest.json"])
                 self.assertEqual(manifest["version"], version)
-                self.assertEqual(len(files), 22)
-                self.assertEqual([row["name"] for row in manifest["skills"]], list(OLD_NATIVE))
-                self.assertNotIn("additional_glyphs", manifest)
-                self.assertNotIn("tools/skill_brandkit.py", manifest["sources"])
-                self.assertEqual(manifest["source_baseline"]["revision"],
-                                 "a1479f5792877ed06ebbe69d50797b026b69caa2")
-                for name in OLD_NATIVE:
+                expected_names = list(module.native_for_version(version))
+                self.assertEqual(len(files), 2 * len(expected_names) + 4)
+                self.assertEqual([row["name"] for row in manifest["skills"]], expected_names)
+                if version != "1.13.0":
+                    self.assertNotIn("additional_glyphs", manifest)
+                if version != "1.13.0":
+                    self.assertNotIn("tools/skill_brandkit.py", manifest["sources"])
+                self.assertEqual(
+                    manifest["source_baseline"]["revision"],
+                    ("b397e96dbe8458a5892d497ff05c17aa9c52030b"
+                     if version == "1.13.0"
+                     else "a1479f5792877ed06ebbe69d50797b026b69caa2"),
+                )
+                for name in expected_names:
                     for suffix in ("svg", "png"):
                         asset = f"assets/{name}.{suffix}"
                         self.assertEqual(files[asset], current[asset])
@@ -106,16 +144,18 @@ class SkillBrandkit(unittest.TestCase):
         module = self.module
         self.assertEqual(module.check(ROOT, ROOT / "docs/brandkit"), [])
         expected = module.expected_files()
-        self.assertEqual(len(expected), 24)
+        self.assertEqual(len(expected), 26)
         manifest = json.loads(expected["manifest.json"])
         self.assertEqual(manifest["schema"], "frontier-skill-brandkit/1.0")
-        self.assertEqual(manifest["version"], "1.13.0")
+        self.assertEqual(manifest["version"], "2.0.0")
         self.assertEqual([row["name"] for row in manifest["skills"]], list(CURRENT_NATIVE))
         self.assertEqual(len({row["glyph"] for row in manifest["skills"]}), 10)
         self.assertEqual(len({expected[row["svg"]["path"]] for row in manifest["skills"]}), 10)
         self.assertEqual(len({expected[row["png"]["path"]] for row in manifest["skills"]}), 10)
+        self.assertIn("Requirements Package handover", expected["README.md"].decode("utf-8"))
+        self.assertIn("frontier-software-factory.svg", expected["README.md"].decode("utf-8"))
         self.assertEqual(manifest["source_baseline"]["revision"],
-                         "b397e96dbe8458a5892d497ff05c17aa9c52030b")
+                         "4937019997a5c841038f9f0d4c014a0ce8b4aeef")
         self.assertIn("tools/skill_brandkit.py", manifest["sources"])
         self.assertEqual(manifest["additional_glyphs"]["folder-open"], {
             "source_url": (
@@ -135,9 +175,10 @@ class SkillBrandkit(unittest.TestCase):
             self.assertEqual(row["native_icon"], CURRENT_NATIVE[name])
             self.assertEqual(row["glyph"], CURRENT_GLYPHS[name])
             self.assertEqual(row["maturity"],
-                             "preview" if name in {"frontier-agent-factory", "frontier-workspace"} else "ga")
+                             "preview" if name in {"frontier-software-factory", "frontier-workspace"} else "ga")
             self.assertIs(row["optional"], name in {
-                "frontier-process", "frontier-agent-factory", "frontier-user-experience", "frontier-workspace",
+                "frontier-process", "frontier-software-factory",
+                "frontier-user-experience", "frontier-workspace",
             })
             self.assertIs(row["requires_preview_ack"], False)
             for kind in ("svg", "png"):
@@ -209,7 +250,7 @@ class SkillBrandkit(unittest.TestCase):
                 out = Path(temp) / "new" / "nested" / "output"
                 before = glyph_file.read_bytes()
                 with self.assertRaises(ValueError):
-                    module.render_assets(lib, root, version="1.13.0")
+                    module.render_assets(lib, root, version="2.0.0")
                 with self.assertRaises(ValueError):
                     module.build(root, out)
                 self.assertFalse(out.exists())
@@ -239,7 +280,7 @@ class SkillBrandkit(unittest.TestCase):
         module = self.module
         name = "frontier-envisioning"
         text = (ROOT / f"plugin/skills/{name}/SKILL.md").read_text(encoding="utf-8")
-        fields = module.skill_metadata(text, name, "1.13.0")
+        fields = module.skill_metadata(text, name, "2.0.0")
         self.assertEqual(fields["native_icon"], "Rocket")
         self.assertEqual(fields["maturity"], "ga")
         self.assertIs(fields["optional"], False)
@@ -253,14 +294,14 @@ class SkillBrandkit(unittest.TestCase):
             ("icon: Rocket", "icon: Unknown"),
             ("  icon: Rocket", "  icon: Rocket\n  icon: Rocket"),
             ("  icon: Rocket\n", ""),
-            ('version: "1.13.0"', 'version: "0.0.0"'),
+            ('version: "2.0.0"', 'version: "0.0.0"'),
         ]
         for old, new in changes:
             with self.subTest(new=new), self.assertRaises(ValueError):
-                module.skill_metadata(text.replace(old, new, 1), name, "1.13.0")
-        for name in ("frontier-agent-factory", "frontier-workspace"):
+                module.skill_metadata(text.replace(old, new, 1), name, "2.0.0")
+        for name in ("frontier-software-factory", "frontier-workspace"):
             text = (ROOT / f"plugin/skills/{name}/SKILL.md").read_text(encoding="utf-8")
-            fields = module.skill_metadata(text, name, "1.13.0")
+            fields = module.skill_metadata(text, name, "2.0.0")
             self.assertEqual(fields["maturity"], "preview")
             self.assertIs(fields["optional"], True)
             for old, new in (
@@ -270,7 +311,7 @@ class SkillBrandkit(unittest.TestCase):
                 ('requires_preview_ack: "false"', 'requires_preview_ack: "true"'),
             ):
                 with self.subTest(name=name, new=new), self.assertRaises(ValueError):
-                    module.skill_metadata(text.replace(old, new, 1), name, "1.13.0")
+                    module.skill_metadata(text.replace(old, new, 1), name, "2.0.0")
 
     def test_cli_reports_expected_errors_but_does_not_mask_programmer_errors(self):
         module = self.module
@@ -327,7 +368,7 @@ class SkillBrandkit(unittest.TestCase):
                     elif change == "order":
                         manifest["agentSkills"].reverse()
                     elif change == "future":
-                        manifest["version"] = "1.12.3"
+                        manifest["version"] = "2.0.1"
                     elif change == "unnamed":
                         manifest["version"] = "1.13.1"
                     else:

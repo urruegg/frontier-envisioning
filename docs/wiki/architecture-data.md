@@ -26,8 +26,9 @@ not an application runtime or universal integration loader.
 
 See [engineering](engineering.md) for sanctioned generation. The plugin does
 not need a customer to install Node, React, Swift or MCP SDKs. Existing Node
-tools are repository development/test tools. Factory output contains a passive
-reviewed foundation; export does not execute acquired code.
+tools are repository development/test tools. Current Factory export contains
+passive reviewed RP files and receipts; bootstrap does not execute acquired
+code and remains unavailable.
 
 ## Context, prompt, harness and agent are different
 
@@ -57,7 +58,8 @@ Controlled source integration is not a runtime loader.
 | Ordinary value | `frontier-value/1.0`: value levers, owned assumptions and calculated availability |
 | Process | `frontier-ontology/1.0`: business objects, bindings, data products and local design |
 | UX | `frontier-user-experience/1.0`: exact persona bindings, scenarios/actions, recommendations and dated host profiles |
-| Factory request | `frontier-agent-factory-request/1.0`: pinned source, original/baseline maps and recorded review/transfer evidence |
+| Software Factory RP | `frontier-requirements-package/1.0`: exact revision, graph, ownership, readiness, material inventory and optional sign-off |
+| Capability Baseline | `frontier-capability-baseline/1.0`: independent exact-RP engineering evidence by environment and phase |
 | Workspace | `frontier-workspace/1.0`: explicit listing, internal plan/report/index and owned private record proposal fields |
 
 Allocate evidence IDs once. A fact cites a known source; transcript facts
@@ -70,8 +72,8 @@ do not renumber surviving requirements.
 Keep risk `source_ids`, `source_key` and retired-ID history when merging
 feedback. Retained UX role IDs bind exactly to a journey ID/persona-role pair,
 not a similar label or array position. Renaming a persona needs an explicit
-authored binding correction. Factory maps originals to receiving identities
-without rewriting accepted documents.
+authored binding correction. Software Factory binds RP/source identities and
+preserves legacy migration lineage without rewriting accepted documents.
 
 Workspace keeps three explicit project areas (source, outcomes, internal
 outcome twins) separate from the private engine-room locator/record.

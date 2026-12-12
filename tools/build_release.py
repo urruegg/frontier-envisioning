@@ -57,6 +57,12 @@ Installation grants no financial acknowledgement, sharing permission or host/run
 User Experience remains offline HTML simulations, not React or SwiftUI source generation.
 GA is a maintainer product designation, not provider or tenant acceptance."""
 
+SKILL_NOTICE_200 = """The 2.0.0 candidate contains ten skills: eight GA product wrappers,
+including optional Process and User Experience, plus optional Preview Software Factory and Workspace.
+FinOps remains source-only. Software Factory uses one registered identity; C2 retains a
+static compatibility refusal until later Requirements Package and receiver contracts.
+Installation grants no financial acknowledgement, sharing, repository, source-transfer or host permission."""
+
 
 def skill_notice(version: str) -> str:
     notices = {
@@ -65,6 +71,7 @@ def skill_notice(version: str) -> str:
         "1.12.1": SKILL_NOTICE_1121,
         "1.12.2": SKILL_NOTICE_1121,
         "1.13.0": SKILL_NOTICE_1130,
+        "2.0.0": SKILL_NOTICE_200,
     }
     return notices.get(version, LEGACY_SKILL_NOTICE)
 

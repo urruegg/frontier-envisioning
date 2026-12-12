@@ -4,7 +4,7 @@
 
 *CP13 method maintenance: AI assistant, AI-assisted, 5 December 2026; original authorship retained.*
 
-The optional GA UX1 skill in the unreleased 1.13.0 candidate validates and projects business data and renders
+The optional GA UX1 skill in the unreleased 2.0.0 candidate validates and projects business data and renders
 an interactive offline User Experience page through the existing Blueprint
 builders. It cannot invoke tools or create app projects. Local generation
 does not establish exact-package or actual host acceptance.

@@ -5,7 +5,8 @@
 
 Usage:
   python seed_identity.py --blueprint blueprint.json [--brand brand.json] --out-dir working/identity/<slug>/config
-         [--prefix cal] [--envs DEV,TEST,PROD] [--po "D1=Sales,D2=Procurement"] [--no-data-agents]
+         [--naming-profile naming-profile.json] [--prefix cal] [--envs DEV,TEST,PROD]
+         [--po "D1=Sales,D2=Procurement"] [--no-data-agents]
          [--version 1.0.0] [--date 2026-10-30]
 
 Writes agent-identity.json and palette.json (the inputs of the identity kit) and seed-report.md: every
@@ -26,6 +27,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "kit" / "scripts"))
 import identity_lib as L  # noqa: E402
+import naming_profile as NP  # noqa: E402
 
 FILLER = {"and", "for", "of", "the", "to", "with", "&"}
 DROP = {"agent", "bot", "copilot", "agents"}
@@ -287,40 +289,60 @@ def main(argv=None) -> int:
     ap.add_argument("--blueprint", required=True)
     ap.add_argument("--brand")
     ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--naming-profile",
+                    default=str(HERE.parent / "kit" / "config" / "naming-profile.json"),
+                    help="C0 naming profile (the bundled profile is used when omitted)")
     ap.add_argument("--prefix", help="Power Platform publisher prefix (2-8 lower-case letters or digits)")
-    ap.add_argument("--envs", default="DEV,TEST,PROD", help="ordered environments, production last")
+    ap.add_argument("--envs", help="ordered environments; must agree with the selected naming profile")
     ap.add_argument("--po", default="", help='PO token per journey, e.g. "D1=Sales,D2=Procurement"')
     ap.add_argument("--no-data-agents", action="store_true")
     ap.add_argument("--version", default="1.0.0")
     ap.add_argument("--date", default=dt.date.today().isoformat())
     a = ap.parse_args(argv)
+    try:
+        profile = NP.load_profile(a.naming_profile)
+        profile_settings = NP.identity_settings(profile)
+    except ValueError as exc:
+        print(f"ERROR {exc}", file=sys.stderr)
+        return 1
     bp = json.loads(Path(a.blueprint).read_text(encoding="utf-8"))
     brand = json.loads(Path(a.brand).read_text(encoding="utf-8")) if a.brand else None
     lib = L.load_json(HERE.parent / "kit" / "scripts" / "glyphs" / "glyphs.json")
     meta = bp["meta"]
     customer, short = meta.get("customer", "Customer"), meta.get("short") or meta.get("customer", "Customer").split()[0]
-    envs = [e.strip().upper() for e in a.envs.split(",") if e.strip()]
+    envs = [row["name"] for row in profile_settings["environments"]]
+    if a.envs:
+        explicit_envs = [e.strip().upper() for e in a.envs.split(",") if e.strip()]
+        if explicit_envs != envs:
+            print(f"ERROR naming profile environment conflict: {explicit_envs!r} != {envs!r}", file=sys.stderr)
+            return 1
     prod = envs[-1]
     report = []
-    prefix = (a.prefix or re.sub(r"[^a-z]", "", short.lower())[:3] or "cst").lower()
+    profile_prefix = (re.sub(r"[^a-z]", "", short.lower())[:3] or "cst").lower()
+    prefix = (a.prefix or profile_prefix).lower()
     if not re.fullmatch(r"[a-z][a-z0-9]{1,7}", prefix):
         print(f"ERROR publisher prefix {prefix!r}: 2-8 lower-case letters or digits, starting with a letter")
         return 1
     environments = []
-    for e in envs:
+    for selected in profile_settings["environments"]:
+        e = selected["name"]
         sp, banner = ENV_DEFAULTS.get(e, (f"{e} · ", f"{e} build - not for production use."))
-        item = {"name": e, "postfix": "" if e == prod else e, "shortPrefix": "" if e == prod else sp, "fullBanner": "" if e == prod else banner}
-        if e == prod:
+        item = {"name": e, "postfix": selected["postfix"],
+                "shortPrefix": "" if selected.get("production") else sp,
+                "fullBanner": "" if selected.get("production") else banner}
+        if selected.get("production"):
             item["production"] = True
         environments.append(item)
     po_map = dict(x.split("=", 1) for x in a.po.split(",") if "=" in x)
     leaders = {l["id"]: l for l in bp.get("leaders", [])}
     cfg = {"schema": "frontier-agent-identity/1.0", "version": a.version, "date": a.date,
            "status": f"proposal for {short} approval",
+           "naming_profile": profile_settings["naming_profile"],
            "customer": {"name": customer, "short": short},
            "source": {"blueprint": meta.get("id"), "blueprintVersion": meta.get("version"), "blueprintStatus": meta.get("status")},
            "familyLabel": short,
-           "naming": {"displayTemplate": "{po} {domain} {scope} {env}", "maxDisplayLength": 30, "maxBaseLength": 0,
+           "naming": {"displayNameTerms": profile_settings["naming"]["displayNameTerms"],
+                      "displayTemplate": "{po} {domain} {scope} {env}", "maxDisplayLength": 30, "maxBaseLength": 0,
                       "publisherPrefix": prefix,
                       "prefixDecision": "proposal - confirm with the Power Platform team (decision N-3)" if not a.prefix else "given",
                       "solutionPrefix": prefix.upper(), "solutionDisplayPrefix": f"{short} ", "fullNamePrefix": f"{short} ",
@@ -449,7 +471,7 @@ def main(argv=None) -> int:
         lines.append(f"| {jid} {j['name']} | {j['brandColour']} `{j['background']}` | `{j['glyph']}` | {j['contrast']}:1 | {j.get('note', '')} |")
     (out / "seed-report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(json.dumps({"agents": len(agents), "journeys": len(bp["domains"]), "shortened": len(report), "prefix": prefix,
-                      "out": str(out)}, indent=1))
+                      "naming_profile": profile_settings["naming_profile"], "out": str(out)}, indent=1))
     return 0
 
 

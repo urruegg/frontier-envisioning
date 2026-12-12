@@ -5,6 +5,7 @@ import datetime as dt
 import io
 import os
 from pathlib import Path
+import shutil
 import stat
 import struct
 import tempfile
@@ -185,3 +186,171 @@ def publish(output, raw):
                 temporary.unlink(missing_ok=True)
             except OSError:
                 raise FactoryError("FACTORY_IO") from None
+
+
+def stage_directory(output, entries):
+    """Write complete RP output bytes to an unpublished sibling directory."""
+    output = plain_path(output, missing=True)
+    need(not output.exists() and output.parent.is_dir(), "FACTORY_OUTPUT")
+    capacity(entries)
+    temporary = Path(tempfile.mkdtemp(prefix=".factory-rp-", dir=output.parent))
+    try:
+        for name, (raw, mode) in sorted(entries.items()):
+            target = temporary.joinpath(*parts(name))
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(raw)
+            target.chmod(mode)
+        return temporary
+    except (OSError, FactoryError):
+        shutil.rmtree(temporary, ignore_errors=True)
+        raise
+
+
+def publish_directory(temporary, output):
+    """Reserve an RP directory and populate it without replacing caller paths."""
+    output = plain_path(output, missing=True)
+    need(not output.exists(), "FACTORY_OUTPUT")
+    temporary = plain_path(temporary)
+    reserved = None
+    owned = []
+    try:
+        try:
+            output.mkdir(mode=0o755)
+        except FileExistsError:
+            raise FactoryError("FACTORY_OUTPUT") from None
+        reserved = file_identity(output)
+        pending = [(temporary, output)]
+        while pending:
+            source_dir, target_dir = pending.pop()
+            for source in sorted(source_dir.iterdir(), reverse=True):
+                target = target_dir / source.name
+                if source.is_dir():
+                    try:
+                        target.mkdir(mode=0o755)
+                    except FileExistsError:
+                        raise FactoryError("FACTORY_OUTPUT") from None
+                    owned.append((target, file_identity(target)))
+                    pending.append((source, target))
+                    continue
+                expected = file_identity(source)
+                try:
+                    os.link(source, target)
+                except FileExistsError:
+                    raise FactoryError("FACTORY_OUTPUT") from None
+                actual = file_identity(target)
+                need(expected == actual, "FACTORY_IO")
+                owned.append((target, actual))
+        shutil.rmtree(temporary, ignore_errors=True)
+        return reserved, owned
+    except FactoryError:
+        if reserved is not None:
+            rollback_publication(output, (reserved, owned))
+        raise
+    except OSError:
+        if reserved is not None:
+            rollback_publication(output, (reserved, owned))
+        raise FactoryError("FACTORY_IO") from None
+
+
+def file_identity(path):
+    """Return one regular-file-or-directory identity without following links."""
+    path = plain_path(path)
+    info = path.lstat()
+    need(
+        stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode),
+        "FACTORY_OUTPUT",
+    )
+    return info.st_dev, info.st_ino
+
+
+def discard_directory(temporary):
+    """Remove one unpublished RP staging directory."""
+    if temporary.exists():
+        shutil.rmtree(temporary, ignore_errors=True)
+
+
+def rollback_publication(output, publication):
+    """Delete only still-owned RP paths after publication has failed."""
+    identity, owned = publication
+    need(
+        isinstance(identity, tuple)
+        and len(identity) == 2
+        and all(type(value) is int for value in identity),
+        "FACTORY_OUTPUT",
+    )
+    need(isinstance(owned, list), "FACTORY_OUTPUT")
+    try:
+        info = output.lstat()
+    except FileNotFoundError:
+        return
+    if (not stat.S_ISDIR(info.st_mode) or stat.S_ISLNK(info.st_mode)
+            or (info.st_dev, info.st_ino) != identity):
+        return
+    for path, child_identity in reversed(owned):
+        try:
+            child = path.lstat()
+        except FileNotFoundError:
+            continue
+        if (not stat.S_ISLNK(child.st_mode)
+                and (child.st_dev, child.st_ino) == child_identity):
+            try:
+                path.rmdir() if stat.S_ISDIR(child.st_mode) else path.unlink()
+            except OSError:
+                pass
+    try:
+        output.rmdir()
+    except OSError:
+        pass
+
+
+rollback_directory = rollback_publication
+
+
+def publish_new(output, raw):
+    """Atomically create one external receipt and never overwrite an existing file."""
+    need(isinstance(raw, bytes), "FACTORY_MODE")
+    output = plain_path(output, missing=True)
+    need(not output.exists() and output.parent.is_dir(), "FACTORY_OUTPUT")
+    temporary = None
+    committed = False
+    published_identity = None
+    try:
+        with tempfile.NamedTemporaryFile(prefix=".factory-rp-", suffix=".tmp",
+                                        dir=output.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            need(stream.write(raw) == len(raw), "FACTORY_IO")
+            stream.flush()
+            os.fsync(stream.fileno())
+        expected = file_identity(temporary)
+        os.link(temporary, output)
+        published_identity = expected
+        actual = file_identity(output)
+        if expected != actual:
+            raise OSError("published file identity changed")
+        committed = True
+        return actual
+    except FileExistsError:
+        raise FactoryError("FACTORY_OUTPUT") from None
+    except OSError:
+        raise FactoryError("FACTORY_IO") from None
+    finally:
+        if not committed and published_identity is not None:
+            try:
+                info = output.lstat()
+                if (
+                    stat.S_ISREG(info.st_mode)
+                    and not stat.S_ISLNK(info.st_mode)
+                    and (info.st_dev, info.st_ino) == published_identity
+                ):
+                    output.unlink()
+            except FileNotFoundError:
+                pass
+            except OSError as error:
+                if not committed:
+                    raise FactoryError("FACTORY_IO") from error
+        if temporary is not None:
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                if not committed:
+                    raise FactoryError("FACTORY_IO") from None

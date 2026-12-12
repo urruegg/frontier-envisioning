@@ -89,6 +89,11 @@ def native_for_version(version: str) -> dict[str, str]:
         return dict(NATIVE)
     if version == "1.13.0":
         return dict(NATIVE, **{"frontier-workspace": "FolderOpen"})
+    if version == "2.0.0":
+        return {
+            ("frontier-software-factory" if name == "frontier-agent-factory" else name): icon
+            for name, icon in dict(NATIVE, **{"frontier-workspace": "FolderOpen"}).items()
+        }
     raise ValueError("unreviewed reference version")
 
 
@@ -97,6 +102,11 @@ def glyphs_for_version(version: str) -> dict[str, str]:
         return dict(GLYPHS)
     if version == "1.13.0":
         return dict(GLYPHS, **{"frontier-workspace": "folder-open"})
+    if version == "2.0.0":
+        return {
+            ("frontier-software-factory" if name == "frontier-agent-factory" else name): glyph
+            for name, glyph in dict(GLYPHS, **{"frontier-workspace": "folder-open"}).items()
+        }
     raise ValueError("unreviewed reference version")
 
 
@@ -159,7 +169,9 @@ def skill_metadata(text: str, name: str, version: str) -> dict:
         raise ValueError(f"{name}: source name/version differs")
     result = maturity_fields(fields)
     errors = quoted_metadata_errors(text) + maturity_errors(name, dict(result, version=version))
-    optional = OPTIONAL | ({"frontier-workspace"} if version == "1.13.0" else set())
+    optional = {"frontier-process", "frontier-user-experience"}
+    optional.add("frontier-software-factory" if version == "2.0.0" else "frontier-agent-factory")
+    optional |= {"frontier-workspace"} if version in {"1.13.0", "2.0.0"} else set()
     if result.get("optional") is not (name in optional):
         errors.append(f"{name}: optionality differs from the named skill contract")
     # Shared frontmatter intentionally omits icons; extract this one owned string.
@@ -191,7 +203,7 @@ def render_assets(lib: dict, root: Path = ROOT, *, version: str = "1.12.2") -> d
     if fluent.get("license") != "MIT" or fluent.get("url") != UPSTREAM:
         raise ValueError("Fluent source/license is not verified MIT")
     glyphs = _object(lib.get("glyphs"), "glyph records")
-    if version == "1.13.0":
+    if version in {"1.13.0", "2.0.0"}:
         if "folder-open" in glyphs:
             raise ValueError("unexpected duplicate folder glyph")
         glyphs["folder-open"] = {"source": "fluent", "filled": [FOLDER_OPEN_FILLED]}
@@ -239,12 +251,28 @@ def render_assets(lib: dict, root: Path = ROOT, *, version: str = "1.12.2") -> d
     for suffix in (".svg", ".png"):
         if len({data for name, data in assets.items() if name.endswith(suffix)}) != len(mapping):
             raise ValueError(f"{len(mapping)} distinct {suffix} references required")
+    if version == "2.0.0":
+        paths, coverages = validated["frontier-software-factory"]
+        historical = "frontier-agent-factory"
+        svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">'
+            f"<title>{historical} reference illustration</title>"
+            '<rect width="192" height="192" fill="#FFFFFF"/>'
+            f'<g transform="translate(48 48) scale(4)" fill="#000000">'
+            + "".join(f'<path d="{html.escape(path, quote=True)}"/>' for path in paths)
+            + "</g></svg>\n"
+        )
+        canvas = raster.Canvas(192, 192, "#FFFFFF")
+        for coverage in coverages:
+            canvas.blend(coverage, "#000000")
+        assets[f"assets/{historical}.svg"] = svg.encode("utf-8")
+        assets[f"assets/{historical}.png"] = canvas.png()
     return assets
 
 
 def _catalogue(assets: bool = False, *, version: str = "1.12.2") -> bytes:
     native, glyphs = native_for_version(version), glyphs_for_version(version)
-    count = "Ten" if version == "1.13.0" else "Nine"
+    count = "Ten" if version in {"1.13.0", "2.0.0"} else "Nine"
     prefix = "../" if assets else ""
     wiki = "../../wiki" if assets else "../wiki"
     title = "Skill reference assets" if assets else f"{count}-skill documentation reference"
@@ -281,7 +309,7 @@ retain their concept through a named Fluent glyph; no unknown-icon fallback.
 | Skill / semantic mapping | Native key (unchanged) | Documentation glyph | SVG | Actual PNG |
 |---|---|---|---|---|
 """
-    if version == "1.13.0":
+    if version in {"1.13.0", "2.0.0"}:
         additional = (
             f"\nAdditional Folder Open path: [{FOLDER_OPEN_SOURCE}]({FOLDER_OPEN_SOURCE}), "
             "revision `91e52acae0cb84401d22a20e893a4b050218344d`, observed 2026-12-05; MIT. "
@@ -291,9 +319,11 @@ retain their concept through a named Fluent glyph; no unknown-icon fallback.
     meanings = (
         "Start and orchestrate", "Cited information lookup", "Organisation model",
         "Architecture and interfaces", "Identity profile/card", "Value and trends",
-        "Process steps", "Agent starter handover", "Role and conversation experience",
+        "Process steps",
+        ("Requirements Package handover" if version == "2.0.0" else "Agent starter handover"),
+        "Role and conversation experience",
     )
-    if version == "1.13.0":
+    if version in {"1.13.0", "2.0.0"}:
         meanings += ("Engagement workspace",)
     asset_prefix = "" if assets else "assets/"
     for (name, icon), meaning in zip(native.items(), meanings, strict=True):
@@ -321,7 +351,7 @@ def expected_files(root: Path = ROOT) -> dict[str, bytes]:
         "tools/fe_lib.py", product_path,
         *(f"plugin/skills/{name}/SKILL.md" for name in native),
     )
-    if version == "1.13.0":
+    if version in {"1.13.0", "2.0.0"}:
         source_paths += ("tools/skill_brandkit.py",)
     inputs = {relative: _read(root / relative) for relative in source_paths}
     registered = product.get("agentSkills")
@@ -338,8 +368,11 @@ def expected_files(root: Path = ROOT) -> dict[str, bytes]:
     manifest = {
         "schema": "frontier-skill-brandkit/1.0", "version": version,
         "source_baseline": {
-            "revision": ("b397e96dbe8458a5892d497ff05c17aa9c52030b" if version == "1.13.0"
-                         else "a1479f5792877ed06ebbe69d50797b026b69caa2"),
+            "revision": (
+                "4937019997a5c841038f9f0d4c014a0ce8b4aeef" if version == "2.0.0"
+                else "b397e96dbe8458a5892d497ff05c17aa9c52030b" if version == "1.13.0"
+                else "a1479f5792877ed06ebbe69d50797b026b69caa2"
+            ),
             "role": "inspected base; no claim these generated assets existed in that commit",
         },
         "sources": {relative: sha256_bytes(data) for relative, data in inputs.items()},
@@ -356,7 +389,7 @@ def expected_files(root: Path = ROOT) -> dict[str, bytes]:
         },
         "skills": [],
     }
-    if version == "1.13.0":
+    if version in {"1.13.0", "2.0.0"}:
         manifest["additional_glyphs"] = {"folder-open": {
             "source_url": FOLDER_OPEN_SOURCE,
             "revision": "91e52acae0cb84401d22a20e893a4b050218344d",
@@ -452,10 +485,10 @@ def main(argv: list[str] | None = None) -> int:
             if errors:
                 print("\n".join(errors), file=sys.stderr)
                 return 1
-            print(f"brandkit check: {count * 2 + 4} files verified; no files rewritten")
+            print(f"brandkit check: {len(expected_files(ROOT))} files verified; no files rewritten")
         else:
             build(ROOT, args.out)
-            print(f"brandkit built: {count} reference pairs and full MIT notice")
+            print(f"brandkit built: {count} registered reference pairs and full MIT notice")
     except (OSError, ValueError) as error:
         print(f"brandkit refused: {error}", file=sys.stderr)
         return 1

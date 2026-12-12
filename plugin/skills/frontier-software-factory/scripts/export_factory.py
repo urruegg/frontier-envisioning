@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Urs Rüegg
 # SPDX-License-Identifier: MIT
-"""Validate local reviewed inputs and atomically export a passive factory source ZIP.
+"""Retain the historical 1.x producer behind a static bootstrap refusal.
 
-No acquisition, template execution, application generation or deployment is performed.
+The ``frontier-software-factory`` Requirements Package export and explicit
+migration routes use their dedicated 2.0 entry points. This legacy entry
+returns ``FACTORY_BOOTSTRAP_UNAVAILABLE`` before input reads or output writes.
+Historical producer helpers below remain source compatibility data; this entry
+point does not perform acquisition, repository bootstrap or deployment.
 """
 from __future__ import annotations
 
@@ -279,7 +283,7 @@ def _guidance(code):
     return "Review local input structure, compatibility, scope, sharing and explicit evidence; no output was published."
 
 
-def main(argv=None) -> int:
+def _legacy_main(argv=None) -> int:
     try:
         args = _parse(argv)
         summary = _export(args)
@@ -292,6 +296,20 @@ def main(argv=None) -> int:
         return 1
     print(json.dumps(summary, ensure_ascii=True, sort_keys=True))
     return 0
+
+
+def main(argv=None) -> int:
+    """Refuse legacy bootstrap while preserving the current RP routes."""
+    print(json.dumps({
+        "error": "FACTORY_BOOTSTRAP_UNAVAILABLE",
+        "guidance": (
+            "Legacy repository bootstrap is unavailable in Software Factory 2.0. "
+            "P1 Requirements Package export and P3 explicit legacy migration are active; legacy "
+            "repository bootstrap remains unavailable pending an actual renamed "
+            "receiver and T2 validation."
+        ),
+    }, sort_keys=True))
+    return 1
 
 
 if __name__ == "__main__":
