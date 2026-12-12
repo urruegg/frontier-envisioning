@@ -331,6 +331,25 @@ class RequirementsCoverage(unittest.TestCase):
         ):
             model.validate_wbs(package, package_set=(candidate,))
 
+    def test_validate_wbs_rejects_malformed_package_identity_fields(self):
+        mutations = (
+            ("handover_scope", None),
+            ("handover_scope", 7),
+            ("handover_scope", "   "),
+            ("domain", None),
+            ("domain", []),
+            ("domain", {"id": 7}),
+        )
+        for field, value in mutations:
+            package = self.fixture.package()
+            candidate = self.fixture.package()
+            candidate["rp_id"] = "RP-2026-002"
+            candidate[field] = value
+            with self.subTest(field=field, value=value), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+            ):
+                model.validate_wbs(package, package_set=(candidate,))
+
     def test_malformed_package_rp_id_type_raises_static_package_error(self):
         package = self.fixture.package()
         package["rp_id"] = 7

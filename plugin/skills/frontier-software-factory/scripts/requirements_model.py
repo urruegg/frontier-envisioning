@@ -445,7 +445,16 @@ def _wbs_package_identity(package):
         and bool(package["rp_id"].strip())
         and re.fullmatch(r"RP-\d{4}-\d{3}", package.get("rp_id", "")) is not None
         and type(package.get("revision")) is int
-        and package["revision"] > 0,
+        and package["revision"] > 0
+        and isinstance(package.get("domain"), dict)
+        and set(package["domain"]) == {"id", "source", "source_version"}
+        and all(
+            isinstance(package["domain"].get(field), str)
+            and bool(package["domain"][field].strip())
+            for field in ("id", "source", "source_version")
+        )
+        and isinstance(package.get("handover_scope"), str)
+        and bool(package["handover_scope"].strip()),
         "SF2_PACKAGE_INVALID",
     )
     return package["rp_id"], package["revision"]
