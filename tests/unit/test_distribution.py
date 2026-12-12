@@ -29,6 +29,62 @@ def zip_bytes(files: dict[str, bytes]) -> bytes:
 
 
 class DistributionPrivacy(unittest.TestCase):
+    def test_software_factory_2_0_has_exact_bounded_file_budget(self):
+        base = ROOT / "plugin/skills/frontier-software-factory"
+        files = {
+            path.relative_to(base).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in packager.files_under(base)
+        }
+
+        self.assertEqual(packager.skill_file_errors(base, files, "factory"), [])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            copied = Path(tmp) / "frontier-software-factory"
+            shutil.copytree(base, copied)
+            overflow = copied / "references/overflow.txt"
+            overflow.write_bytes(b"one file over the finite 2.0 inventory\n")
+            copied_files = {
+                path.relative_to(copied).as_posix(): hashlib.sha256(
+                    path.read_bytes()
+                ).hexdigest()
+                for path in copied.rglob("*")
+                if path.is_file()
+            }
+
+            errors = packager.skill_file_errors(copied, copied_files, "factory")
+
+        self.assertIn(
+            "24 files besides root SKILL.md exceed the limit of 23",
+            "\n".join(errors),
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            historical = Path(tmp) / "frontier-software-factory"
+            shutil.copytree(base, historical)
+            skill = historical / "SKILL.md"
+            skill.write_text(
+                skill.read_text(encoding="utf-8").replace(
+                    'version: "2.0.0"', 'version: "1.13.0"'
+                ),
+                encoding="utf-8",
+            )
+            historical_files = {
+                path.relative_to(historical).as_posix(): hashlib.sha256(
+                    path.read_bytes()
+                ).hexdigest()
+                for path in historical.rglob("*")
+                if path.is_file()
+            }
+
+            errors = packager.skill_file_errors(
+                historical, historical_files, "historical factory"
+            )
+
+        self.assertIn(
+            "23 files besides root SKILL.md exceed the limit of 20",
+            "\n".join(errors),
+        )
+
     def test_shipped_source_cache_or_twenty_first_extra_blocks_all_package_writes(self):
         for change in ("cache", "overflow"):
             with self.subTest(change=change), tempfile.TemporaryDirectory() as tmp:

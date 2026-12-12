@@ -249,7 +249,23 @@ def skill_file_errors(base: Path, files: object, label: str, *, budget: bool = T
         and identity_profile <= expected.keys()
         and actual.keys() == expected.keys()
     )
-    file_limit = 23 if exact_identity_profile else 20
+    software_factory_b1 = {
+        "examples/caldova-capability-baseline.json",
+        "references/capability-baseline-contract.md",
+        "references/capability-baseline.schema.json",
+        "scripts/capability_baseline.py",
+    }
+    try:
+        exact_software_factory_2 = (
+            base.name == "frontier-software-factory"
+            and frontmatter(checked_child(base, "SKILL.md")).get("version") == "2.0.0"
+            and software_factory_b1 <= actual.keys()
+            and software_factory_b1 <= expected.keys()
+            and actual.keys() == expected.keys()
+        )
+    except (OSError, ValueError):
+        exact_software_factory_2 = False
+    file_limit = 23 if exact_identity_profile or exact_software_factory_2 else 20
     if budget and extras > file_limit:
         problems.append(f"{label}: {extras} files besides root SKILL.md exceed the limit of {file_limit} "
                         f"({len(actual)} total files)")
