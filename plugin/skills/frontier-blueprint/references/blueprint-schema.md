@@ -304,6 +304,7 @@ thirteen phase labels as reference stages and stores the profile binding:
 | pyramid | Evaluation levels `[[L0…L5, name, what, when, threshold]]` |
 | naming_profile | Optional `{profile_id, revision}` binding for an explicitly selected, validated N1/C0 profile |
 | method | Optional `{phases[{id, label}], roles[{id, label, kind}]}` generated from that selected profile; phase/persona records confer no assignment or permission |
+| id_map | Optional exact historical-ID map produced when a retained reference lane must be re-keyed to avoid a business-domain collision; dependent IDs and exact references are updated only inside the factory domain/block |
 | controls, roles, phases | Branch protection and approvals; historical role/phase fields remain accepted, but N3 does not require agent-bearing roles or assign a Coding Agent from them |
 | superpowers_note, resources, sources | Notes and https links |
 

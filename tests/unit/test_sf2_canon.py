@@ -389,6 +389,113 @@ class Sf2Canon(unittest.TestCase):
         self.assertEqual(reference["name"], "Retained factory identity")
         self.assertEqual(reference["stages"], [{"name": "Retained stage"}])
 
+    def test_factory_collision_rekeys_dependent_ids_only_inside_reference_lane(self):
+        bp = self.core_blueprint()
+        bp["meta"] = {"customer": "Caldova Industrial AG"}
+        bp["domains"][0]["agents"][0]["references"] = ["D1-A01"]
+        business = copy.deepcopy(bp["domains"][0])
+        reference = {
+            "id": "D1",
+            "kind": "factory",
+            "name": "Legacy factory lane",
+            "orchestrator": {
+                "id": "D1-LEAD",
+                "name": "Legacy Lead",
+                "owner": "D1-A01",
+            },
+            "agents": [{
+                "id": "D1-A01",
+                "name": "Legacy Specialist",
+                "source_agent": "D1-A01",
+                "refs": ["D1-LEAD"],
+            }],
+            "stages": [],
+        }
+        bp["domains"].append(reference)
+        bp["factory"] = {
+            "journey": "D1",
+            "roles": [
+                {"id": "D1-LEAD", "decides": "D1-A01"},
+            ],
+            "id_map": {"D1-HIST": "D1-HIST"},
+        }
+
+        self.canon.add_canon(
+            bp,
+            self.defaults,
+            parts=("factory",),
+            naming_profile=self.profile,
+        )
+
+        self.assertEqual(bp["domains"][0]["id"], "D1")
+        self.assertEqual(bp["domains"][0]["agents"][0]["references"], ["D1-A01"])
+        factory = self.canon.factory_domain(bp)
+        self.assertNotEqual(factory["id"], "D1")
+        self.assertEqual(factory["orchestrator"]["id"], f"{factory['id']}-LEAD")
+        self.assertEqual(factory["agents"][0]["id"], f"{factory['id']}-A01")
+        self.assertEqual(
+            factory["orchestrator"]["owner"],
+            f"{factory['id']}-A01",
+        )
+        self.assertEqual(
+            factory["agents"][0]["refs"],
+            [f"{factory['id']}-LEAD"],
+        )
+        self.assertEqual(
+            bp["factory"]["roles"][0],
+            {
+                "id": f"{factory['id']}-LEAD",
+                "decides": f"{factory['id']}-A01",
+            },
+        )
+        self.assertEqual(
+            bp["factory"]["id_map"],
+            {
+                "D1-HIST": "D1-HIST",
+                "D1": factory["id"],
+                "D1-LEAD": f"{factory['id']}-LEAD",
+                "D1-A01": f"{factory['id']}-A01",
+            },
+        )
+        ids = [
+            row.get("id")
+            for domain in bp["domains"]
+            for row in [domain.get("orchestrator")] + list(domain.get("agents") or [])
+            if isinstance(row, dict) and row.get("id")
+        ]
+        self.assertEqual(len(ids), len(set(ids)))
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "blueprint.json"
+            normalized = root / "normalized.json"
+            source.write_text(json.dumps(bp), encoding="utf-8")
+            built = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    str(BLUEPRINT / "scripts/build_blueprint.py"),
+                    "--data",
+                    str(source),
+                    "--out",
+                    str(root / "blueprint.html"),
+                    "--save-normalized",
+                    str(normalized),
+                ],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=120,
+            )
+            self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
+            result = json.loads(normalized.read_text(encoding="utf-8"))
+        normalized_ids = [
+            row.get("id")
+            for domain in result["domains"]
+            for row in [domain.get("orchestrator")] + list(domain.get("agents") or [])
+            if isinstance(row, dict) and row.get("id")
+        ]
+        self.assertEqual(len(normalized_ids), len(set(normalized_ids)))
+
     def test_conflicting_existing_profile_binding_is_rejected_atomically(self):
         bp = self.core_blueprint()
         bp["domains"].append({
