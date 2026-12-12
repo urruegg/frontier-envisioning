@@ -767,148 +767,51 @@
  },
  "factory": {
   "journey": {
-   "name": "Agent Factory",
-   "short_name": "Factory",
+   "name": "Software Factory reference method",
+   "short_name": "Software Factory",
    "kind": "factory",
    "color": "#2F3A45",
-   "journey_name": "Idea-to-Agent journey",
-   "journey_tagline": "How every agent goes from hypothesis to a governed agent in production: DevSecOps with GitHub Copilot, evaluations first and a human at every gate",
-   "vision": "Every agent is specified, built, evaluated, reviewed and released the same way: as code, through pull requests, with evaluations as the definition of done.",
-   "ai_contribution": "Factory agents draft specifications, evaluation sets, code, reviews and release notes; people approve every gate.",
+   "journey_name": "Requirements-to-delivery reference method",
+   "journey_tagline": "A reference for moving an explicitly scoped work package through governed implementation gates; it does not allocate a business Domain or agent",
+   "vision": "Work is specified, implemented, checked and released through retained source identities, explicit scope and human decisions.",
+   "ai_contribution": "A Coding Agent slot may be assigned per Work Package. Read-only Checkers and tests provide separate evidence; personas confer no phase authority.",
    "business_impact": "Shorter lead time from idea to pilot, fewer failed releases, auditable agents and predictable cost.",
    "stages": [
     {
      "name": "Specify",
      "happens": "The validated use case becomes a specification: trigger canvas, seven declarations, harness decision and plan",
      "pain": "Ideas arrive as slides; nobody can say when an agent is ready to build",
-     "ai": "Drafts the specification and the declarations from the blueprint, the workshop notes and the transcripts",
-     "agent": "Spec Architect Agent"
+     "ai": "Drafts a specification for human review from the blueprint, workshop notes and transcripts"
     },
     {
      "name": "Evaluations first",
      "happens": "Golden questions, refusal cases and acceptance thresholds are written before the build",
      "pain": "Agents are tested by trying them out; quality is a feeling",
-     "ai": "Generates evaluation cases from the canvas and real questions",
-     "agent": "Eval Engineer Agent"
+     "ai": "Proposes evaluation cases from the canvas and real questions"
     },
     {
      "name": "Build as code",
      "happens": "Topics, tools, workflows and knowledge are built in a branch with GitHub Copilot and pushed to DEV",
      "pain": "Agents built by clicking in one environment cannot be reviewed or reproduced",
-     "ai": "Builds task by task from the plan, each task with a failing evaluation first",
-     "agent": "Copilot Studio Builder Agent"
+     "ai": "A proposed Coding Agent implements one explicitly assigned Work Package"
     },
     {
      "name": "Verify (pull request)",
      "happens": "Checks, evaluations and a security review run on every pull request; a person approves",
      "pain": "Changes reach users without review",
-     "ai": "Reviews read-only and reports findings with evidence",
-     "agent": "Security Reviewer Agent"
+     "ai": "Read-only Checker findings remain separate from tests and human sign-off"
     },
     {
      "name": "Release",
      "happens": "The same artefact is promoted from TEST to PROD with approvals",
      "pain": "Manual exports and imports; environments drift",
-     "ai": "Prepares the promotion and the release notes and checks the gates",
-     "agent": "Release Manager Agent"
+     "ai": "Prepares proposed release evidence for the accountable person to approve"
     },
     {
      "name": "Operate & learn",
-     "happens": "Telemetry, cost and feedback flow back into the backlog; autonomy grows with evidence",
+     "happens": "Telemetry, cost and feedback can inform proposed backlog changes; an accountable person decides whether they proceed",
      "pain": "Nobody sees how agents perform or what they cost",
-     "ai": "Summarises telemetry, cost and incidents and proposes improvements",
-     "agent": "Ops Analyst Agent"
-    }
-   ],
-   "personas": [
-    {
-     "role": "Product owner",
-     "goal": "The right agents, in the right order, with measurable value",
-     "pain": "No shared definition of ready or done",
-     "help": "Specifications and gates make readiness visible",
-     "decides": "Accepts use cases and signs the Definition of Ready",
-     "kind": "Internal"
-    },
-    {
-     "role": "Maker or developer",
-     "goal": "Build agents fast without breaking what works",
-     "pain": "Manual steps and no tests",
-     "help": "GitHub Copilot builds task by task against evaluations",
-     "decides": "Accountable for every change",
-     "kind": "Internal"
-    },
-    {
-     "role": "IT security and data protection",
-     "goal": "No secrets, no oversharing, no unsafe actions",
-     "pain": "Agents appear without review",
-     "help": "Read-only security review on every pull request",
-     "decides": "Approves security-relevant changes",
-     "kind": "Internal"
-    },
-    {
-     "role": "Release approver",
-     "goal": "Predictable releases",
-     "pain": "Environment drift",
-     "help": "One artefact promoted with approvals",
-     "decides": "Approves TEST and PROD releases",
-     "kind": "Internal"
-    }
-   ],
-   "orchestrator": {
-    "name": "Spec Architect Agent",
-    "mission": "Turns validated use cases into specifications and plans every factory run",
-    "capability": "Specification, seven declarations, harness decision and plan for every agent",
-    "owner": "Product owner",
-    "autonomy": "Act with approval",
-    "horizon": "H1",
-    "lifecycle": "Planned",
-    "status": "hypothesis",
-    "technology": "GitHub Copilot custom agent in the factory repository",
-    "channels": [
-     "GitHub Copilot CLI",
-     "Visual Studio Code"
-    ]
-   },
-   "agents": [
-    {
-     "name": "Copilot Studio Builder Agent",
-     "capability": "Builds topics, tools, workflows and knowledge as code from the plan and pushes them to DEV",
-     "autonomy": "Act within guardrails",
-     "horizon": "H1",
-     "technology": "GitHub Copilot agent mode and Copilot CLI with the Power Platform CLI",
-     "owner": "Maker or developer"
-    },
-    {
-     "name": "Eval Engineer Agent",
-     "capability": "Writes evaluation sets first and runs them in DEV and TEST",
-     "autonomy": "Act within guardrails",
-     "horizon": "H1",
-     "technology": "GitHub Copilot custom agent; Copilot Studio evaluations",
-     "owner": "Domain owner and QA"
-    },
-    {
-     "name": "Security Reviewer Agent",
-     "capability": "Reviews every pull request read-only: secrets, data policies, prompt injection, oversharing",
-     "autonomy": "Assist",
-     "horizon": "H1",
-     "technology": "GitHub Copilot code review and a read-only custom agent",
-     "owner": "IT security"
-    },
-    {
-     "name": "Release Manager Agent",
-     "capability": "Prepares the promotion from TEST to PROD and the release notes; never approves its own release",
-     "autonomy": "Act with approval",
-     "horizon": "H2",
-     "technology": "GitHub Actions or Power Platform pipelines with approvals",
-     "owner": "Release approver"
-    },
-    {
-     "name": "Ops Analyst Agent",
-     "capability": "Reads telemetry, cost and feedback and proposes backlog items and autonomy changes",
-     "autonomy": "Assist",
-     "horizon": "H2",
-     "technology": "Agent 365, Copilot Studio analytics and the cost reports",
-     "owner": "Operations owner"
+     "ai": "Summarises evidence and proposes improvements without changing authority"
     }
    ],
    "systems": [
@@ -945,10 +848,10 @@
      "definition": "Copilot Credits per conversation at release, against the budget"
     }
    ],
-   "approval_seam": "Agents never approve their own work: a person approves every pull request, release and autonomy change."
+   "approval_seam": "The reference method creates no assignment or authority. Accountable people approve pull requests, releases and autonomy changes."
   },
-  "title": "Agent Factory: from hypothesis to a governed agent",
-  "intro": "The Agent Factory is the journey every agent takes: a DevSecOps loop with GitHub Copilot, evaluations first and a human at every gate, following the Copilot Studio lifecycle (create, build, test and evaluate, publish, monitor). The board shows where each agent of this blueprint stands; the steps show how it moves on.",
+  "title": "Software Factory: scoped work and governed delivery",
+  "intro": "The Software Factory is an optional reference method for an explicitly scoped work package. Its phases do not create business Domains, assign Coding Agents or confer persona authority. Tests, read-only Checkers and human decisions remain separate evidence.",
   "lifecycle": [
    {
     "id": "hypothesis",
@@ -981,7 +884,7 @@
     "id": "ready",
     "name": "Ready for build",
     "what": "Handover package complete: specification, evaluation set, identity, value and cost, readiness",
-    "gate": "Handover to the Agent Factory",
+    "gate": "Handover to the Software Factory reference method",
     "icons": [
      "github",
      "ghcopilot"
@@ -1011,7 +914,7 @@
    {
     "id": "operate",
     "name": "Operate & learn",
-    "what": "Observed, measured and improved; autonomy grows with evidence",
+    "what": "Observed and measured; evidence supports proposals, not an automatic autonomy change",
     "gate": "The business owner promotes autonomy",
     "icons": [
      "agent365",
@@ -1060,7 +963,6 @@
     "name": "Idea & intake",
     "loop": "plan",
     "what": "A business team brings an idea as a use-case card: problem, value, feasibility and the agent it needs. The product owner accepts it into the backlog, or parks it.",
-    "agent": "Spec Architect Agent",
     "tools": [
      [
       "github",
@@ -1085,7 +987,6 @@
     "name": "Design",
     "loop": "plan",
     "what": "Canvas, seven declarations, Responsible AI impact and the build choice: Agent Builder, Copilot Studio or Microsoft Foundry, and in Copilot Studio the Standard or the GitHub Copilot harness. Every behaviour goes into the smallest component that makes it reliable and inspectable.",
-    "agent": "Spec Architect Agent",
     "tools": [
      [
       "agentbuilder",
@@ -1118,7 +1019,6 @@
     "name": "Specify & plan",
     "loop": "plan",
     "what": "Specification, evaluation set and plan as files in the repository; the agent is initialised or cloned from DEV with the Power Platform CLI (pac copilot) and edited as code. Evaluation cases come first.",
-    "agent": "Spec Architect Agent · Eval Engineer Agent",
     "tools": [
      [
       "github",
@@ -1146,7 +1046,6 @@
     "name": "Build (DEV loop)",
     "loop": "dev",
     "what": "Task by task in a branch: a failing evaluation case, then the build, then the case passes. Agents are pushed to DEV from the repository.",
-    "agent": "Copilot Studio Builder Agent",
     "tools": [
      [
       "ghcopilot",
@@ -1179,7 +1078,6 @@
     "name": "Verify (pull request)",
     "loop": "gate",
     "what": "Pack, policy checks, evaluations and a read-only security review on every pull request. A person approves; agents never approve their own work.",
-    "agent": "Security Reviewer Agent",
     "tools": [
      [
       "github",
@@ -1212,7 +1110,6 @@
     "name": "Release",
     "loop": "ops",
     "what": "The same artefact is promoted from TEST to PROD; secretless pipelines with approvals.",
-    "agent": "Release Manager Agent",
     "tools": [
      [
       "github",
@@ -1240,8 +1137,7 @@
     "id": "7",
     "name": "Operate & learn",
     "loop": "ops",
-    "what": "Registry, identity, telemetry and cost; recurring fixes become factory skills; autonomy grows with evidence.",
-    "agent": "Ops Analyst Agent",
+    "what": "Registry, identity, telemetry and cost; recurring findings may become proposed method improvements for human review.",
     "tools": [
      [
       "agent365",
@@ -1260,7 +1156,7 @@
       "Copilot Studio analytics"
      ]
     ],
-    "gate": "The agent's business owner promotes autonomy",
+    "gate": "The accountable person reviews an explicit autonomy proposal",
     "evidence": "Monthly agent review: quality, cost, incidents",
     "superpowers": [
      "systematic-debugging",
@@ -1325,54 +1221,8 @@
    "Pinned versions: factory skills and plugins are reviewed before an upgrade",
    "Cost is a gate: Copilot Credits per release and per conversation are measured and budgeted"
   ],
-  "roles": [
-   [
-    "LEAD",
-    "Product owner and technical owner"
-   ],
-   [
-    "A01",
-    "Maker or developer (accountable)"
-   ],
-   [
-    "A02",
-    "Domain owner and QA"
-   ],
-   [
-    "A03",
-    "IT security and data protection"
-   ],
-   [
-    "A04",
-    "Release approver"
-   ],
-   [
-    "A05",
-    "Operations owner; business owner for autonomy"
-   ]
-  ],
-  "phases": [
-   [
-    "Development only",
-    "Until the rapid prototype",
-    "Readiness check, prototype in DEV; business teams build, IT supervises"
-   ],
-   [
-    "Pilot through the pipeline",
-    "After the prototype",
-    "The first agents go through the full loop with attended evaluation gates"
-   ],
-   [
-    "Automated gates",
-    "After the pilot",
-    "Evaluation and security gates run unattended; people approve"
-   ],
-   [
-    "Closed loop",
-    "In operation",
-    "Production signals feed the backlog; recurring fixes become factory skills"
-   ]
-  ],
+  "roles": [],
+  "phases": [],
   "superpowers_note": "Superpowers is an open-source skill library for GitHub Copilot and other coding agents (MIT licence); use it only where the customer's tool policy allows it.",
   "sources": [
    {
@@ -1427,8 +1277,8 @@
    }
   ],
   "board": {
-   "title": "Plan: the Agent Factory board",
-   "intro": "Every agent of the blueprint on one DevOps board, from idea to design, build and deploy. A card moves when its Agent Factory checks are met (workshop verdict, canvas, declarations, identity, value, cost, IT readiness, owner), so the board changes live during the workshop.",
+   "title": "Reference: the Software Factory board",
+   "intro": "This is a method reference, not an assignment or current-status board. A later, evidence-bound projection can show explicitly scoped work; merely seeding a Blueprint moves nothing.",
    "phases": [
     {"id": "idea", "name": "Idea", "stages": ["hypothesis", "validated"], "what": "From hypothesis to a validated use case and agent"},
     {"id": "design", "name": "Design", "stages": ["designed", "ready"], "what": "Canvas, declarations, identity, value and cost until the Definition of Ready"},
@@ -1496,7 +1346,7 @@
      [
       "build",
       "Build agents",
-      "Standard build paths, reusable components, the Agent Factory"
+      "Standard build paths, reusable components, the Software Factory reference method"
      ],
      [
       "manage",
@@ -1775,7 +1625,7 @@
     "bullets": [
      "Agent Builder for personal and team agents",
      "A sealed playground for prototypes, with synthetic data",
-     "Promotion into a journey landing zone only through the Agent Factory"
+     "Promotion into a journey landing zone only through an explicitly approved Software Factory handover"
     ],
     "applies": {
      "plan": "Ideas proven before they are built",
@@ -1787,7 +1637,7 @@
    },
    "I": {
     "letter": "I",
-    "title": "Agents as code: the Agent Factory",
+    "title": "Agents as code: the Software Factory reference method",
     "sub": "Design area: platform automation and DevOps",
     "logos": [
      "github",
@@ -1903,7 +1753,7 @@
  "adr_canon": [
   {
    "id": "ADR-F01",
-   "title": "Build every agent through the Agent Factory",
+   "title": "Use the Software Factory reference method for selected implementation work",
    "status": "proposed",
    "context": "Agents built by clicking in one environment cannot be reviewed, reproduced or promoted safely.",
    "decision": "Agents are specified, built, evaluated and released as code through pull requests with human approval; the GitHub Copilot harness where it fits.",
@@ -2019,7 +1869,7 @@
    "agenda": [
     [
      "0:00",
-     "Why we are here: the blueprint, the MVPs and the Agent Factory"
+     "Why we are here: the blueprint, the MVPs and the Software Factory reference method"
     ],
     [
      "0:20",
@@ -2117,7 +1967,7 @@
      },
      {
       "item": "GitHub Copilot licences (Business or Enterprise) for the build team, with the Copilot CLI policy enabled",
-      "why": "The Agent Factory builds agents as code with GitHub Copilot",
+      "why": "The Software Factory reference method supports scoped implementation as code with GitHub Copilot",
       "owner": "IT licensing",
       "stage": "build",
       "id": "P-03"
@@ -2162,7 +2012,7 @@
      },
      {
       "item": "Environment groups with rules per stage: personal productivity, development, test, production",
-      "why": "Guardrails apply automatically to every new environment",
+      "why": "Guardrails are configured and verified for each new environment",
       "owner": "Power Platform admin",
       "stage": "build",
       "id": "P-08"
@@ -2257,7 +2107,7 @@
       "id": "P-18"
      },
      {
-      "item": "A repository for the Agent Factory starter kit, with branch permissions for the build team",
+      "item": "A repository for the Software Factory starter kit, with branch permissions for the build team",
       "why": "Specifications, evaluations and agents live as code",
       "owner": "IT",
       "stage": "build",
@@ -2804,7 +2654,7 @@
   {"id": "R-C05", "title": "Copilot Credit consumption above the plan", "category": "cost",
    "likelihood": 3, "impact": 3, "owner": "FinOps owner",
    "mitigation": "Budgets and alerts per environment; pay-as-you-go until a usage baseline exists; monthly plan versus actual", "status": "open", "canon": true},
-  {"id": "R-C06", "title": "Agents built outside the Agent Factory without owner, identity or registry entry", "category": "security",
+  {"id": "R-C06", "title": "Agents built outside the approved Software Factory route without owner, identity or registry entry", "category": "security",
    "likelihood": 2, "impact": 4, "owner": "Platform owner",
    "mitigation": "Microsoft Agent 365 registry and the agent identity kit; Definition of Ready before build; DLP policies in every environment", "status": "open", "canon": true},
   {"id": "R-C07", "title": "Preview capabilities change or are withdrawn", "category": "technology",

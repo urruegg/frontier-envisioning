@@ -7,7 +7,7 @@ original authorship and historical phases retained.*
 
 ## FinOps not included in 1.11.0
 
-**Current 1.13.0 candidate:** ten registered skills, eight GA including optional
+**Current 2.0.0 candidate:** ten registered skills, eight GA including optional
 Process/UX and optional Preview Factory/Workspace. Eleven source folders include
 FinOps, not registered/copied/installed. All ten acknowledgement fields are false;
 this grants no financial permission. Published 1.12.0 keeps original UX Preview.
@@ -53,7 +53,14 @@ Help a customer see, in its own terms, how a journey, a function or the whole co
 | 6a Value review | frontier-value-case | Ordinary value verdicts merged; sourced cost assumptions and remaining budget gaps explicit | V2 top-5 assumptions confirmed by real owners; V3 baseline before go-live |
 | 6b Identity | frontier-agent-identity | Approve the agent identity kit (a first proposal is built with every blueprint): naming convention, colours, icons, catalogue, stamp and validate scripts | E: validator 0 errors; tests pass; naming decisions listed with owners |
 | 6c Architecture design | frontier-blueprint, frontier-solution-design | IT readiness checklist (P-, R-, W-, Q-, D-), landing zone per journey, ADRs agreed, engineering control plane decided | R: readiness checks for the prototype stage passed; D-01 decided; MVP agents ready for build |
-| 7 Handover | frontier-envisioning | Handover package per MVP agent (Definition of Ready), prototype plan in the Agent Factory | Owners and dates agreed |
+| 7 Handover | frontier-software-factory, frontier-envisioning | One reviewed Requirements Package per Domain and hand-over scope, with retained requirement/AC identities, proposed WBS, readiness evidence and an optional explicit legacy-migration record | Package scope, accountable owners and exact revision agreed; export is not delivery or permission |
+
+The 2.0.0 hand-over route is optional and explicit. It exports an offline
+Requirements Package or migrates reviewed 1.x intake into a new draft RP. It
+does not create issues, generate application code, invoke FinOps, acquire a
+repository, bootstrap a receiving factory or perform live tenant/deployment
+work. Starter-repository bootstrap remains blocked until the renamed receiving
+template, compatible pin and real receiver validation exist.
 
 For 1.11.0, follow the [FinOps distribution boundary](#finops-not-included-in-1110).
 FinOps is not bundled. Continue ordinary non-FinOps work with explicit budget

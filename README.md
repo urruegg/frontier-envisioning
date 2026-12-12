@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.19 |
-| Date | 2026-12-06 |
+| Version | 0.20 |
+| Date | 2026-12-12 |
 | Author | Urs Rüegg; Copilot AI-assisted maintenance |
 | Status | Maintained internal reader guide; not release approval |
 | Scope | Published 1.13.0 offline control-plane/Workspace release and historical versions; immutable evidence preserved; document revision, not product version |
@@ -24,6 +24,15 @@ validated MVP for design handover.
 It includes ten registered skills: eight GA plus optional Preview Factory and
 Workspace. Its offline adaptive UX and explicit Workspace plan/check are
 documented below; it does not generate runnable MCP/React/SwiftUI applications.
+
+**Current unreleased 2.0.0 source:** `frontier-software-factory` now exports a
+reviewed Requirements Package, explicitly migrates supported 1.x intake,
+reports independent Capability Baseline evidence and projects the optional
+read-only Software Factory board in the Blueprint. Local C/N/A/P/B/R/D1-D2
+slices are reviewed and final D3 L1/L2 validation passed. Repository bootstrap
+still refuses before I/O because T1/T2 require an actual renamed compatible
+receiver; draft PR handover and human merge remain pending. This does not change
+the published 1.13.0 bytes or grant release, host, tenant or transfer approval.
 
 **Historical [1.12.0 publication, 4 December 2026](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.12.0).**
 It retains the offline
@@ -144,7 +153,7 @@ FinOps source and regression tests remain outside this distribution; see the
 | `frontier-agent-identity` | GA — proposed branding and identity kit |
 | `frontier-value-case` | GA — ordinary value evidence and assumptions |
 | `frontier-process` | GA — optional process/ontology proposals |
-| `frontier-agent-factory` | Registered optional Preview — Envisioning Agent Factory |
+| `frontier-software-factory` | Registered optional Preview — reviewed RP export/migration, independent baseline and read-only board; bootstrap refusal pending actual renamed receiver |
 | `frontier-user-experience` | Optional GA in current source; published 1.12.0 retains Preview metadata — evidence-linked model/offline page |
 | `frontier-workspace` | Optional Preview — explicitly requested offline plan/check, not host provisioning |
 
@@ -189,12 +198,17 @@ These instructions are not evidence of an actual Cowork installation.
 
 - **Independent optional extensions:** ordinary core, value, identity,
   blueprint, design and process work does not require Factory, Workspace, UX or FinOps.
-  Factory is only for an explicit starter-repository/ZIP/handover request,
-  not a new default after a PRD or an automatic cost operation.
-- **Factory is source handover, not a business runtime.** The offline producer
-  preserves a compatible full foundation and reviewed inputs; it creates no
-  SDK, application, tenant loader, remote repository or deployed resource.
-  Read the [candidate procedure and input limitation](plugin/README.md#optional-agent-factory-preview--offline-candidate).
+  Software Factory is routed only on explicit later Factory work, not a new
+  default after a PRD or an automatic cost operation.
+- **Software Factory 2.0 is an offline package boundary, not a handover runtime.**
+  The current `frontier-software-factory` route exports reviewed RP JSON,
+  Markdown and receipts, migrates supported legacy input into a new draft and
+  projects an independently supplied Capability Baseline to the read-only
+  Blueprint board. Repository bootstrap still returns
+  `FACTORY_BOOTSTRAP_UNAVAILABLE` before I/O until the actual renamed receiver
+  is validated. It creates no SDK, application, tenant loader, remote
+  repository or deployed resource.
+  Read the [candidate procedure and input limitation](plugin/README.md#optional-software-factory-preview--offline-candidate).
   Actual Cowork discovery, installation, acquisition and export are not performed.
 - **Workspace is offline planning, not provisioning.** Request
   [plan/check](docs/wiki/skills/frontier-workspace.md) explicitly. Identity,

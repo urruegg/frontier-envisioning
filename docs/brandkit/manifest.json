@@ -1,27 +1,27 @@
 {
   "schema": "frontier-skill-brandkit/1.0",
-  "version": "1.13.0",
+  "version": "2.0.0",
   "source_baseline": {
-    "revision": "b397e96dbe8458a5892d497ff05c17aa9c52030b",
+    "revision": "4937019997a5c841038f9f0d4c014a0ce8b4aeef",
     "role": "inspected base; no claim these generated assets existed in that commit"
   },
   "sources": {
     "plugin/skills/frontier-agent-identity/kit/scripts/glyphs/glyphs.json": "240bb59535f325a0e10a028b6d21983aeb18a141a51e06f24d53875e6446a35f",
     "plugin/skills/frontier-agent-identity/kit/scripts/raster.py": "6bc11136fba2a6743ac66654e33fdf3f66a84c28450f74e61789bbca353a6830",
-    "plugin/skills/frontier-agent-identity/kit/scripts/identity_lib.py": "71ab5ec7b6751802e811ac053c4b0ff58aab123665aebd3747b7a84f655a834c",
-    "tools/fe_lib.py": "8d3acfbe0e52a61db32408a5d909c5a32182245c04bd861896f2753dc195ad21",
-    "plugin/package/manifest.json": "c85f678cf1d55ec987fe0a25478a912ad2eb162b3978c894f95418d04309e95e",
-    "plugin/skills/frontier-envisioning/SKILL.md": "af9a8b96f6ce081a0917fdbdbb54789113253016006b050a443cd6f830a5ba27",
-    "plugin/skills/frontier-context-discovery/SKILL.md": "3cc97c6b8765fbc041c2b8095a848a7b968c3fd691c6d5041ba6bc0a94428871",
-    "plugin/skills/frontier-blueprint/SKILL.md": "cf78391e9872d1b1383802cd71f18d44fb14f22e805b7d57ba047e50e7ff75da",
-    "plugin/skills/frontier-solution-design/SKILL.md": "c99e92a2be83bed6a06a3a9af8e3ee36e17b2927982010fe114331be7b9b434b",
-    "plugin/skills/frontier-agent-identity/SKILL.md": "aa60416ee6ac1795182390d4effb80408a77bfa2afc03b52dfbde431e9d28fbb",
-    "plugin/skills/frontier-value-case/SKILL.md": "b89952f1b84b6d0d7f432e0d79b01ed0bd766074dadc4dda50381b59e88ecac5",
-    "plugin/skills/frontier-process/SKILL.md": "e26a8a211b9cc116efa99f82c11484188c9a9cd657ae65d0495ecc4bbe203413",
-    "plugin/skills/frontier-agent-factory/SKILL.md": "3ef66018d4e3d1956d6dc1d14db0e710863b67e6a128dae6ccc81cccca6be5a0",
-    "plugin/skills/frontier-user-experience/SKILL.md": "bfc2bd44a8ffd30d99846bcab33bb511ab3a42eae6dc936b68efd3d610ba408b",
-    "plugin/skills/frontier-workspace/SKILL.md": "5dcc882b10c1e8370b58ebf56ac0c86e4892327c0ac3a6cf269aa513b85baad2",
-    "tools/skill_brandkit.py": "18969b04a8db4db58c26fea07f9cc3fc6574b676628826f224a47e49ffbd1dbc"
+    "plugin/skills/frontier-agent-identity/kit/scripts/identity_lib.py": "3e024517e037619dcd37f75ef4e7b17d745c891e375f8119acdd018739c3b2bf",
+    "tools/fe_lib.py": "3f957c4dcc22b15b60cc641cd55b8e67ad3745fec49d582e0e08514ee5904c5a",
+    "plugin/package/manifest.json": "52d6eb0a15c634601e2d183559788142b6b5548bc48c58f26ccf8122d3bce8d0",
+    "plugin/skills/frontier-envisioning/SKILL.md": "c2ad97fac455a7ee1b6ee7c599f84cd6235adeaba1c26dec9e089e16378091e8",
+    "plugin/skills/frontier-context-discovery/SKILL.md": "ec58a03b280a9c987c31bfefda8801ed8105c38fb25f213134ac4b4a98d6a317",
+    "plugin/skills/frontier-blueprint/SKILL.md": "254c5bb4c3c8922520e4e2683feec96ed78f482eee15531d3316b47dc08fa088",
+    "plugin/skills/frontier-solution-design/SKILL.md": "8cedc36a46c3c8166d91744ff8911adfd22c6d0fb4c4fb2ce40605020f259158",
+    "plugin/skills/frontier-agent-identity/SKILL.md": "3a22ad18299c56e0218c53e283c2fa8fed92f436c98fe375ad7ed133e7ecd28c",
+    "plugin/skills/frontier-value-case/SKILL.md": "8bbe6737aac0b93ab4133ef6b3e3f7cb1a805debb0cc3e7ac40019f6d3a87aee",
+    "plugin/skills/frontier-process/SKILL.md": "d1e7440b2cdf3696d5e788e221d00b2fcc3baf3d81c65a286505cf73de8d1e24",
+    "plugin/skills/frontier-software-factory/SKILL.md": "590d8d4158560795c270f1c4ba9ae8edf60b592982afff1649a57dc8d268621e",
+    "plugin/skills/frontier-user-experience/SKILL.md": "7758b0f158813c6ea228a8c737cde489e32855ec7663092f68048826ab0795da",
+    "plugin/skills/frontier-workspace/SKILL.md": "91ca08cac79a8fe877225198c24a1e9fe8c6aaa1f250561fd86139631338a6e5",
+    "tools/skill_brandkit.py": "b83db57e720dac962977a372bd6775c6f3aef93117ac36a284fe6b13abbf1f4b"
   },
   "license": {
     "spdx": "MIT",
@@ -178,20 +178,20 @@
       }
     },
     {
-      "name": "frontier-agent-factory",
+      "name": "frontier-software-factory",
       "glyph": "bot-add",
-      "source": "plugin/skills/frontier-agent-factory/SKILL.md",
+      "source": "plugin/skills/frontier-software-factory/SKILL.md",
       "maturity": "preview",
       "optional": true,
       "requires_preview_ack": false,
       "native_icon": "Box",
       "svg": {
-        "path": "assets/frontier-agent-factory.svg",
-        "sha256": "254f2d722768bcd78ba224314c56dfa1d3f1c3c54fc8a1b1a525bfd21bd2e715",
-        "bytes": 957
+        "path": "assets/frontier-software-factory.svg",
+        "sha256": "19744d04cbb957e63826d3af72c487efc2f71d4e659a12922bf5ceceb6a8aa3d",
+        "bytes": 960
       },
       "png": {
-        "path": "assets/frontier-agent-factory.png",
+        "path": "assets/frontier-software-factory.png",
         "sha256": "745a98d9865f6cf37894c4bd7577c0b3fc162c3205efb119fe5831cc51c72ea9",
         "bytes": 2091
       }

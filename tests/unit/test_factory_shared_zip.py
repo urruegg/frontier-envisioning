@@ -24,7 +24,7 @@ class SharedZip(unittest.TestCase):
     def test_identical_packaged_copy(self):
         self.module()
         self.assertEqual((ROOT / "tools/zip_stream.py").read_bytes(),
-                         (ROOT / "plugin/skills/frontier-agent-factory/scripts/zip_stream.py").read_bytes())
+                         (ROOT / "plugin/skills/frontier-software-factory/scripts/zip_stream.py").read_bytes())
 
     def test_real_streams_and_raw_forgery(self):
         module = self.module()
@@ -165,15 +165,16 @@ for method in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
             root = Path(directory)
             plugin = root / "plugin"
             skills = plugin / "skills"
-            names = ("frontier-finops", "frontier-value-case", "frontier-agent-factory")
+            names = ("frontier-finops", "frontier-value-case", "frontier-software-factory")
             for name in names:
                 folder = skills / name
                 (folder / "scripts").mkdir(parents=True)
-                preview = name in {"frontier-finops", "frontier-agent-factory"}
+                preview = name in {"frontier-finops", "frontier-software-factory"}
                 (folder / "SKILL.md").write_text(
                     f"---\nname: {name}\ndescription: Synthetic checker fixture\nmetadata:\n"
-                    f"  maturity: {'preview' if preview else 'ga'}\n  optional: true\n"
-                    f"  requires_preview_ack: {str(name == 'frontier-finops').lower()}\n---\n", encoding="utf-8")
+                    f"  maturity: {'preview' if preview else 'ga'}\n  optional: \"true\"\n"
+                    f'  requires_preview_ack: "{str(name == "frontier-finops").lower()}"\n---\n',
+                    encoding="utf-8")
             for name in names[:2]:
                 (skills / name / "scripts/fv_expr.py").write_bytes(b"# same\n")
             (plugin / "package").mkdir()
@@ -192,7 +193,7 @@ for method in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
                 drift = checker.Report()
                 checker.check_skills(drift)
                 self.assertEqual(drift.errors, [
-                    "[skills] zip_stream.py differs between tools and frontier-agent-factory"])
+                    "[skills] zip_stream.py differs between tools and frontier-software-factory"])
                 installed.write_bytes(b"# shared\n")
                 restored = checker.Report()
                 checker.check_skills(restored)

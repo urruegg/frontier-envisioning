@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "frontier-requirements-export/1.0",
+  "title": "Frontier Requirements Package export request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "export_id",
+    "created_at",
+    "customer_scope",
+    "evidence_kind",
+    "package",
+    "source_root",
+    "baseline_root",
+    "profile",
+    "attachments",
+    "sharing_review"
+  ],
+  "properties": {
+    "schema": {
+      "const": "frontier-requirements-export/1.0"
+    },
+    "export_id": {
+      "$ref": "#/$defs/identity"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "customer_scope": {
+      "$ref": "#/$defs/text"
+    },
+    "evidence_kind": {
+      "enum": [
+        "draft",
+        "reviewed",
+        "synthetic"
+      ]
+    },
+    "package": {
+      "$ref": "#/$defs/path"
+    },
+    "source_root": {
+      "$ref": "#/$defs/text"
+    },
+    "baseline_root": {
+      "$ref": "#/$defs/text"
+    },
+    "profile": {
+      "$ref": "#/$defs/path"
+    },
+    "attachments": {
+      "type": "array",
+      "maxItems": 4094,
+      "items": {
+        "$ref": "#/$defs/path"
+      }
+    },
+    "sharing_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "customer_scope",
+        "metadata_approved",
+        "artifact_approvals"
+      ],
+      "properties": {
+        "customer_scope": {
+          "$ref": "#/$defs/text"
+        },
+        "metadata_approved": {
+          "$ref": "#/$defs/approval"
+        },
+        "artifact_approvals": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/approval"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "identity": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*[\\\\:])(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*[\\x00-\\x1f\\x7f-\\x9f]).+$"
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewer_role",
+        "date",
+        "evidence",
+        "decision"
+      ],
+      "properties": {
+        "reviewer_role": {
+          "$ref": "#/$defs/text"
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidence": {
+          "$ref": "#/$defs/text"
+        },
+        "decision": {
+          "enum": [
+            "approved",
+            "rejected"
+          ]
+        }
+      }
+    }
+  }
+}

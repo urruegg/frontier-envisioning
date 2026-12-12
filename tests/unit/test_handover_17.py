@@ -17,6 +17,19 @@ class Handover17(unittest.TestCase):
                 with self.subTest(term=term):
                     self.assertTrue(term in description.casefold(), f"package description missing {term}")
 
+    def test_claude_metadata_uses_current_software_factory_routes(self):
+        plugin = json.loads((ROOT / "plugin/.claude-plugin/plugin.json").read_text(encoding="utf-8"))
+        description = plugin["description"].casefold()
+        self.assertIn("software factory requirements package", description)
+        self.assertIn("capability baseline", description)
+        self.assertIn("bootstrap remains unavailable", description)
+        self.assertTrue(
+            {"software-factory", "requirements-package", "capability-baseline"}
+            <= set(plugin["keywords"])
+        )
+        self.assertNotIn("agent-factory", plugin["keywords"])
+        self.assertNotIn("finops", plugin["keywords"])
+
     def test_integrated_version_is_distinct_from_received_release(self):
         plugin = json.loads((ROOT / "plugin/.claude-plugin/plugin.json").read_text(encoding="utf-8"))
         self.assertNotEqual(plugin["version"], "1.7.0")

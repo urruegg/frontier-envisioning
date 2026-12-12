@@ -27,7 +27,7 @@ Do not add UX to every engagement or default demo. General HTML stays with
 [Discovery](frontier-context-discovery.md), design with
 [Solution Design](frontier-solution-design.md), and names/icons with
 [Identity](frontier-agent-identity.md).
-A full reviewed starter ZIP belongs to [Factory](frontier-agent-factory.md),
+A later full reviewed starter handover belongs to [Factory](frontier-software-factory.md),
 not an MCP/React/SwiftUI app generator. Live application generation is unavailable.
 Explicit workspace plan/check belongs to optional Preview
 [Workspace](frontier-workspace.md), not this UX simulation.

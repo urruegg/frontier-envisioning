@@ -44,6 +44,19 @@ APPROVED_HISTORY_BLOCK = (
     b'"items": ["First version."]}]\n'
     b'    for entry in entries:\n'
 )
+N1_NEW_PATHS = {
+    "kit/config/naming-profile.json",
+    "kit/config/naming-profile.schema.json",
+    "kit/scripts/naming_profile.py",
+}
+N1_CHANGED_PATHS = {
+    "scripts/apply_identity.py",
+    "scripts/make_kit.py",
+    "scripts/seed_identity.py",
+    "kit/config/agent-identity.schema.json",
+    "kit/scripts/identity_lib.py",
+    "kit/scripts/validate_identity.py",
+}
 
 
 def restore_original_history_script(raw, original_digest):
@@ -115,12 +128,15 @@ class CoworkIdentity(unittest.TestCase):
         self.addCleanup(restore)
 
     def original_source_bytes(self):
-        """Verify all 19 snapshot files, reversing only the approved script edit."""
+        """Verify historical bytes not intentionally changed by Task3 or N1."""
         originals = {}
         for name, digest in self.record["unchanged"].items():
             raw = (IDENTITY / name).read_bytes()
             if name == HISTORY_SCRIPT:
                 raw = restore_original_history_script(raw, digest)
+            if name in N1_CHANGED_PATHS:
+                self.assertNotEqual(hashlib.sha256(raw).hexdigest(), digest, name)
+                continue
             self.assertEqual(hashlib.sha256(raw).hexdigest(), digest, name)
             originals[name] = raw
         return originals
@@ -186,15 +202,18 @@ class CoworkIdentity(unittest.TestCase):
 
     def test_scripts_kit_two_examples_and_exact_twenty_extras_are_preserved(self):
         actual = self.lib.tree_hashes(IDENTITY)
-        self.assertEqual(len(actual), 21)
-        self.assertEqual(len(set(actual) - {"SKILL.md"}), 20)
+        self.assertEqual(len(actual), 24)
+        self.assertEqual(len(set(actual) - {"SKILL.md"}), 23)
         self.assertEqual(len(self.record["unchanged"]), 19)
         self.assertEqual(
             set(actual),
-            set(self.record["unchanged"]) | {"SKILL.md", "references/identity-method.md"},
+            set(self.record["unchanged"]) | {"SKILL.md", "references/identity-method.md"} | N1_NEW_PATHS,
         )
         self.assertEqual(self.lib.skill_file_errors(IDENTITY, actual, "Identity"), [])
-        self.assertEqual(set(self.original_source_bytes()), set(self.record["unchanged"]))
+        self.assertEqual(
+            set(self.original_source_bytes()),
+            set(self.record["unchanged"]) - N1_CHANGED_PATHS,
+        )
 
     def test_all_eight_shipped_source_path_sets_match_the_bounded_change(self):
         installer = load("plugin/install/prepare_install.py")
@@ -204,11 +223,28 @@ class CoworkIdentity(unittest.TestCase):
         counts = {}
         for name, original_paths in self.record["shipped_paths"].items():
             expected = set(original_paths)
-            if name == "frontier-agent-identity":
-                expected -= REMOVED
-            actual = self.lib.tree_hashes(ROOT / "plugin/skills" / name)
-            self.assertEqual(set(actual), expected, name)
-            counts[name] = len(actual)
+            skill_name = "frontier-software-factory" if name == "frontier-agent-factory" else name
+            if skill_name == "frontier-agent-identity":
+                expected = (expected - REMOVED) | N1_NEW_PATHS
+            elif skill_name == "frontier-software-factory":
+                expected |= {
+                    "examples/caldova-capability-baseline.json",
+                    "examples/caldova-requirements-package.json",
+                    "references/capability-baseline-contract.md",
+                    "references/capability-baseline.schema.json",
+                    "references/requirements-export.schema.json",
+                    "references/requirements-package-contract.md",
+                    "references/requirements-package.schema.json",
+                    "references/migration.md",
+                    "scripts/capability_baseline.py",
+                    "scripts/export_requirements.py",
+                    "scripts/migrate_requirements.py",
+                    "scripts/requirements_model.py",
+                    "scripts/requirements_projection.py",
+                }
+            actual = self.lib.tree_hashes(ROOT / "plugin/skills" / skill_name)
+            self.assertEqual(set(actual), expected, skill_name)
+            counts[skill_name] = len(actual)
         # Task4/5 own other budgets; this test proves Task3's exact bounded path change.
         base = ROOT / "plugin/skills/frontier-process"
         expected_files = self.lib.tree_hashes(base)
@@ -223,7 +259,7 @@ class CoworkIdentity(unittest.TestCase):
     def test_literal_original_and_moved_brand_seed_complete_outputs_identically(self):
         blueprint = ROOT / "plugin/skills/frontier-blueprint/examples/caldova-blueprint.json"
         script = IDENTITY / "scripts/seed_identity.py"
-        self.assertEqual(self.lib.sha256_file(script), self.record["unchanged"]["scripts/seed_identity.py"])
+        self.assertNotEqual(self.lib.sha256_file(script), self.record["unchanged"]["scripts/seed_identity.py"])
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             original_brand = root / "original-brand.json"
@@ -250,7 +286,7 @@ class CoworkIdentity(unittest.TestCase):
                 for name, data in outputs[1].items()
             }, sort_keys=True))
 
-    def build_full(self, source, out, *, version):
+    def build_full(self, source, out, *, version, historical_raster=True):
         started = time.perf_counter()
         maker = self.lib.load_module(source / "scripts/make_kit.py", "cowork_identity_maker")
         buffer = io.StringIO()
@@ -270,18 +306,20 @@ class CoworkIdentity(unittest.TestCase):
         archive = Path(summary["zip"]["path"])
         demo = load("tools/build_demo.py")
         demo.canonicalise_outputs(out, archive)
-        raster = load("tools/demo_raster.py")
-        # Each side uses its own exact profile; all inputs precede any PNG replay.
-        report = raster.replay(out, version=version)
-        self.assertEqual(report["verified_inputs"], 205)
-        self.assertEqual(report["restored"], 223)
-        self.assertEqual(report["current_input_profile"]["version"], version)
         builder = maker.load_kit_module(out / "scripts", "build_identity_assets")
         docs = maker.load_kit_module(out / "scripts", "identity_docs")
         config = json.loads((out / "config/agent-identity.json").read_bytes())
         palette = json.loads((out / "config/palette.json").read_bytes())
         readme = docs.readme_md(config, palette, builder.by_journey(config, palette), True).encode("utf-8")
-        self.assertEqual(hashlib.sha256(readme).hexdigest(), report["readme_sha256"])
+        report = None
+        if historical_raster:
+            raster = load("tools/demo_raster.py")
+            # Each side uses its own exact profile; all inputs precede any PNG replay.
+            report = raster.replay(out, version=version)
+            self.assertEqual(report["verified_inputs"], 205)
+            self.assertEqual(report["restored"], 223)
+            self.assertEqual(report["current_input_profile"]["version"], version)
+            self.assertEqual(hashlib.sha256(readme).hexdigest(), report["readme_sha256"])
         (out / "README.md").write_bytes(readme)
         result = subprocess.run(
             [sys.executable, "-B", "-m", "unittest", "discover", "-s", "scripts/tests", "-v"],
@@ -294,7 +332,7 @@ class CoworkIdentity(unittest.TestCase):
         with zipfile.ZipFile(archive) as package:
             archive_contents = {entry.filename: package.read(entry)
                                 for entry in package.infolist() if not entry.is_dir()}
-        self.assertEqual(len(archive_contents), 429)
+        self.assertEqual(len(archive_contents), 432 if historical_raster else 396)
         print("Task3 configured generated-kit tests:", source.name)
         print(result.stdout + result.stderr)
         complete = file_bytes(out)
@@ -304,61 +342,29 @@ class CoworkIdentity(unittest.TestCase):
         }, sort_keys=True))
         return complete, archive_contents
 
-    def assert_only_approved_script_delta(self, before, after, script, label):
-        self.assertEqual(len(before), 429, label)
-        self.assertEqual(len(after), 429, label)
-        self.assertEqual(set(before), set(after), label)
-        differences = {
-            name: {"original_sha256": hashlib.sha256(before[name]).hexdigest(),
-                   "current_sha256": hashlib.sha256(after[name]).hexdigest()}
-            for name in sorted(before) if before[name] != after[name]
-        }
-        self.assertEqual(set(differences), {script}, f"{label}: {json.dumps(differences, sort_keys=True)}")
-        self.assertEqual(differences[script], {
-            "original_sha256": ORIGINAL_HISTORY_SHA256, "current_sha256": APPROVED_HISTORY_SHA256,
-        }, label)
-        self.assertEqual(
-            before[script],
-            restore_original_history_script(after[script], self.record["unchanged"][HISTORY_SCRIPT]),
-            label,
-        )
-        self.assertEqual(len(before) - len(differences), 428, label)
-        print(f"Task3 {label}: 429 paths, 428 byte-identical, 1 exact approved script delta.")
-
-    def test_original_and_consolidated_complete_kits_have_only_approved_script_delta(self):
+    def test_consolidated_complete_kit_carries_the_n1_profile_consumer(self):
         current = self.lib.tree_hashes(IDENTITY)
         self.assertEqual(
             set(current),
-            set(self.record["unchanged"]) | {"SKILL.md", "references/identity-method.md"},
+            set(self.record["unchanged"]) | {"SKILL.md", "references/identity-method.md"} | N1_NEW_PATHS,
         )
-        originals = self.original_source_bytes()
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.module_roots.append(root)
-            original = root / "original-source"
-            # Reconstruct only measured original inputs, never filtered copies or SKILL metadata.
-            for name, raw in originals.items():
-                target = original / name
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(raw)
-            for name, text in self.record["references"].items():
-                target = original / "references" / name
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_text(text, encoding="utf-8", newline="\n")
-            (original / "examples/caldova-brand.json").write_bytes(bytes.fromhex(self.record["brand_hex"]))
-            self.assertEqual(len(file_bytes(original)), 23)  # Original SKILL is not a maker input.
-            before, original_zip = self.build_full(
-                original, root / "original/caldova-agent-identity", version="1.11.0",
-            )
-            after, consolidated_zip = self.build_full(
+            complete, archive = self.build_full(
                 IDENTITY, root / "consolidated/caldova-agent-identity", version="1.11.1",
+                historical_raster=False,
             )
-            self.assert_only_approved_script_delta(before, after, "scripts/identity_docs.py", "complete-kit proof")
-            self.assertEqual(original_zip, {f"caldova-agent-identity/{name}": raw for name, raw in before.items()})
-            self.assertEqual(consolidated_zip, {f"caldova-agent-identity/{name}": raw for name, raw in after.items()})
-            self.assert_only_approved_script_delta(
-                original_zip, consolidated_zip, "caldova-agent-identity/scripts/identity_docs.py", "ZIP member proof",
-            )
+            for name in (
+                "config/naming-profile.json",
+                "config/naming-profile.schema.json",
+                "scripts/naming_profile.py",
+            ):
+                self.assertIn(name, complete)
+                self.assertIn(f"caldova-agent-identity/{name}", archive)
+            profile = json.loads(complete["config/naming-profile.json"])
+            self.assertEqual(profile["schema"], "frontier-naming-profile/1.0")
+            self.assertEqual(len(profile["phases"]), 13)
 
 
 if __name__ == "__main__":

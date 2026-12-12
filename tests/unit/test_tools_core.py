@@ -130,6 +130,7 @@ class DemoPortability(unittest.TestCase):
 
     def test_default_demo_reports_missing_raster_conversion_as_failure(self):
         with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(build_demo.demo_raster, "PREVIEW_VERSIONS", set()), \
                 mock.patch.object(build_demo.subprocess, "run", side_effect=self.wrapper_without_converter), \
                 contextlib.redirect_stdout(io.StringIO()) as output:
             out = Path(tmp) / "demo"
@@ -158,6 +159,7 @@ class DemoPortability(unittest.TestCase):
             return result
 
         with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(build_demo.demo_raster, "PREVIEW_VERSIONS", set()), \
                 mock.patch.object(build_demo.subprocess, "run", side_effect=reported_conversion), \
                 contextlib.redirect_stdout(io.StringIO()) as output:
             self.assertEqual(build_demo.main(["--out", str(Path(tmp) / "demo")]), 1)
@@ -174,6 +176,7 @@ class DemoPortability(unittest.TestCase):
             return result
 
         with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(build_demo.demo_raster, "PREVIEW_VERSIONS", set()), \
                 mock.patch.object(build_demo.subprocess, "run", side_effect=complete_conversion), \
                 contextlib.redirect_stdout(io.StringIO()) as output:
             out = Path(tmp) / "demo"

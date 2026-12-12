@@ -98,6 +98,8 @@ def timestamp(value):
     need(isinstance(value, str) and re.fullmatch(
         r"\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:[Zz]|[+-]\d{2}:\d{2})", value
     ) is not None, "FACTORY_DATE")
+    need(int(value[11:13]) <= 23 and int(value[14:16]) <= 59
+         and int(value[17:19]) <= 59, "FACTORY_DATE")
     # datetime accepts offsets whose minutes overflow; RFC3339 does not.
     if value[-1].lower() != "z":
         need(int(value[-5:-3]) <= 23 and int(value[-2:]) <= 59, "FACTORY_DATE")
@@ -126,8 +128,13 @@ def approval(value):
 
 
 def parts(value):
-    need(isinstance(value, str) and 0 < len(value) <= 260, "FACTORY_PATH")
+    need(isinstance(value, str) and bool(value), "FACTORY_PATH")
     result = tuple(value.replace("\\", "/").split("/"))
+    try:
+        need(len(value.encode("utf-8")) <= 4096, "FACTORY_PATH")
+        need(all(len(part.encode("utf-8")) <= 255 for part in result), "FACTORY_PATH")
+    except UnicodeError:
+        raise FactoryError("FACTORY_PATH") from None
     for part in result:
         need(part not in ("", ".", "..") and not part.endswith((" ", "."))
              and re.search(r'[<>:"|?*\x00-\x1f\x7f-\x9f\ud800-\udfff]', part) is None
@@ -185,7 +192,7 @@ def plain_path(path, *, missing=False):
         raise FactoryError("FACTORY_FILE") from None
 
 
-def read(root, relative, limit):
+def read(root, relative, limit, *, single_link=False):
     need(type(limit) is int and limit >= 0, "FACTORY_LIMIT")
     root = plain_path(root)
     path = plain_path(root.joinpath(*parts(relative)))
@@ -194,10 +201,12 @@ def read(root, relative, limit):
         before = path.lstat()
         _ordinary(before)
         need(stat.S_ISREG(before.st_mode), "FACTORY_FILE")
+        need(not single_link or before.st_nlink == 1, "FACTORY_LINK")
         with path.open("rb") as stream:
             opened = os.fstat(stream.fileno())
             need(stat.S_ISREG(opened.st_mode)
                  and (before.st_dev, before.st_ino) == (opened.st_dev, opened.st_ino), "FACTORY_FILE")
+            need(not single_link or opened.st_nlink == 1, "FACTORY_LINK")
             need(opened.st_size <= limit, "FACTORY_LIMIT")
             raw = stream.read(limit + 1)
             need(len(raw) <= limit, "FACTORY_LIMIT")
@@ -209,7 +218,8 @@ def read(root, relative, limit):
 _KEYWORDS = {
     "$schema", "$id", "title", "description", "$defs", "$ref", "type", "additionalProperties",
     "required", "properties", "const", "enum", "oneOf", "allOf", "if", "then", "else",
-    "minItems", "maxItems", "uniqueItems", "items", "minLength", "maxLength", "pattern", "format",
+    "minItems", "maxItems", "uniqueItems", "items", "minLength", "maxLength", "minimum",
+    "pattern", "format",
 }
 
 
@@ -226,6 +236,8 @@ def _vocabulary(rule, depth=0):
     for field in ("oneOf", "allOf"):
         for child in rule.get(field, []):
             _vocabulary(child, depth + 1)
+    if isinstance(rule.get("additionalProperties"), dict):
+        _vocabulary(rule["additionalProperties"], depth + 1)
     for field in ("if", "then", "else", "items"):
         if field in rule:
             _vocabulary(rule[field], depth + 1)
@@ -249,7 +261,9 @@ def conforms(rule, value, root=None, depth=0):
     kind = rule.get("type")
     types = {"object": isinstance(value, dict), "array": isinstance(value, list),
              "string": isinstance(value, str), "integer": type(value) is int,
-             "number": type(value) in (int, float), "boolean": type(value) is bool,
+             "number": type(value) is int
+             or (type(value) is float and math.isfinite(value)),
+             "boolean": type(value) is bool,
              "null": value is None}
     if kind is not None:
         need(kind in types, "FACTORY_SCHEMA")
@@ -271,9 +285,16 @@ def conforms(rule, value, root=None, depth=0):
         properties = rule.get("properties", {})
         if not set(rule.get("required", [])) <= value.keys():
             return False
-        if rule.get("additionalProperties") is False and not value.keys() <= properties.keys():
+        additional = rule.get("additionalProperties")
+        if additional is False and not value.keys() <= properties.keys():
             return False
         if any(not match(properties[key], item) for key, item in value.items() if key in properties):
+            return False
+        if isinstance(additional, dict) and any(
+            not match(additional, item)
+            for key, item in value.items()
+            if key not in properties
+        ):
             return False
     if isinstance(value, list):
         if not rule.get("minItems", 0) <= len(value) <= rule.get("maxItems", len(value)):
@@ -285,8 +306,12 @@ def conforms(rule, value, root=None, depth=0):
     if isinstance(value, str):
         if not rule.get("minLength", 0) <= len(value) <= rule.get("maxLength", len(value)):
             return False
-        if "pattern" in rule and re.search(rule["pattern"], value) is None:
-            return False
+        if "pattern" in rule:
+            pattern = rule["pattern"]
+            matcher = (re.fullmatch if pattern.startswith("^") and pattern.endswith("$")
+                       else re.search)
+            if matcher(pattern, value) is None:
+                return False
         if "format" in rule:
             try:
                 if rule["format"] == "date-time":
@@ -296,4 +321,6 @@ def conforms(rule, value, root=None, depth=0):
                     dt.date.fromisoformat(value)
             except (FactoryError, ValueError):
                 return False
+    if type(value) in (int, float) and "minimum" in rule and value < rule["minimum"]:
+        return False
     return True

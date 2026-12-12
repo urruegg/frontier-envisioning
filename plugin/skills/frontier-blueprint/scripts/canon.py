@@ -3,7 +3,8 @@
 """Innovation Hub canon blocks for a Frontier Company Blueprint (shared by seed_blueprint.py and build_blueprint.py).
 
 add_canon(bp, defaults) adds what is missing and never overwrites what the blueprint already has:
-  * the Agent Factory journey (a domain with kind "factory") and the factory block (lifecycle, steps, pyramid, controls, roles)
+  * the Software Factory reference lane (a domain with kind "factory") and method block (lifecycle, steps, pyramid and controls)
+  * optional profile phases and roles without generated agents or Coding Agent assignments
   * architecture.landing_zone (CAF design areas, WAF, CAF and Responsible AI principles) with one zone per business journey
   * canon architecture decisions (ADR-F01 ...) that are not in the blueprint yet
   * it_readiness (preparation items, readiness checks, workstation checks, questions, decisions)
@@ -18,8 +19,10 @@ outcomes and use cases it does not have yet from those journeys (used by build_b
 from __future__ import annotations
 
 import copy
-import re
+import importlib.util
 import json
+import re
+from pathlib import Path
 
 
 def _business(domains):
@@ -37,30 +40,338 @@ def _norm(t) -> str:
     return re.sub(r"[^a-z0-9]+", " ", str(t or "").lower()).strip()
 
 
-def add_canon(bp: dict, dfl: dict, parts=("factory", "landing_zone", "adrs", "it_readiness", "feedback_loop", "risks")) -> list:
+def _validated_naming_profile(profile):
+    """Validate a supplied optional SF2 profile with N1's canonical consumer."""
+    if profile is None:
+        return None
+    if isinstance(profile, (str, Path)):
+        profile = json.loads(Path(profile).read_text(encoding="utf-8"))
+    module_path = (
+        Path(__file__).resolve().parents[2]
+        / "frontier-agent-identity"
+        / "kit"
+        / "scripts"
+        / "naming_profile.py"
+    )
+    try:
+        spec = importlib.util.spec_from_file_location(
+            "blueprint_sf2_naming_profile",
+            module_path,
+        )
+        if spec is None or spec.loader is None:
+            raise ValueError("naming profile validator is unavailable")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+    except (OSError, ImportError) as exc:
+        raise ValueError(f"naming profile validator is unavailable: {exc}") from exc
+    return module.validate_profile(profile)
+
+
+def _reference_factory(dfl, profile):
+    """Return the method lane without generated agent or phase assignments."""
+    canon = copy.deepcopy(dfl)
+    journey = canon.get("journey")
+    if isinstance(journey, dict):
+        journey.pop("orchestrator", None)
+        journey.pop("personas", None)
+        journey["agents"] = []
+        if profile is not None:
+            journey["stages"] = [
+                {"id": phase["id"], "name": phase["label"]}
+                for phase in profile["phases"]
+            ]
+    for step in canon.get("steps") or []:
+        if isinstance(step, dict):
+            step.pop("agent", None)
+    canon["phases"] = []
+    canon["roles"] = []
+    if profile is not None:
+        canon["naming_profile"] = {
+            "profile_id": profile["profile_id"],
+            "revision": profile["revision"],
+        }
+        canon["method"] = {
+            "phases": copy.deepcopy(profile["phases"]),
+            "roles": copy.deepcopy(profile["roles"]),
+        }
+    else:
+        canon.pop("naming_profile", None)
+        canon.pop("method", None)
+    return canon
+
+
+def _fill_missing(target, source):
+    """Copy only absent mapping fields, preserving authored values."""
+    if not isinstance(target, dict) or not isinstance(source, dict):
+        return 0
+    changed = 0
+    for key, value in source.items():
+        if key not in target:
+            target[key] = copy.deepcopy(value)
+            changed += 1
+        elif isinstance(target[key], dict) and isinstance(value, dict):
+            changed += _fill_missing(target[key], value)
+    return changed
+
+
+def _next_factory_id(domains, suffixes=()):
+    used = {
+        row.get("id")
+        for domain in domains
+        if isinstance(domain, dict)
+        for row in (
+            [domain]
+            + ([domain["orchestrator"]] if isinstance(domain.get("orchestrator"), dict) else [])
+            + list(domain.get("agents") or [])
+        )
+        if isinstance(row, dict)
+    }
+    n = len(domains) + 1
+    while (
+        f"D{n}" in used
+        or any(f"D{n}{suffix}" in used for suffix in suffixes)
+    ):
+        n += 1
+    return f"D{n}"
+
+
+def _replace_exact(value, replacements):
+    if isinstance(value, dict):
+        for key, item in value.items():
+            value[key] = _replace_exact(item, replacements)
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            value[index] = _replace_exact(item, replacements)
+    elif isinstance(value, str):
+        return replacements.get(value, value)
+    return value
+
+
+def _all_agent_ids(domains):
+    return {
+        row.get("id")
+        for domain in domains
+        if isinstance(domain, dict)
+        for row in (
+            ([domain["orchestrator"]] if isinstance(domain.get("orchestrator"), dict) else [])
+            + list(domain.get("agents") or [])
+        )
+        if isinstance(row, dict) and row.get("id")
+    }
+
+
+def _factory_id_map(domain, new_id, domains, old_id=None):
+    old_id = old_id or domain.get("id")
+    mapping = {}
+    if old_id and old_id != new_id:
+        mapping[old_id] = new_id
+    prefix = (old_id + "-") if old_id else None
+    dependent = [domain.get("orchestrator")] + list(domain.get("agents") or [])
+    occupied = _all_agent_ids(domains)
+    local = {
+        agent.get("id")
+        for agent in dependent
+        if isinstance(agent, dict) and agent.get("id")
+    }
+    next_agent = 1
+    assigned = {}
+    seen = set()
+    local_counts = {}
+    for agent in dependent:
+        if isinstance(agent, dict) and agent.get("id"):
+            local_counts[agent["id"]] = local_counts.get(agent["id"], 0) + 1
+
+    def fresh():
+        nonlocal next_agent
+        while True:
+            candidate = f"{new_id}-A{next_agent:02d}"
+            next_agent += 1
+            if candidate not in occupied:
+                return candidate
+
+    for agent in dependent:
+        if not isinstance(agent, dict) or not isinstance(agent.get("id"), str):
+            continue
+        old_agent_id = agent["id"]
+        replacement = None
+        if prefix and old_agent_id.startswith(prefix):
+            replacement = new_id + old_agent_id[len(old_id):]
+            if replacement in occupied and replacement != old_agent_id:
+                replacement = fresh()
+        elif sum(
+            row.get("id") == old_agent_id
+            for candidate in domains
+            if isinstance(candidate, dict)
+            for row in (
+                ([candidate["orchestrator"]]
+                 if isinstance(candidate.get("orchestrator"), dict) else [])
+                + list(candidate.get("agents") or [])
+            )
+            if isinstance(row, dict)
+        ) > 1:
+            replacement = fresh()
+        elif local_counts[old_agent_id] > 1 and old_agent_id in seen:
+            replacement = fresh()
+        if replacement and replacement != old_agent_id:
+            mapping.setdefault(old_agent_id, replacement)
+            assigned[id(agent)] = replacement
+            occupied.add(replacement)
+            local.add(replacement)
+        seen.add(old_agent_id)
+    return mapping, assigned
+
+
+def _factory_agent_collision(domain, domains):
+    other_ids = _all_agent_ids([
+        candidate
+        for candidate in domains
+        if isinstance(candidate, dict) and candidate is not domain
+    ])
+    local = _all_agent_ids([domain])
+    dependent = (
+        ([domain["orchestrator"]] if isinstance(domain.get("orchestrator"), dict) else [])
+        + list(domain.get("agents") or [])
+    )
+    ids = [row.get("id") for row in dependent if isinstance(row, dict) and row.get("id")]
+    return bool(local & other_ids) or len(ids) != len(set(ids))
+
+
+def _merge_factory_pair(bp, dfl, profile):
+    """Restore the factory domain/block pair without overwriting authored values."""
+    domains = bp.setdefault("domains", [])
+    existing_domain = factory_domain(bp)
+    raw_block = bp.get("factory")
+    existing_block = raw_block if isinstance(raw_block, dict) else None
+    canonical = _reference_factory(dfl, profile)
+    canonical_journey = canonical.pop("journey")
+    binding = canonical.get("naming_profile")
+    if profile is not None and existing_block is not None:
+        authored_binding = existing_block.get("naming_profile")
+        if authored_binding is not None and authored_binding != binding:
+            raise ValueError("naming profile binding conflict")
+        authored_method = existing_block.get("method")
+        if authored_method is not None and not isinstance(authored_method, dict):
+            raise ValueError("naming profile method must be an object")
+
+    id_map = {}
+    id_assignments = {}
+    if existing_domain is not None:
+        domain = existing_domain
+        domain_id = domain.get("id")
+        occupied = {
+            row.get("id")
+            for row in domains
+            if isinstance(row, dict) and row is not domain
+        }
+        if not domain_id:
+            requested_id = (
+                existing_block.get("journey")
+                if existing_block and existing_block.get("journey")
+                else None
+            )
+            domain_id = (
+                requested_id
+                if requested_id and requested_id not in occupied
+                else _next_factory_id(domains)
+            )
+            id_map, id_assignments = _factory_id_map(
+                domain, domain_id, domains, requested_id,
+            )
+            domain["id"] = domain_id
+        elif domain_id in occupied:
+            suffixes = [
+                row["id"][len(domain_id):]
+                for row in [domain.get("orchestrator")] + list(domain.get("agents") or [])
+                if (
+                    isinstance(row, dict)
+                    and isinstance(row.get("id"), str)
+                    and row["id"].startswith(domain_id + "-")
+                )
+            ]
+            fresh_id = _next_factory_id(domains, suffixes)
+            id_map, id_assignments = _factory_id_map(domain, fresh_id, domains)
+            domain_id = fresh_id
+            domain["id"] = domain_id
+        elif _factory_agent_collision(domain, domains):
+            id_map, id_assignments = _factory_id_map(domain, domain_id, domains)
+    else:
+        requested_id = (
+            existing_block.get("journey")
+            if existing_block and existing_block.get("journey")
+            else _next_factory_id(domains)
+        )
+        if any(
+            isinstance(row, dict)
+            and row.get("id") == requested_id
+            and row.get("kind") != "factory"
+            for row in domains
+        ):
+            raise ValueError(
+                f"factory journey {requested_id} conflicts with a business domain",
+            )
+        domain = copy.deepcopy(canonical_journey)
+        domain["id"] = requested_id
+        domain.setdefault("use_cases", [])
+        domains.append(domain)
+        domain_id = requested_id
+
+    if existing_block is None:
+        block = canonical
+        bp["factory"] = block
+        block_changed = True
+    else:
+        block = existing_block
+        before = copy.deepcopy(block)
+        _fill_missing(block, canonical)
+        block_changed = block != before
+
+    if block.get("journey") != domain_id:
+        block["journey"] = domain_id
+        block_changed = True
+
+    if id_map or id_assignments:
+        existing_map = block.get("id_map")
+        if existing_map is None:
+            existing_map = {}
+        elif not isinstance(existing_map, dict):
+            raise ValueError("factory id_map must be an object")
+        for old_id, new_id in id_map.items():
+            if old_id in existing_map and existing_map[old_id] != new_id:
+                raise ValueError("factory id_map conflict")
+        _replace_exact(domain, id_map)
+        _replace_exact(block, id_map)
+        for agent in [domain.get("orchestrator")] + list(domain.get("agents") or []):
+            if isinstance(agent, dict) and id(agent) in id_assignments:
+                agent["id"] = id_assignments[id(agent)]
+        existing_map.update(id_map)
+        if existing_map or block.get("id_map") is not None:
+            block["id_map"] = existing_map
+        block_changed = True
+
+    if existing_domain is None and existing_block is not None:
+        return [f"factory domain {domain_id}"]
+    if existing_domain is not None and existing_block is None:
+        return [f"factory block {domain_id}"]
+    if existing_domain is None and existing_block is None:
+        return [f"factory journey {domain_id}"]
+    if existing_domain is not None and existing_block is not None and block_changed:
+        return [f"factory reference {domain_id}"]
+    return []
+
+
+def add_canon(
+    bp: dict,
+    dfl: dict,
+    parts=("factory", "landing_zone", "adrs", "it_readiness", "feedback_loop", "risks"),
+    naming_profile=None,
+) -> list:
     added = []
     domains = bp.setdefault("domains", [])
-    if "factory" in parts and dfl.get("factory") and not factory_domain(bp):
-        canon = copy.deepcopy(dfl["factory"])
-        jd = canon.pop("journey")
-        used = {d.get("id") for d in domains if isinstance(d, dict)}
-        n = len(domains) + 1
-        while f"D{n}" in used:
-            n += 1
-        fid = f"D{n}"
-        jd["id"] = fid
-        jd["orchestrator"]["id"] = f"{fid}-LEAD"
-        for i, a in enumerate(jd.get("agents", [])):
-            a["id"] = f"{fid}-A{i + 1:02d}"
-            a.setdefault("lifecycle", "Planned")
-            a.setdefault("status", "hypothesis")
-        jd.setdefault("use_cases", [])
-        domains.append(jd)
-        canon["journey"] = fid
-        canon["roles"] = [{"id": f"{fid}-{r[0]}", "decides": r[1]} for r in canon.get("roles", [])]
-        if not isinstance(bp.get("factory"), dict):
-            bp["factory"] = canon
-        added.append(f"factory journey {fid}")
+    profile = None
+    if "factory" in parts and naming_profile is not None:
+        profile = _validated_naming_profile(naming_profile)
+    if "factory" in parts and dfl.get("factory"):
+        added.extend(_merge_factory_pair(bp, dfl["factory"], profile))
     arch = bp.setdefault("architecture", {})
     if "landing_zone" in parts and dfl.get("landing_zone") and not isinstance(arch.get("landing_zone"), dict):
         lz = copy.deepcopy(dfl["landing_zone"])

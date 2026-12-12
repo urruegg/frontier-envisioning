@@ -8,7 +8,7 @@ description: |
   Do NOT use for gathering context (frontier-context-discovery), general Blueprint HTML
   (frontier-blueprint), PRD/design (frontier-solution-design), names/icons
   (frontier-agent-identity), ordinary value (frontier-value-case), or a reviewed
-  full-repository ZIP (frontier-agent-factory, not an app generator), or workspace
+  Software Factory handover (frontier-software-factory, not an app generator), or workspace
   plan/check (frontier-workspace).
   Live integrations, MCP/React/SwiftUI source generators and FinOps operations
   are unavailable.
@@ -16,7 +16,7 @@ license: MIT
 metadata:
   category: productivity
   icon: DesignIdeas
-  version: "1.13.0"
+  version: "2.0.0"
   plugin: frontier-envisioning
   maturity: ga
   optional: "true"
@@ -29,7 +29,7 @@ metadata:
 
 *CP13 procedure maintenance: AI assistant, AI-assisted, 5 December 2026; original authorship retained.*
 
-Optional GA UX1 for the unreleased 1.13.0 candidate. GA is the maintainer's
+Optional GA UX1 for the unreleased 2.0.0 candidate. GA is the maintainer's
 product designation for this offline scope, not provider/native/tenant
 certification. Published 1.12.0 retains its original Preview metadata.
 Author an evidence-linked role/scenario model and
@@ -46,9 +46,10 @@ the UX showcase are requested, not automatically for every engagement or demo.
 General Blueprint HTML stays with **frontier-blueprint**; context gathering
 with **frontier-context-discovery**; PRD/design with **frontier-solution-design**;
 names/icons with **frontier-agent-identity**; ordinary value with
-**frontier-value-case**. **frontier-agent-factory** remains an explicitly
-requested full starter-repository ZIP producer from reviewed inputs, not an
-app code generator. FinOps cost operations are unavailable in this release.
+**frontier-value-case**. **frontier-software-factory** remains an explicit
+route for reviewed RP export, migration, Capability Baseline and the board;
+repository bootstrap returns `FACTORY_BOOTSTRAP_UNAVAILABLE` before I/O.
+FinOps cost operations are unavailable.
 Explicit workspace plan/check belongs to optional Preview **frontier-workspace**;
 UX does not provision any of its proposed host places.
 

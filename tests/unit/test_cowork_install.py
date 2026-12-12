@@ -7,6 +7,8 @@ import io
 import json
 import shutil
 import stat
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -38,11 +40,17 @@ class CoworkInstall(unittest.TestCase):
             skill = root / "skills" / name
             skill.mkdir(parents=True)
             fields = {
-                "maturity": ("ga" if name == "frontier-user-experience" and version in {"1.12.1", "1.12.2", "1.13.0"}
+                "maturity": ("preview" if name == "frontier-finops"
+                             else "ga" if name == "frontier-user-experience" and version in {
+                                 "1.12.1", "1.12.2", "1.13.0", "2.0.0",
+                             }
                              else "preview" if name in {"frontier-agent-factory", "frontier-user-experience", "frontier-workspace"}
                              else "ga"),
-                "optional": name in {"frontier-agent-factory", "frontier-process", "frontier-user-experience", "frontier-workspace"},
-                "requires_preview_ack": False,
+                "optional": name in {
+                    "frontier-finops", "frontier-agent-factory", "frontier-process",
+                    "frontier-user-experience", "frontier-workspace",
+                },
+                "requires_preview_ack": name == "frontier-finops",
             }
             text = f'---\nname: {name}\nmetadata:\n  version: "{version}"\n'
             text += "".join(
@@ -187,6 +195,96 @@ class CoworkInstall(unittest.TestCase):
         self.assertTrue(any(str(missing) in reason for reason in result["problems"]))
         self.assertEqual(self.snapshot(), before)
         self.assertFalse(missing.exists())
+
+    def test_explicit_root_without_inventory_never_falls_back_to_installer_package(self):
+        empty = self.base / "explicit-empty-root"
+        empty.mkdir()
+        script = self.package / "install/prepare_install.py"
+        script.write_bytes((Path(__file__).resolve().parents[2] / "plugin/install/prepare_install.py").read_bytes())
+        run = subprocess.run(
+            [
+                sys.executable, "-S", "-B", str(script),
+                "--root", str(empty), "--installed", str(self.installed),
+            ],
+            cwd=self.base, capture_output=True, text=True, encoding="utf-8",
+            check=False,
+        )
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+        report = json.loads(run.stdout)
+        self.assertFalse(report["verified"])
+        self.assertEqual(report["skills"], [])
+        self.assertEqual(report["copy_calls"], [])
+        self.assertTrue(any("install/plugin-install.json" in reason
+                            for reason in report["problems"]))
+
+    def test_finite_110_profile_refuses_coherent_subsets_and_metadata_drift(self):
+        self.names = (
+            "frontier-envisioning", "frontier-context-discovery", "frontier-blueprint",
+            "frontier-solution-design", "frontier-agent-identity", "frontier-value-case",
+            "frontier-finops", "frontier-process",
+        )
+        expected = {"skills/" + name for name in self.names}
+        for version in ("1.10.0", "1.10.1"):
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory) / "package"
+                spec = self.make_package(root, version=version)
+                self.package = root
+                code, report = self.invoke()
+                self.assertEqual(code, 0, report)
+                self.assertEqual(
+                    self.installer.FINITE_SKILLS[version],
+                    (expected, frozenset()),
+                )
+
+                duplicate = list(spec["skills"])
+                duplicate.append(dict(spec["skills"][0]))
+                duplicate_spec = dict(spec, skills=duplicate)
+                self.write_json(root / "install/plugin-install.json", duplicate_spec)
+                code, report = self.invoke()
+                self.assertEqual(code, 1, report)
+                self.assertTrue(any("duplicate registered skill" in reason
+                                    for reason in report["problems"]), report)
+
+                metadata = dict(spec)
+                metadata["skills"] = [dict(row) for row in spec["skills"]]
+                finops = next(row for row in metadata["skills"]
+                              if row["name"] == "frontier-finops")
+                finops["requires_preview_ack"] = False
+                self.write_json(root / "install/plugin-install.json", metadata)
+                code, report = self.invoke()
+                self.assertEqual(code, 1, report)
+                self.assertTrue(any("FinOps" in reason or "metadata differs" in reason
+                                    for reason in report["problems"]), report)
+
+                self.write_json(root / "install/plugin-install.json", spec)
+                manifest = {
+                    "version": version,
+                    "agentSkills": [{"folder": row["folder"]} for row in spec["skills"]],
+                }
+                manifest["agentSkills"].append(dict(manifest["agentSkills"][0]))
+                self.write_json(root / "manifest.json", manifest)
+                code, report = self.invoke()
+                self.assertEqual(code, 1, report)
+                self.assertTrue(any("duplicate registered skill" in reason
+                                    for reason in report["problems"]), report)
+
+                subset = dict(spec)
+                subset["skills"] = list(spec["skills"][:-1])
+                self.write_json(root / "install/plugin-install.json", subset)
+                shutil.rmtree(root / "skills/frontier-process")
+                self.write_json(root / "manifest.json", {
+                    "version": version,
+                    "agentSkills": [{"folder": row["folder"]} for row in subset["skills"]],
+                })
+                code, report = self.invoke()
+                self.assertEqual(code, 1, report)
+                self.assertTrue(any("frontier-process" in reason
+                                    for reason in report["problems"]), report)
+                self.assertEqual(report["copy_calls"], [])
+
+        for version in ("1.10.0", "1.10.1"):
+            self.assertFalse(self.installer.unsupported_inventory_version(version))
+        self.assertTrue(self.installer.unsupported_inventory_version("1.10.2"))
 
     def stage(self, package=None, working=None):
         package = self.package if package is None else package
@@ -497,6 +595,47 @@ class CoworkInstall(unittest.TestCase):
         self.assertEqual(row["status"], "unknown")
         self.assertIsNone(row["installed_equal"])
         self.assertTrue(row["installed_problems"])
+
+    def test_installed_root_listing_denial_is_a_structured_blocker(self):
+        self.installed.mkdir()
+        original_iterdir = Path.iterdir
+
+        def iterdir(path):
+            if path == self.installed:
+                raise PermissionError("synthetic denied installed root listing")
+            return original_iterdir(path)
+
+        before = self.snapshot()
+        with mock.patch.object(Path, "iterdir", iterdir):
+            code, result = self.invoke()
+        self.assertEqual(code, 1, result)
+        self.assertFalse(result["verified"])
+        self.assertTrue(result["migration_required"])
+        self.assertTrue(result["package_verified"])
+        self.assertEqual(result["copy_calls"], [])
+        self.assertTrue(any("installed root" in blocker and "denied" in blocker
+                            for blocker in result["blockers"]), result)
+        self.assertIn("Do not save", result["after_install"])
+        self.assertEqual(self.snapshot(), before)
+
+    def test_installed_root_check_denial_is_a_structured_blocker(self):
+        self.installed.mkdir()
+        original_checked = self.installer.checked_directory
+
+        def checked_directory(path):
+            if path == self.installed:
+                raise PermissionError("synthetic denied installed root check")
+            return original_checked(path)
+
+        with mock.patch.object(self.installer, "checked_directory", checked_directory):
+            code, result = self.invoke()
+        self.assertEqual(code, 1, result)
+        self.assertFalse(result["verified"])
+        self.assertTrue(result["migration_required"])
+        self.assertTrue(result["package_verified"])
+        self.assertEqual(result["copy_calls"], [])
+        self.assertTrue(any("installed root" in blocker and "denied" in blocker
+                            for blocker in result["blockers"]), result)
 
     def test_reparse_package_or_draft_paths_are_rejected_without_following(self):
         working = self.stage()

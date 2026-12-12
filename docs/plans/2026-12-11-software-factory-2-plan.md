@@ -7,7 +7,7 @@
 | Author | AI assistant; AI-assisted, read-only repository research and implementation planning |
 | Status | Draft C0 amendment 0.4, unapproved; historical exact plan 0.3 approved; G0/G1 open; no implementation |
 | Scope | Frontier Envisioning **2.0.0**, not 1.14.0: all selected P1–P11, including package-first contracts, explicit migration, independent capability reporting, offline board and required delivery/validation of user-optional bootstrap |
-| References | [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [publication/design receipt](https://github.com/urruegg/frontier-envisioning/issues/119#issuecomment-7617648191), [published design commit](https://github.com/urruegg/frontier-envisioning/commit/28a4e65515dd4d945e03984b2f73431b3f6d01a8), [idea](../ideas/2026-12-11-software-factory-2.md), [design](../specs/2026-12-11-software-factory-2-design.md), [SPRINT-018](../sprints/SPRINT-018-software-factory-2.md), [plans](README.md), [ideas catalogue](../ideas/README.md), [specifications](../specs/README.md), [sprints catalogue](../sprints/README.md), [AGENTS](../../AGENTS.md), [PRD A.12](../prd.md#a12-release-plan), [PRD A.13](../prd.md#a13-open-decisions), [architecture and B.9](../solution-design.md#b9-quality-and-testing), [ADR catalogue](../adr/README.md) |
+| References | [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [publication/design receipt](https://github.com/urruegg/frontier-envisioning/issues/119#issuecomment-7617648191), [published design commit](https://github.com/urruegg/frontier-envisioning/commit/28a4e65515dd4d945e03984b2f73431b3f6d01a8), [idea](../ideas/2026-12-11-software-factory-2.md), [design](../specs/2026-12-11-software-factory-2-design.md), [Current SPRINT-018 0.6](../sprints/SPRINT-018-software-factory-2.md), [plans](README.md), [ideas catalogue](../ideas/README.md), [specifications](../specs/README.md), [sprints catalogue](../sprints/README.md), [AGENTS](../../AGENTS.md), [PRD A.12](../prd.md#a12-release-plan), [PRD A.13](../prd.md#a13-open-decisions), [architecture and B.9](../solution-design.md#b9-quality-and-testing), [ADR catalogue](../adr/README.md) |
 
 > **For agentic workers:** Historical plan 0.3 is human-approved. Current C0
 > amendment 0.4 is unapproved. G0 and G1 remain open and Task1 is stopped until
@@ -87,7 +87,8 @@ deployment is implied, and authors cannot self-approve.
 
 These entries are plan0.3 execution gates with the C0 0.4 amendment. Current
 readiness, evidence chronology and exact-head validation are governed by
-SPRINT-018 0.4; draft-time observations below are not current status claims.
+[Current SPRINT-018 0.6](../sprints/SPRINT-018-software-factory-2.md);
+draft-time observations below are not current status claims.
 
 | Gate | Required evidence and action | Blocks |
 |---|---|---|

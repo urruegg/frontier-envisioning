@@ -234,21 +234,15 @@ def source_receipt(receipt, export_id, created_at, archive_bytes):
                        receipt["bootstrap_approval"]["reference"]) is not None, "FACTORY_DISCOVERY")
 
 
-def validate_intake(data, schema, baseline, originals=None, history=None):
-    """Validate receiver records and actual bytes; no acceptance downgrade or authentication."""
+def validate_legacy_semantics(data, schema):
+    """Validate legacy intake shape and provenance without reading any files."""
     schema = _fixed_schema(schema)
     need(len(encoded(data)) <= MIB, "FACTORY_LIMIT")
     need(conforms(schema, data), "FACTORY_INTAKE_SCHEMA")
     _record_ids(data)
-    baselines = _byte_map(baseline)
-    sources = None if originals is None else _byte_map(originals)
-    history = {} if history is None else history
-    need(isinstance(history, dict) and len(history) <= 127, "FACTORY_HISTORY")
-    need(data["intake_id"] not in history, "FACTORY_HISTORY")
-    for record_id in history:
-        identity(record_id)
 
     selected = [row["solution_id"] for row in data["selected_solutions"]]
+    need(len(selected) == len(set(selected)), "FACTORY_SELECTION")
     all_ids = list(selected)
     for field in ("artifacts", "requirements", "gaps", "decisions"):
         all_ids.extend(row["id"] for row in data[field])
@@ -289,11 +283,33 @@ def validate_intake(data, schema, baseline, originals=None, history=None):
     for statuses in declared.values():
         need(bool(statuses) and (len(statuses) == 1 or set(statuses) == {"provided"}), "FACTORY_APPLICABILITY")
 
-    remaining = 64 * MIB
-    for row, source_name, target_name in _artifact_paths(data):
+    for row, _source_name, _target_name in _artifact_paths(data):
         source, target, transform = row["source"], row["baseline"], row["transformation"]
         need(all(re.fullmatch(r"[0-9a-f]{64}", record["sha256"]) is not None for record in (source, target)),
              "FACTORY_DIGEST")
+        same = source["sha256"] == target["sha256"]
+        if transform["kind"] == "none":
+            need(same and transform["approval"] is None, "FACTORY_TRANSFORMATION")
+        else:
+            need(not same and transform["approval"] is not None, "FACTORY_TRANSFORMATION")
+    return data
+
+
+def validate_intake(data, schema, baseline, originals=None, history=None):
+    """Validate receiver records and actual bytes; no acceptance downgrade or authentication."""
+    schema = _fixed_schema(schema)
+    validate_legacy_semantics(data, schema)
+    baselines = _byte_map(baseline)
+    sources = None if originals is None else _byte_map(originals)
+    history = {} if history is None else history
+    need(isinstance(history, dict) and len(history) <= 127, "FACTORY_HISTORY")
+    need(data["intake_id"] not in history, "FACTORY_HISTORY")
+    for record_id in history:
+        identity(record_id)
+
+    remaining = 64 * MIB
+    for row, source_name, target_name in _artifact_paths(data):
+        source, target = row["source"], row["baseline"]
         for record, name, files in ((target, target_name, baselines), (source, source_name, sources)):
             if files is None:
                 continue
@@ -302,11 +318,6 @@ def validate_intake(data, schema, baseline, originals=None, history=None):
             need(0 < len(raw) <= min(16 * MIB, remaining), "FACTORY_LIMIT")
             remaining -= len(raw)
             need(digest(raw) == record["sha256"], "FACTORY_DIGEST")
-        same = source["sha256"] == target["sha256"]
-        if transform["kind"] == "none":
-            need(same and transform["approval"] is None, "FACTORY_TRANSFORMATION")
-        else:
-            need(not same and transform["approval"] is not None, "FACTORY_TRANSFORMATION")
 
     prior, seen = data["supersedes"], {data["intake_id"]}
     while prior is not None:

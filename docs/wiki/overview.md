@@ -40,14 +40,16 @@ executes a business action. Agent branding does not provision Entra identities.
    label does not authorise a build.
 
 Use ordinary Value Case when assessing MVP benefits. Add optional Process
-only for requested business-object/data-product work, optional UX only for
-requested role/scenario design, and Factory only for an explicit reviewed
-full starter-repository ZIP. [Workspace](skills/frontier-workspace.md) is only
+only for requested business-object/data-product work and optional UX only for
+requested role/scenario design. Route explicit reviewed-RP, migration,
+baseline or board work to `frontier-software-factory`. Repository bootstrap
+returns `FACTORY_BOOTSTRAP_UNAVAILABLE` before I/O pending the actual renamed
+receiver. [Workspace](skills/frontier-workspace.md) is only
 for an explicit offline planning/check request. None is an automatic next step.
 
 ## Exact current-source inventory
 
-| Registered skill | Current 1.13.0 designation | Routing outcome |
+| Registered skill | Current 2.0.0 source designation | Routing outcome |
 |---|---|---|
 | `frontier-envisioning` | GA | Coordinate phases and next actions |
 | `frontier-context-discovery` | GA | Scoped authorised evidence and context |
@@ -56,7 +58,7 @@ for an explicit offline planning/check request. None is an automatic next step.
 | `frontier-agent-identity` | GA | Proposed customer names, colours and identity kit |
 | `frontier-value-case` | GA | Owned ordinary value ranges and cost availability |
 | `frontier-process` | Optional GA | Local ontology/CDM/data-product proposals |
-| `frontier-agent-factory` | Optional Preview | Reviewed offline full starter ZIP |
+| `frontier-software-factory` | Optional Preview | RP export/migration, independent baseline/board; bootstrap refusal |
 | `frontier-user-experience` | Optional GA | Evidence-linked model and selected HTML simulations |
 | `frontier-workspace` | Optional Preview | Offline check/internal proposal and separate private record |
 
@@ -70,10 +72,10 @@ or verified ROI. Exclusion does not remove an older user's installed copy.
 
 | State | How to use it |
 |---|---|
-| Published 1.12.0, 4 December 2026 | Download its immutable exact ZIP; UX and Factory have original Preview metadata |
+| Historical published 1.12.0, 4 December 2026 | Download its immutable exact ZIP; UX and Agent Factory have original Preview metadata |
 | Earlier 1.12.1 source preparation | Dated GA designation for delivered offline UX1; not a replacement for the published ZIP |
 | Earlier 1.12.2 wiki/reference candidate | Nine-skill/eight-GA predecessor; evidence is source-qualified, not new 1.13.0 proof |
-| Published 1.13.0, 6 December 2026 | Ten skills/eight GA/two optional Preview; adaptive offline control planes and explicit Workspace proposals, not live apps or remote creation |
+| Historical published 1.13.0, 6 December 2026 | Ten skills/eight GA/two optional Preview; registered name is `frontier-agent-factory`, not the current 2.0 Software Factory name |
 
 Use the [actual 1.13.0 release](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.13.0)
 and its exact checksum for downloads. The maintainer's

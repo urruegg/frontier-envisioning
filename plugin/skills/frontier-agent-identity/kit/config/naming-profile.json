@@ -1,0 +1,122 @@
+{
+  "schema": "frontier-naming-profile/1.0",
+  "profile_id": "frontier-software-factory",
+  "revision": 1,
+  "profile_language": "en",
+  "display_name_terms": {
+    "domain": "Domain",
+    "subsystem": "Subsystem",
+    "tech_stack": "Tech Stack",
+    "feature": "Feature",
+    "work_package": "Work Package",
+    "requirements_package": "Requirements Package",
+    "capability_baseline": "Capability Baseline",
+    "coding_agent": "Coding Agent",
+    "checker": "Checker"
+  },
+  "phases": [
+    {
+      "id": "triage",
+      "label": "Triage"
+    },
+    {
+      "id": "specification",
+      "label": "Specification"
+    },
+    {
+      "id": "gate-spec",
+      "label": "Gate Spec"
+    },
+    {
+      "id": "planning",
+      "label": "Planning"
+    },
+    {
+      "id": "test-design",
+      "label": "Test Design"
+    },
+    {
+      "id": "implementation",
+      "label": "Implementation"
+    },
+    {
+      "id": "review",
+      "label": "Review"
+    },
+    {
+      "id": "integration",
+      "label": "Integration"
+    },
+    {
+      "id": "sit",
+      "label": "SIT"
+    },
+    {
+      "id": "acceptance",
+      "label": "Acceptance"
+    },
+    {
+      "id": "gate-go-live",
+      "label": "Gate Go-Live"
+    },
+    {
+      "id": "release",
+      "label": "Release"
+    },
+    {
+      "id": "operate-learn",
+      "label": "Operate & Learn"
+    }
+  ],
+  "roles": [
+    {
+      "id": "coding-agent",
+      "label": "Coding Agent",
+      "kind": "coding-agent"
+    },
+    {
+      "id": "checker",
+      "label": "Checker",
+      "kind": "checker"
+    },
+    {
+      "id": "persona",
+      "label": "Persona",
+      "kind": "persona"
+    },
+    {
+      "id": "human-decision",
+      "label": "Human decision",
+      "kind": "human-decision"
+    }
+  ],
+  "environments": [
+    {
+      "name": "DEV",
+      "postfix": "DEV",
+      "production": false
+    },
+    {
+      "name": "TEST",
+      "postfix": "TEST",
+      "production": false
+    },
+    {
+      "name": "PROD",
+      "postfix": "PROD",
+      "production": true
+    }
+  ],
+  "terminology": [
+    {
+      "preferred": "Software Factory",
+      "avoid": [
+        "Agent Factory",
+        "factory floor",
+        "production line",
+        "assembly line"
+      ],
+      "applies_to": "generated-text"
+    }
+  ]
+}
