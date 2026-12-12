@@ -261,7 +261,9 @@ def conforms(rule, value, root=None, depth=0):
     kind = rule.get("type")
     types = {"object": isinstance(value, dict), "array": isinstance(value, list),
              "string": isinstance(value, str), "integer": type(value) is int,
-             "number": type(value) in (int, float), "boolean": type(value) is bool,
+             "number": type(value) is int
+             or (type(value) is float and math.isfinite(value)),
+             "boolean": type(value) is bool,
              "null": value is None}
     if kind is not None:
         need(kind in types, "FACTORY_SCHEMA")

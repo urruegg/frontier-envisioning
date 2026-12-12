@@ -328,6 +328,23 @@ class CapabilityBaselineTests(unittest.TestCase):
         checked = baseline.validate_baseline(report, package=package)
         self.assertEqual(checked["records"][0]["environment"], long_value)
 
+    def test_schema_and_runtime_reject_non_finite_evidence_numbers(self):
+        schema = json.loads(
+            (F / "references/capability-baseline.schema.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        package = self.package()
+        for value in (float("nan"), float("inf"), -float("inf")):
+            report = self.report(package)
+            report["records"][0]["evidence"][0]["value"] = value
+            with self.subTest(value=repr(value)):
+                self.assertFalse(common.conforms(schema, report))
+                with self.assertRaisesRegex(
+                    common.FactoryError, r"^SF2_BASELINE_SHAPE$"
+                ):
+                    baseline.validate_baseline(report, package=package)
+
 
 if __name__ == "__main__":
     unittest.main()

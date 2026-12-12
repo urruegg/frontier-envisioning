@@ -665,6 +665,11 @@ class RequirementsPackageContracts(unittest.TestCase):
         self.assertTrue(common.conforms(rule, "a" * 64))
         self.assertFalse(common.conforms(rule, "a" * 64 + "\n"))
 
+    def test_schema_evaluator_rejects_non_finite_numbers_as_non_json(self):
+        for value in (float("nan"), float("inf"), -float("inf")):
+            with self.subTest(value=repr(value)):
+                self.assertFalse(common.conforms({"type": "number"}, value))
+
     def test_export_schema_rejects_malformed_dynamic_approval_values(self):
         schema = common.decode(
             (F / "references" / "requirements-export.schema.json").read_bytes()
