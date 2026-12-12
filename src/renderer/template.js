@@ -729,6 +729,7 @@ function icon(k){ var sp = document.createElement("span"); sp.className = "ic-wr
 
 /* ---------------- views and state ---------------- */
 var SF2_ENGINEERING = ["not-yet-reported","not-started","in-progress","blocked","completed","not-applicable","reported"];
+var SF2_ENVIRONMENTS = ["DEV","SIT","TEST","PROD"];
 var VIEWS = [
   {id:"overview", label:"Overview", part:"Vision"},
   {id:"org", label:"Org model", part:"Vision"},
@@ -3721,7 +3722,8 @@ function sf2Valid(S){
   });
   var environments = {};
   if (!Array.isArray(P.environments) || !P.environments.length || !P.environments.every(function(environment){
-    if (!sf2Object(environment) || !sf2Text(environment.name) || environments[environment.name]) return false;
+    if (!sf2Object(environment) || !sf2Text(environment.name) || SF2_ENVIRONMENTS.indexOf(environment.name) < 0 ||
+        environments[environment.name]) return false;
     environments[environment.name] = true; return true;
   })) return false;
   if (!phases || !Array.isArray(B.historical_reports) || !sf2Text(RP.rp_id) ||
@@ -3749,7 +3751,7 @@ function sf2Valid(S){
   var current = E.records.every(function(r){
     return sf2Object(r) && sf2Text(r.rp_id) &&
       String(r.rp_id).trim().toLowerCase() === RP.rp_id.trim().toLowerCase() &&
-      r.rp_revision === RP.revision && !!environments[r.environment] &&
+      r.rp_revision === RP.revision && SF2_ENVIRONMENTS.indexOf(r.environment) >= 0 &&
       typeof r.phase === "string" && !!seen[r.phase] && sf2Text(r.source) &&
       sf2Text(r.source_version) && sf2Text(r.as_of) &&
       ["not-started","in-progress","blocked","completed","not-applicable"].indexOf(r.status) >= 0 &&
@@ -3771,7 +3773,7 @@ function sf2Valid(S){
   return B.historical_reports.every(function(report){
     return sf2Object(report) && Array.isArray(report.records) && report.records.every(function(r){
       var key = String(r && r.rp_id || "").toLowerCase() + "|" + (r && r.rp_revision);
-      return sf2Object(r) && history[key] && !!environments[r.environment] && typeof r.phase === "string" &&
+      return sf2Object(r) && history[key] && SF2_ENVIRONMENTS.indexOf(r.environment) >= 0 && typeof r.phase === "string" &&
         !!seen[r.phase] && sf2Text(r.source) && sf2Text(r.source_version) && sf2Text(r.as_of) &&
         ["not-started","in-progress","blocked","completed","not-applicable"].indexOf(r.status) >= 0 &&
         Array.isArray(r.evidence) && r.evidence.every(sf2EvidenceValid);

@@ -291,6 +291,33 @@ test("SF2-R1 accepts nullable resolved readiness gaps and finite evidence scalar
   }
 });
 
+test("SF2-R1 accepts B1 SIT but rejects unknown custom environments", async (t) => {
+  for (const [label, environment, valid] of [
+    ["SIT is canonical in B1", "SIT", true],
+    ["custom environment is unknown", "STAGING", false]
+  ]) {
+    await t.test(label, async () => {
+      const projected = clone(currentReport);
+      projected.factory.board.cards[0].engineering.records[0].environment = environment;
+      const bp = await openFactory(projected);
+      try {
+        await bp.go("#/plan");
+        const engineering = bp.view().querySelector('[data-sf2-axis="engineering"]');
+        if (valid) {
+          assert.ok(engineering);
+          assert.match(txt(engineering), /SIT/);
+        } else {
+          assert.equal(engineering, null);
+          assert.match(txt(bp.view().querySelector("[data-sf2-board]")), /could not be drawn safely/i);
+        }
+        assert.deepEqual(bp.errors, []);
+      } finally {
+        await bp.close();
+      }
+    });
+  }
+});
+
 test("SF2-R1 handed-over requires an exact projected delivery", async (t) => {
   const delivered = clone(noReport);
   delivered.factory.board.cards[0].envisioning = "handed-over";
