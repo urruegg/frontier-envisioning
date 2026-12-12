@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from factory_common import need
-from requirements_model import canonical_bytes
+from requirements_model import canonical_bytes, readiness_gaps
 
 
 _INLINE_ESCAPES = frozenset(r"\`*_{}[]<>()#+-.!|")
@@ -21,10 +21,16 @@ def markdown(package, profile=None):
     from factory_projection import check_generated_terminology
 
     check_generated_terminology(package, profile, customer=True)
+    signoff = package.get("business_signoff")
+    need(
+        signoff is None
+        or signoff["disposition"] != "approved"
+        or not readiness_gaps(package),
+        "SF2_READINESS_BLOCKED",
+    )
     payload = canonical_bytes(package).decode("utf-8")
     domain = package["domain"]["id"]
     profile_binding = package["naming_profile"]
-    signoff = package.get("business_signoff")
     status = "draft" if signoff is None else signoff["disposition"]
     return (
         f"# Requirements Package {md_meta(package['rp_id'])} "

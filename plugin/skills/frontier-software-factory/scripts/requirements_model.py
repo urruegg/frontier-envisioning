@@ -37,7 +37,17 @@ _TOP_ORDER = (
     "subsystems",
     "work_packages",
     "split_links",
+    "readiness",
     "material_inventory",
+)
+_READINESS_ORDER = ("id", "applicability", "role", "gap", "evidence")
+_READINESS_IDS = (
+    "integration-truth",
+    "dev-per-tech-stack",
+    "service-doubles",
+    "synthetic-data",
+    "ci-duration",
+    "preview-affordability",
 )
 _REFERENCE_ORDER = ("id", "source", "source_version")
 _QUALIFIED_ORDER = (*_REFERENCE_ORDER, "rp_id", "rp_revision")
@@ -210,6 +220,13 @@ def _canonical_shape(package):
                 "reason": item["reason"],
             }
             for item in sorted(package["split_links"], key=_split_link_key)
+        ]
+    if "readiness" in package:
+        by_id = {item["id"]: item for item in package["readiness"]}
+        result["readiness"] = [
+            _ordered(by_id[item_id], _READINESS_ORDER)
+            for item_id in _READINESS_IDS
+            if item_id in by_id
         ]
     result["material_inventory"] = sorted(
         (_ordered(item, _INVENTORY_ORDER) for item in package["material_inventory"]),
@@ -861,6 +878,71 @@ def canonical_inventory(inventory):
     return _bytes(ordered)
 
 
+def _readiness_failure(package):
+    readiness = package.get("readiness", [])
+    need(isinstance(readiness, list), "SF2_PACKAGE_INVALID")
+    seen = set()
+    for item in readiness:
+        need(
+            isinstance(item, dict)
+            and set(item) == set(_READINESS_ORDER)
+            and item.get("id") in _READINESS_IDS
+            and item["id"] not in seen,
+            "SF2_PACKAGE_INVALID",
+        )
+        seen.add(item["id"])
+        need(
+            item.get("applicability")
+            in ("applicable", "not-applicable", "to-confirm"),
+            "SF2_PACKAGE_INVALID",
+        )
+        for field in ("role", "evidence"):
+            _single_line(item.get(field))
+        gap = item.get("gap")
+        if gap is not None:
+            _single_line(gap)
+        need(
+            (
+                item["applicability"] == "to-confirm"
+                and gap is not None
+            )
+            or (
+                item["applicability"] != "to-confirm"
+                and (
+                    item["applicability"] == "applicable"
+                    or gap is None
+                )
+            ),
+            "SF2_PACKAGE_INVALID",
+        )
+
+
+def readiness_gaps(package):
+    """Return detached blocking and unresolved readiness findings."""
+    _readiness_failure(package)
+    supplied = {
+        item["id"]: copy.deepcopy(item)
+        for item in package.get("readiness", [])
+    }
+    gaps = []
+    for item_id in _READINESS_IDS:
+        if item_id not in supplied:
+            gaps.append(
+                {
+                    "id": item_id,
+                    "applicability": "to-confirm",
+                    "role": None,
+                    "gap": "Readiness item is absent.",
+                    "evidence": None,
+                }
+            )
+            continue
+        item = supplied[item_id]
+        if item["applicability"] == "to-confirm" or item["gap"] is not None:
+            gaps.append(_ordered(item, _READINESS_ORDER))
+    return gaps
+
+
 def validate_package(package, *, package_set=(), profile):
     """Validate a bounded RP and return a detached, C0-ordered copy."""
     need(isinstance(package, dict), "SF2_PACKAGE_INVALID")
@@ -874,6 +956,14 @@ def validate_package(package, *, package_set=(), profile):
     _shape_failure(package, schema, profile)
     _semantic_failure(package, package_set)
     validate_wbs(package, package_set=package_set)
+    gaps = readiness_gaps(package)
+    signoff = package.get("business_signoff")
+    need(
+        signoff is None
+        or signoff["disposition"] != "approved"
+        or not gaps,
+        "SF2_READINESS_BLOCKED",
+    )
     checked = _canonical_shape(copy.deepcopy(package))
     need(len(encoded(checked)) <= MIB, "SF2_PACKAGE_INVALID")
     return checked

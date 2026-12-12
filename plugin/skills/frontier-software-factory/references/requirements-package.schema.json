@@ -248,6 +248,12 @@
         }
       }
     },
+    "readiness": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/readinessItem"
+      }
+    },
     "material_inventory": {
       "type": "array",
       "items": {
@@ -422,6 +428,52 @@
         },
         "mode": {
           "const": "0644"
+        }
+      }
+    },
+    "readinessItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "applicability",
+        "role",
+        "gap",
+        "evidence"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "integration-truth",
+            "dev-per-tech-stack",
+            "service-doubles",
+            "synthetic-data",
+            "ci-duration",
+            "preview-affordability"
+          ]
+        },
+        "applicability": {
+          "enum": [
+            "applicable",
+            "not-applicable",
+            "to-confirm"
+          ]
+        },
+        "role": {
+          "$ref": "#/$defs/text"
+        },
+        "gap": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "$ref": "#/$defs/text"
         }
       }
     },
