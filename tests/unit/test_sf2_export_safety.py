@@ -420,6 +420,38 @@ class ExportSafety(unittest.TestCase):
         self.assertTrue((case["out"] / "requirements-package.json").is_file())
         self.assertEqual(scans, [], "root identity must be checked before tree scan")
 
+    def test_published_file_replaced_after_content_read_is_rechecked(self):
+        case = self.case("post-scan-race")
+        original_read = exporter._read
+        reads = 0
+
+        def replace_after_content_read(root, relative, limit):
+            nonlocal reads
+            raw = original_read(root, relative, limit)
+            if root == case["out"]:
+                reads += 1
+                if reads == 3:
+                    target = case["out"] / "requirements-package.md"
+                    bytes_ = target.read_bytes()
+                    target.unlink()
+                    target.write_bytes(bytes_)
+            return raw
+
+        result, stdout = self.call_export(
+            case,
+            mock.patch.object(
+                exporter,
+                "_read",
+                side_effect=replace_after_content_read,
+            ),
+        )
+
+        self.assertEqual(result, 1, stdout)
+        self.assertEqual(json.loads(stdout)["error"], "SF2_EXPORT_INVALID")
+        self.assertFalse(case["receipt"].exists())
+        self.assertTrue(case["out"].is_dir())
+        self.assertTrue((case["out"] / "requirements-package.md").is_file())
+
     def _published_mutation_refused(self, mutate, preserve_replacement=False):
         case = self.case()
         original_publish = exporter.archive.publish_directory

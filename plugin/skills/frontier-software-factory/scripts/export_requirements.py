@@ -256,8 +256,7 @@ def _same_published_root(output, reserved_identity):
     )
 
 
-def _verify_published_output(output, receipt, reserved_identity):
-    _same_published_root(output, reserved_identity)
+def _published_tree(output, receipt):
     expected_files = {row["path"] for row in receipt["output_inventory"]}
     expected_directories = {
         "/".join(parts)
@@ -269,6 +268,7 @@ def _verify_published_output(output, receipt, reserved_identity):
     }
     budget = len(expected_files) + len(expected_directories) + 1
     actual_files, actual_directories = set(), set()
+    snapshot = {}
     pending = [(output, "")]
     try:
         while pending:
@@ -290,6 +290,12 @@ def _verify_published_output(output, receipt, reserved_identity):
                     )
                     if stat.S_ISDIR(info.st_mode):
                         actual_directories.add(name)
+                        snapshot[name] = (
+                            "directory",
+                            stat.S_IMODE(info.st_mode),
+                            info.st_dev,
+                            info.st_ino,
+                        )
                         pending.append((path, name))
                     else:
                         need(
@@ -297,6 +303,12 @@ def _verify_published_output(output, receipt, reserved_identity):
                             "SF2_EXPORT_INVALID",
                         )
                         actual_files.add(name)
+                        snapshot[name] = (
+                            "file",
+                            stat.S_IMODE(info.st_mode),
+                            info.st_dev,
+                            info.st_ino,
+                        )
         need(
             actual_files == expected_files
             and actual_directories == expected_directories,
@@ -304,6 +316,12 @@ def _verify_published_output(output, receipt, reserved_identity):
         )
     except OSError:
         raise FactoryError("SF2_EXPORT_INVALID") from None
+    return snapshot
+
+
+def _verify_published_output(output, receipt, reserved_identity):
+    _same_published_root(output, reserved_identity)
+    first_tree = _published_tree(output, receipt)
 
     actual_rows = []
     for expected in receipt["output_inventory"]:
@@ -328,6 +346,8 @@ def _verify_published_output(output, receipt, reserved_identity):
         digest(actual_manifest) == receipt["output_manifest_sha256"],
         "SF2_EXPORT_INVALID",
     )
+    second_tree = _published_tree(output, receipt)
+    need(second_tree == first_tree, "SF2_EXPORT_INVALID")
     _same_published_root(output, reserved_identity)
 
 
