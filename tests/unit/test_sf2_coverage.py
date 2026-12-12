@@ -331,6 +331,36 @@ class RequirementsCoverage(unittest.TestCase):
         ):
             model.validate_wbs(package, package_set=(candidate,))
 
+    def test_malformed_package_rp_id_type_raises_static_package_error(self):
+        package = self.fixture.package()
+        package["rp_id"] = 7
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+        ):
+            model.validate_wbs(package)
+
+        package = self.fixture.package()
+        package["supersedes"] = {"rp_id": 7, "revision": 1}
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+        ):
+            model.validate_wbs(package)
+
+    def test_malformed_qualified_reference_types_raise_static_reference_errors(self):
+        malformed_fields = (
+            ("rp_id", 7),
+            ("id", 7),
+            ("source", 7),
+            ("source_version", 7),
+        )
+        for field, value in malformed_fields:
+            package = self.fixture.package()
+            package["work_packages"][0]["coverage"][0]["acceptance"][field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_REFERENCE_INVALID$"
+            ):
+                model.validate_wbs(package)
+
     def test_split_links_reject_dangling_and_malformed_references(self):
         package = self.fixture.package()
         package["split_links"] = [

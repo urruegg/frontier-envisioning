@@ -331,7 +331,9 @@ def _reference_failure(package):
         need(present[0] == present[1], "SF2_REFERENCE_INVALID")
         if present[0]:
             need(
-                re.fullmatch(r"RP-\d{4}-\d{3}", reference["rp_id"]) is not None
+                isinstance(reference["rp_id"], str)
+                and bool(reference["rp_id"].strip())
+                and re.fullmatch(r"RP-\d{4}-\d{3}", reference["rp_id"]) is not None
                 and type(reference["rp_revision"]) is int
                 and reference["rp_revision"] > 0,
                 "SF2_REFERENCE_INVALID",
@@ -422,7 +424,9 @@ def _wbs_reference_key(value):
     qualified = "rp_id" in value
     if qualified:
         need(
-            re.fullmatch(r"RP-\d{4}-\d{3}", value["rp_id"]) is not None
+            isinstance(value["rp_id"], str)
+            and bool(value["rp_id"].strip())
+            and re.fullmatch(r"RP-\d{4}-\d{3}", value["rp_id"]) is not None
             and type(value["rp_revision"]) is int
             and value["rp_revision"] > 0,
             "SF2_REFERENCE_INVALID",
@@ -437,6 +441,8 @@ def _wbs_reference_key(value):
 def _wbs_package_identity(package):
     need(
         isinstance(package, dict)
+        and isinstance(package.get("rp_id"), str)
+        and bool(package["rp_id"].strip())
         and re.fullmatch(r"RP-\d{4}-\d{3}", package.get("rp_id", "")) is not None
         and type(package.get("revision")) is int
         and package["revision"] > 0,
@@ -534,6 +540,8 @@ def _validate_wbs_semantics(package, package_set):
         if supersedes is not None:
             need(
                 set(supersedes) == {"rp_id", "revision"}
+                and isinstance(supersedes.get("rp_id"), str)
+                and bool(supersedes["rp_id"].strip())
                 and re.fullmatch(
                     r"RP-\d{4}-\d{3}", supersedes.get("rp_id", "")
                 )
@@ -697,7 +705,9 @@ def _semantic_failure(package, package_set):
     _single_line(package["handover_scope"])
     _single_line(package["naming_profile"]["profile_id"])
     need(
-        re.fullmatch(r"RP-\d{4}-\d{3}", package["rp_id"]) is not None
+        isinstance(package["rp_id"], str)
+        and bool(package["rp_id"].strip())
+        and re.fullmatch(r"RP-\d{4}-\d{3}", package["rp_id"]) is not None
         and type(package["revision"]) is int
         and package["revision"] > 0,
         "SF2_PACKAGE_INVALID",
@@ -805,7 +815,9 @@ def _package_index_fields(item):
         "SF2_PACKAGE_INVALID",
     )
     need(
-        re.fullmatch(r"RP-\d{4}-\d{3}", item["rp_id"]) is not None,
+        isinstance(item["rp_id"], str)
+        and bool(item["rp_id"].strip())
+        and re.fullmatch(r"RP-\d{4}-\d{3}", item["rp_id"]) is not None,
         "SF2_PACKAGE_INVALID",
     )
     _single_line(item["rp_id"])
