@@ -39,7 +39,11 @@
           "rp_id",
           "rp_revision",
           "subsystem_id",
+          "subsystem_source",
+          "subsystem_source_version",
           "wp_id",
+          "wp_source",
+          "wp_source_version",
           "environment",
           "phase",
           "status",
@@ -62,10 +66,36 @@
           "subsystem_id": {
             "$ref": "#/$defs/identity"
           },
+          "subsystem_source": {
+            "$ref": "#/$defs/text"
+          },
+          "subsystem_source_version": {
+            "$ref": "#/$defs/text"
+          },
           "wp_id": {
             "oneOf": [
               {
                 "$ref": "#/$defs/identity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "wp_source": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "wp_source_version": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/text"
               },
               {
                 "type": "null"
@@ -167,7 +197,38 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "wp_id": {
+                  "type": "null"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "wp_source": {
+                  "type": "null"
+                },
+                "wp_source_version": {
+                  "type": "null"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "wp_source": {
+                  "$ref": "#/$defs/text"
+                },
+                "wp_source_version": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        ]
       }
     }
   },

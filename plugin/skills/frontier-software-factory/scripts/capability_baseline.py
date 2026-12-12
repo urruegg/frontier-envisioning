@@ -4,10 +4,11 @@
 from __future__ import annotations
 
 import copy
+import json
 import math
 import re
 
-from factory_common import FactoryError, timestamp
+from factory_common import FactoryError, timestamp, timestamp_key
 
 
 SCHEMA = "frontier-capability-baseline/1.0"
@@ -17,7 +18,11 @@ RECORD_ORDER = (
     "rp_id",
     "rp_revision",
     "subsystem_id",
+    "subsystem_source",
+    "subsystem_source_version",
     "wp_id",
+    "wp_source",
+    "wp_source_version",
     "environment",
     "phase",
     "status",
@@ -112,6 +117,12 @@ def _record(item):
     for field in ("id", "rp_id", "subsystem_id"):
         _shape(_token(result[field]))
     _shape(result["wp_id"] is None or _token(result["wp_id"]))
+    _shape(_text(result["subsystem_source"]))
+    _shape(_text(result["subsystem_source_version"]))
+    if result["wp_id"] is None:
+        _shape(result["wp_source"] is None and result["wp_source_version"] is None)
+    else:
+        _shape(_text(result["wp_source"]) and _text(result["wp_source_version"]))
     _shape(type(result["rp_revision"]) is int and result["rp_revision"] > 0)
     _invalid(result["environment"] in ENVIRONMENTS)
     _invalid(result["phase"] in PHASES)
@@ -120,9 +131,9 @@ def _record(item):
     result["evidence"] = [_evidence(value) for value in result["evidence"]]
     _shape(_text(result["source"]) and _text(result["source_version"]))
     _date(result["as_of"])
-    as_of = timestamp(result["as_of"])
+    as_of = timestamp_key(result["as_of"])
     for evidence in result["evidence"]:
-        _invalid(timestamp(evidence["observed_at"]) <= as_of)
+        _invalid(timestamp_key(evidence["observed_at"]) <= as_of)
     if result["status"] == "completed":
         _invalid(bool(result["evidence"]))
     types = {item["type"] for item in result["evidence"]}
@@ -150,6 +161,35 @@ def _package_index(package, package_set):
         _invalid(type(key[1]) is int and key[1] > 0)
         _invalid(isinstance(candidate.get("subsystems"), list))
         _invalid(isinstance(candidate.get("work_packages"), list))
+        subsystem_keys = [
+            (
+                item.get("id"),
+                item.get("source"),
+                item.get("source_version"),
+            )
+            for item in candidate["subsystems"]
+            if isinstance(item, dict)
+        ]
+        work_package_keys = [
+            (
+                item.get("id"),
+                item.get("source"),
+                item.get("source_version"),
+            )
+            for item in candidate["work_packages"]
+            if isinstance(item, dict)
+        ]
+        _invalid(len(subsystem_keys) == len(candidate["subsystems"]))
+        _invalid(len(work_package_keys) == len(candidate["work_packages"]))
+        _invalid(
+            all(
+                isinstance(value, str) and bool(value.strip())
+                for key in (*subsystem_keys, *work_package_keys)
+                for value in key
+            )
+        )
+        _invalid(len(set(subsystem_keys)) == len(subsystem_keys))
+        _invalid(len(set(work_package_keys)) == len(work_package_keys))
         key = (key[0].casefold(), key[1])
         _invalid(key not in result)
         result[key] = candidate
@@ -167,6 +207,9 @@ def _bind_record(record, packages):
                 isinstance(item, dict)
                 and isinstance(item.get("id"), str)
                 and item["id"].casefold() == record["subsystem_id"].casefold()
+                and item.get("source") == record["subsystem_source"]
+                and item.get("source_version")
+                == record["subsystem_source_version"]
             )
         ),
         None,
@@ -182,6 +225,8 @@ def _bind_record(record, packages):
                 isinstance(item, dict)
                 and isinstance(item.get("id"), str)
                 and item["id"].casefold() == record["wp_id"].casefold()
+                and item.get("source") == record["wp_source"]
+                and item.get("source_version") == record["wp_source_version"]
             )
         ),
         None,
@@ -192,6 +237,10 @@ def _bind_record(record, packages):
         and isinstance(work_package["subsystem"].get("id"), str)
         and work_package["subsystem"]["id"].casefold()
         == record["subsystem_id"].casefold()
+        and work_package["subsystem"].get("source")
+        == record["subsystem_source"]
+        and work_package["subsystem"].get("source_version")
+        == record["subsystem_source_version"]
     )
 
 
@@ -200,14 +249,17 @@ def _conflict_key(record):
         record["rp_id"],
         record["rp_revision"],
         record["subsystem_id"],
+        record["subsystem_source"],
+        record["subsystem_source_version"],
         record["wp_id"],
+        record["wp_source"],
+        record["wp_source_version"],
         record["environment"],
         record["phase"],
     )
 
 
-def validate_baseline(data, *, package, package_set=()):
-    """Validate and return a detached canonical Capability Baseline."""
+def _validate_document(data):
     result = _ordered(data, TOP_ORDER)
     _shape(result["schema"] == SCHEMA)
     _shape(_token(result["baseline_id"]))
@@ -217,7 +269,6 @@ def validate_baseline(data, *, package, package_set=()):
         or result["supersedes"] != result["baseline_id"]
     )
     _shape(isinstance(result["records"], list) and bool(result["records"]))
-    packages = _package_index(package, package_set)
     records = [_record(item) for item in result["records"]]
     seen_ids = set()
     conflict_keys = set()
@@ -226,11 +277,47 @@ def validate_baseline(data, *, package, package_set=()):
         key = _conflict_key(record)
         if key in conflict_keys:
             raise FactoryError("SF2_BASELINE_CONFLICT")
-        _bind_record(record, packages)
         seen_ids.add(record["id"])
         conflict_keys.add(key)
     result["records"] = records
     return result
+
+
+def validate_baseline(data, *, package, package_set=()):
+    """Validate and return a detached canonical Capability Baseline."""
+    result = _validate_document(data)
+    packages = _package_index(package, package_set)
+    for record in result["records"]:
+        _bind_record(record, packages)
+    return result
+
+
+def markdown(data):
+    """Render a deterministic Markdown projection of canonical baseline data."""
+    checked = _validate_document(data)
+    canonical = json.dumps(
+        checked, ensure_ascii=False, indent=2, allow_nan=False
+    )
+    return (
+        f"# Capability Baseline: {checked['baseline_id']}\n\n"
+        f"- Schema: `{checked['schema']}`\n\n"
+        "```json\n"
+        f"{canonical}\n"
+        "```\n"
+    )
+
+
+def verify_markdown(data, raw_markdown):
+    """Reject Markdown bytes that do not exactly match the canonical projection."""
+    if isinstance(raw_markdown, str):
+        try:
+            raw_markdown = raw_markdown.encode("utf-8")
+        except UnicodeError:
+            raise FactoryError("SF2_PROJECTION_MISMATCH") from None
+    if not isinstance(raw_markdown, bytes):
+        raise FactoryError("SF2_PROJECTION_MISMATCH")
+    if raw_markdown != markdown(data).encode("utf-8"):
+        raise FactoryError("SF2_PROJECTION_MISMATCH")
 
 
 def project_board(package, data=None, *, package_set=()):

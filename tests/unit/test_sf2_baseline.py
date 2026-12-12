@@ -55,12 +55,27 @@ class CapabilityBaselineTests(unittest.TestCase):
                 "observed_at": "2026-12-11T10:05:00Z",
             },
         ]
+        subsystem = package["subsystems"][0]
+        work_package = next(
+            (
+                item
+                for item in package["work_packages"]
+                if item["id"].lower() == wp_id
+            ),
+            None,
+        )
         record = {
             "id": "service-build",
             "rp_id": package["rp_id"].lower(),
             "rp_revision": package["revision"],
             "subsystem_id": package["subsystems"][0]["id"],
+            "subsystem_source": subsystem["source"],
+            "subsystem_source_version": subsystem["source_version"],
             "wp_id": wp_id,
+            "wp_source": None if work_package is None else work_package["source"],
+            "wp_source_version": (
+                None if work_package is None else work_package["source_version"]
+            ),
             "environment": environment,
             "phase": phase,
             "status": status,
@@ -131,7 +146,11 @@ class CapabilityBaselineTests(unittest.TestCase):
                 "rp_id",
                 "rp_revision",
                 "subsystem_id",
+                "subsystem_source",
+                "subsystem_source_version",
                 "wp_id",
+                "wp_source",
+                "wp_source_version",
                 "environment",
                 "phase",
                 "status",
@@ -248,7 +267,14 @@ class CapabilityBaselineTests(unittest.TestCase):
             ("subsystem_id", "subsystem-unknown"),
             ("wp_id", "wp-unknown"),
         ):
-            report = self.report(package)
+            report = self.report(
+                package,
+                wp_id=(
+                    package["work_packages"][0]["id"].lower()
+                    if field == "wp_id"
+                    else None
+                ),
+            )
             report["records"][0][field] = value
             with self.subTest(field=field), self.assertRaisesRegex(
                 common.FactoryError, r"^SF2_BASELINE_INVALID$"
@@ -256,6 +282,40 @@ class CapabilityBaselineTests(unittest.TestCase):
                 baseline.validate_baseline(
                     report, package=package, package_set=[self.package(revision=1)]
                 )
+
+    def test_scope_references_bind_exact_source_and_version(self):
+        package = self.package()
+        work_package = package["work_packages"][0]
+        report = self.report(package, wp_id=work_package["id"].lower())
+
+        for field, value in (
+                ("subsystem_source", "other-design"),
+                ("subsystem_source_version", "other-version"),
+                ("wp_source", "other-planning"),
+                ("wp_source_version", "other-version"),
+        ):
+                changed = copy.deepcopy(report)
+                changed["records"][0][field] = value
+                with self.subTest(field=field), self.assertRaisesRegex(
+                    common.FactoryError, r"^SF2_BASELINE_INVALID$"
+                ):
+                    baseline.validate_baseline(changed, package=package)
+
+        altered = copy.deepcopy(package)
+        altered["subsystems"].append(copy.deepcopy(altered["subsystems"][0]))
+        with self.assertRaisesRegex(common.FactoryError, r"^SF2_BASELINE_INVALID$"):
+                baseline.validate_baseline(report, package=altered)
+
+        detached = self.report(package)
+        detached["records"][0]["wp_source"] = "caldova-planning"
+        schema = json.loads(
+                (F / "references/capability-baseline.schema.json").read_text(
+                    encoding="utf-8"
+                )
+        )
+        self.assertFalse(common.conforms(schema, detached))
+        with self.assertRaisesRegex(common.FactoryError, r"^SF2_BASELINE_SHAPE$"):
+                baseline.validate_baseline(detached, package=package)
 
     def test_optional_work_package_binds_to_actual_authored_package_id(self):
         package = self.package()
@@ -329,6 +389,22 @@ class CapabilityBaselineTests(unittest.TestCase):
             common.FactoryError, r"^SF2_BASELINE_INVALID$"
         ):
             baseline.validate_baseline(report, package=package)
+
+    def test_arbitrary_precision_dates_use_exact_rfc3339_ordering(self):
+        package = self.package()
+        report = self.report(package, status="in-progress")
+        report["records"][0]["as_of"] = "2026-12-11T11:00:00.0000001Z"
+        for evidence in report["records"][0]["evidence"]:
+            evidence["observed_at"] = "2026-12-11T11:00:00.0000002Z"
+
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_BASELINE_INVALID$"
+        ):
+            baseline.validate_baseline(report, package=package)
+
+        for evidence in report["records"][0]["evidence"]:
+            evidence["observed_at"] = "2026-12-11T12:00:00.0000001+01:00"
+        baseline.validate_baseline(report, package=package)
 
     def test_reference_schema_contract_and_caldova_example_are_installed(self):
         references = F / "references"
@@ -414,6 +490,26 @@ class CapabilityBaselineTests(unittest.TestCase):
                     common.FactoryError, r"^SF2_BASELINE_SHAPE$"
                 ):
                     baseline.validate_baseline(report, package=package)
+
+    def test_markdown_is_canonical_and_byte_exact(self):
+        package = self.package()
+        report = self.report(
+            package, wp_id=package["work_packages"][0]["id"].lower()
+        )
+        before = copy.deepcopy(report)
+
+        rendered = baseline.markdown(report)
+
+        self.assertIsInstance(rendered, str)
+        self.assertTrue(rendered.endswith("\n"))
+        self.assertEqual(report, before)
+        self.assertIn("# Capability Baseline: caldova-service", rendered)
+        self.assertIn('"subsystem_source": "caldova-solution-design"', rendered)
+        baseline.verify_markdown(report, rendered.encode("utf-8"))
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_PROJECTION_MISMATCH$"
+        ):
+            baseline.verify_markdown(report, rendered + "forged\n")
 
 
 if __name__ == "__main__":

@@ -21,7 +21,12 @@ The top-level field order is:
 
 Each record uses this exact order:
 
-`id,rp_id,rp_revision,subsystem_id,wp_id,environment,phase,status,evidence,source,source_version,as_of`
+`id,rp_id,rp_revision,subsystem_id,subsystem_source,subsystem_source_version,wp_id,wp_source,wp_source_version,environment,phase,status,evidence,source,source_version,as_of`
+
+Subsystem and optional Work Package references retain the authored `source`
+and `source_version` beside their canonical lower-token IDs. Scope binding is
+the exact qualified tuple; duplicate exact package references are ambiguous
+and invalid. A null Work Package requires null source fields.
 
 Each evidence object uses:
 
@@ -87,6 +92,10 @@ Dates are displayed as reported `as_of` values. Freshness is always **not
 assessed**. The contract defines no TTL, expiry, staleness default or refresh
 claim.
 
+Evidence `observed_at` values must be no later than the record `as_of`. Comparison
+uses exact RFC3339 UTC ordering, including arbitrary fractional precision and
+offsets; lossy microsecond truncation cannot make a future observation valid.
+
 ## Errors and host boundary
 
 - `SF2_BASELINE_SHAPE`: missing, extra, mistyped or out-of-order contract data.
@@ -96,3 +105,7 @@ claim.
 The code performs no network access and makes no tenant, tracker, build,
 release, deployment or host-capability claims. A valid structure is evidence
 metadata, not external acceptance.
+
+`markdown(data)` produces a deterministic C0 field-order projection as a
+canonical JSON block under a Markdown heading. `verify_markdown(data, bytes)`
+requires exact UTF-8 byte parity and rejects any authored or transformed drift.
