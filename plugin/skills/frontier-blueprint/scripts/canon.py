@@ -147,21 +147,71 @@ def _replace_exact(value, replacements):
     return value
 
 
-def _factory_id_map(domain, new_id, old_id=None):
+def _all_agent_ids(domains):
+    return {
+        row.get("id")
+        for domain in domains
+        if isinstance(domain, dict)
+        for row in (
+            ([domain["orchestrator"]] if isinstance(domain.get("orchestrator"), dict) else [])
+            + list(domain.get("agents") or [])
+        )
+        if isinstance(row, dict) and row.get("id")
+    }
+
+
+def _factory_id_map(domain, new_id, domains, old_id=None):
     old_id = old_id or domain.get("id")
-    if not old_id or old_id == new_id:
-        return {}
-    mapping = {old_id: new_id}
-    prefix = old_id + "-"
+    mapping = {}
+    if old_id and old_id != new_id:
+        mapping[old_id] = new_id
+    prefix = (old_id + "-") if old_id else None
     dependent = [domain.get("orchestrator")] + list(domain.get("agents") or [])
+    occupied = _all_agent_ids(domains)
+    local = {
+        agent.get("id")
+        for agent in dependent
+        if isinstance(agent, dict) and agent.get("id")
+    }
+    next_agent = 1
     for agent in dependent:
-        if (
-            isinstance(agent, dict)
-            and isinstance(agent.get("id"), str)
-            and agent["id"].startswith(prefix)
-        ):
-            mapping[agent["id"]] = new_id + agent["id"][len(old_id):]
+        if not isinstance(agent, dict) or not isinstance(agent.get("id"), str):
+            continue
+        old_agent_id = agent["id"]
+        replacement = None
+        if prefix and old_agent_id.startswith(prefix):
+            replacement = new_id + old_agent_id[len(old_id):]
+        elif sum(
+            row.get("id") == old_agent_id
+            for candidate in domains
+            if isinstance(candidate, dict)
+            for row in (
+                ([candidate["orchestrator"]]
+                 if isinstance(candidate.get("orchestrator"), dict) else [])
+                + list(candidate.get("agents") or [])
+            )
+            if isinstance(row, dict)
+        ) > 1:
+            while True:
+                replacement = f"{new_id}-A{next_agent:02d}"
+                next_agent += 1
+                if replacement not in occupied and replacement not in local:
+                    break
+        if replacement and replacement != old_agent_id:
+            mapping[old_agent_id] = replacement
+            occupied.add(replacement)
+            local.add(replacement)
     return mapping
+
+
+def _factory_agent_collision(domain, domains):
+    other_ids = _all_agent_ids([
+        candidate
+        for candidate in domains
+        if isinstance(candidate, dict) and candidate is not domain
+    ])
+    local = _all_agent_ids([domain])
+    return bool(local & other_ids)
 
 
 def _merge_factory_pair(bp, dfl, profile):
@@ -201,7 +251,7 @@ def _merge_factory_pair(bp, dfl, profile):
                 if requested_id and requested_id not in occupied
                 else _next_factory_id(domains)
             )
-            id_map = _factory_id_map(domain, domain_id, requested_id)
+            id_map = _factory_id_map(domain, domain_id, domains, requested_id)
             domain["id"] = domain_id
         elif domain_id in occupied:
             suffixes = [
@@ -214,9 +264,11 @@ def _merge_factory_pair(bp, dfl, profile):
                 )
             ]
             fresh_id = _next_factory_id(domains, suffixes)
-            id_map = _factory_id_map(domain, fresh_id)
+            id_map = _factory_id_map(domain, fresh_id, domains)
             domain_id = fresh_id
             domain["id"] = domain_id
+        elif _factory_agent_collision(domain, domains):
+            id_map = _factory_id_map(domain, domain_id, domains)
     else:
         requested_id = (
             existing_block.get("journey")

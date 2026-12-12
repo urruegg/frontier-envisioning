@@ -496,6 +496,58 @@ class Sf2Canon(unittest.TestCase):
         ]
         self.assertEqual(len(normalized_ids), len(set(normalized_ids)))
 
+    def test_nonprefixed_factory_agent_collision_gets_stable_fresh_id(self):
+        bp = self.core_blueprint()
+        bp["domains"][0]["agents"][0]["id"] = "LEGACY-A"
+        business = copy.deepcopy(bp["domains"][0])
+        reference = {
+            "id": "D-FACTORY",
+            "kind": "factory",
+            "name": "Legacy factory lane",
+            "orchestrator": {"id": "LEGACY-LEAD", "name": "Legacy Lead"},
+            "agents": [{
+                "id": "LEGACY-A",
+                "name": "Legacy Specialist",
+                "refs": ["LEGACY-A"],
+            }],
+            "stages": [],
+        }
+        bp["domains"].append(reference)
+        bp["factory"] = {
+            "journey": "D-FACTORY",
+            "roles": [{"id": "LEGACY-LEAD", "decides": "LEGACY-A"}],
+        }
+
+        self.canon.add_canon(
+            bp,
+            self.defaults,
+            parts=("factory",),
+            naming_profile=self.profile,
+        )
+
+        self.assertEqual(bp["domains"][0], business)
+        factory = self.canon.factory_domain(bp)
+        self.assertEqual(factory["id"], "D-FACTORY")
+        self.assertEqual(factory["agents"][0]["id"], "D-FACTORY-A01")
+        self.assertEqual(factory["agents"][0]["refs"], ["D-FACTORY-A01"])
+        self.assertEqual(
+            bp["factory"]["roles"][0]["decides"],
+            "D-FACTORY-A01",
+        )
+        self.assertEqual(
+            bp["factory"]["id_map"],
+            {
+                "LEGACY-A": "D-FACTORY-A01",
+            },
+        )
+        ids = [
+            row.get("id")
+            for domain in bp["domains"]
+            for row in [domain.get("orchestrator")] + list(domain.get("agents") or [])
+            if isinstance(row, dict) and row.get("id")
+        ]
+        self.assertEqual(len(ids), len(set(ids)))
+
     def test_conflicting_existing_profile_binding_is_rejected_atomically(self):
         bp = self.core_blueprint()
         bp["domains"].append({
