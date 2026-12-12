@@ -328,6 +328,36 @@ class Sf2Canon(unittest.TestCase):
             self.profile["phases"],
         )
 
+    def test_idless_factory_domain_rebinds_colliding_block_id_to_fresh_id(self):
+        bp = self.core_blueprint()
+        business = copy.deepcopy(bp["domains"][0])
+        reference = {
+            "kind": "factory",
+            "name": "Retained reference lane",
+            "stages": [{"name": "Retained stage"}],
+            "agents": [],
+        }
+        bp["domains"].append(reference)
+        bp["factory"] = {
+            "journey": "D1",
+            "title": "Retained method block",
+        }
+
+        added = self.canon.add_canon(
+            bp,
+            self.defaults,
+            parts=("factory",),
+            naming_profile=self.profile,
+        )
+
+        self.assertEqual(bp["domains"][0], business)
+        reference = self.canon.factory_domain(bp)
+        self.assertNotEqual(reference["id"], "D1")
+        self.assertEqual(bp["factory"]["journey"], reference["id"])
+        self.assertIn(f"factory reference {reference['id']}", added)
+        self.assertEqual(reference["name"], "Retained reference lane")
+        self.assertEqual(reference["stages"], [{"name": "Retained stage"}])
+
     def test_conflicting_existing_profile_binding_is_rejected_atomically(self):
         bp = self.core_blueprint()
         bp["domains"].append({
