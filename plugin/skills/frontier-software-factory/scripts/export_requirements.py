@@ -242,7 +242,22 @@ def _mode_matches(actual, expected):
     return actual == expected
 
 
-def _verify_published_output(output, receipt):
+def _same_published_root(output, reserved_identity):
+    info = output.lstat()
+    need(
+        stat.S_ISDIR(info.st_mode)
+        and not stat.S_ISLNK(info.st_mode)
+        and not (
+            (getattr(info, "st_file_attributes", 0) or 0)
+            & 0x400
+        )
+        and (info.st_dev, info.st_ino) == reserved_identity,
+        "SF2_EXPORT_INVALID",
+    )
+
+
+def _verify_published_output(output, receipt, reserved_identity):
+    _same_published_root(output, reserved_identity)
     expected_files = {row["path"] for row in receipt["output_inventory"]}
     expected_directories = {
         "/".join(parts)
@@ -313,6 +328,7 @@ def _verify_published_output(output, receipt):
         digest(actual_manifest) == receipt["output_manifest_sha256"],
         "SF2_EXPORT_INVALID",
     )
+    _same_published_root(output, reserved_identity)
 
 
 def _export(args):
@@ -407,7 +423,7 @@ def _export(args):
     try:
         publication = archive.publish_directory(staged, output)
         staged = None
-        _verify_published_output(output, receipt_value)
+        _verify_published_output(output, receipt_value, publication[0])
         archive.publish_new(receipt, receipt_raw)
     except (FactoryError, OSError):
         if publication is not None:

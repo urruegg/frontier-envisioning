@@ -10,6 +10,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import stat
 from types import SimpleNamespace
 import sys
@@ -364,6 +365,60 @@ class ExportSafety(unittest.TestCase):
         self.assertFalse(case["receipt"].exists())
         self.assertEqual(prior.read_bytes(), b"previous good\n")
         self.assertNotIn('"export_validation": "passed"', stdout)
+
+    def test_replaced_output_symlink_with_identical_tree_is_refused(self):
+        case = self.case("replaced-root")
+        original_publish = exporter.archive.publish_directory
+        patchers = []
+        scans = []
+
+        def replace_root_with_symlink_like_tree(temporary, output):
+            publication = original_publish(temporary, output)
+            owned = output.parent / "owned-original"
+            output.rename(owned)
+            shutil.copytree(owned, output)
+            real_lstat = Path.lstat
+            real_scandir = os.scandir
+
+            def injected_lstat(path):
+                info = real_lstat(path)
+                if path == output:
+                    values = list(info)
+                    values[0] = stat.S_IFLNK | 0o777
+                    return os.stat_result(values)
+                return info
+
+            def injected_scandir(path):
+                scans.append(path)
+                return real_scandir(path)
+
+            patchers.extend((
+                mock.patch.object(Path, "lstat", new=injected_lstat),
+                mock.patch.object(exporter.os, "scandir", new=injected_scandir),
+            ))
+            for patcher in patchers:
+                patcher.start()
+            return publication
+
+        try:
+            result, stdout = self.call_export(
+                case,
+                mock.patch.object(
+                    exporter.archive,
+                    "publish_directory",
+                    side_effect=replace_root_with_symlink_like_tree,
+                ),
+            )
+        finally:
+            for patcher in reversed(patchers):
+                patcher.stop()
+
+        self.assertEqual(result, 1, stdout)
+        self.assertEqual(json.loads(stdout)["error"], "SF2_EXPORT_INVALID")
+        self.assertFalse(case["receipt"].exists())
+        self.assertTrue(case["out"].is_dir())
+        self.assertTrue((case["out"] / "requirements-package.json").is_file())
+        self.assertEqual(scans, [], "root identity must be checked before tree scan")
 
     def _published_mutation_refused(self, mutate, preserve_replacement=False):
         case = self.case()
