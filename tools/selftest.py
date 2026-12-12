@@ -603,8 +603,10 @@ def main() -> int:
         seedbp = json.loads((t / "seed.json").read_text(encoding="utf-8")) if (t / "seed.json").exists() else {}
         sfac = [d for d in seedbp.get("domains", []) if d.get("kind") == "factory"]
         sarch, srd = seedbp.get("architecture") or {}, seedbp.get("it_readiness") or {}
-        check("seed adds the Hub canon (factory journey, landing zone, ADRs, IT readiness)", len(sfac) == 1 and len(sfac[0].get("agents", [])) == 5
-              and all(p_.get("role") for p_ in sfac[0].get("personas", [])) and len((sarch.get("landing_zone") or {}).get("areas", {})) >= 14
+        check("seed adds the Hub canon (factory journey, landing zone, ADRs, IT readiness)", len(sfac) == 1
+              and sfac[0].get("name") == "Software Factory reference method"
+              and sfac[0].get("agents") == [] and not sfac[0].get("personas")
+              and len((sarch.get("landing_zone") or {}).get("areas", {})) >= 14
               and sum(1 for x in sarch.get("decisions", []) if x.get("canon")) >= 6 and sum(len(g.get("items", [])) for g in srd.get("groups", [])) == 30
               and len(srd.get("checks", [])) == 15 and len(seedbp.get("factory", {}).get("lifecycle", [])) == 7)
         lean = json.loads(sample.read_text(encoding="utf-8"))

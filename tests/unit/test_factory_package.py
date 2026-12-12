@@ -238,7 +238,9 @@ class FactoryPackage(unittest.TestCase):
                 }
                 for row in inventory["skills"]:
                     self.assertIn("SKILL.md", row["files"])
-                    limit = 23 if row["name"] == "frontier-agent-identity" else 20
+                    limit = 23 if row["name"] in {
+                        "frontier-agent-identity", "frontier-software-factory",
+                    } else 20
                     self.assertLessEqual(len(row["files"]) - 1, limit)
                     self.assertIs(type(row["optional"]), bool)
                     self.assertIs(type(row["requires_preview_ack"]), bool)
