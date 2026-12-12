@@ -233,6 +233,25 @@ def _check_output_collisions(package):
         raise FactoryError("SF2_EXPORT_INVALID") from None
 
 
+def _verify_published_output(output, receipt):
+    actual_rows = []
+    for expected in receipt["output_inventory"]:
+        raw = _read(output, expected["path"], expected["bytes"])
+        actual_rows.append(_inventory_entry(
+            expected["path"],
+            expected["role"],
+            expected["classification"],
+            raw,
+        ))
+    actual_rows.sort(key=lambda row: row["path"].encode("utf-8"))
+    need(actual_rows == receipt["output_inventory"], "SF2_EXPORT_INVALID")
+    actual_manifest = _ordered_bytes(actual_rows)
+    need(
+        digest(actual_manifest) == receipt["output_manifest_sha256"],
+        "SF2_EXPORT_INVALID",
+    )
+
+
 def _export(args):
     request_path = plain_path(args.request)
     request = decode(_read(request_path.parent, request_path.name, MIB), MIB)
@@ -325,6 +344,7 @@ def _export(args):
     try:
         publication = archive.publish_directory(staged, output)
         staged = None
+        _verify_published_output(output, receipt_value)
         archive.publish_new(receipt, receipt_raw)
     except (FactoryError, OSError):
         if publication is not None:

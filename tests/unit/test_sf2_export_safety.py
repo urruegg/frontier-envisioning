@@ -336,6 +336,34 @@ class ExportSafety(unittest.TestCase):
         self.assertEqual(prior.read_bytes(), b"previous good\n")
         self.assertNotIn('"export_validation": "passed"', stdout)
 
+    def test_published_file_mutation_is_rechecked_before_receipt_and_rolled_back(self):
+        case = self.case("published-race")
+        prior = self.root / "prior-good.txt"
+        prior.write_bytes(b"previous good\n")
+        original_publish = exporter.archive.publish_directory
+
+        def mutate_after_publish(temporary, output):
+            publication = original_publish(temporary, output)
+            target = output / "requirements-package.md"
+            target.write_bytes(target.read_bytes() + b"racing change\n")
+            return publication
+
+        result, stdout = self.call_export(
+            case,
+            mock.patch.object(
+                exporter.archive,
+                "publish_directory",
+                side_effect=mutate_after_publish,
+            ),
+        )
+
+        self.assertEqual(result, 1, stdout)
+        self.assertEqual(json.loads(stdout)["error"], "SF2_EXPORT_INVALID")
+        self.assertFalse(case["out"].exists())
+        self.assertFalse(case["receipt"].exists())
+        self.assertEqual(prior.read_bytes(), b"previous good\n")
+        self.assertNotIn('"export_validation": "passed"', stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
