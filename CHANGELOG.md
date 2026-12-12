@@ -11,6 +11,13 @@ Releases of the Frontier Envisioning plugin. Engineering changes to the reposito
   source pins and 1.13.0 profiles remain unchanged. The retained bootstrap
   entry now refuses statically before I/O, and preflight reports an old
   installed `frontier-agent-factory` copy for explicit human removal.
+- **Explicit legacy Requirements migration (#125).** Software Factory routes a
+  separately requested, fully mapped legacy intake through the offline
+  migration CLI and writes new strict draft RP JSON, Markdown and an external
+  lineage receipt. Original files, IDs, paths, hashes and classification history
+  remain intact; old approval, operate, sign-off, baseline and delivery authority
+  are not inherited. Normal live and repository-bootstrap requests retain the
+  static refusal.
 
 ## 1.13.0 — 2026-12-06
 

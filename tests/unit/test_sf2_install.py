@@ -66,6 +66,31 @@ class SoftwareFactoryInstall(unittest.TestCase):
         self.assertNotIn("## Step 2: Discover", active_prefix)
         self.assertNotIn("Only after output actually exists", active_prefix)
 
+    def test_explicit_legacy_migration_routes_without_enabling_bootstrap(self):
+        skill = (ROOT / "plugin/skills/frontier-software-factory/SKILL.md").read_text(
+            encoding="utf-8"
+        )
+        migration = skill.index("## Explicit legacy migration")
+        self.assertLess(
+            migration,
+            skill.index("## Historical 1.x reference only"),
+        )
+        active = skill[:skill.index("## Historical 1.x reference only")]
+        self.assertIn("references/migration.md", active)
+        self.assertIn(
+            "scripts/migrate_requirements.py",
+            active,
+        )
+        self.assertIn(
+            "Never use migration as a default, live, repository or bootstrap route.",
+            active,
+        )
+        self.assertIn("FACTORY_BOOTSTRAP_UNAVAILABLE", active)
+        self.assertNotIn(
+            "Requirements Package export and bootstrap require later contracts.",
+            active,
+        )
+
     def test_active_routing_docs_and_wiki_state_use_c2_refusal_boundary(self):
         active = (
             "plugin/skills/frontier-blueprint/SKILL.md",

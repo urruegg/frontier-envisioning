@@ -2,9 +2,10 @@
 name: frontier-software-factory
 description: |
   Registers the optional Preview 2.0 Software Factory name and compatibility
-  boundary. The retained entry point currently refuses before reads or writes;
-  Requirements Package export and bootstrap require later contracts. Use for
-  "route Software Factory work" or "check the Software Factory compatibility boundary".
+  boundary. Explicitly migrates validated legacy intake into new draft RP files;
+  normal live/bootstrap requests still refuse before reads or writes. Use for
+  "route Software Factory work", "migrate legacy requirements" or "check the
+  Software Factory compatibility boundary".
   Do NOT use for PRDs or ADRs (frontier-solution-design), HTML (frontier-blueprint),
   application code, live repository or tenant operations, deployment, or FinOps.
 license: MIT
@@ -24,17 +25,20 @@ metadata:
 
 *1.11.1 scoped routing/guardrail maintenance: Copilot AI-assisted, 28 November 2026; no new host results; original authorship retained.*
 
-Optional Preview. C2 only establishes the canonical `frontier-software-factory`
-registration and replaces the legacy producer default with a static refusal.
-No Requirements Package or repository bootstrap capability exists in this slice.
+Optional Preview. The canonical `frontier-software-factory` registration
+supports explicit, offline legacy-to-draft Requirements Package migration.
+The normal retained producer path remains a static compatibility refusal; this
+skill performs no live repository bootstrap.
 This skill is not a business runtime, SDK, application generator or tenant loader. Ordinary
 core, value, identity, Blueprint, design and process work needs neither Factory
 nor FinOps. Never auto-invoke Factory after a PRD.
 
 ## C2 procedure: refuse immediately
 
-1. Do not locate, acquire, read, inspect, stage or transform Factory inputs.
-   Do not interpret request, template, source-root, baseline-root or output
+For requests that are not explicit legacy migration, do not locate, acquire,
+read, inspect, stage or transform Factory inputs.
+
+1. Do not interpret request, template, source-root, baseline-root or output
    arguments as permission or as a C2 capability.
 2. Run the installed compatibility entry only:
 
@@ -45,6 +49,40 @@ nor FinOps. Never auto-invoke Factory after a PRD.
 3. Require the structured `FACTORY_BOOTSTRAP_UNAVAILABLE` response and stop.
    Report C2 registration plus a static pre-I/O refusal. Do not read additional
    files, produce a ZIP or continue with any historical procedure below.
+
+## Explicit legacy migration
+
+Use this route only when the user explicitly supplies a supported legacy intake,
+an exact mapping and the original source root. Read
+[the migration reference](references/migration.md) before any file access.
+Confirm that the request is for new draft RP files and not normal live export,
+bootstrap, installed-copy deletion, delivery or approval.
+
+Run:
+
+```text
+python <installed-skill>/scripts/migrate_requirements.py \
+  --legacy legacy.json \
+  --mapping mapping.json \
+  --source-root originals \
+  --out-dir Caldova-RP-migrated \
+  --receipt Caldova-RP-migrated.receipt.json
+```
+
+Require new, exclusive output destinations. The command validates supported
+legacy intake shape, original hashes, complete explicit solution/requirement
+maps and the current C3 package contract. It writes only a new canonical RP
+JSON file, its deterministic Markdown projection and an external migration
+receipt. It preserves originals and records old paths, hashes, IDs, history and
+classification ancestry without copying those source files into the new RP.
+
+Never use migration as a default, live, repository or bootstrap route. A
+successful migration is `migration-draft`: no old review status, sign-off,
+operate claim, Capability Baseline, delivery or sign-off authority is inherited.
+Six explicit readiness gaps remain. Require new business review, separately
+supplied baseline evidence, sharing approval and any applicable receiver
+validation before later handover. Stop on unsupported shape, unavailable
+originals, missing/ambiguous maps or unsafe destinations.
 
 ## Historical 1.x reference only
 

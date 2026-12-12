@@ -153,7 +153,7 @@
    "name": "frontier-software-factory",
    "folder": "skills/frontier-software-factory",
    "files": {
-    "SKILL.md": "b4d9818d26dd4de74d74a04bd76ea66434da4af8cd91f29e511bdc1eb1f50203",
+    "SKILL.md": "89bfd1542a75875c1c20a895eb5cfe3070498fdb147da6cbd1b4006c6a9fec6e",
     "examples/caldova-handover.json": "5eeb8f55d5d28e8f8ea19d5e874d4384d60dbe925ed149330bb2acc2605a4dc0",
     "examples/caldova-requirements-package.json": "01bb3fe03d6c3710e8fbea86d2e63a0ad139c2cc6c8ede834c84a14b50bebd6e",
     "references/handover-contract.md": "c273798760d1c8f1f5d7f62f0ef79beadd2f908384426c1e572ca5344c1407b8",
