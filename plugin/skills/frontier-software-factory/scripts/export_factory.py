@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Urs Rüegg
 # SPDX-License-Identifier: MIT
-"""Retain the historical 1.x producer behind a C2 static compatibility refusal.
+"""Retain the historical 1.x producer behind a static bootstrap refusal.
 
-C2 registers ``frontier-software-factory`` and returns
-``FACTORY_BOOTSTRAP_UNAVAILABLE`` before input reads or output writes. Historical
-producer helpers below remain source compatibility data; this entry point does
-not perform acquisition, export, repository bootstrap or deployment.
+The ``frontier-software-factory`` Requirements Package export and explicit
+migration routes use their dedicated 2.0 entry points. This legacy entry
+returns ``FACTORY_BOOTSTRAP_UNAVAILABLE`` before input reads or output writes.
+Historical producer helpers below remain source compatibility data; this entry
+point does not perform acquisition, repository bootstrap or deployment.
 """
 from __future__ import annotations
 
@@ -298,12 +299,14 @@ def _legacy_main(argv=None) -> int:
 
 
 def main(argv=None) -> int:
-    """Retire the old full-repository default until receiver Task2 is approved."""
+    """Refuse legacy bootstrap while preserving the current RP routes."""
     print(json.dumps({
         "error": "FACTORY_BOOTSTRAP_UNAVAILABLE",
         "guidance": (
-            "Software Factory C2 only registers the 2.0 skill name and this static "
-            "compatibility refusal; Requirements Package export and bootstrap require later contracts."
+            "Legacy repository bootstrap is unavailable in Software Factory 2.0. "
+            "Requirements Package export and explicit migration are active; legacy "
+            "repository bootstrap remains unavailable pending an actual renamed "
+            "receiver and T2 validation."
         ),
     }, sort_keys=True))
     return 1

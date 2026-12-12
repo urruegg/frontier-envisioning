@@ -657,10 +657,10 @@ def main(argv=None) -> int:
         )
     if any(s.get("name") == "frontier-software-factory" for s in skills_out):
         notices.append(
-            "Software Factory is optional Preview, not GA. C2 registers the new name and retains a static "
-            "compatibility refusal; later contracts are required for Requirements Package export or bootstrap. "
-            "Installation grants no source-transfer, "
-            "review, repository, tenant or deployment permission. Actual Cowork validation is not performed."
+            "Software Factory is optional Preview, not GA. Requirements Package export and explicit migration "
+            "are active; legacy repository bootstrap remains unavailable pending an actual renamed receiver "
+            "and T2 validation. Installation grants no source-transfer, review, repository, tenant or deployment "
+            "permission. Actual Cowork validation is not performed."
         )
     elif any(s.get("name") == "frontier-agent-factory" for s in skills_out):
         notices.append(

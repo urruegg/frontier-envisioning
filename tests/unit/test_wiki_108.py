@@ -51,6 +51,9 @@ class Wiki108(unittest.TestCase):
                 for script in re.findall(r"(?:plugin/skills/|tools/)[\w./-]+\.py", text):
                     self.assertTrue((ROOT / script).is_file(), script)
         catalogue = (wiki / "skills/README.md").read_text(encoding="utf-8")
+        self.assertIn("| Date | 2026-12-12 |", catalogue)
+        self.assertIn("Published 1.13.0 historical inventory", catalogue)
+        self.assertIn("Current 2.0.0 source inventory", catalogue)
         for name in NAMES:
             self.assertIn(f"({name}.md)", catalogue)
         self.assertNotIn("(frontier-finops.md)", catalogue)

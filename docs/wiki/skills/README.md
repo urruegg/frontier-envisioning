@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Version | 0.3 |
-| Date | 2026-12-06 |
+| Date | 2026-12-12 |
 | Author | AI assistant; AI-assisted documentation |
 | Status | Maintained catalogue; no host or release approval |
 | Scope | Exactly ten current-source registered skills, routing and native/reference icon distinctions |
@@ -13,12 +13,22 @@ Choose the skill that owns the requested outcome. End-to-end engagement
 coordination is different from a single-step request, and optional work is
 not an automatic continuation.
 
-## Current-source catalogue
+## Published 1.13.0 historical inventory
 
-Current **[1.13.0 is published](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.13.0)**: exactly ten
-registered skills, eight GA. All ten have `requires_preview_ack=false`;
-Factory/Workspace Preview designations do not introduce a financial acknowledgement
-gate. This does not waive review, transfer or permission boundaries.
+Published **[1.13.0](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.13.0)**
+has exactly ten registered skills, eight GA. Its optional Preview Factory is
+the historical `frontier-agent-factory`; Workspace is the other Preview skill.
+The immutable 1.13.0 package is not relabelled by the unreleased 2.0.0 source.
+Published 1.13.0 does not contain the 2.0 RP export, migration or Capability
+Baseline routes.
+
+## Current 2.0.0 source inventory
+
+The current source also has ten registered skills, eight GA. It replaces the
+historical Factory folder with `frontier-software-factory`. All ten have
+`requires_preview_ack=false`; Factory/Workspace Preview designations do not
+introduce a financial acknowledgement gate. This does not waive review,
+transfer or permission boundaries.
 
 | Skill | Route here for | Maturity / optional | Native `metadata.icon` | Documentation glyph |
 |---|---|---|---|---|

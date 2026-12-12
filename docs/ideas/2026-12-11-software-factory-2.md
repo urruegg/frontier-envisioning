@@ -7,7 +7,7 @@
 | Author | AI assistant; AI-assisted intake from current human decisions and repository documentation |
 | Status | Draft C0 0.4 explicitly unapproved; historical plan 0.3 approved; G0/G1 open; not implemented |
 | Scope | Package-first Software Factory hand-over for Frontier Envisioning 2.0.0; epic #119 planning |
-| References | [Catalogue](README.md), [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [Issue #121](https://github.com/urruegg/frontier-envisioning/issues/121), [Current C0 design 0.4 draft](../specs/2026-12-11-software-factory-2-design.md), [Current plan 0.4 draft; plan 0.3 historically approved](../plans/2026-12-11-software-factory-2-plan.md), [SPRINT-018](../sprints/SPRINT-018-software-factory-2.md), [PR #128](https://github.com/urruegg/frontier-envisioning/pull/128), [PRD](../prd.md), [Solution design](../solution-design.md), [Working agreement](../../AGENTS.md), [Engineering method](../engineering/copilot-and-superpowers.md) |
+| References | [Catalogue](README.md), [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [Issue #121](https://github.com/urruegg/frontier-envisioning/issues/121), [Historical C0 design 0.4](../specs/2026-12-11-software-factory-2-design.md), [Historical plan 0.4; exact plan 0.3 approved](../plans/2026-12-11-software-factory-2-plan.md), [Current SPRINT-018 0.6](../sprints/SPRINT-018-software-factory-2.md), [PR #128](https://github.com/urruegg/frontier-envisioning/pull/128), [PRD](../prd.md), [Solution design](../solution-design.md), [Working agreement](../../AGENTS.md), [Engineering method](../engineering/copilot-and-superpowers.md) |
 
 ## Problem, evidence and outcome
 
@@ -94,6 +94,6 @@ The documentation subagent ran no commands. The intake's 11 December validation
 lines are an older snapshot: `python tools/dev.py docs --strict` returned 0
 errors, while the earlier full-gate attempt ended at unrelated `tools`
 shadowing and the isolated diagnostic was stopped. Those details do not describe
-the latest current head. [SPRINT-018 0.4](../sprints/SPRINT-018-software-factory-2.md#current-evidence-chronology)
+the latest current head. [SPRINT-018 0.6](../sprints/SPRINT-018-software-factory-2.md#current-evidence-chronology)
 is the current readiness/evidence source and records that the current amended C0
 head still needs parent validation. C0 remains unapproved and G0/G1 remain open.

@@ -47,11 +47,31 @@ class SoftwareFactoryInstall(unittest.TestCase):
         self.assertIn("FACTORY_BOOTSTRAP_UNAVAILABLE", design)
         self.assertNotIn("python <installed-skill>\\scripts\\export_factory.py --request", design)
 
+    def test_current_source_claims_distinguish_active_routes_from_blocked_bootstrap(self):
+        manifest = (ROOT / "plugin/package/manifest.json").read_text(
+            encoding="utf-8"
+        )
+        installer = (ROOT / "plugin/install/prepare_install.py").read_text(
+            encoding="utf-8"
+        )
+        refusal = (
+            ROOT / "plugin/skills/frontier-software-factory/scripts/export_factory.py"
+        ).read_text(encoding="utf-8")
+        for text in (manifest, installer, refusal):
+            text = " ".join(text.replace('"', " ").split())
+            self.assertIn("Requirements Package export and explicit migration", text)
+            self.assertIn("are active", text)
+            self.assertIn("legacy repository bootstrap remains unavailable", text)
+            self.assertNotIn(
+                "Requirements Package export and bootstrap require later contracts",
+                text,
+            )
+
     def test_software_factory_skill_starts_with_refusal_before_historical_steps(self):
         skill = (ROOT / "plugin/skills/frontier-software-factory/SKILL.md").read_text(
             encoding="utf-8"
         )
-        refusal = skill.index("## C2 procedure: refuse immediately")
+        refusal = skill.index("## Bootstrap refusal")
         self.assertLess(
             refusal,
             skill.index("The retained 1.11.0 distribution"),
@@ -273,8 +293,10 @@ class SoftwareFactoryInstall(unittest.TestCase):
         self.assertEqual(json.loads(run.stdout), {
             "error": "FACTORY_BOOTSTRAP_UNAVAILABLE",
             "guidance": (
-                "Software Factory C2 only registers the 2.0 skill name and this static "
-                "compatibility refusal; Requirements Package export and bootstrap require later contracts."
+                "Legacy repository bootstrap is unavailable in Software Factory 2.0. "
+                "Requirements Package export and explicit migration are active; legacy "
+                "repository bootstrap remains unavailable pending an actual renamed "
+                "receiver and T2 validation."
             ),
         })
         self.assertFalse(output.exists())
