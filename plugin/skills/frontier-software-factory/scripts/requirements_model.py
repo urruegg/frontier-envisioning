@@ -501,6 +501,18 @@ def _validate_wbs_semantics(package, package_set):
     for candidate in all_packages:
         identity = _wbs_package_identity(candidate)
         need(identity not in packages, "SF2_PACKAGE_INVALID")
+        need(
+            all(
+                isinstance(candidate.get(collection), list)
+                for collection in (
+                    "features",
+                    "acceptance",
+                    "subsystems",
+                    "work_packages",
+                )
+            ),
+            "SF2_PACKAGE_INVALID",
+        )
         packages[identity] = candidate
         index = {kind: {} for kind in _WBS_COLLECTIONS}
         for kind, collection in _WBS_COLLECTIONS.items():
@@ -537,7 +549,11 @@ def _validate_wbs_semantics(package, package_set):
 
     for identity, candidate in packages.items():
         declared = candidate.get("subsystems")
-        need(isinstance(declared, list) and bool(declared), "SF2_PACKAGE_INVALID")
+        need(
+            isinstance(declared, list)
+            and (not candidate["work_packages"] or bool(declared)),
+            "SF2_PACKAGE_INVALID",
+        )
         need(
             len({_wbs_reference_key(item) for item in declared}) == len(declared),
             "SF2_PACKAGE_INVALID",

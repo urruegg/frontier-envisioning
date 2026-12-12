@@ -307,6 +307,30 @@ class RequirementsCoverage(unittest.TestCase):
         ):
             model.validate_wbs(package)
 
+    def test_empty_wbs_accepts_empty_subsystem_registry(self):
+        package = self.fixture.package()
+        package["acceptance"] = []
+        package["work_packages"] = []
+        package["subsystems"] = []
+
+        checked = model.validate_package(
+            package, profile=self.fixture.profile()
+        )
+
+        self.assertEqual(checked["work_packages"], [])
+        self.assertEqual(checked["subsystems"], [])
+
+    def test_package_set_candidate_requires_complete_wbs_collections(self):
+        package = self.fixture.package()
+        candidate = self.fixture.package()
+        candidate["rp_id"] = "RP-2026-002"
+        del candidate["work_packages"]
+
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+        ):
+            model.validate_wbs(package, package_set=(candidate,))
+
     def test_split_links_reject_dangling_and_malformed_references(self):
         package = self.fixture.package()
         package["split_links"] = [
