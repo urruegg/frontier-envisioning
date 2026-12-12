@@ -18,7 +18,7 @@
    "files": {
     "SKILL.md": "c2ad97fac455a7ee1b6ee7c599f84cd6235adeaba1c26dec9e089e16378091e8",
     "references/hairo-model.md": "0d06a2ab5f1c1ef1e8db4d6354aedf907ea6a7048b81c1595bced230000e8bfb",
-    "references/method.md": "c96ae3df63ccb0f948cbecaefe9b6b1fcbfd5a397fdc0421f2f5454a46c3de4d"
+    "references/method.md": "770f08d780f59139cd18b6501e252ce254dcefcbaa8f75af181bcc7aa8e72bec"
    },
    "maturity": "ga",
    "optional": false,
