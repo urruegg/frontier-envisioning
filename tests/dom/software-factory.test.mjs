@@ -167,6 +167,23 @@ test("SF2-R1 exposes Plan for an exact valid projection with no agent cards", as
     }
 });
 
+test("SF2-R1 exposes an invalid zero-agent projection as a Plan error", async () => {
+  const malformed = clone(noAgents);
+  malformed.factory.board.cards[0].rp_revision = 99;
+  const bp = await openFactory(malformed);
+  try {
+    const plan = [...bp.doc.querySelectorAll("#rail button")].find((button) => txt(button) === "Plan");
+    assert.ok(plan, "Plan remains present to show invalid Software Factory data");
+    await bp.go("#/plan");
+    const board = bp.view().querySelector("[data-sf2-board]");
+    assert.match(txt(board), /could not be drawn safely/i);
+    assert.equal(bp.view().querySelectorAll(".kbcell .kcard").length, 0);
+    assert.deepEqual(bp.errors, []);
+  } finally {
+    await bp.close();
+  }
+});
+
 test("SF2-R1 rejects malformed projected identities and evidence structures", async (t) => {
     const mutations = [
       ["card handover scope", (value) => { value.board.cards[0].handover_scope = "another-scope"; }],
@@ -177,6 +194,11 @@ test("SF2-R1 rejects malformed projected identities and evidence structures", as
       ["record source version", (value) => { value.board.cards[0].engineering.records[0].source_version = " "; }],
       ["record as-of", (value) => { value.board.cards[0].engineering.records[0].as_of = ""; }],
       ["profile environment", (value) => { value.board.cards[0].engineering.records[0].environment = "QA"; }],
+      ["envisioning state", (value) => { value.board.cards[0].envisioning = "released"; }],
+      ["features collection", (value) => { value.package.features = {}; }],
+      ["feature object", (value) => { value.package.features = [true]; }],
+      ["readiness collection", (value) => { value.package.readiness = {}; }],
+      ["readiness object", (value) => { value.package.readiness = [true]; }],
       ["evidence object", (value) => { value.board.cards[0].engineering.records[0].evidence = [true]; }],
       ["evidence type", (value) => { value.board.cards[0].engineering.records[0].evidence[0].type = ""; }],
       ["evidence source", (value) => { value.board.cards[0].engineering.records[0].evidence[0].source = " "; }]
@@ -198,6 +220,41 @@ test("SF2-R1 rejects malformed projected identities and evidence structures", as
 });
     }
   });
+
+test("SF2-R1 handed-over requires an exact projected delivery", async (t) => {
+  const delivered = clone(noReport);
+  delivered.factory.board.cards[0].envisioning = "handed-over";
+  const exact = {
+    rp_id: delivered.factory.package.rp_id,
+    rp_revision: delivered.factory.package.revision,
+    scope: delivered.factory.package.handover_scope,
+    date: "2026-12-11T12:00:00Z",
+    receiving_role: "Caldova synthetic receiving engineering lead",
+    destination: "Caldova synthetic receiver",
+    evidence: "synthetic-delivery/receipt-1",
+    source: "caldova-delivery-record",
+    source_version: "synthetic-1"
+  };
+  for (const [name, delivery] of [
+    ["missing", null],
+    ["wrong revision", Object.assign({}, exact, { rp_revision: 2 })],
+    ["wrong scope", Object.assign({}, exact, { scope: "other-scope" })]
+  ]) {
+    await t.test(name, async () => {
+      const malformed = clone(delivered);
+      malformed.factory.board.cards[0].delivery = delivery;
+      const bp = await openFactory(malformed);
+      try {
+        await bp.go("#/plan");
+        const board = bp.view().querySelector("[data-sf2-board]");
+        assert.match(txt(board), /could not be drawn safely/i);
+        assert.deepEqual(bp.errors, []);
+      } finally {
+        await bp.close();
+      }
+    });
+  }
+});
 
 test("SF2-R1 note export and persistence leave projected states unchanged", async () => {
     const bp = await openFactory(currentReport);

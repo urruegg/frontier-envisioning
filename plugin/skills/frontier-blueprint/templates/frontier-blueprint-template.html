@@ -1953,7 +1953,7 @@ var VIEWS = [
   {id:"ontology", label:"Ontology", part:"Design", need:function(){ return ontEnts().length > 0; }},
   {id:"readiness", label:"IT readiness", part:"Design", need:function(){ return !!(BP.it_readiness && typeof BP.it_readiness === "object"); }},
   {id:"roadmap", label:"Roadmap", part:"Build", need:function(){ return has(BP.next_steps) || has(BP.mvp_options) || D.some(function(d){ return has(d.horizon_plan); }); }},
-  {id:"plan", label:"Plan", part:"Build", need:function(){ return ALL.length > 0 || sf2Valid(BP.software_factory); }},
+  {id:"plan", label:"Plan", part:"Build", need:function(){ return ALL.length > 0 || Object.prototype.hasOwnProperty.call(BP,"software_factory"); }},
   {id:"finops", label:"FinOps", part:"Build", need:function(){ return AF_PRESENT || !!FO; }},
   {id:"attendees", label:"Attendees", part:"Workshop", need:function(){ return has(BP.attendees && BP.attendees.people); }},
   {id:"discovery", label:"Discovery", part:"Workshop", need:function(){ return D.some(function(d){ return has(d.discovery); }); }},
@@ -4930,9 +4930,21 @@ function sf2Valid(S){
   })) return false;
   if (!phases || !Array.isArray(B.historical_reports) || !sf2Text(RP.rp_id) ||
       !Number.isInteger(RP.revision) || RP.revision <= 0 || !sf2Text(RP.handover_scope)) return false;
+  if (!Array.isArray(RP.features) || !RP.features.every(function(feature){
+    return sf2Object(feature) && sf2Text(feature.id);
+  })) return false;
+  if (!Array.isArray(RP.subsystems) || !RP.subsystems.every(function(subsystem){
+    return sf2Object(subsystem) && sf2Text(subsystem.id);
+  }) || !Array.isArray(RP.work_packages) || !RP.work_packages.every(function(workPackage){
+    return sf2Object(workPackage) && sf2Text(workPackage.id);
+  })) return false;
+  if (RP.readiness !== undefined && (!Array.isArray(RP.readiness) || !RP.readiness.every(function(gap){
+    return sf2Object(gap) && (sf2Text(gap.id) || sf2Text(gap.gap) || sf2Text(gap.applicability));
+  }))) return false;
   var c = cards[0], E = c && c.engineering;
   if (!sf2Object(c) || String(c.rp_id || "").trim().toLowerCase() !== RP.rp_id.trim().toLowerCase() ||
       c.rp_revision !== RP.revision || c.handover_scope !== RP.handover_scope) return false;
+  if (["hypothesis","validated","designed","handed-over"].indexOf(c.envisioning) < 0) return false;
   if (!sf2Object(E) || SF2_ENGINEERING.indexOf(E.status) < 0 || !Array.isArray(E.records) || typeof E.freshness !== "string") return false;
   var current = E.records.every(function(r){
     return sf2Object(r) && sf2Text(r.rp_id) &&
@@ -4944,9 +4956,14 @@ function sf2Valid(S){
       Array.isArray(r.evidence) && r.evidence.every(sf2EvidenceValid);
   });
   if (!current || (E.records.length ? E.status === "not-yet-reported" : E.status !== "not-yet-reported")) return false;
+  if (c.envisioning === "handed-over" && !sf2Object(c.delivery)) return false;
+  if (c.envisioning !== "handed-over" && c.delivery !== null && c.delivery !== undefined) return false;
   if (c.delivery !== null && c.delivery !== undefined && (!sf2Object(c.delivery) ||
       String(c.delivery.rp_id || "").trim().toLowerCase() !== RP.rp_id.trim().toLowerCase() ||
-      c.delivery.rp_revision !== RP.revision || c.delivery.scope !== RP.handover_scope)) return false;
+      c.delivery.rp_revision !== RP.revision || c.delivery.scope !== RP.handover_scope ||
+      !sf2Text(c.delivery.date) || !sf2Text(c.delivery.receiving_role) ||
+      !sf2Text(c.delivery.destination) || !sf2Text(c.delivery.evidence) ||
+      !sf2Text(c.delivery.source) || !sf2Text(c.delivery.source_version))) return false;
   var history = arr(S.package_set).reduce(function(out, p){ if (sf2Object(p) && typeof p.rp_id === "string") out[String(p.rp_id).toLowerCase() + "|" + p.revision] = true; return out; }, {});
   return B.historical_reports.every(function(report){
     return sf2Object(report) && Array.isArray(report.records) && report.records.every(function(r){
