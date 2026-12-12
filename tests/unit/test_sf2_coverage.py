@@ -707,6 +707,54 @@ class RequirementsCoverage(unittest.TestCase):
         )
         model.validate_wbs(qualified, package_set=(prior,))
 
+    def test_same_rp_identity_and_supersession_are_revision_safe(self):
+        first = self.fixture.package()
+        second = copy.deepcopy(first)
+        second["revision"] = 2
+        second["supersedes"] = {"rp_id": first["rp_id"], "revision": 1}
+        third = copy.deepcopy(second)
+        third["revision"] = 3
+        third["supersedes"] = {"rp_id": second["rp_id"], "revision": 2}
+
+        changed = copy.deepcopy(first)
+        changed["handover_scope"] = "different-scope"
+        changed["acceptance"][0]["applicability"] = "excluded"
+        changed["work_packages"][0]["coverage"] = []
+        second["acceptance"][0]["applicability"] = "excluded"
+        second["work_packages"][0]["coverage"] = []
+        for acceptance in third["acceptance"]:
+            acceptance["feature"].update(
+                rp_id=third["rp_id"], rp_revision=third["revision"]
+            )
+        for work_package in third["work_packages"]:
+            work_package["subsystem"].update(
+                rp_id=third["rp_id"], rp_revision=third["revision"]
+            )
+            for edge in work_package["coverage"]:
+                edge["acceptance"].update(
+                    rp_id=third["rp_id"], rp_revision=third["revision"]
+                )
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+        ):
+            model.validate_package(
+                third,
+                package_set=(changed, second),
+                profile=self.fixture.profile(),
+            )
+
+        for target in (3, 4):
+            invalid = copy.deepcopy(third)
+            invalid["supersedes"]["revision"] = target
+            package_set = (first, second)
+            if target == 3:
+                package_set = (first, second)
+            with self.subTest(target=target), self.assertRaisesRegex(
+                common.FactoryError,
+                r"^SF2_(PACKAGE|REFERENCE)_INVALID$",
+            ):
+                model.validate_wbs(invalid, package_set=package_set)
+
     def test_primary_coverage_is_aggregated_for_cross_package_acceptance(self):
         package = self.fixture.package()
         other = self.external_package()

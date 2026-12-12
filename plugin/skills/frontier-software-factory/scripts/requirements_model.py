@@ -551,10 +551,28 @@ def _validate_wbs_semantics(package, package_set):
             )
             target = (supersedes["rp_id"], supersedes["revision"])
             need(target in packages, "SF2_REFERENCE_INVALID")
+            if supersedes["rp_id"] == identity[0]:
+                need(
+                    supersedes["revision"] < identity[1],
+                    "SF2_PACKAGE_INVALID",
+                )
             package_edges[identity] = {target}
     _wbs_cycle(package_edges)
 
     for identity, candidate in packages.items():
+        same_identity = [
+            row
+            for (rp_id, _revision), row in packages.items()
+            if rp_id == identity[0]
+        ]
+        need(
+            all(
+                row["domain"] == candidate["domain"]
+                and row["handover_scope"] == candidate["handover_scope"]
+                for row in same_identity
+            ),
+            "SF2_PACKAGE_INVALID",
+        )
         declared = candidate.get("subsystems")
         need(
             isinstance(declared, list)
