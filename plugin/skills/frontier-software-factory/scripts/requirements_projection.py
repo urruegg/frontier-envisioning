@@ -18,10 +18,9 @@ def md_meta(value):
 
 def markdown(package, profile=None):
     """Project validated RP JSON as stable Markdown plus its canonical source."""
-    if profile is not None:
-        from factory_projection import check_generated_terminology
+    from factory_projection import check_generated_terminology
 
-        check_generated_terminology(package, profile, customer=True)
+    check_generated_terminology(package, profile, customer=True)
     payload = canonical_bytes(package).decode("utf-8")
     domain = package["domain"]["id"]
     profile_binding = package["naming_profile"]
@@ -42,10 +41,10 @@ def markdown(package, profile=None):
     )
 
 
-def verify_projection(package, raw_markdown):
+def verify_projection(package, raw_markdown, profile=None):
     """Reject bytes that differ from the one deterministic package projection."""
     need(
         isinstance(raw_markdown, bytes)
-        and raw_markdown == markdown(package).encode("utf-8"),
+        and raw_markdown == markdown(package, profile=profile).encode("utf-8"),
         "SF2_PROJECTION_MISMATCH",
     )

@@ -92,28 +92,16 @@ GENERATED_TEXT_KEYS = frozenset({
     "text",
     "title",
 })
-EXEMPT_KEY_CLASSES = frozenset({
-    "history",
-    "licence",
-    "licences",
-    "license",
-    "licenses",
-    "provenance",
-})
-EXEMPT_LEAF_KEYS = frozenset({
-    "element_id",
-    "export_id",
-    "id",
-    "legacy_id",
-    "path",
-    "profile_id",
-    "rp_id",
-    "schema",
-    "source",
-    "source_id",
-    "source_version",
-    "uri",
-    "url",
+SAFE_PATH_KEYS = frozenset({
+    "acceptance", "at", "attribution", "business_signoff", "classification",
+    "coverage", "customer_scope", "date", "description", "disposition",
+    "domain", "evidence", "export_id", "facts", "feature", "features",
+    "handover_scope", "history", "id", "id_map", "label", "licence",
+    "licences", "license", "licenses", "material_inventory", "message",
+    "naming_profile", "notes", "objective", "path", "product", "profile_id",
+    "provenance", "quote", "rationale", "revision", "role", "rp_id",
+    "rp_revision", "schema", "scope", "source", "source_version", "sources",
+    "speaker", "summary", "supersedes", "text", "title", "work_packages",
 })
 
 
@@ -215,6 +203,12 @@ def load_profile(path: Path | str) -> dict:
     return validate_profile(profile)
 
 
+def canonical_profile() -> dict:
+    """Load the one installed N1 profile used for customer output."""
+    path = Path(__file__).resolve().parents[1] / "config" / "naming-profile.json"
+    return load_profile(path)
+
+
 def binding(profile: dict) -> dict:
     checked = validate_profile(profile)
     return {"profile_id": checked["profile_id"], "revision": checked["revision"]}
@@ -257,18 +251,16 @@ def validate_identity_config(config: dict, profile: dict) -> dict:
     return config
 
 
-def _schema_path(path, key):
-    if isinstance(key, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
-        return f"{path}.{key}"
-    return f"{path}[{json.dumps(key, ensure_ascii=False)}]"
-
-
-def _attributed(parent, key):
-    return (
-        key in {"quote", "text"}
-        and isinstance(parent.get("attribution"), str)
-        and bool(parent["attribution"].strip())
-    )
+def _safe_schema_path(tokens):
+    result = "$"
+    for token in tokens:
+        if type(token) is int:
+            result += f"[{token}]"
+        elif token in SAFE_PATH_KEYS:
+            result += f".{token}"
+        else:
+            result += "[object]"
+    return result
 
 
 def _contains_term(text, term):
@@ -276,9 +268,151 @@ def _contains_term(text, term):
     return re.search(pattern, text.casefold()) is not None
 
 
+def _exact_exemption(schema, tokens, parent):
+    if schema == "frontier-naming-profile/1.0":
+        if tokens in {
+            ("schema",), ("profile_id",), ("revision",), ("profile_language",),
+        }:
+            return True
+        if (
+            len(tokens) == 2
+            and tokens[0] == "display_name_terms"
+            and tokens[1] in DISPLAY_TERMS
+        ):
+            return True
+        if (
+            len(tokens) == 3
+            and tokens[0] in {"phases", "roles", "environments"}
+            and type(tokens[1]) is int
+        ):
+            allowed = {
+                "phases": {"id", "label"},
+                "roles": {"id", "label", "kind"},
+                "environments": {"name", "postfix", "production"},
+            }
+            return tokens[2] in allowed[tokens[0]]
+        if (
+            len(tokens) == 3
+            and tokens[0] == "terminology"
+            and type(tokens[1]) is int
+            and tokens[2] in {"preferred", "applies_to"}
+        ):
+            return True
+        return (
+            len(tokens) == 4
+            and tokens[0] == "terminology"
+            and type(tokens[1]) is int
+            and tokens[2] == "avoid"
+            and type(tokens[3]) is int
+        )
+    if schema == "frontier-context/1.0":
+        if (
+            len(tokens) == 5
+            and tokens[0] == "facts"
+            and tokens[2] == "evidence"
+            and tokens[4] == "quote"
+        ):
+            return (
+                isinstance(parent.get("source"), str)
+                and bool(parent["source"].strip())
+                and isinstance(parent.get("speaker"), str)
+                and bool(parent["speaker"].strip())
+            )
+        if len(tokens) == 3 and tokens[0] == "sources" and tokens[2] == "quote":
+            return (
+                isinstance(parent.get("id"), str)
+                and bool(parent["id"].strip())
+                and isinstance(parent.get("title"), str)
+                and bool(parent["title"].strip())
+            )
+    if schema != "frontier-requirements-package/1.0":
+        return False
+    if tokens in {
+        ("schema",),
+        ("rp_id",),
+        ("revision",),
+        ("supersedes", "rp_id"),
+        ("supersedes", "revision"),
+        ("naming_profile", "profile_id"),
+        ("naming_profile", "revision"),
+    }:
+        return True
+    reference_fields = {"id", "source", "source_version", "rp_id", "rp_revision"}
+    if len(tokens) == 2 and tokens[0] == "domain" and tokens[1] in reference_fields:
+        return True
+    if (
+        len(tokens) == 3
+        and tokens[0] in {"features", "acceptance", "work_packages"}
+        and type(tokens[1]) is int
+        and tokens[2] in reference_fields
+    ):
+        return True
+    if (
+        len(tokens) == 4
+        and tokens[0] == "features"
+        and type(tokens[1]) is int
+        and tokens[2] == "domain"
+        and tokens[3] in reference_fields
+    ):
+        return True
+    if (
+        len(tokens) == 4
+        and tokens[0] == "acceptance"
+        and type(tokens[1]) is int
+        and tokens[2] == "feature"
+        and tokens[3] in reference_fields
+    ):
+        return True
+    if (
+        len(tokens) == 4
+        and tokens[0] == "work_packages"
+        and type(tokens[1]) is int
+        and tokens[2] == "subsystem"
+        and tokens[3] in reference_fields
+    ):
+        return True
+    if (
+        len(tokens) == 6
+        and tokens[0] == "work_packages"
+        and type(tokens[1]) is int
+        and tokens[2] == "coverage"
+        and type(tokens[3]) is int
+        and tokens[4] == "acceptance"
+        and tokens[5] in reference_fields
+    ):
+        return True
+    if (
+        len(tokens) == 3
+        and tokens[0] == "material_inventory"
+        and type(tokens[1]) is int
+        and tokens[2] in {"path", "role", "classification", "sha256", "bytes", "mode"}
+    ):
+        return True
+    if (
+        len(tokens) == 2
+        and tokens[0] == "business_signoff"
+        and tokens[1] in {
+            "role", "date", "disposition", "evidence", "rp_id", "rp_revision",
+            "scope", "material_inventory_sha256",
+        }
+    ):
+        return True
+    return False
+
+
+def _generated_path(schema, tokens, key):
+    return (
+        key in GENERATED_TEXT_KEYS
+        or (schema == "frontier-requirements-package/1.0"
+            and tokens == ("handover_scope",))
+        or (schema == "frontier-agent-factory-handover/1.0"
+            and tokens == ("customer_scope",))
+    )
+
+
 def check_generated_text(
     document,
-    profile: dict,
+    profile: dict | None = None,
     mode="internal",
     customer=None,
 ) -> list[dict]:
@@ -296,40 +430,40 @@ def check_generated_text(
         mode = "customer" if mode else "internal"
     if mode not in {"internal", "customer"}:
         raise ValueError("terminology check mode invalid")
-    checked = validate_profile(profile)
+    if profile is None:
+        if mode != "customer":
+            raise ValueError("SF2_PROFILE_REQUIRED")
+        try:
+            checked = canonical_profile()
+        except ValueError:
+            raise ValueError("SF2_PROFILE_REQUIRED") from None
+    else:
+        checked = validate_profile(profile)
     entries = [
         entry for entry in checked["terminology"]
         if entry["applies_to"] == "generated-text"
     ]
     findings = []
 
-    def walk(value, path="$", parent=None, exempt=False):
+    schema = document.get("schema") if isinstance(document, dict) else None
+
+    def walk(value, tokens=(), parent=None):
         if isinstance(value, dict):
             for key, child in value.items():
-                child_path = _schema_path(path, key)
-                walk(
-                    child,
-                    child_path,
-                    value,
-                    exempt or key in EXEMPT_KEY_CLASSES,
-                )
+                walk(child, tokens + (key,), value)
         elif isinstance(value, list):
             for index, child in enumerate(value):
-                walk(child, f"{path}[{index}]", parent, exempt)
+                walk(child, tokens + (index,), parent)
         elif isinstance(value, str):
-            key = path.rsplit(".", 1)[-1].split("[", 1)[0]
-            if (
-                exempt
-                or key in EXEMPT_LEAF_KEYS
-                or key.endswith("_id")
-                or key not in GENERATED_TEXT_KEYS
-                or _attributed(parent or {}, key)
-            ):
+            key = tokens[-1] if tokens else None
+            if _exact_exemption(schema, tokens, parent or {}):
+                return
+            if not isinstance(key, str) or not _generated_path(schema, tokens, key):
                 return
             for entry in entries:
                 if any(_contains_term(value, term) for term in entry["avoid"]):
                     findings.append({
-                        "path": path,
+                        "path": _safe_schema_path(tokens),
                         "preferred": entry["preferred"],
                         "applies_to": entry["applies_to"],
                     })

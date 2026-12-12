@@ -318,8 +318,7 @@ def export_metadata(
         },
         "opaque_review_limit": "Human sharing evidence is not semantic DLP certification.",
     })
-    if profile is not None:
-        check_generated_terminology(metadata, profile, customer=True)
+    check_generated_terminology(metadata, profile, customer=True)
     return metadata
 
 

@@ -98,19 +98,24 @@ does not mutate the supplied package.
 with `SF2_PROJECTION_MISMATCH`; Markdown is never repaired or promoted to an
 authority.
 
-When a full N1 naming profile is supplied, the requirements and Factory
-projections apply its generated-text terminology entries before returning
-customer bytes. Internal checks return findings containing only a safe schema
-path, preferred term and applicability. Customer checks refuse any finding with
-the static `SF2_NAMING_INVALID` code.
+Requirements and Factory customer projections always apply the N1 naming
+profile. If the caller omits it, they resolve the bundled canonical profile;
+internal reporting requires an explicit profile. Markdown, byte verification
+and export metadata all perform this check before returning customer bytes.
 
-Generated prose is scoped to exact text fields (`description`, `label`,
-`message`, `notes`, `objective`, `quote`, `rationale`, `summary`, `text`,
-`title`). Machine IDs and source/path/schema leaves, `history`,
-`provenance`, licence structural classes and quotations with a non-empty
-attribution are narrow exemptions. A `quote` or `text` field without valid
-attribution is checked. Exemption flags do not clear adjacent prose, and
-restricted sharing/classification validation remains independent.
+For `frontier-requirements-package/1.0`, generated prose is the exact
+`handover_scope` path. Machine IDs, authored reference provenance, inventory
+paths/role classes and business-sign-off evidence are exempt only at their
+explicit C3 schema paths. `frontier-context/1.0` additionally exempts a quote
+only on its actual attributed `sources` or `facts[].evidence` path.
+`history`, provenance, licence or quote-shaped keys in unrelated or extra schema
+paths create no exemption. A whole-document flag cannot clear neighbouring
+prose, and sharing/classification checks remain independent.
+
+Internal findings contain the preferred term, applicability and a sanitised
+path. Arbitrary object keys are represented by a fixed `[object]` segment;
+only recognised static key names and array indices are emitted. Customer
+violations return the static `SF2_NAMING_INVALID` code without payload values.
 
 ## Static errors
 
