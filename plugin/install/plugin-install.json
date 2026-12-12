@@ -158,6 +158,7 @@
     "examples/caldova-requirements-package.json": "01bb3fe03d6c3710e8fbea86d2e63a0ad139c2cc6c8ede834c84a14b50bebd6e",
     "references/handover-contract.md": "c273798760d1c8f1f5d7f62f0ef79beadd2f908384426c1e572ca5344c1407b8",
     "references/intake.schema.json": "04d8e85767c03e7cc101b85e67bcd9377fa5f069842c0e01ce92f9acf12c923f",
+    "references/migration.md": "8f91a1e5721e5ff12d0c0f914e1e723a05cedc2c5652052c196141ab53a86cd4",
     "references/requirements-export.schema.json": "8d935d3550b85a9db45b0e7c113ccfbb43651cb9b48fedb918f8eaa27fe155c6",
     "references/requirements-package-contract.md": "a60a194ca55c326563a9df2128d3f214c04b5ccb95ae19aad67d02d9cae6a66d",
     "references/requirements-package.schema.json": "376128c3b9d5c770489be1af901612d8ffe564c1be8e0d2753aabae0187d416d",
@@ -168,6 +169,7 @@
     "scripts/factory_common.py": "c96d2c1ff7257fc578011ad4e0b62f0a7ae34e920031919d894543f35a628e6b",
     "scripts/factory_contract.py": "1c2432769ad77720d68d8565d7ed7807b1389aa033b1d961c056be6087e82cc0",
     "scripts/factory_projection.py": "ee2d3435432d3c1b66b784fd08185904fa406f54bf8b64b063128eb3abb5dbbc",
+    "scripts/migrate_requirements.py": "39b7728fae0f4411167393b08a2c06e626c1c925292b6c1cefc5095fca3c1776",
     "scripts/requirements_model.py": "05b104fea15eef738409a6d8b2c19af95903bd5aff59c60bbf1242778206d4ff",
     "scripts/requirements_projection.py": "93616ea9f956a6577e6a1a8635d0dca1dfbe8de05d97c470f32b7a938e5762e0",
     "scripts/zip_stream.py": "c683860fd8a7e0d5ad9c14432fc2ced3d60831e0acf4e0809edb9588a051ca2c"
