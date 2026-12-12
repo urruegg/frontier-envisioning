@@ -34,6 +34,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from canon import PILLARS, add_canon, fill_feedback_loop, load_defaults  # noqa: E402
@@ -57,6 +58,14 @@ ICONS = Path(__file__).resolve().parent.parent / "templates" / "product-icons.js
 PLUGIN_VERSION = "2.0.0"
 FIN_SCRIPTS = Path(__file__).resolve().parents[2] / "frontier-finops" / "scripts"
 UX_SCRIPTS = Path(__file__).resolve().parents[2] / "frontier-user-experience" / "scripts"
+SOFTWARE_FACTORY_SCRIPTS = (
+    Path(__file__).resolve().parents[2] / "frontier-software-factory" / "scripts"
+)
+NAMING_PROFILE_SCRIPT = (
+    Path(__file__).resolve().parents[2]
+    / "frontier-agent-identity" / "kit" / "scripts" / "naming_profile.py"
+)
+SOFTWARE_FACTORY_VIEW_SCHEMA = "frontier-software-factory-view/1.0"
 
 
 def user_experience_library():
@@ -93,6 +102,289 @@ def user_experience_error(error):
     print("ERROR: Requested user experience build refused; check original Blueprint sources and "
           "frontier-user-experience dependencies; no success receipt", file=sys.stderr)
     return 2
+
+
+def software_factory_library():
+    """Load the explicitly requested Factory/profile validators, never core."""
+    required = (
+        SOFTWARE_FACTORY_SCRIPTS / "factory_common.py",
+        SOFTWARE_FACTORY_SCRIPTS / "requirements_model.py",
+        SOFTWARE_FACTORY_SCRIPTS / "capability_baseline.py",
+        NAMING_PROFILE_SCRIPT,
+    )
+    if any(not path.is_file() for path in required):
+        raise ValueError(
+            "Requested software_factory requires frontier-software-factory "
+            "and frontier-agent-identity; reinstall both sibling skills"
+        )
+    previous = sys.path[:]
+    try:
+        sys.path.insert(0, str(SOFTWARE_FACTORY_SCRIPTS))
+
+        def load(name, path):
+            spec = importlib.util.spec_from_file_location(name, path)
+            if spec is None or spec.loader is None:
+                raise ValueError(
+                    "Requested software_factory dependency is unavailable"
+                )
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            return module
+
+        return SimpleNamespace(
+            common=load("_blueprint_sf2_common", required[0]),
+            requirements=load("_blueprint_sf2_requirements", required[1]),
+            baseline=load("_blueprint_sf2_baseline", required[2]),
+            naming=load("_blueprint_sf2_naming", required[3]),
+        )
+    except (ImportError, OSError, UnicodeError, ValueError) as error:
+        if str(error).startswith("Requested software_factory"):
+            raise
+        raise ValueError(
+            "Requested software_factory dependency is unavailable; "
+            "reinstall both sibling skills"
+        ) from None
+    finally:
+        sys.path[:] = previous
+
+
+def _factory_text(lib, value, field):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"software_factory {field} must be nonempty text")
+
+
+def _factory_date(lib, value, field):
+    _factory_text(lib, value, field)
+    try:
+        lib.common.timestamp(value)
+    except (ValueError, TypeError):
+        raise ValueError(f"software_factory {field} must be an RFC3339 date-time") from None
+
+
+def _factory_ordered(value, fields, label):
+    if not isinstance(value, dict) or tuple(value) != fields:
+        raise ValueError(f"software_factory {label} must use the exact ordered shape")
+    return copy.deepcopy(value)
+
+
+def _software_factory_projection(value, *, allow_cached_board=False, audience=None):
+    if not isinstance(value, dict):
+        raise ValueError("software_factory must be an object")
+    required = {"schema", "profile", "package"}
+    optional = {"package_set", "baseline", "envisioning", "delivery", "notes", "board"}
+    if not required <= value.keys() or not value.keys() <= required | optional:
+        raise ValueError("software_factory has missing or unknown fields")
+    if value["schema"] != SOFTWARE_FACTORY_VIEW_SCHEMA:
+        raise ValueError(
+            f"software_factory schema must be {SOFTWARE_FACTORY_VIEW_SCHEMA}"
+        )
+    cached_present = "board" in value
+    cached = value.get("board")
+    if cached_present and not allow_cached_board:
+        raise ValueError(
+            "software_factory.board is derivative; supply canonical sources only"
+        )
+    lib = software_factory_library()
+    profile = lib.naming.validate_profile(value["profile"])
+    history = value.get("package_set", [])
+    if not isinstance(history, list):
+        raise ValueError("software_factory package_set must be an array")
+    if any(not isinstance(item, dict) for item in history):
+        raise ValueError("software_factory package_set entries must be objects")
+    raw_current = value["package"]
+    raw_packages = [*history, raw_current]
+    checked_history = []
+    for item_index, item in enumerate(history):
+        checked_history.append(
+            lib.requirements.validate_package(
+                item,
+                package_set=tuple(
+                    entry
+                    for index, entry in enumerate(raw_packages)
+                    if (
+                        index != item_index
+                        and (
+                            entry.get("rp_id") != item.get("rp_id")
+                            or entry.get("revision", 0) < item.get("revision", 0)
+                        )
+                    )
+                ),
+                profile=profile,
+            )
+        )
+    package = lib.requirements.validate_package(
+        value["package"], package_set=checked_history, profile=profile
+    )
+
+    engineering = lib.baseline.project_board(
+        package,
+        value.get("baseline") if "baseline" in value else None,
+        package_set=checked_history,
+    )
+    envisioning = "hypothesis"
+    checked_envisioning = None
+    if "envisioning" in value:
+        source = _factory_ordered(
+            value["envisioning"],
+            (
+                "status",
+                "rp_id",
+                "rp_revision",
+                "scope",
+                "date",
+                "evidence",
+                "source",
+                "source_version",
+            ),
+            "envisioning",
+        )
+        if source["status"] not in ("validated", "designed"):
+            raise ValueError(
+                "software_factory envisioning status must be validated or designed"
+            )
+        if (
+            source["rp_id"] != package["rp_id"]
+            or source["rp_revision"] != package["revision"]
+            or source["scope"] != package["handover_scope"]
+        ):
+            raise ValueError("software_factory envisioning scope does not match package")
+        _factory_date(lib, source["date"], "envisioning.date")
+        for field in ("evidence", "source", "source_version"):
+            _factory_text(lib, source[field], f"envisioning.{field}")
+        checked_envisioning = source
+        envisioning = source["status"]
+
+    checked_delivery = None
+    if "delivery" in value:
+        if envisioning != "designed":
+            raise ValueError(
+                "software_factory delivery requires recorded designed evidence"
+            )
+        source = _factory_ordered(
+            value["delivery"],
+            (
+                "rp_id",
+                "rp_revision",
+                "scope",
+                "date",
+                "receiving_role",
+                "destination",
+                "evidence",
+                "source",
+                "source_version",
+            ),
+            "delivery",
+        )
+        if (
+            source["rp_id"] != package["rp_id"]
+            or source["rp_revision"] != package["revision"]
+            or source["scope"] != package["handover_scope"]
+        ):
+            raise ValueError("software_factory delivery scope does not match package")
+        _factory_date(lib, source["date"], "delivery.date")
+        for field in (
+            "receiving_role", "destination", "evidence", "source", "source_version"
+        ):
+            _factory_text(lib, source[field], f"delivery.{field}")
+        if (
+            checked_envisioning is not None
+            and lib.common.timestamp_key(source["date"])
+            < lib.common.timestamp_key(checked_envisioning["date"])
+        ):
+            raise ValueError(
+                "software_factory delivery predates recorded designed evidence"
+            )
+        checked_delivery = source
+        envisioning = "handed-over"
+
+    if "notes" in value:
+        _factory_text(lib, value["notes"], "notes")
+
+    result = {
+        "schema": SOFTWARE_FACTORY_VIEW_SCHEMA,
+        "profile": profile,
+        "package": package,
+    }
+    if "package_set" in value:
+        result["package_set"] = checked_history
+    if "baseline" in value:
+        result["baseline"] = lib.baseline.validate_baseline(
+            value["baseline"],
+            package=package,
+            package_set=checked_history,
+        )
+    if checked_envisioning is not None:
+        result["envisioning"] = checked_envisioning
+    if checked_delivery is not None:
+        result["delivery"] = checked_delivery
+    if "notes" in value:
+        result["notes"] = value["notes"]
+    result["board"] = {
+        "cards": [
+            {
+                "rp_id": package["rp_id"],
+                "rp_revision": package["revision"],
+                "handover_scope": package["handover_scope"],
+                "envisioning": envisioning,
+                "delivery": copy.deepcopy(checked_delivery),
+                "engineering": engineering["engineering"],
+            }
+        ],
+        "historical_reports": copy.deepcopy(engineering["historical_reports"]),
+    }
+    for generated_document in (package, result):
+        generated = lib.naming.check_generated_text(
+            generated_document,
+            profile,
+            mode="customer" if audience == "customer" else "internal",
+        )
+        if generated:
+            raise ValueError(
+                "software_factory generated text violates the naming profile"
+            )
+    if cached_present and cached != result["board"]:
+        raise ValueError(
+            "software_factory.board does not match validated canonical sources"
+        )
+    return result
+
+
+def software_factory_preflight(bp, *, allow_cached_board=False, audience=None):
+    """Validate and project the optional Software Factory block, if requested."""
+    if "software_factory" not in bp:
+        return bp
+    try:
+        result = copy.deepcopy(bp)
+        result["software_factory"] = _software_factory_projection(
+            result["software_factory"],
+            allow_cached_board=allow_cached_board,
+            audience=audience,
+        )
+        return result
+    except ValueError as error:
+        if str(error).startswith("software_factory"):
+            raise
+        raise ValueError(f"software_factory: {error}") from None
+
+
+def software_factory_privacy_refs(value, internal_ids):
+    """Refuse SF2 source claims that point to withheld Blueprint evidence."""
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, dict):
+            for key, child in item.items():
+                if (
+                    key in {"source", "evidence"}
+                    and isinstance(child, str)
+                    and child in internal_ids
+                ):
+                    raise ValueError(
+                        "software_factory customer ancestry references withheld evidence"
+                    )
+                pending.append(child)
+        elif isinstance(item, list):
+            pending.extend(item)
 
 
 def agent_finops_arguments(parser):
@@ -512,6 +804,8 @@ def normalise(bp: dict, rep: Report) -> dict:
         base = normalise(base, rep)
         base["user_experience"] = ux.normalise(authored, base, publish=True)
         return base
+    if "software_factory" in bp:
+        bp = software_factory_preflight(bp, allow_cached_board=True)
     if not validate_ontology_routes(bp, rep):
         return bp
     if "agent_finops" in bp:
@@ -918,7 +1212,19 @@ def customer_version(bp: dict, rep: Report, *, _consumed_inputs=None) -> dict:
     validate_ontology_routes(bp)
     if "agent_finops" in bp:
         raise ValueError("agent_finops is derivative; project authoritative sources before customer serialisation")
+    internal_ids = {
+        e["id"]
+        for e in as_list(bp.get("evidence"))
+        if (
+            isinstance(e, dict)
+            and e.get("id")
+            and str(e.get("visibility", "")).lower() == "internal"
+        )
+    }
+    if "software_factory" in bp:
+        software_factory_privacy_refs(bp["software_factory"], internal_ids)
     out = project_questions(copy.deepcopy(bp), as_list(bp.get("evidence")), rep)
+    authored_software_factory = out.pop("software_factory", None)
     prepare_ontology_privacy(out, rep)
     # The process schema owns its projection. Run it against the original
     # evidence/ancestry, then keep it outside the generic Blueprint scrub:
@@ -927,7 +1233,6 @@ def customer_version(bp: dict, rep: Report, *, _consumed_inputs=None) -> dict:
     if isinstance(out.get("ontology"), dict):
         lib = process_library()
         authored_ontology = lib.customer_ontology(out.pop("ontology"), out)
-    internal_ids = {e["id"] for e in as_list(out.get("evidence")) if str(e.get("visibility", "")).lower() == "internal"}
     out["evidence"] = [e for e in as_list(out.get("evidence")) if e["id"] not in internal_ids]
     if internal_ids:
         rep.removed.append("Restricted evidence withheld")
@@ -975,6 +1280,12 @@ def customer_version(bp: dict, rep: Report, *, _consumed_inputs=None) -> dict:
     if isinstance(out.get("prd"), dict):
         out["prd"] = {k: v for k, v in out["prd"].items() if k in PRD_AUTHORED}
     out = project_agent_references(bp, out, rep)
+    if authored_software_factory is not None:
+        out["software_factory"] = _software_factory_projection(
+            authored_software_factory,
+            allow_cached_board=True,
+            audience="customer",
+        )
     meta = out.setdefault("meta", {})
     terms = [t for t in as_list(meta.pop("internal_terms", None)) if str(t).strip()]
     meta["audience"] = "customer"
@@ -1060,6 +1371,9 @@ def main(argv=None) -> int:
     ux_requested = "user_experience" in bp
     try:
         audience = a.audience or str((bp.get("meta") or {}).get("audience", "internal")).lower()
+        bp = software_factory_preflight(
+            bp, allow_cached_board=True, audience=audience
+        )
         successor = agent_finops_preflight(
             bp, baselines=a.agent_finops, reviews=a.agent_finops_review, as_of=a.as_of,
             audience=audience, customer_scope=a.customer_scope,
@@ -1103,6 +1417,9 @@ def main(argv=None) -> int:
         try:
             bp = customer_version(bp, rep, _consumed_inputs=consumed_inputs)
         except (ValueError, KeyError, TypeError) as error:
+            if "software_factory" in bp:
+                print(f"ERROR: {error}", file=sys.stderr)
+                return 2
             if not ux_requested:
                 raise
             return user_experience_error(error)

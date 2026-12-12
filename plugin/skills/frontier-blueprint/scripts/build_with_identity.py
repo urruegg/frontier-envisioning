@@ -169,6 +169,12 @@ def agent_finops_preflight(a, data, *, acknowledge_finops_preview=False):
         lib.user_experience_library()
         bp["user_experience"] = lib.read_document(a.user_experience)
     blueprint_metadata(bp)
+    bp = lib.software_factory_preflight(
+        bp,
+        allow_cached_board=True,
+        audience=a.audience
+        or str((bp.get("meta") or {}).get("audience", "internal")).lower(),
+    )
     lib.validate_ontology_routes(bp)
     ontology = None
     if getattr(a, "ontology", None):
@@ -1343,7 +1349,9 @@ def publish_customer(a, lib, private_work, summary, original, inputs):
     print(receipt)
 
 
-def build_identity(a, out: Path, short: str, slug: str, summary: dict, *, seed_data: Path | None = None) -> Path:
+def build_identity(a, out: Path, short: str, slug: str, summary: dict, *,
+                   seed_data: Path | None = None,
+                   naming_profile: Path | None = None) -> Path:
     if not (ID_SCRIPTS / "make_kit.py").is_file():
         raise IdentityError("the frontier-agent-identity skill is not installed next to frontier-blueprint")
     work, kit, bpi, zipname, config = identity_layout(a, out, short, slug)
@@ -1362,6 +1370,8 @@ def build_identity(a, out: Path, short: str, slug: str, summary: dict, *, seed_d
     else:
         cdir = work / "config"
         args = ["--blueprint", seed_data or a.data, "--out-dir", cdir, "--version", "1.0.0"]
+        if naming_profile is not None:
+            args += ["--naming-profile", naming_profile]
         for flag, value in (("--brand", brand), ("--prefix", a.prefix), ("--po", a.po), ("--envs", a.envs)):
             if value:
                 args += [flag, value]
@@ -1386,7 +1396,11 @@ def build_identity(a, out: Path, short: str, slug: str, summary: dict, *, seed_d
         pal.write_text(json.dumps(palette, ensure_ascii=False, allow_nan=False), encoding="utf-8", newline="\n")
     # Recheck the actual seed output before invoking the next script.
     identity_component(config.get("version", "1.0.0"))
-    args = ["--config", cfg, "--palette", pal, "--out", kit, "--zip", zipname] + (["--no-png"] if a.no_png else [])
+    args = ["--config", cfg, "--palette", pal, "--out", kit, "--zip", zipname]
+    if naming_profile is not None:
+        args += ["--naming-profile", naming_profile]
+    if a.no_png:
+        args += ["--no-png"]
     code, so, err = run(ID_SCRIPTS / "make_kit.py", *args)
     res = summary_json(so) or {}
     if code or (res.get("validation") or {}).get("errors"):
@@ -1680,6 +1694,19 @@ def build(a, bp, successor, lib, private_work):
             successor["library"]._write_exclusive(path, successor["value"])
             a.value = str(path)
     original = successor["blueprint"] if successor else bp
+    naming_profile = None
+    if isinstance(bp.get("software_factory"), dict):
+        naming_profile = private_work / "software-factory-naming-profile.json"
+        naming_profile.write_text(
+            json.dumps(
+                bp["software_factory"]["profile"],
+                ensure_ascii=False,
+                allow_nan=False,
+                indent=2,
+            ) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
     seed_data = None
     if customer:
         seed_data = prepare_customer_identity(a, lib, original, private_work)
@@ -1695,7 +1722,15 @@ def build(a, bp, successor, lib, private_work):
                     setattr(a, attribute, str(path))
     if not a.no_identity:
         try:
-            data = build_identity(a, out, short, slugify(short), summary, seed_data=seed_data)
+            data = build_identity(
+                a,
+                out,
+                short,
+                slugify(short),
+                summary,
+                seed_data=seed_data,
+                naming_profile=naming_profile,
+            )
         except IdentityError as exc:
             if staged:
                 raise ValueError("Requested identity component failed; no artifacts published") from None

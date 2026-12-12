@@ -159,6 +159,12 @@ def main(argv=None) -> int:
             fill_risks(bp)
         for key, val in validations.items():
             kind, _, ident = key.partition(":")
+            if kind in ("software_factory", "sf2"):
+                # Envisioning and engineering authority is rebuilt only from
+                # exact RP, profile, baseline and delivery sources. Workshop
+                # feedback remains historical context and cannot promote it.
+                summary["unknown"].append(key)
+                continue
             if kind == "onto":
                 onto = bp.get("ontology") if isinstance(bp.get("ontology"), dict) else {}
                 targets = {x.get("id"): x for pool in ("entity_types", "relationship_types", "data_agents", "operations_agents", "data_products")

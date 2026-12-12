@@ -287,6 +287,56 @@ workshop-owned (`derived: false`). Rejected closes it as `resolution: "not a ris
 Unknown IDs are reported. `content_src` preserves the content's evidence
 independently of a later workshop verdict; a verdict does not declassify it.
 
+## software_factory (optional strict, read-only SF2 view)
+
+The root Blueprint schema remains `frontier-blueprint/1.0`. A present
+`software_factory` block is independently versioned and must have:
+
+- exact `schema`: `frontier-software-factory-view/1.0`;
+- a complete, validated `profile` at `frontier-naming-profile/1.0`;
+- one canonical C3 `package` and optional canonical `package_set[]` history;
+- optional `baseline` at `frontier-capability-baseline/1.0`;
+- optional `envisioning`, `delivery` and plain `notes`.
+
+Unknown fields are errors. Null is not a shorthand for absence: omit an
+optional field instead. `board` is a generated, derivative cache. If a saved
+normalised Blueprint contains it, the builder verifies exact equality to the
+fresh projection, discards it and regenerates it; it is never a source of
+authority. The installed
+`frontier-software-factory` and `frontier-agent-identity` siblings are required
+only when this block is present; ordinary core builds do not import them.
+
+`envisioning`, when supplied, has exact ordered fields
+`status,rp_id,rp_revision,scope,date,evidence,source,source_version`.
+Its status is `validated` or `designed`; dates use RFC3339 and the RP identity
+and scope must match the canonical package. Absence derives `hypothesis`.
+`delivery` has exact ordered fields
+`rp_id,rp_revision,scope,date,receiving_role,destination,evidence,source,source_version`.
+A matching delivery record may derive `handed-over` only after recorded
+`designed` evidence. Export, CSV download, reviewer text and `notes` never
+advance this state.
+
+The generated `board.cards[]` are detached and read-only. Each card retains
+the exact `rp_id`, positive `rp_revision`, scope, derived Envisioning state and
+actual delivery record. Its `engineering` value comes only from the B1
+Capability Baseline projection. Missing baseline input derives
+`not-yet-reported`; malformed, mismatched, conflicting or unknown-source data
+is an error rather than absence. Reported records retain their exact
+Subsystem/Work Package source/version, baseline source/version, environment,
+phase, evidence and `as_of`. Historical reports remain separate and cannot
+populate the current revision.
+
+Workshop `software_factory:` and `sf2:` feedback IDs are unknown by design and
+are never merged into either authority axis. A customer projection validates
+the original source, excludes the cached board from generic scrubbing, then
+rebuilds and revalidates it so withheld content cannot survive through a
+summary, count or download.
+
+The PRD may expose `software_factory_references` as retained RP/domain/
+Subsystem `id`, `source` and `source_version` tuples. This is a projection of
+qualified package data, not a new allocation: it never renumbers or overwrites
+requirement, acceptance, WP, Subsystem or Domain IDs.
+
 ## factory (Software Factory reference lane and DevSecOps)
 
 The canon adds one method/reference domain with `kind: "factory"` (id `D<n>`,
