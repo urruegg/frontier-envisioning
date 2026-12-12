@@ -1,0 +1,244 @@
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { openBlueprint, txt } from "./helpers.mjs";
+
+const ROOT = process.cwd();
+const FIXTURE = JSON.parse(fs.readFileSync(
+  path.join(ROOT, "tests/fixtures/software-factory/caldova-view.json"), "utf8"));
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), "frontier-sf2-dom-"));
+let noReport;
+let currentReport;
+let historicalConflict;
+
+function clone(value) {
+  return structuredClone(value);
+}
+
+function revisionTwo(packageOne) {
+  const packageTwo = clone(packageOne);
+  packageTwo.revision = 2;
+  packageTwo.supersedes = { rp_id: packageOne.rp_id, revision: 1 };
+  for (const acceptance of packageTwo.acceptance) acceptance.feature.rp_revision = 2;
+  for (const workPackage of packageTwo.work_packages) {
+    workPackage.subsystem.rp_revision = 2;
+    for (const coverage of workPackage.coverage) coverage.acceptance.rp_revision = 2;
+  }
+  return packageTwo;
+}
+
+function record(packageValue, revision, status) {
+  const subsystem = packageValue.subsystems[0];
+  return {
+    id: "service-build-r" + revision,
+    rp_id: packageValue.rp_id.toLowerCase(),
+    rp_revision: revision,
+    subsystem_id: subsystem.id,
+    subsystem_source: subsystem.source,
+    subsystem_source_version: subsystem.source_version,
+    wp_id: null,
+    wp_source: null,
+    wp_source_version: null,
+    environment: "DEV",
+    phase: "implementation",
+    status,
+    evidence: status === "completed" ? [{
+      id: "build-check-r" + revision,
+      type: "check-result",
+      value: true,
+      source: "synthetic-ci/build",
+      observed_at: "2026-12-11T10:00:00Z"
+    }] : [],
+    source: "synthetic-engineering/board",
+    source_version: "synthetic-" + revision,
+    as_of: "2026-12-11T11:00:00Z"
+  };
+}
+
+function project(block) {
+  const serial = String(project.serial++);
+  const input = {
+    meta: {
+      customer: "Caldova Industrial AG",
+      short: "Caldova",
+      id: "caldova-sf2-board"
+    },
+    domains: [{
+      id: "D1",
+      name: "Service operations",
+      orchestrator: { id: "D1-LEAD", name: "Service operations lead" },
+      agents: [{ id: "D1-A01", name: "Service request assistant", status: "validated" }]
+    }],
+    software_factory: block
+  };
+  const source = path.join(temp, serial + "-blueprint.json");
+  const normalized = path.join(temp, serial + "-normalized.json");
+  fs.writeFileSync(source, JSON.stringify(input), "utf8");
+  const output = path.join(temp, serial + "-blueprint.html");
+  execFileSync("python", [
+    "-B",
+    path.join(ROOT, "plugin/skills/frontier-blueprint/scripts/build_blueprint.py"),
+    "--data", source,
+    "--out", output,
+    "--save-normalized", normalized,
+    "--report", path.join(temp, serial + "-report.json"),
+    "--no-product-icons",
+    "--audience", "internal"
+  ], { cwd: ROOT, stdio: "pipe" });
+  return {
+    html: output,
+    factory: JSON.parse(fs.readFileSync(normalized, "utf8")).software_factory
+  };
+}
+project.serial = 0;
+
+before(() => {
+  const absent = clone(FIXTURE);
+  absent.notes = "Released and in production; handover complete.";
+  noReport = project(absent);
+
+  const current = clone(FIXTURE);
+  current.baseline = {
+    schema: "frontier-capability-baseline/1.0",
+    baseline_id: "caldova-service-current",
+    supersedes: null,
+    records: [record(current.package, 1, "completed")]
+  };
+  currentReport = project(current);
+
+  const history = clone(FIXTURE);
+  const previous = clone(history.package);
+  history.package_set = [previous];
+  history.package = revisionTwo(previous);
+  history.baseline = {
+    schema: "frontier-capability-baseline/1.0",
+    baseline_id: "caldova-service-history",
+    supersedes: null,
+    records: [
+      Object.assign(record(previous, 1, "blocked"), {
+        environment: "TEST",
+        as_of: "2026-12-10T11:00:00Z"
+      }),
+      record(history.package, 2, "completed")
+    ]
+  };
+  historicalConflict = project(history);
+});
+
+after(() => fs.rmSync(temp, { recursive: true, force: true }));
+
+async function openFactory(projected, storage = {}) {
+  return openBlueprint(projected.html, {
+    storage,
+    change(data) {
+      data.software_factory = clone(projected.factory);
+    }
+  });
+}
+
+test("SF2-R1 absent report is not populated by notes or workshop state", async () => {
+  const bp = await openFactory(noReport, {
+    "frontier-blueprint:caldova-frontier": JSON.stringify({
+      "val|software_factory|RP-2026-001": {
+        status: "released",
+        note: "Legacy localStorage says production"
+      }
+    })
+  });
+  try {
+    await bp.go("#/plan");
+    const engineering = bp.view().querySelector('[data-sf2-axis="engineering"]');
+    assert.ok(engineering, "separate engineering axis");
+    assert.match(txt(engineering), /Not yet reported/i);
+    assert.match(txt(engineering), /freshness: not assessed/i);
+    assert.equal(engineering.querySelectorAll("input,select,textarea,button").length, 0);
+    assert.doesNotMatch(txt(engineering), /released and in production/i);
+    assert.doesNotMatch(txt(engineering), /Legacy localStorage/i);
+    assert.deepEqual(bp.errors, []);
+  } finally {
+    await bp.close();
+  }
+});
+
+test("SF2-R1 separates profile phases, human gates, checker findings and checks", async () => {
+  const bp = await openFactory(currentReport);
+  try {
+    await bp.go("#/plan");
+    const board = bp.view().querySelector("[data-sf2-board]");
+    assert.ok(board);
+    assert.deepEqual(
+      [...board.querySelectorAll("[data-sf2-phase]")].map((node) => txt(node)),
+      FIXTURE.profile.phases.map((phase) => phase.label));
+    assert.equal(board.querySelectorAll("[data-sf2-phase].kcard,[data-sf2-phase] .agchip").length, 0,
+      "phases are not agent cards or personas");
+    assert.ok(board.querySelector('[data-sf2-evidence="human"]'));
+    assert.ok(board.querySelector('[data-sf2-evidence="checker"]'));
+    assert.ok(board.querySelector('[data-sf2-evidence="checks"]'));
+    assert.equal(board.querySelectorAll('[data-sf2-evidence] input, [data-sf2-evidence] select, [data-sf2-evidence] textarea, [data-sf2-evidence] button').length, 0);
+    assert.match(txt(board.querySelector('[data-sf2-evidence="checks"]')), /synthetic-engineering\/board/i);
+    assert.match(txt(board.querySelector('[data-sf2-evidence="checks"]')), /2026-12-11T11:00:00Z/);
+    assert.match(txt(board.querySelector('[data-sf2-evidence="checks"]')), /DEV/);
+    assert.match(txt(board), /Tech Stack.*To be confirmed/i);
+    assert.deepEqual(bp.errors, []);
+  } finally {
+    await bp.close();
+  }
+});
+
+test("SF2-R1 keeps valid conflicting historical status outside exact current revision", async () => {
+  const bp = await openFactory(historicalConflict);
+  try {
+    await bp.go("#/plan");
+    const board = bp.view().querySelector("[data-sf2-board]");
+    const current = board.querySelector('[data-sf2-axis="engineering"]');
+    const historical = board.querySelector("[data-sf2-history]");
+    assert.match(txt(current), /RP-2026-001[\s\S]*Revision 2/i);
+    assert.match(txt(current), /Completed/i);
+    assert.match(txt(current), /DEV/);
+    assert.match(txt(historical), /Historical/i);
+    assert.match(txt(historical), /Revision 1/i);
+    assert.match(txt(historical), /Blocked/i);
+    assert.match(txt(historical), /TEST/);
+    assert.doesNotMatch(txt(current), /Revision 1|Blocked|TEST/);
+    assert.deepEqual(bp.errors, []);
+  } finally {
+    await bp.close();
+  }
+});
+
+test("SF2-R1 fails closed for revision mismatch and renders supplied notes as text", async () => {
+  const malformed = clone(currentReport);
+  malformed.factory.board.cards[0].rp_revision = 99;
+  malformed.factory.notes = '<img src=x onerror="window.sf2Executed=true"><script>window.sf2Executed=true</script>';
+  const bp = await openFactory(malformed);
+  try {
+    await bp.go("#/plan");
+    const board = bp.view().querySelector("[data-sf2-board]");
+    assert.ok(board);
+    assert.match(txt(board), /could not be drawn safely/i);
+    assert.equal(board.querySelector('[data-sf2-axis="engineering"]'), null);
+    assert.equal(board.querySelector("img,script"), null);
+    assert.equal(bp.window.sf2Executed, undefined);
+    assert.deepEqual(bp.errors, []);
+  } finally {
+    await bp.close();
+  }
+
+  const unsafeNote = clone(noReport);
+  unsafeNote.factory.notes = malformed.factory.notes;
+  const safe = await openFactory(unsafeNote);
+  try {
+    await safe.go("#/plan");
+    const board = safe.view().querySelector("[data-sf2-board]");
+    assert.match(txt(board), /<img src=x onerror=/);
+    assert.equal(board.querySelector("img,script"), null);
+    assert.equal(safe.window.sf2Executed, undefined);
+    assert.match(txt(board.querySelector('[data-sf2-axis="engineering"]')), /Not yet reported/i);
+    assert.deepEqual(safe.errors, []);
+  } finally {
+    await safe.close();
+  }
+});
