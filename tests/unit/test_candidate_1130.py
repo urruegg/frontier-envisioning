@@ -119,12 +119,12 @@ class Candidate1130(unittest.TestCase):
         huge = "9" * 5000
         cases = (
             ("0." + huge + ".0", False), ("1.0." + huge, False),
-            ("1.10." + huge, False), ("1.11." + huge, True),
+            ("1.10." + huge, True), ("1.11." + huge, True),
             (huge + ".0.0", True), ("1." + huge + ".0", True),
-            ("1.10.999", False), ("1.11.0", False), ("1.11.1", False),
+            ("1.10.999", True), ("1.11.0", False), ("1.11.1", False),
             ("1.12.0", False), ("1.12.1", False), ("1.12.2", False),
             ("1.13.0", False), ("1.11.2", True), ("1.12.3", True),
-            ("1.13.1", True), ("2.0.0", True), ("01.11.0", False),
+            ("1.13.1", True), ("2.0.0", False), ("01.11.0", False),
         )
         for version, expected in cases:
             with self.subTest(component_lengths=[len(part) for part in version.split(".")],
@@ -145,11 +145,15 @@ class Maturity1130(unittest.TestCase):
             self.assertEqual(lib.maturity_errors(
                 "frontier-user-experience", dict(ga, version=version)), [])
         self.assertEqual(lib.maturity_errors(
+            "frontier-user-experience", dict(ga, version="2.0.0")), [])
+        self.assertEqual(lib.maturity_errors(
             "frontier-user-experience", dict(preview, version="1.12.0")), [])
         self.assertTrue(lib.maturity_errors(
             "frontier-user-experience", dict(ga, version="1.13.1")))
         self.assertEqual(lib.maturity_errors(
             "frontier-workspace", dict(preview, version="1.13.0")), [])
+        self.assertEqual(lib.maturity_errors(
+            "frontier-workspace", dict(preview, version="2.0.0")), [])
         for version in ("1.12.0", "1.12.2", "1.13.1"):
             self.assertTrue(lib.maturity_errors(
                 "frontier-workspace", dict(preview, version=version)))

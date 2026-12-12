@@ -8,11 +8,36 @@
     "version": {"type": "string"},
     "date": {"type": "string"},
     "status": {"type": "string"},
+    "naming_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile_id", "revision"],
+      "properties": {
+        "profile_id": {"type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},
+        "revision": {"type": "integer", "minimum": 1}
+      }
+    },
     "customer": {"type": "object", "required": ["name", "short"]},
     "naming": {
       "type": "object",
       "required": ["displayTemplate", "maxDisplayLength", "publisherPrefix", "solutionPrefix", "solutionDisplayPrefix", "fullNamePrefix", "allowedDisplayCharacters"],
       "properties": {
+        "displayNameTerms": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["domain", "subsystem", "tech_stack", "feature", "work_package", "requirements_package", "capability_baseline", "coding_agent", "checker"],
+          "properties": {
+            "domain": {"type": "string", "minLength": 1},
+            "subsystem": {"type": "string", "minLength": 1},
+            "tech_stack": {"type": "string", "minLength": 1},
+            "feature": {"type": "string", "minLength": 1},
+            "work_package": {"type": "string", "minLength": 1},
+            "requirements_package": {"type": "string", "minLength": 1},
+            "capability_baseline": {"type": "string", "minLength": 1},
+            "coding_agent": {"type": "string", "minLength": 1},
+            "checker": {"type": "string", "minLength": 1}
+          }
+        },
         "displayTemplate": {"type": "string"},
         "maxDisplayLength": {"type": "integer", "maximum": 30},
         "publisherPrefix": {"type": "string", "pattern": "^[a-z][a-z0-9]{1,7}$"},

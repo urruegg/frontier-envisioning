@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.10 |
-| Date | 2026-12-05 |
+| Version | 0.11 |
+| Date | 2026-12-12 |
 | Author | Copilot; AI-assisted documentation |
 | Status | Maintained internal example; not deployment or release evidence |
 | Scope | Offline core sample and ten captures, with a separate eight-image candidate UX guide; document revision, not product or capture version |
@@ -63,6 +63,12 @@ requested Ontology, with 17 route identities and no FinOps data.
 The retained legacy/source-only FinOps Preview profile is unavailable in the
 1.12.0 ZIP, not a hidden cost estimate in this sample. Read the actual captured version and hashes from
 the [manifest](manifest.json), not this guide's heading.
+
+Current unreleased 2.0.0 source also has an explicitly supplied Software
+Factory demo: `frontier-software-factory-view/1.0` combines the synthetic
+Caldova RP and an independently authored Capability Baseline into a read-only
+evidence board. The board is not part of this immutable 1.13.0 manifest and
+does not claim delivery, receiver, release or production state.
 
 ## Overview
 

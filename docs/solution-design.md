@@ -2,12 +2,52 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.22 |
-| Date | 2026-12-06 |
+| Version | 1.23 |
+| Date | 2026-12-12 |
 | Author | Urs Rüegg (original product document); Copilot (AI-assisted split, accessibility maintenance, selective intake, 1.9.1 prose and 1.9.2 candidate notes); AI assistant (1.10.0 candidate prose preparation); Copilot SDK (verification evidence); Copilot (AI-assisted #61 process correction prose); AI assistant (AI-assisted #70 release evidence guidance); Copilot (AI-assisted #78 Factory candidate prose); Copilot (AI-assisted #81 distribution/routing prose); AI assistant (AI-assisted #95 compatibility checkpoint) |
-| Status | Published 1.13.0 at source 7a534ddb; no formal GitHub approval implied; version-qualified host acceptance remains separate |
-| Scope | Offline adaptive UX and Workspace flow, current wiki/reference and verification; historical architecture and evidence preserved |
+| Status | Published 1.13.0 remains immutable; unreleased 2.0.0 Software Factory architecture is locally implemented/reviewed and D3 L1/L2 passed, with receiver/handover blockers; no release or formal approval implied |
+| Scope | Package-first Software Factory flow and verification plus historical UX/Workspace, wiki and release architecture |
 | References | [Product requirements](prd.md), [Product context](prd.md#product-context-and-provenance), [Docs](README.md), [D2 plan](plans/2026-11-09-documentation-foundation-plan.md), [Layout amendment](specs/2026-11-10-documentation-layout-design.md), [1.7 intake plan](plans/2026-11-10-handover-1.7-intake-plan.md), [SPRINT-004](sprints/SPRINT-004-handover-1.9-preview-finops.md), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [SPRINT-006](sprints/SPRINT-006-version-1.9.2.md), [Baseline spec](specs/2026-11-12-agent-finops-baseline-design.md), [SPRINT-007](sprints/SPRINT-007-agent-finops-baseline.md), [Correction spec](specs/2026-11-17-process-governance-sap-grounding-design.md), [Correction plan](plans/2026-11-17-process-governance-sap-grounding-plan.md), [SPRINT-011](sprints/SPRINT-011-process-grounding-and-optional-systems.md), [Prose #61](https://github.com/urruegg/frontier-envisioning/issues/61), [Release evidence spec](specs/2026-11-24-release-evidence-simplification-design.md), [Human adoption handover](engineering/release-evidence-adoption.md) |
+
+## 2.0.0 Software Factory package-first flow
+
+The unreleased 2.0.0 candidate separates four authorities:
+
+```text
+reviewed Envisioning RP --> offline RP JSON + Markdown + external receipt
+             |
+             +--> explicit legacy migration --> new unsigned draft RP
+
+independent engineering evidence --> exact Capability Baseline
+                                           |
+RP package set + optional baseline --------+--> read-only Blueprint board
+
+repository bootstrap --> FACTORY_BOOTSTRAP_UNAVAILABLE
+```
+
+The RP validates exact identity/revision, authored source bindings, WBS graph,
+PRIMARY coverage, readiness, naming profile and optional immutable business
+sign-off. Export revalidates attachments, source lineage and sharing approval
+before failure-safe publication into fresh destinations. It performs no network,
+repository or issue operation.
+
+Capability Baseline is a separate `frontier-capability-baseline/1.0` contract.
+It binds exact RP revision, canonical subsystem and optional Work Package to an
+environment, phase, status, evidence, source/version and `as_of`. Duplicate
+conflict keys fail; historical reports do not become current; absent baseline
+projects `not-yet-reported`; freshness is not inferred.
+
+The optional `frontier-software-factory-view/1.0` Blueprint block projects the
+selected RP and baseline into a read-only board. Workshop notes and feedback
+exports cannot mutate canonical delivery evidence. One naming profile is used
+by identity, RP export and Blueprint-generated text.
+
+C0-C3/N1-N3/A1-A2/P1-P3/B1-B2/R1-R2/D1-D2 are complete in the local
+reviewed branch. T1/T2 still require the actual renamed receiving repository,
+compatible pin and executed validator. Bootstrap therefore remains an explicit
+pre-I/O refusal. Final local D3 L1/L2 validation passed; draft PR handover and
+human merge remain. This candidate is not a release, host, tenant, transfer or
+deployment approval.
 
 ## 1.12.0 User Experience flow
 
@@ -608,18 +648,24 @@ gap does not gain financial readiness or tenant permission.
 
 ### Public CLI, resource bounds and independent statuses
 
-The actual [exporter](../plugin/skills/frontier-agent-factory/scripts/export_factory.py)
-and [reference contract](../plugin/skills/frontier-agent-factory/references/handover-contract.md)
-define the local interface:
+Current 2.0 RP export uses `export_requirements.py` with an explicit request,
+source/baseline roots and fresh output destinations. Explicit legacy migration
+uses `migrate_requirements.py`. These are the implemented package routes
+documented at the top of this design; they do not perform repository bootstrap.
+
+The [retained bootstrap entry point](../plugin/skills/frontier-software-factory/scripts/export_factory.py)
+has this compatibility contract:
 
 ```powershell
-python <installed-skill>\scripts\export_factory.py --request request.json --template template.zip --source-root originals --baseline-root approved --out Caldova-factory.zip
+python <installed-skill>\scripts\export_factory.py
 ```
 
-The retained optional `--acknowledge-finops-preview` is source-compatibility
-reference, not runnable 1.11.0 financial validation. Ordinary non-financial
-export needs no cost acknowledgement; an omitted financial owner validator
-is an explicit error even with the flag. There is no network, execute,
+The command returns `FACTORY_BOOTSTRAP_UNAVAILABLE` with structured guidance
+before parsing arguments, reading inputs or writing output. This is a static
+bootstrap refusal, not a Requirements Package export. The
+[historical reference contract](../plugin/skills/frontier-software-factory/references/handover-contract.md)
+and retained arguments remain compatibility/source data. The current RP export
+surface is independently versioned and reviewed. There is no network, execute,
 force-accept, skip-profile, drop, unsafe or arbitrary-profile switch.
 The stdlib Python 3.11+ producer performs no acquisition, dependency setup
 or downloaded-code execution. Trusted bundled sibling helpers allow local

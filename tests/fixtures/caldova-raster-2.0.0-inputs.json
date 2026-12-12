@@ -1,0 +1,15 @@
+{
+  "schema": "frontier-demo-current-inputs/1.0",
+  "version": "2.0.0",
+  "base_profile_sha256": "46d37eef1a55f8655c4d09447b6335e39ec3b356621186339404c813ecfa5d15",
+  "inputs": {
+    "catalog.html": "5eb2902c5ec2e03c3c2d33a883a375347afd3913e89527fb4c22723d9672d63c",
+    "config/agent-identity.schema.json": "f565289093cd6ff4114ce5d4799a885a74263ea2b66114d647ce121326d5219e",
+    "config/naming-profile.json": "35b58040baa1320ff04a8c413652600c02130a13a12c870db1a811fd8514ece4",
+    "config/naming-profile.schema.json": "450433e561ea86bcaa92174c3b3402b44eb91a2b329fe40b20cb22f0125e5888",
+    "scripts/identity_docs.py": "0a1bbd6db47b537d182357463200a753bed8fc51881bd0790f76ad1072ab9429",
+    "scripts/identity_lib.py": "3e024517e037619dcd37f75ef4e7b17d745c891e375f8119acdd018739c3b2bf",
+    "scripts/naming_profile.py": "f3984520cf8998c4c55c28705e6291bc7d0376f33b22aeee7aa8ac2350f5e272",
+    "scripts/validate_identity.py": "ad7faf9e6fb3c4c1dd672b59b248bf3e4632a14ed8189ce92b68fc5a449d26a3"
+  }
+}

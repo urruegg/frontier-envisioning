@@ -870,7 +870,9 @@ class WorkspaceExtracted(unittest.TestCase):
                 code = package.main(["--dist", str(folder / "dist")])
             self.assertEqual(code, 0, output.getvalue())
             extracted = folder / "extracted"
-            with zipfile.ZipFile(folder / "dist/frontier-envisioning-plugin-1.13.0.zip") as archive:
+            with zipfile.ZipFile(
+                folder / f"dist/frontier-envisioning-plugin-{load('tools/fe_lib.py').plugin_version()}.zip"
+            ) as archive:
                 archive.extractall(extracted)
                 spec = json.loads(archive.read("install/plugin-install.json"))
                 self.assertEqual(len(spec["skills"]), 10)

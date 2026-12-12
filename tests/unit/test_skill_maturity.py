@@ -20,6 +20,9 @@ class SkillMaturity(unittest.TestCase):
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         version = manifest["version"]
         manifest["version"] = "1.11.1"
+        for row in manifest["agentSkills"]:
+            if row["folder"] == "skills/frontier-software-factory":
+                row["folder"] = "skills/frontier-agent-factory"
         manifest["agentSkills"] = [
             row for row in manifest["agentSkills"]
             if row["folder"] not in {"skills/frontier-user-experience", "skills/frontier-workspace"}
@@ -31,6 +34,21 @@ class SkillMaturity(unittest.TestCase):
         workspace = plugin / "skills/frontier-workspace"
         if workspace.exists():
             shutil.rmtree(workspace)
+        current_factory = plugin / "skills/frontier-software-factory"
+        old_factory = plugin / "skills/frontier-agent-factory"
+        if current_factory.exists():
+            current_factory.rename(old_factory)
+        record = json.loads(
+            (ROOT / "tests/fixtures/cowork-identity-originals.json").read_bytes()
+        )
+        historical_paths = set(record["shipped_paths"]["frontier-agent-factory"])
+        for file_path in sorted(old_factory.rglob("*")):
+            if file_path.is_file() and file_path.relative_to(old_factory).as_posix() not in historical_paths:
+                file_path.unlink()
+        (old_factory / "SKILL.md").write_text(
+            (old_factory / "SKILL.md").read_text(encoding="utf-8").replace(
+                "name: frontier-software-factory", "name: frontier-agent-factory"
+            ), encoding="utf-8", newline="\n")
         path = plugin / ".claude-plugin/plugin.json"
         metadata = json.loads(path.read_text(encoding="utf-8"))
         metadata["version"] = "1.11.1"
@@ -42,24 +60,28 @@ class SkillMaturity(unittest.TestCase):
     def test_shipped_raw_booleans_are_quoted_with_unchanged_typed_values(self):
         lib = load("tools/fe_lib.py")
         installer = load("plugin/install/prepare_install.py")
-        for folder in sorted(installer.RELEASE_SKILLS_1111):
-            path = ROOT / "plugin" / folder / "SKILL.md"
-            text = path.read_text(encoding="utf-8")
-            block = text.split("---", 2)[1]
-            name = path.parent.name
-            optional = name in {"frontier-process", "frontier-agent-factory"}
-            with self.subTest(name=name):
-                for key, value in (("optional", optional), ("requires_preview_ack", False)):
-                    expected = f'  {key}: "{str(value).lower()}"'
-                    self.assertIn(expected, block.splitlines(), name)
-                fields = lib.maturity_fields(lib.frontmatter(text))
-                installed = installer.frontmatter(path)
-                for parsed in (fields, installed):
-                    self.assertIs(parsed["optional"], optional)
-                    self.assertIs(parsed["requires_preview_ack"], False)
-                    self.assertEqual(
-                        parsed["maturity"], "preview" if name == "frontier-agent-factory" else "ga"
-                    )
+        with tempfile.TemporaryDirectory() as directory:
+            plugin = Path(directory) / "plugin"
+            shutil.copytree(ROOT / "plugin", plugin)
+            self.historical_1111(plugin)
+            for folder in sorted(installer.RELEASE_SKILLS_1111):
+                path = plugin / folder / "SKILL.md"
+                text = path.read_text(encoding="utf-8")
+                block = text.split("---", 2)[1]
+                name = path.parent.name
+                optional = name in {"frontier-process", "frontier-agent-factory"}
+                with self.subTest(name=name):
+                    for key, value in (("optional", optional), ("requires_preview_ack", False)):
+                        expected = f'  {key}: "{str(value).lower()}"'
+                        self.assertIn(expected, block.splitlines(), name)
+                    fields = lib.maturity_fields(lib.frontmatter(text))
+                    installed = installer.frontmatter(path)
+                    for parsed in (fields, installed):
+                        self.assertIs(parsed["optional"], optional)
+                        self.assertIs(parsed["requires_preview_ack"], False)
+                        self.assertEqual(
+                            parsed["maturity"], "preview" if name == "frontier-agent-factory" else "ga"
+                        )
 
     def test_quoted_values_already_parse_as_native_installer_booleans(self):
         lib = load("tools/fe_lib.py")
@@ -233,7 +255,7 @@ class SkillMaturity(unittest.TestCase):
         read = load("tools/fe_lib.py").frontmatter
         skills = sorted((ROOT / "plugin/skills").glob("*/SKILL.md"))
         manifest = json.loads((ROOT / "plugin/package/manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual(manifest["version"], "1.13.0")
+        self.assertEqual(manifest["version"], "2.0.0")
         self.assertEqual(len(skills), 11)
         registered = {Path(row["folder"]).name for row in manifest["agentSkills"]}
         self.assertEqual(len(registered), 10)
@@ -241,33 +263,33 @@ class SkillMaturity(unittest.TestCase):
         for path in skills:
             fields = read(path.read_text(encoding="utf-8"))
             expected = "preview" if path.parent.name in {
-                "frontier-finops", "frontier-agent-factory", "frontier-workspace",
+                "frontier-finops", "frontier-software-factory", "frontier-workspace",
             } else "ga"
             self.assertEqual(fields.get("metadata.maturity"), expected, path.parent.name)
 
     def test_factory_is_optional_preview_without_a_cost_ack_gate(self):
         lib = load("tools/fe_lib.py")
         expected = {"maturity": "preview", "optional": True, "requires_preview_ack": False}
-        self.assertEqual(lib.maturity_errors("frontier-agent-factory", expected), [])
+        self.assertEqual(lib.maturity_errors("frontier-software-factory", expected), [])
         for field, value in (("maturity", "ga"), ("optional", False),
                              ("requires_preview_ack", True), ("optional", 1),
                              ("requires_preview_ack", 0)):
             with self.subTest(field=field, value=value):
-                self.assertTrue(lib.maturity_errors("frontier-agent-factory", dict(expected, **{field: value})))
+                self.assertTrue(lib.maturity_errors("frontier-software-factory", dict(expected, **{field: value})))
         self.assertTrue(lib.maturity_errors("frontier-blueprint", expected))
         self.assertTrue(lib.maturity_errors("frontier-finops", expected))
 
     def test_factory_installer_matrix_and_reinstall_never_grants_consent(self):
-        self.install_probe("preview", True, requires_ack=False, name="frontier-agent-factory")
+        self.install_probe("preview", True, requires_ack=False, name="frontier-software-factory")
         for version in ("1.7.1", "1.9.1"):
             self.install_probe("preview", True, requires_ack=False,
-                               name="frontier-agent-factory", installed_version=version)
+                               name="frontier-software-factory", installed_version=version)
         for field, value in (("maturity", "ga"), ("optional", False),
                              ("requires_preview_ack", True), ("requires_preview_ack", 0),
                              ("optional", 1)):
             with self.subTest(field=field, value=value):
                 self.install_probe("preview", False, requires_ack=False,
-                                   name="frontier-agent-factory", override={field: value})
+                                   name="frontier-software-factory", override={field: value})
 
     def test_installer_does_not_allow_a_ga_wrapper_to_be_relabelled_preview(self):
         self.install_probe("preview", False, requires_ack=False, name="frontier-blueprint")

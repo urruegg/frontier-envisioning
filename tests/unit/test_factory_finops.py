@@ -298,11 +298,11 @@ class Financial(unittest.TestCase):
     def test_owner_numeric_boundary_does_not_hide_programmer_overflow(self):
         with mock.patch.object(self.m, "assemble", side_effect=OverflowError("programmer defect")):
             with self.assertRaises(OverflowError):
-                self.m.main(["--request", str(self.f["request_file"]),
-                             "--template", str(self.f["template"]),
-                             "--source-root", str(self.f["source"]),
-                             "--baseline-root", str(self.f["baseline"]),
-                             "--out", str(self.f["out"])])
+                self.m._legacy_main(["--request", str(self.f["request_file"]),
+                                     "--template", str(self.f["template"]),
+                                     "--source-root", str(self.f["source"]),
+                                     "--baseline-root", str(self.f["baseline"]),
+                                     "--out", str(self.f["out"])])
 
     def test_native_vars_payload_requires_current_ack_without_changing_value_detection(self):
         fin, value = legacy_documents(self.p)

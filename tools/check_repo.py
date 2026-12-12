@@ -100,7 +100,9 @@ def check_skills(r: Report):
         fields = frontmatter((d / "SKILL.md").read_text(encoding="utf-8"))
         for error in maturity_errors(d.name, dict(maturity_fields(fields), version=manifest.get("version"))):
             r.err("skills", error)
-        if manifest.get("version") in {"1.11.1", "1.12.0", "1.12.1", "1.12.2", "1.13.0"} and "skills/" + d.name in listed:
+        if manifest.get("version") in {
+            "1.11.1", "1.12.0", "1.12.1", "1.12.2", "1.13.0", "2.0.0",
+        } and "skills/" + d.name in listed:
             for error in quoted_metadata_errors((d / "SKILL.md").read_text(encoding="utf-8")):
                 r.err("skills", f"{d.name}: {error}")
             try:
@@ -112,10 +114,15 @@ def check_skills(r: Report):
                     r.err("skills", error)
     if (SKILLS / "frontier-finops/scripts/fv_expr.py").read_bytes() != (SKILLS / "frontier-value-case/scripts/fv_expr.py").read_bytes():
         r.err("skills", "fv_expr.py differs between frontier-finops and frontier-value-case (keep one shared copy)")
+    factory = (
+        "frontier-software-factory"
+        if (SKILLS / "frontier-software-factory").is_dir()
+        else "frontier-agent-factory"
+    )
     if (ROOT / "tools/zip_stream.py").read_bytes() != (
-        SKILLS / "frontier-agent-factory/scripts/zip_stream.py"
+        SKILLS / factory / "scripts/zip_stream.py"
     ).read_bytes():
-        r.err("skills", "zip_stream.py differs between tools and frontier-agent-factory")
+        r.err("skills", f"zip_stream.py differs between tools and {factory}")
 
 
 def _skill_frontmatter(r: Report, d: Path, limit_units: int):

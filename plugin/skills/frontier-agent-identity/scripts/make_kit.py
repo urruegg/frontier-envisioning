@@ -5,7 +5,8 @@
 
 Usage:
   python make_kit.py --config agent-identity.json --palette palette.json --out working/identity/<slug>/<kit-folder>
-         [--logo logo.png --logo-aspect 3.2] [--identity-root identity] [--no-png] [--zip "<Customer> - agent identity package v1.0"]
+         [--naming-profile naming-profile.json] [--logo logo.png --logo-aspect 3.2]
+         [--identity-root identity] [--no-png] [--zip "<Customer> - agent identity package v1.0"]
 
 Steps: copy the kit (scripts, glyph library, tests, pipelines, schema) -> write the config -> build names,
 icons, cards, visuals, docs and catalogue -> validate (0 errors required) -> run the unit tests -> zip.
@@ -53,12 +54,30 @@ def main(argv=None) -> int:
     ap.add_argument("--config", required=True)
     ap.add_argument("--palette", required=True)
     ap.add_argument("--out", required=True, help="kit folder to create (replaced if it exists)")
+    ap.add_argument("--naming-profile", default=str(KIT / "config" / "naming-profile.json"),
+                    help="authoritative profile copied byte-for-byte into the generated kit")
     ap.add_argument("--logo", help="customer logo PNG (use only where the customer's brand rules allow it)")
     ap.add_argument("--logo-aspect", type=float, default=3.2, help="logo width / height")
     ap.add_argument("--identity-root", default=None, help="where the package will live in the customer's repository")
     ap.add_argument("--no-png", action="store_true", help="skip PNG copies of cards and visuals")
     ap.add_argument("--zip", help="zip name without extension; written next to the kit folder")
     a = ap.parse_args(argv)
+    naming = load_kit_module(KIT / "scripts", "naming_profile")
+    try:
+        selected_profile = naming.load_profile(a.naming_profile)
+    except ValueError as exc:
+        print(json.dumps({"ok": False, "errors": [str(exc)]}, indent=2), file=sys.stderr)
+        return 1
+    cfg = json.loads(Path(a.config).read_text(encoding="utf-8"))
+    try:
+        if cfg.get("naming_profile") is not None:
+            naming.validate_identity_config(
+                cfg,
+                selected_profile,
+            )
+    except ValueError as exc:
+        print(f"ERROR {exc}", file=sys.stderr)
+        return 1
     out = Path(a.out).resolve()
     if out.exists():
         shutil.rmtree(out)
@@ -66,7 +85,8 @@ def main(argv=None) -> int:
     shutil.copytree(KIT / "scripts", out / "scripts", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     shutil.copytree(KIT / "pipelines", out / "pipelines")
     shutil.copy2(KIT / "config" / "agent-identity.schema.json", out / "config" / "agent-identity.schema.json")
-    cfg = json.loads(Path(a.config).read_text(encoding="utf-8"))
+    shutil.copy2(a.naming_profile, out / "config" / "naming-profile.json")
+    shutil.copy2(KIT / "config" / "naming-profile.schema.json", out / "config" / "naming-profile.schema.json")
     palette = json.loads(Path(a.palette).read_text(encoding="utf-8"))
     root_in_repo = a.identity_root or (cfg.get("repository") or {}).get("identityRoot") or "identity"
     cfg.setdefault("repository", {})["identityRoot"] = root_in_repo

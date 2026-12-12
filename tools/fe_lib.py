@@ -195,13 +195,14 @@ def maturity_fields(fields: dict) -> dict:
 def maturity_errors(name: str, fields: dict) -> list[str]:
     errors = []
     expected = "preview" if name in {
-        "frontier-finops", "frontier-agent-factory", "frontier-user-experience", "frontier-workspace",
+        "frontier-finops", "frontier-agent-factory", "frontier-software-factory",
+        "frontier-user-experience", "frontier-workspace",
     } else "ga"
     if name == "frontier-user-experience" and isinstance(fields.get("version"), str) and fields.get("version") in {
-        "1.12.1", "1.12.2", "1.13.0",
+        "1.12.1", "1.12.2", "1.13.0", "2.0.0",
     }:
         expected = "ga"
-    if name == "frontier-workspace" and fields.get("version") != "1.13.0":
+    if name == "frontier-workspace" and fields.get("version") not in {"1.13.0", "2.0.0"}:
         errors.append(f"{name}: Workspace is not registered for this version")
     if fields.get("maturity") != expected:
         errors.append(f"{name}: product maturity must be {expected}")
@@ -211,7 +212,7 @@ def maturity_errors(name: str, fields: dict) -> list[str]:
     if name == "frontier-finops":
         if fields.get("optional") is not True or fields.get("requires_preview_ack") is not True:
             errors.append(f"{name}: FinOps must be optional Preview with acknowledgement required")
-    elif name == "frontier-agent-factory":
+    elif name in {"frontier-agent-factory", "frontier-software-factory"}:
         if fields.get("optional") is not True or fields.get("requires_preview_ack") is not False:
             errors.append(f"{name}: Factory must be optional Preview without a cost acknowledgement gate")
     elif name == "frontier-user-experience":

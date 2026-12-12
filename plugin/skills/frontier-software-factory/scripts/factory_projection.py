@@ -6,8 +6,10 @@ from __future__ import annotations
 import copy
 from contextlib import contextmanager
 import datetime as dt
+from html.parser import HTMLParser
 import importlib.util
 from pathlib import Path
+import hashlib
 import sys
 import sysconfig
 
@@ -15,6 +17,276 @@ from factory_common import (
     EXTENSIONS, FactoryError, MIB, approval, decode, encoded, identity, keys,
     need, portable, read, text, timestamp_key,
 )
+
+
+def check_generated_terminology(document, profile, customer=False):
+    """Apply N1's profile-backed generated-text checker to a Factory output."""
+    try:
+        return _naming_module().check_generated_text(
+            document,
+            profile,
+            mode="customer" if customer else "internal",
+        )
+    except ValueError as exc:
+        if str(exc) == "SF2_NAMING_INVALID":
+            raise FactoryError("SF2_NAMING_INVALID") from None
+        raise FactoryError("SF2_PROFILE_REQUIRED") from None
+
+
+def _naming_module():
+    path = (
+        Path(__file__).resolve().parents[2]
+        / "frontier-agent-identity/kit/scripts/naming_profile.py"
+    )
+    try:
+        spec = importlib.util.spec_from_file_location("_sf2_factory_naming", path)
+        need(spec is not None and spec.loader is not None, "SF2_PROFILE_REQUIRED")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+    except OSError as exc:
+        raise FactoryError("SF2_PROFILE_REQUIRED") from exc
+
+
+def validate_requirements_profile(profile):
+    """Validate and detach the installed N1 profile used by RP export."""
+    try:
+        return _naming_module().validate_profile(profile)
+    except ValueError:
+        raise FactoryError("SF2_PROFILE_REQUIRED") from None
+
+
+def _approval(value):
+    need(isinstance(value, dict) and set(value) == {
+        "reviewer_role", "date", "evidence", "decision"
+    }, "SF2_EXPORT_INVALID")
+    approval({
+        "by": value["reviewer_role"],
+        "at": value["date"],
+        "reference": value["evidence"],
+    })
+    need(value["decision"] in {"approved", "rejected"}, "SF2_EXPORT_INVALID")
+    need(value["decision"] == "approved", "SF2_EXPORT_INVALID")
+
+
+def check_requirements_sharing(request, package, originals, reviewed, profile):
+    """Apply one explicit RP sharing map without pretending it is old intake."""
+    sharing = request["sharing_review"]
+    need(
+        sharing["customer_scope"] == request["customer_scope"],
+        "SF2_EXPORT_INVALID",
+    )
+    _approval(sharing["metadata_approved"])
+    inventory = package["material_inventory"]
+    attachment_paths = {row["path"] for row in inventory}
+    need(
+        set(request["attachments"]) == attachment_paths
+        and len(request["attachments"]) == len(attachment_paths),
+        "SF2_EXPORT_INVALID",
+    )
+    expected = {f"package:{request['package']}"}
+    for row in inventory:
+        expected.add(f"{row['role']}:{row['path']}")
+    approvals = sharing["artifact_approvals"]
+    need(
+        isinstance(approvals, dict) and set(approvals) == expected,
+        "SF2_EXPORT_INVALID",
+    )
+    for value in approvals.values():
+        _approval(value)
+    check_generated_terminology(package, profile, customer=True)
+    html_ids = {}
+    for row in inventory:
+        name = portable(row["path"])
+        need(
+            name in originals and name in reviewed
+            and originals[name] == reviewed[name],
+            "SF2_EXPORT_INVALID",
+        )
+        raw = reviewed[name]
+        need(
+            row["classification"] is not None
+            and row["sha256"] == hashlib.sha256(raw).hexdigest()
+            and row["bytes"] == len(raw)
+            and row["mode"] == "0644",
+            "SF2_EXPORT_INVALID",
+        )
+        extension = Path(name).suffix.lower()
+        if extension == ".html":
+            need(row["role"] == "mockup", "SF2_HTML_INVALID")
+            html_ids[name] = _check_html(raw)
+        elif extension != ".json":
+            check_ordinary(name, raw)
+        else:
+            document = decode(raw, 16 * MIB)
+            _check_requirements_json(document)
+    _check_mockup_mappings(package, html_ids)
+
+
+def _check_requirements_json(document):
+    """Refuse private ancestry/tokens and financial authority in RP JSON."""
+    _flag_shapes(document)
+    financial_keys = {
+        "agent_finops", "finops", "financial", "financial_permission",
+    }
+    private_keys = {
+        "internal_notes", "internal_terms", "instructions_default",
+    }
+    restricted = {"internal", "private", "restricted"}
+    pending = [document]
+    while pending:
+        value = pending.pop()
+        if isinstance(value, dict):
+            for key, child in value.items():
+                folded = key.casefold()
+                need(folded not in financial_keys, "SF2_FINANCIAL_UNSUPPORTED")
+                if (
+                    folded == "schema"
+                    and isinstance(child, str)
+                    and child.casefold().startswith("frontier-finops")
+                ):
+                    raise FactoryError("SF2_FINANCIAL_UNSUPPORTED")
+                need(folded not in private_keys, "SF2_EXPORT_INVALID")
+                if folded in {
+                    "visibility", "sharingclassification", "classification",
+                    "ancestry_status",
+                }:
+                    need(
+                        not (
+                            isinstance(child, str)
+                            and child.casefold() in restricted
+                        ),
+                        "SF2_EXPORT_INVALID",
+                    )
+                if folded == "internal":
+                    need(child is not True, "SF2_EXPORT_INVALID")
+                pending.append(child)
+        elif isinstance(value, list):
+            pending.extend(value)
+
+
+class _PassiveHtml(HTMLParser):
+    forbidden = {
+        "script", "style", "link", "meta", "img", "iframe", "object", "embed",
+        "audio", "video", "source", "track", "form", "input", "button",
+    }
+    resource_attributes = {
+        "action", "background", "cite", "data", "formaction", "href", "poster",
+        "src", "srcset", "style", "xlink:href",
+    }
+    void = {
+        "area", "base", "br", "col", "hr", "img", "link", "meta", "param",
+        "source", "track", "wbr",
+    }
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []
+        self.ids = set()
+        self.elements = 0
+
+    def _attributes(self, attrs):
+        for name, value in attrs:
+            folded = name.casefold()
+            need(
+                not folded.startswith("on")
+                and folded not in self.resource_attributes,
+                "SF2_HTML_INVALID",
+            )
+            if folded == "id":
+                need(
+                    isinstance(value, str) and bool(value) and value not in self.ids,
+                    "SF2_HTML_INVALID",
+                )
+                self.ids.add(value)
+
+    def _element(self, tag, attrs):
+        self.elements += 1
+        need(
+            self.elements <= 20_000
+            and tag.casefold() not in self.forbidden,
+            "SF2_HTML_INVALID",
+        )
+        self._attributes(attrs)
+
+    def handle_starttag(self, tag, attrs):
+        self._element(tag, attrs)
+        if tag.casefold() in self.void:
+            return
+        self.stack.append(tag.casefold())
+        need(len(self.stack) <= 64, "SF2_HTML_INVALID")
+
+    def handle_startendtag(self, tag, attrs):
+        self._element(tag, attrs)
+
+    def handle_endtag(self, tag):
+        need(
+            bool(self.stack) and self.stack[-1] == tag.casefold(),
+            "SF2_HTML_INVALID",
+        )
+        self.stack.pop()
+
+    def handle_decl(self, _decl):
+        need(False, "SF2_HTML_INVALID")
+
+    def unknown_decl(self, _decl):
+        need(False, "SF2_HTML_INVALID")
+
+
+def _check_html(raw):
+    need(isinstance(raw, bytes) and len(raw) <= MIB, "SF2_HTML_INVALID")
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeError:
+        raise FactoryError("SF2_HTML_INVALID") from None
+    need("\x00" not in text, "SF2_HTML_INVALID")
+    parser = _PassiveHtml()
+    try:
+        parser.feed(text)
+        parser.close()
+    except (ValueError, AssertionError):
+        raise FactoryError("SF2_HTML_INVALID") from None
+    need(not parser.stack, "SF2_HTML_INVALID")
+    return frozenset(parser.ids)
+
+
+def _check_mockup_mappings(package, html_ids):
+    acceptance = {
+        (
+            package["rp_id"],
+            package["revision"],
+            row["id"],
+            row["source"],
+            row["source_version"],
+        )
+        for row in package["acceptance"]
+    }
+    mapped = set()
+    for item in package.get("readiness", ()):
+        mapping = item.get("mockup")
+        if mapping is None:
+            continue
+        path = mapping["path"]
+        element_id = mapping["element_id"]
+        reference = mapping["acceptance"]
+        key = (path, element_id)
+        need(
+            path in html_ids
+            and element_id in html_ids[path]
+            and key not in mapped,
+            "SF2_HTML_INVALID",
+        )
+        mapped.add(key)
+        need(
+            (
+                reference["rp_id"],
+                reference["rp_revision"],
+                reference["id"],
+                reference["source"],
+                reference["source_version"],
+            ) in acceptance,
+            "SF2_HTML_INVALID",
+        )
 
 SKILLS = Path(__file__).resolve().parents[2]
 EXCLUSION_POLICY = (
@@ -257,13 +529,19 @@ def check_ordinary(name, raw):
         decode(raw, 16 * MIB)
 
 
-def export_metadata(request, intake, producer_version, financial_status):
+def export_metadata(
+    request,
+    intake,
+    producer_version,
+    financial_status,
+    profile=None,
+):
     """The one prospective export projection, also used for sharing validation.
 
     Deliberately excludes absolute CLI paths and non-exported authority staging paths.
     """
     financial = request["financial"]
-    return copy.deepcopy({
+    metadata = copy.deepcopy({
         "schema": "frontier-agent-factory-handover/1.0",
         "producer": {"name": "frontier-envisioning", "plugin_version": producer_version},
         "export_id": request["export_id"], "intake_id": intake["intake_id"],
@@ -288,6 +566,8 @@ def export_metadata(request, intake, producer_version, financial_status):
         },
         "opaque_review_limit": "Human sharing evidence is not semantic DLP certification.",
     })
+    check_generated_terminology(metadata, profile, customer=True)
+    return metadata
 
 
 def _refs(node, bp):

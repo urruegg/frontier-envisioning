@@ -20,7 +20,11 @@ from fe_lib import ROOT
 
 PROFILE = ROOT / "tests" / "fixtures" / "caldova-raster-1.4.0"
 SUPPORTED_VERSIONS = {"1.4.0", "1.5.0", "1.6.0"}
-PREVIEW_VERSIONS = {"1.6.1", "1.7.1", "1.9.1", "1.9.2", "1.10.0", "1.10.1", "1.11.0", "1.11.1", "1.12.0", "1.12.1", "1.12.2", "1.13.0"}
+PREVIEW_VERSIONS = {
+    "1.6.1", "1.7.1", "1.9.1", "1.9.2", "1.10.0", "1.10.1",
+    "1.11.0", "1.11.1", "1.12.0", "1.12.1", "1.12.2", "1.13.0",
+    "2.0.0",
+}
 BASE_PROFILE_SHA256 = "46d37eef1a55f8655c4d09447b6335e39ec3b356621186339404c813ecfa5d15"
 CURRENT_INPUT_PROFILE = "tests/fixtures/caldova-raster-1.6.1-inputs.json"
 CURRENT_INPUT_PROFILE_SHA256 = "27e0277754cecfa6239f4138e810aecd4908622ff6537da456dc2fc222108236"
@@ -46,7 +50,19 @@ WIKI_INPUT_PROFILE = "tests/fixtures/caldova-raster-1.12.2-inputs.json"
 WIKI_INPUT_PROFILE_SHA256 = "baad5a8bf6a3073996ac657bfb194db1f5b10f855fcea52339fbf1d31a5ee0ea"
 CONTROL_WORKSPACE_INPUT_PROFILE = "tests/fixtures/caldova-raster-1.13.0-inputs.json"
 CONTROL_WORKSPACE_INPUT_PROFILE_SHA256 = "c0c298eaef2db4f5972869ac97c507a00c68ccf158d7fd109871671dedf9e416"
+SOFTWARE_FACTORY_INPUT_PROFILE = "tests/fixtures/caldova-raster-2.0.0-inputs.json"
+SOFTWARE_FACTORY_INPUT_PROFILE_SHA256 = "ae7aebf957d74a946e8a5e40148e9d3e262dda86736d5c53cc9f172b01ab6c42"
 CURRENT_INPUT_PATHS = {"catalog.html", "scripts/identity_docs.py"}
+SOFTWARE_FACTORY_ADDED_PATHS = {
+    "config/naming-profile.json",
+    "config/naming-profile.schema.json",
+    "scripts/naming_profile.py",
+}
+SOFTWARE_FACTORY_INPUT_PATHS = CURRENT_INPUT_PATHS | SOFTWARE_FACTORY_ADDED_PATHS | {
+    "config/agent-identity.schema.json",
+    "scripts/identity_lib.py",
+    "scripts/validate_identity.py",
+}
 IDENTITY_ARCHIVE = "Caldova - agent identity package v1.0.zip"
 
 
@@ -103,6 +119,7 @@ def _current_inputs(inputs: dict, version: str) -> tuple[dict, dict]:
         "1.12.1": (UX_GA_INPUT_PROFILE, UX_GA_INPUT_PROFILE_SHA256),
         "1.12.2": (WIKI_INPUT_PROFILE, WIKI_INPUT_PROFILE_SHA256),
         "1.13.0": (CONTROL_WORKSPACE_INPUT_PROFILE, CONTROL_WORKSPACE_INPUT_PROFILE_SHA256),
+        "2.0.0": (SOFTWARE_FACTORY_INPUT_PROFILE, SOFTWARE_FACTORY_INPUT_PROFILE_SHA256),
     }
     if version not in profiles:
         raise RasterProfileError(f"current input profile is not approved for {version}")
@@ -115,11 +132,18 @@ def _current_inputs(inputs: dict, version: str) -> tuple[dict, dict]:
             or record["base_profile_sha256"] != BASE_PROFILE_SHA256):
         raise RasterProfileError("current input profile schema, version or base hash differs")
     overrides = record["inputs"]
-    if not isinstance(overrides, dict) or set(overrides) != CURRENT_INPUT_PATHS:
-        raise RasterProfileError("current input profile must override exactly the two approved paths")
+    expected_paths = SOFTWARE_FACTORY_INPUT_PATHS if version == "2.0.0" else CURRENT_INPUT_PATHS
+    if not isinstance(overrides, dict) or set(overrides) != expected_paths:
+        raise RasterProfileError("current input profile must use exactly the approved paths")
     for name, digest in overrides.items():
-        if (name not in inputs or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
-                or digest == inputs[name]):
+        added = version == "2.0.0" and name in SOFTWARE_FACTORY_ADDED_PATHS
+        if (
+            (added and name in inputs)
+            or (not added and name not in inputs)
+            or not isinstance(digest, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", digest)
+            or (name in inputs and digest == inputs[name])
+        ):
             raise RasterProfileError(f"current input profile override is invalid: {name}")
     return dict(inputs, **overrides), {
         "version": version, "path": relative, "sha256": profile_digest,

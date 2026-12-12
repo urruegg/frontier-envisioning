@@ -2,7 +2,41 @@
 
 Releases of the Frontier Envisioning plugin. Engineering changes to the repository are recorded in the pull requests.
 
-## 1.13.0 — unreleased
+## 2.0.0 — unreleased
+
+- **Software Factory C2 rename and finite registration (#121).** The current
+  optional Preview skill is registered as `frontier-software-factory`; the
+  2.0.0 package retains ten skills, eight GA and optional Preview
+  Software Factory/Workspace, with FinOps source-only. Historical schema IDs,
+  source pins and 1.13.0 profiles remain unchanged. The retained bootstrap
+  entry now refuses statically before I/O, and preflight reports an old
+  installed `frontier-agent-factory` copy for explicit human removal.
+- **Package-first Software Factory 2.0 contracts (#120/#121/#124).** Strict RP
+  revision, source and WBS graphs retain authored identities, one PRIMARY
+  accountability path and immutable reviewed sign-off. One bounded naming
+  profile drives identity, generated RP output and Blueprint method terminology.
+- **Offline RP export and readiness (#125).** Reviewed packages can be exported
+  without a repository template as canonical JSON, deterministic Markdown and
+  an external receipt. Exact attachment lineage, sharing approvals, privacy,
+  financial refusal and failure-safe fresh publication are required.
+- **Explicit legacy Requirements migration (#125).** Software Factory routes a
+  separately requested, fully mapped legacy intake through the offline
+  migration CLI and writes new strict draft RP JSON, Markdown and an external
+  lineage receipt. Original files, IDs, paths, hashes and classification history
+  remain intact; old approval, operate, sign-off, baseline and delivery authority
+  are not inherited. Normal live and repository-bootstrap requests retain the
+  static refusal.
+- **Independent Capability Baseline and evidence board (#122/#123).** Exact RP
+  revision, Subsystem, Work Package, environment and phase evidence project to a
+  read-only Blueprint board. Missing, malformed, historical and reported state
+  remain distinct; workshop notes do not establish engineering status.
+- **Finite 2.0 package/demo integration (#126).** The installed ZIP has bounded
+  Software Factory assets, explicit demo inputs and a measured 2.0 raster
+  profile. Local C/N/A/P/B/R/D1-D2 slices are reviewed; C0 approval and
+  immutable 1.13.0 evidence are preserved. Final local D3 L1/L2 validation
+  passed; T1/T2, draft PR handover and human merge remain pending.
+
+## 1.13.0 — 2026-12-06
 
 - **Adaptive offline control planes (#110/#111).** Desktop five-plane shell
   with one app-header role selector, EN/DE chrome only, named compact

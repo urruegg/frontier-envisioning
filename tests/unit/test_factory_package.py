@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Urs Rüegg
 # SPDX-License-Identifier: MIT
-"""Exercise the named 1.13.0 ten-skill distribution, never a repository CLI substitute."""
+"""Exercise the finite 2.0.0 ten-skill distribution, never a repository CLI substitute."""
 import contextlib
 import copy
 import hashlib
@@ -54,9 +54,22 @@ def installed_command(script, args, cwd):
                           text=True, encoding="utf-8", timeout=120)
 
 
+def legacy_export_installed_command(script, args, cwd):
+    harness = (
+        "import runpy,sys; from pathlib import Path; script=sys.argv.pop(1); "
+        "sys.path.insert(0, str(Path(script).parent)); module=runpy.run_path(script); "
+        "raise SystemExit(module['_legacy_main'](sys.argv[1:]))"
+    )
+    return subprocess.run(
+        [sys.executable, "-S", "-B", "-c", harness, str(script), *map(str, args)],
+        cwd=cwd, env=isolated_env(), capture_output=True,
+        text=True, encoding="utf-8", timeout=120,
+    )
+
+
 def export_command(installed, fixture, cwd):
     """The actual installed CLI, with audit traps inside its process boundary."""
-    script = installed / "skills/frontier-agent-factory/scripts/export_factory.py"
+    script = installed / "skills/frontier-software-factory/scripts/export_factory.py"
     harness = """
 import runpy, sys
 from pathlib import Path
@@ -66,7 +79,8 @@ def offline(event, args):
     if event.startswith(('socket.', 'subprocess.', 'os.exec', 'os.spawn', 'os.posix_spawn')) or event == 'os.system':
         raise AssertionError('Exporter attempted network or child execution')
 sys.addaudithook(offline)
-runpy.run_path(script, run_name='__main__')
+module = runpy.run_path(script)
+raise SystemExit(module['_legacy_main'](sys.argv[1:]))
 """
     args = [sys.executable, "-S", "-B", "-c", harness, str(script)]
     for flag, key in (("request", "request_file"), ("template", "template"),
@@ -95,20 +109,20 @@ def check_inventory(case, raw):
 
 class FactoryPackage(unittest.TestCase):
     def assert_current_profile(self, skills):
-        self.assertEqual(CURRENT_VERSION, "1.13.0")
+        self.assertEqual(CURRENT_VERSION, "2.0.0")
         expected = {
             "frontier-envisioning", "frontier-context-discovery", "frontier-blueprint",
             "frontier-solution-design", "frontier-agent-identity", "frontier-value-case",
-            "frontier-process", "frontier-agent-factory", "frontier-user-experience",
+            "frontier-process", "frontier-software-factory", "frontier-user-experience",
             "frontier-workspace",
         }
         self.assertEqual(len(skills), 10)
         self.assertEqual({row["name"] for row in skills}, expected)
         self.assertEqual(sum(row["maturity"] == "ga" for row in skills), 8)
         self.assertEqual({row["name"] for row in skills if row["maturity"] == "preview"},
-                         {"frontier-agent-factory", "frontier-workspace"})
+                         {"frontier-software-factory", "frontier-workspace"})
         optional = {
-            "frontier-process", "frontier-agent-factory",
+            "frontier-process", "frontier-software-factory",
             "frontier-user-experience", "frontier-workspace",
         }
         for row in skills:
@@ -215,7 +229,7 @@ class FactoryPackage(unittest.TestCase):
                 self.assert_current_profile(inventory["skills"])
                 folders = {row["folder"] for row in inventory["skills"]}
                 self.assertEqual(folders, {row["folder"] for row in manifest["agentSkills"]})
-                self.assertEqual(folders, load("plugin/install/prepare_install.py").RELEASE_SKILLS_1130)
+                self.assertEqual(folders, load("plugin/install/prepare_install.py").RELEASE_SKILLS_200)
                 names = archive.namelist()
                 self.assertEqual(len(names), len(set(names)))
                 expected = {
@@ -224,7 +238,10 @@ class FactoryPackage(unittest.TestCase):
                 }
                 for row in inventory["skills"]:
                     self.assertIn("SKILL.md", row["files"])
-                    self.assertLessEqual(len(row["files"]) - 1, 20)
+                    limit = 23 if row["name"] in {
+                        "frontier-agent-identity", "frontier-software-factory",
+                    } else 20
+                    self.assertLessEqual(len(row["files"]) - 1, limit)
                     self.assertIs(type(row["optional"]), bool)
                     self.assertIs(type(row["requires_preview_ack"]), bool)
                     for name, digest in row["files"].items():
@@ -235,10 +252,11 @@ class FactoryPackage(unittest.TestCase):
                         expected.add(member)
                 self.assertEqual(set(names), expected)
                 identity = next(row for row in inventory["skills"] if row["name"] == "frontier-agent-identity")
-                self.assertEqual(len(identity["files"]), 21)
+                self.assertEqual(len(identity["files"]), 24)
+                self.assertEqual(len(identity["files"]) - 1, 23)
                 self.assertFalse(any(name.startswith("skills/frontier-finops/") for name in names))
                 self.assertIn("skills/frontier-value-case/SKILL.md", names)
-                self.assertIn("skills/frontier-agent-factory/SKILL.md", names)
+                self.assertIn("skills/frontier-software-factory/SKILL.md", names)
                 self.assertIn("skills/frontier-user-experience/SKILL.md", names)
                 self.assertIn("skills/frontier-workspace/SKILL.md", names)
 
@@ -247,10 +265,6 @@ class FactoryPackage(unittest.TestCase):
             root = Path(directory)
             installed, _ = build_candidate(root)
             installer = installed / "install/prepare_install.py"
-            old = root / "user/skills/frontier-finops/SKILL.md"
-            old.parent.mkdir(parents=True)
-            old.write_bytes(b'---\nname: frontier-finops\nmetadata:\n  version: "1.9.2"\n---\n')
-            old_bytes = old.read_bytes()
             shadow = root / "shadow"
             shadow.mkdir()
             for name in ("fe_lib", "build_package", "factory_common"):
@@ -333,12 +347,11 @@ class FactoryPackage(unittest.TestCase):
             for phase in (report, verified, failure, missing_report):
                 self.assertEqual(phase["installation"], "not-verified")
                 self.assertEqual(phase["onedrive_sync"], "not-verified")
-            self.assertEqual(old.read_bytes(), old_bytes)
             self.assertEqual(mutated_before, {
                 path: path.read_bytes() if path.is_file() else None for path in root.rglob("*")
             })
 
-    def test_exact_installed_equality_is_advisory_and_retains_old_finops(self):
+    def test_exact_installed_equality_and_extra_owned_skill_requires_human_migration(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             installed, _ = build_candidate(root)
@@ -352,12 +365,24 @@ class FactoryPackage(unittest.TestCase):
             result = installed_command(
                 installed / "install/prepare_install.py", ["--root", installed, "--installed", user], root,
             )
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
             report = json.loads(result.stdout)
             self.assertIs(report["package_verified"], True)
             self.assertIs(report["staged_verified"], False)
             self.assertEqual(report["copy_calls"], [])
             self.assert_current_profile(report["skills"])
+            self.assertEqual(
+                [row["name"] for row in report["installed_migrations"]],
+                ["frontier-finops"],
+            )
+            self.assertEqual(
+                report["installed_migrations"][0]["status"],
+                "requires_human_migration",
+            )
+            self.assertTrue(report["migration_required"])
+            self.assertTrue(any("requires human migration" in blocker
+                                for blocker in report["blockers"]))
+            self.assertIn("Do not save", report["after_install"])
             for row in report["skills"]:
                 self.assertEqual(row["status"], "reinstall")
                 self.assertEqual(row["installed_version"], CURRENT_VERSION)
@@ -366,6 +391,7 @@ class FactoryPackage(unittest.TestCase):
                 self.assertIsNone(row["source"])
             self.assertEqual(report["installation"], "not-verified")
             self.assertEqual(report["onedrive_sync"], "not-verified")
+            self.assertEqual(old.read_bytes(), before[old])
             self.assertEqual(before, {
                 path: path.read_bytes() if path.is_file() else None for path in root.rglob("*")
             })
@@ -388,7 +414,7 @@ class FactoryPackage(unittest.TestCase):
             self.assertEqual(sum(row["maturity"] == "ga" for row in plan["skills"]), 8)
             previews = {row["name"]: row["requires_preview_ack"]
                         for row in plan["skills"] if row["maturity"] == "preview"}
-            self.assertEqual(previews, {"frontier-agent-factory": False, "frontier-workspace": False})
+            self.assertEqual(previews, {"frontier-software-factory": False, "frontier-workspace": False})
             self.assertEqual(list(empty.iterdir()), [])
             self.assertNotIn("preview_acknowledged", plan)
             self.assertIn("not GA", plan["preview_notice"])
@@ -452,7 +478,7 @@ class FactoryPackage(unittest.TestCase):
             selftest.installed_core_check(installed, root, lambda name, ok, detail="": checks.append((name, ok, detail)))
             self.assertTrue(checks)
             self.assertTrue(all(ok for _, ok, _ in checks), checks)
-            self.assertFalse((installed / "skills/frontier-agent-factory").exists())
+            self.assertFalse((installed / "skills/frontier-software-factory").exists())
 
     def test_installed_financial_owner_absence_is_explicit(self):
         from tests.unit.test_factory_finops import financial_packet
@@ -470,8 +496,8 @@ class FactoryPackage(unittest.TestCase):
                 ("source-root", "source"), ("baseline-root", "baseline"), ("out", "out"),
             ):
                 args.extend(["--" + flag, fixture[key]])
-            result = installed_command(
-                installed / "skills/frontier-agent-factory/scripts/export_factory.py",
+            result = legacy_export_installed_command(
+                installed / "skills/frontier-software-factory/scripts/export_factory.py",
                 [*args, "--acknowledge-finops-preview"], root,
             )
             self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
@@ -485,7 +511,7 @@ class FactoryPackage(unittest.TestCase):
             installed, _ = build_candidate(root)
             spec = installed / "install/plugin-install.json"
             plan = json.loads(spec.read_bytes())
-            factory = next(row for row in plan["skills"] if row["name"] == "frontier-agent-factory")
+            factory = next(row for row in plan["skills"] if row["name"] == "frontier-software-factory")
             factory["requires_preview_ack"] = 0  # bool and int compare equal, but are not interchangeable.
             spec.write_bytes(encode(plan))
             result = installed_command(installed / "install/prepare_install.py",
@@ -516,7 +542,7 @@ class InstalledFactoryFinancial(unittest.TestCase):
         cls.installed, raw = build_candidate(Path(cls.candidate_directory.name))
         cls.candidate_sha256 = hashlib.sha256(raw).hexdigest()
         script = "scripts/factory_projection.py"
-        actual = (cls.installed / "skills/frontier-agent-factory" / script).read_bytes()
+        actual = (cls.installed / "skills/frontier-software-factory" / script).read_bytes()
         if actual != (F / script).read_bytes():
             raise AssertionError("Installed candidate does not contain the actual producer bytes")
 

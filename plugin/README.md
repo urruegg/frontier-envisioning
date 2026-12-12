@@ -1,6 +1,6 @@
 # Frontier Envisioning — plugin for Copilot Cowork
 
-**Version 1.13.0 · Unreleased development candidate · Microsoft Innovation Hub Switzerland · 5 December 2026**
+**Version 2.0.0 · Unreleased development candidate · Microsoft Innovation Hub Switzerland · 5 December 2026**
 
 *Guide maintenance: Copilot AI-assisted ([#82](https://github.com/urruegg/frontier-envisioning/issues/82)); AI assistant, AI-assisted compatibility maintenance ([#95](https://github.com/urruegg/frontier-envisioning/issues/95)); original authorship retained.*
 
@@ -16,11 +16,12 @@ and icons. Once MVP scope is validated, it supports PRD, solution design,
 architecture decisions and IT readiness handover; earlier documents are drafts.
 Identity branding is not Entra identity provisioning.
 
-**New in the 1.13.0 candidate:** adaptive offline control planes and optional
+**Introduced in the historical 1.13.0 predecessor:** adaptive offline control planes and optional
 Workspace plan/check. Explicit identity/dates/raw hashes and complete listing
 permissions/pages precede six internal review files and a whole separate
 private record. No remote creation or financial operation is performed.
-The repository wiki now has 19 pages and ten licensed reference icon pairs.
+The repository wiki now has 20 pages, including one historical Factory
+pointer, and ten licensed reference icon pairs.
 See [the approved work and actual evidence](https://github.com/urruegg/frontier-envisioning/blob/feat/110-control-plane-workspace-1130/docs/sprints/SPRINT-017-control-plane-workspace.md).
 Reference assets are outside the plugin ZIP, not corporate branding,
 customer-kit replacements or native custom-icon payloads.
@@ -32,15 +33,15 @@ for actual publication and downloads. **1.12.0 was published on 4 December 2026*
 its original UX Preview metadata, earlier releases and all assets remain
 immutable. The earlier 1.12.1 preparation expressed the offline UX1 GA
 designation. The **1.12.2 predecessor** added repository documentation/reference
-material. Current **1.13.0** is not released or deployed; new metadata/status
+material. Current **2.0.0** is not released or deployed; new metadata/status
 does not prove approval, permissions, provider/native/tenant acceptance or a loader.
 Build metadata alone is not publication.
 The installation procedure below is not evidence of actual Cowork installation,
 organisation catalogue publication or tenant deployment.
 
-The 1.13.0 candidate registers **ten skills in this same plugin: eight GA
+The 2.0.0 candidate registers **ten skills in this same plugin: eight GA
 wrappers, including optional Process/User Experience, and optional Preview
-Envisioning Agent Factory/Workspace**. The maintainer requested GA for the delivered offline UX1
+Software Factory/Workspace**. The maintainer requested GA for the delivered offline UX1
 scope; this is not provider, native or tenant certification.
 UX supplies an evidence-linked role/scenario model,
 new-draft and apply CLIs, original-ancestry audience projection and an optional
@@ -50,8 +51,10 @@ it generates no MCP, React or SwiftUI app sources. See the
 [UX procedure](skills/frontier-user-experience/SKILL.md).
 Require full L1/L2 and exact-package evidence for the reviewed candidate;
 actual host acceptance is a separate check.
-The offline Factory producer, skill procedure and maturity/installer metadata
-are implemented. At the recorded 1.11.1 checkpoint, focused code and reference-receiver checks
+The offline Software Factory procedure and maturity/installer metadata are
+registered. Current RP export, migration, baseline and board routes are
+implemented; only repository bootstrap remains statically retired until the
+actual renamed receiver is available and validated. At the recorded 1.11.1 checkpoint, focused code and reference-receiver checks
 passed; full L1/L2, current-head CI, the final rebuilt ZIP and fresh real-host
 acceptance remain outstanding. Reviewed `7ad10f1` CI is historical 1.11.0
 evidence, not 1.11.1 validation; see the
@@ -73,7 +76,7 @@ manifest `devPreview` is a separate, unchanged development packaging protocol.
 | `frontier-agent-identity` | GA — proposed branding and identity kit |
 | `frontier-value-case` | GA — ordinary value evidence |
 | `frontier-process` | GA — optional process/ontology proposals |
-| `frontier-agent-factory` | Registered optional Preview — Envisioning Agent Factory; offline producer implemented |
+| `frontier-software-factory` | Registered optional Preview — RP export/migration, independent baseline/board; bootstrap refusal pending actual receiver |
 | `frontier-user-experience` | Optional GA UX1 — role/scenario model and selected offline UX page; no app source generator or live host integration |
 | `frontier-workspace` | Optional Preview — explicit offline check/internal plan and separate private record; no remote creation |
 
@@ -87,7 +90,7 @@ The 1.11.1 ZIP contains eight skills: the seven existing GA wrappers,
 including Business Value Case, plus optional Preview Envisioning Agent Factory.
 Published 1.12.0 added the optional Preview UX model/page skill, for nine.
 The 1.12.1 preparation promoted that same offline UX1 scope to GA;
-the 1.12.2 predecessor preserves it. Current 1.13.0 adds only Workspace to
+the 1.12.2 predecessor preserves it. The 1.13.0 candidate added only Workspace to
 that registered set, for ten skills.
 The FinOps skill is not registered, copied or installed by this candidate.
 Its source and regression tests remain in the repository for later work.
@@ -152,14 +155,14 @@ product-icon terms. Confirm content/IP clearance before sharing externally.
 
 ## Install it in Copilot Cowork
 
-**1.13.0 is unreleased; GA product designation is not full host acceptance.**
+**2.0.0 is unreleased; GA product designation is not full host acceptance.**
 The steps below describe the installation procedure, not an actual Cowork
 installation. This guide maintenance changes package bytes: obtain the rebuilt
 candidate only after its exact package and installer results are recorded.
 Earlier ZIP hashes do not verify it. Actual Cowork is unavailable to this
 assistant; discovery, installation, acquisition and export are not performed.
 
-1. **Obtain the exact candidate ZIP** `frontier-envisioning-plugin-1.13.0.zip`
+1. **Obtain the exact candidate ZIP** `frontier-envisioning-plugin-2.0.0.zip`
    only after the maintainer records its rebuilt-package checks. It is not yet
    a release download. Published 1.12.0 is a different, immutable package.
    A retained matching successful CI artefact may contain the plugin ZIP;
@@ -198,9 +201,9 @@ available or automatically remove an older FinOps copy.
 
 For a source build, use the existing
 [workstation setup](https://github.com/urruegg/frontier-envisioning/blob/main/docs/engineering/workstation-setup.md)
-on the reviewed 1.13.0 candidate checkout, then run `python tools/dev.py package`
+on the reviewed 2.0.0 candidate checkout, then run `python tools/dev.py package`
 from the repository root. The output is
-`dist/frontier-envisioning-plugin-1.13.0.zip`; package generation alone is not
+`dist/frontier-envisioning-plugin-2.0.0.zip`; package generation alone is not
 full gate validation or real-host health acceptance.
 
 | To… | Do this |
@@ -225,7 +228,7 @@ full gate validation or real-host health acceptance.
 | "Update the blueprint with the workshop feedback" (attach the exported feedback file) | The next blueprint version with the workshop's verdicts and answers |
 | "Make the customer-ready version" | Privately certified customer Blueprint and requested identity set, excluding restricted content and unreviewed questions; review and sharing clearance are still required |
 | "Write the PRD and solution design for the *customer* MVP" | PRD, solution design and architecture decision records for validated MVP scope, or clearly labelled drafts |
-| "Prepare a full Agent Factory starter-repository ZIP for Caldova Industrial AG" | Registered optional offline Factory Preview candidate: preserve reviewed documents in a pinned full foundation with valid intake and explicit gaps; host validation remains pending |
+| "Export the reviewed Software Factory Requirements Package for Caldova" | Canonical RP JSON, deterministic Markdown and external receipt in fresh destinations; bootstrap is not included |
 | "Create the agent identity kit for *customer*" | `<Customer> - agent identity package v1.0.zip`: naming convention with DEV/TEST names, one colour per journey from the customer's brand, icons per agent and environment, identity cards, catalogue, and the scripts and pipeline templates for the customer's repository |
 | "Build the identity kit demo for Caldova" | The demo identity kit for Caldova's 33 agents, the Agent Factory included (fictitious brand) |
 | "Build the value case for *customer*" | Ordinary benefit ranges before costs, owned assumptions and explicit cost gaps; NPV/ROI only with complete supported costs, otherwise unavailable |
@@ -409,25 +412,53 @@ No SDK/network/create/share/member/label, financial or consent action occurs.
 Remote status remains `not-performed`, engine reference `unverified`.
 Proposals bypass neither existing saves nor customer projection/share review.
 
-## Optional Agent Factory Preview — offline candidate
+## Optional Software Factory Preview — offline candidate
 
-**Envisioning Agent Factory**, registered name `frontier-agent-factory`, is
+**Software Factory**, registered name `frontier-software-factory`, is
 an optional Preview shipped skill alongside Workspace, not the existing Blueprint's Agent Factory journey.
-Use it only for an explicitly requested full starter-repository ZIP from reviewed
-artefacts and a pinned compatible template. PRD, architecture and ADR work goes
-to Solution Design. A vague repository request needs clarification, not live
+It supports reviewed Requirements Package export, explicit supported-legacy
+migration, exact Capability Baseline reporting and the read-only Blueprint
+board. Repository bootstrap remains unavailable until actual renamed-receiver
+work is complete. PRD, architecture and ADR work goes to Solution Design.
+A vague repository request needs clarification, not live
 creation. Frontier engagement Work IQ goes to Context Discovery; a generic
 organisation-wide request is not captured by a keyword or customer name.
 It is not the next automatic step after a PRD and does not invoke FinOps.
 It adds no business-agent runtime, SDK, application or tenant loader.
-The offline producer, skill procedure and registration are implemented;
-current focused extracted-package and required reference-receiver proof completed.
-Require current whole-gate evidence separately; fresh real-host health remains pending. Factory's
-consolidated [exclusions and guardrails](skills/frontier-agent-factory/SKILL.md#guardrails)
-retain the existing controls. See the
-[request and intake contract](skills/frontier-agent-factory/references/handover-contract.md).
 
-### Acquire once, then freeze
+Historical 1.x extracted-package and receiver evidence is retained, but it is
+not proof of the renamed 2.0 receiver. Local C/N/A/P/B/R/D1-D2 slices are
+reviewed and D3 local L1/L2 validation passed; T1/T2, draft PR handover and
+human merge remain blockers to full completion. Factory's
+consolidated [exclusions and guardrails](skills/frontier-software-factory/SKILL.md#guardrails)
+retain the existing controls. See the
+[retained request and intake contract](skills/frontier-software-factory/references/handover-contract.md).
+
+### Current 2.0 package and evidence routes
+
+Use the canonical
+[Requirements Package contract](skills/frontier-software-factory/references/requirements-package-contract.md)
+for export, and the
+[Capability Baseline contract](skills/frontier-software-factory/references/capability-baseline-contract.md)
+for independent engineering evidence:
+
+```powershell
+python <installed-skill>\scripts\export_requirements.py `
+  --request request.json --source-root originals --baseline-root reviewed `
+  --out-dir Caldova-RP-r1 --receipt Caldova-RP-r1.receipt.json
+```
+
+Explicit supported-legacy migration uses `migrate_requirements.py` with a
+complete mapping and produces a new unsigned draft without inherited review,
+operate, baseline or delivery authority. The Blueprint's optional
+`software_factory` block accepts the exact validated package set plus optional
+baseline and renders a read-only evidence board.
+
+Repository bootstrap alone still returns `FACTORY_BOOTSTRAP_UNAVAILABLE`
+before argument processing, input reads or output writes. The material below is
+historical 1.x producer/receiver guidance, not current renamed-receiver proof.
+
+### Historical 1.x: acquire once, then freeze
 
 For each new handover, an actually available authorised host discovers the
 uniquely latest published stable release of
@@ -462,7 +493,7 @@ no downloaded code. It can run outside this repository with its required
 trusted bundled sibling helpers. A missing requested component is an error,
 not a repository-only import or a silently omitted file.
 
-### Reviewed inputs and passive output
+### Historical 1.x: reviewed inputs and passive output
 
 Supply final reviewed PRD, solution design, ADRs and applicable readiness,
 identity, Blueprint, value, process and financial material. Preserve authored
@@ -507,7 +538,7 @@ CRLF and provided bytes are preserved. Changes use a new ID and `supersedes`,
 not edits to accepted history. Unavailable historical originals are explicitly
 not verified.
 
-### Privacy, financial evidence and authority
+### Historical 1.x: privacy, financial evidence and authority
 
 Selection uses customer-safe entities after whole-original-ancestry and
 schema-owned privacy projection. Guards cover current/history structured
@@ -542,14 +573,17 @@ A customer review starter with a financial gap is not financially ready.
 Recorded financial review or planning readiness is never budget, purchase,
 build, deployment or tenant permission.
 
-### Local command and limits
+### Historical 1.x: local command and limits
 
 ```powershell
-python <installed-skill>\scripts\export_factory.py --request request.json --template template.zip --source-root originals --baseline-root approved --out Caldova-factory.zip
+python <installed-skill>\scripts\export_factory.py
 ```
 
-The retained optional flag `--acknowledge-finops-preview` is source-compatibility
-reference, not a way to enable unavailable 1.11.0/1.11.1 FinOps validation.
+`export_factory.py` returns `FACTORY_BOOTSTRAP_UNAVAILABLE` before reading
+arguments or paths. The retained optional flag `--acknowledge-finops-preview`
+and historical five-input command belong to 1.x source-compatibility tests;
+they are reference data, not a way to enable unavailable 1.11.0/1.11.1
+FinOps validation.
 Ordinary non-financial export needs no cost acknowledgement.
 There is no execute, network, force-accept, skip-profile, drop, unsafe or
 arbitrary-profile flag.
@@ -745,7 +779,7 @@ provider imports, FinOps Agent factories and operating loops are not included.
 ## What is in the package
 
 ```
-frontier-envisioning-plugin-1.13.0.zip
+frontier-envisioning-plugin-2.0.0.zip
 ├── README.md                         this guide
 ├── MIT.md                            the licence (MIT)
 ├── THIRD-PARTY-NOTICES.md            Microsoft product icons and other material not covered by MIT
@@ -761,7 +795,7 @@ frontier-envisioning-plugin-1.13.0.zip
     ├── frontier-agent-identity/      agent names, colours and icons: identity kit, renderer, validate and stamp scripts
     ├── frontier-value-case/          business value in CHF: value tree, assumption register, NPV, ROI, workshop merge
     ├── frontier-process/             optional process ontology, proposed CDM mappings and local data-product/agent kit
-    ├── frontier-agent-factory/       optional Preview offline producer; real-host health pending
+    ├── frontier-software-factory/    optional Preview RP export/migration/baseline/board; bootstrap refusal
     ├── frontier-user-experience/     optional GA UX model and offline page; no app source generator
     └── frontier-workspace/           optional Preview offline plan/check; separate private record, no remote creation
 ```
@@ -771,7 +805,7 @@ frontier-envisioning-plugin-1.13.0.zip
 ## For Copilot Cowork: how to install this plugin
 
 Follow this procedure only for an actual installation request. Do not score,
-rewrite or rename skills. The unreleased 1.13.0 candidate registers ten skills:
+rewrite or rename skills. The unreleased 2.0.0 candidate registers ten skills:
 eight GA wrappers including optional Process/UX, and optional Preview Factory/Workspace. FinOps remains the eleventh,
 source-only folder; no automatic uninstall or financial/sharing consent follows.
 
@@ -867,7 +901,7 @@ does not waive source ancestry, human owner review or sharing controls.
 
 The ZIP uses the Microsoft 365 app-package structure with colour and outline
 icons. Current registration is ten, without FinOps; historical component
-and receiver checks do not certify the current candidate. Require full 1.13.0
+and receiver checks do not certify the current candidate. Require full 2.0.0
 gates separately. Real-host health and organisation catalogue acceptance remain pending.
 MOS3 `devPreview` remains unchanged.
 Organisation catalogue publication is an admin operation requiring tenant

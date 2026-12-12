@@ -14,7 +14,7 @@ license: MIT
 metadata:
   category: productivity
   icon: Organization
-  version: "1.13.0"
+  version: "2.0.0"
   plugin: frontier-envisioning
   maturity: ga
   optional: "false"
@@ -45,7 +45,7 @@ The HTML follows the Innovation Hub journey; optional data determines the view s
 Agent identity icons mark agents everywhere; Microsoft product icons mark products, design areas and factory tools (only the icons used are embedded).
 
 Part labels and descriptions can be overridden with `parts`.
-**Unreleased development build 1.12.1.** Build metadata is not publication evidence.
+**Unreleased development build 2.0.0.** Build metadata is not publication evidence.
 Eight non-FinOps skills, including optional UX, are GA product wrappers;
 Factory remains optional Preview. GA is not a guarantee of result confidence,
 provider GA, release/deployment or external/IP clearance.
@@ -88,9 +88,10 @@ Route UX-only requests to optional GA
 new draft, authored role/scenario/action contracts, relevant surface
 recommendations and actual user selection. General Blueprint HTML remains
 here. Context gathering belongs to Context Discovery, PRD/design to Solution
-Design, names/icons to Identity and ordinary value to Value Case. Factory is
-only an explicitly requested reviewed full starter-repository ZIP producer,
-not an app code generator.
+Design, names/icons to Identity and ordinary value to Value Case. Software
+Factory is explicit later work: the optional `software_factory` block renders
+validated RP/baseline evidence, while repository bootstrap returns
+`FACTORY_BOOTSTRAP_UNAVAILABLE` before I/O. It is not an app generator.
 
 Offer UX only when requested, not automatically for an engagement or demo.
 After selection, build using the **original canonical Blueprint without
@@ -221,7 +222,9 @@ readiness. Do not start a cost operation merely because a handover gap exists.
 - PRD, solution design, ADRs or a design repository: use **frontier-solution-design**
 - Reviewing, rebranding or approving agent names, or stamping them into solutions: use **frontier-agent-identity**
 - Business value/ROI: **frontier-value-case**; FinOps cost modelling/financial guardrails are unavailable in this release, not routed to an installed skill
-- Explicit reviewed full starter-repository ZIP handover: **frontier-agent-factory**, not an application generator or automatic next step
+- Explicit later Software Factory work: **frontier-software-factory**;
+  RP export/migration and validated baseline/board routes are active; bootstrap
+  still refuses and is not an automatic next step
 - A generic slide or one-pager: use the pptx or document skills
 - A plain HTML page without the blueprint method: use the html skill
 
