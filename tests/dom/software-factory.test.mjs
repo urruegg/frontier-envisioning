@@ -318,6 +318,63 @@ test("SF2-R1 accepts B1 SIT but rejects unknown custom environments", async (t) 
   }
 });
 
+test("SF2-R1 renders distinct exact scopes and human/check evidence values safely", async () => {
+  const scoped = clone(currentReport);
+  const engineering = scoped.factory.board.cards[0].engineering;
+  const first = engineering.records[0];
+  first.wp_id = "WP-CAL-1";
+  first.wp_source = "caldova-planning";
+  first.wp_source_version = "synthetic-1";
+  first.evidence.push({
+    id: "human-approval",
+    type: "human-decision",
+    value: "approved",
+    source: "synthetic-human/review",
+    observed_at: "2026-12-11T10:30:00Z"
+  });
+  const second = clone(first);
+  second.id = "service-build-subsystem-two";
+  second.subsystem_id = "subsystem-operations-api";
+  second.subsystem_source = "caldova-solution-design";
+  second.subsystem_source_version = "synthetic-2";
+  second.wp_id = null;
+  second.wp_source = null;
+  second.wp_source_version = null;
+  second.phase = "integration";
+  second.evidence = [{
+    id: "integration-check",
+    type: "check-result",
+    value: false,
+    source: "synthetic-ci/integration",
+    observed_at: "2026-12-11T11:00:00Z"
+  }];
+  engineering.records.push(second);
+  engineering.status = "reported";
+  engineering.as_of = null;
+  scoped.factory.package.subsystems.push({
+    id: "subsystem-operations-api",
+    source: "caldova-solution-design",
+    source_version: "synthetic-2"
+  });
+  const bp = await openFactory(scoped);
+  try {
+    await bp.go("#/plan");
+    const board = bp.view().querySelector("[data-sf2-board]");
+    const records = [...board.querySelectorAll('.sf2-checks .sf2-record')];
+    assert.equal(records.length, 2);
+    assert.match(txt(records[0]), /subsystem-service-portal.*caldova-solution-design.*synthetic-1/i);
+    assert.match(txt(records[0]), /WP-CAL-1.*caldova-planning.*synthetic-1/i);
+    assert.match(txt(records[1]), /subsystem-operations-api.*caldova-solution-design.*synthetic-2/i);
+    assert.doesNotMatch(txt(records[1]), /WP-CAL-1/i);
+    assert.match(txt(board.querySelector('[data-sf2-evidence="human"]')), /approved/);
+    assert.match(txt(records[1]), /false/);
+    assert.equal(board.querySelector("img,script"), null);
+    assert.deepEqual(bp.errors, []);
+  } finally {
+    await bp.close();
+  }
+});
+
 test("SF2-R1 handed-over requires an exact projected delivery", async (t) => {
   const delivered = clone(noReport);
   delivered.factory.board.cards[0].envisioning = "handed-over";

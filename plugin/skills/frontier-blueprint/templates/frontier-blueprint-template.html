@@ -4920,6 +4920,24 @@ function sf2EvidenceValid(e){
     sf2Text(e.id) && sf2Text(e.observed_at) &&
     Object.prototype.hasOwnProperty.call(e,"value") && sf2Scalar(e.value);
 }
+function sf2ScopeValid(RP, record){
+  if (!sf2Text(record.subsystem_id) || !sf2Text(record.subsystem_source) ||
+      !sf2Text(record.subsystem_source_version)) return false;
+  var subsystem = arr(RP.subsystems).filter(function(item){
+    return item.id === record.subsystem_id && item.source === record.subsystem_source &&
+      item.source_version === record.subsystem_source_version;
+  })[0];
+  if (!subsystem) return false;
+  if (record.wp_id === null) return record.wp_source === null && record.wp_source_version === null;
+  if (!sf2Text(record.wp_id) || !sf2Text(record.wp_source) || !sf2Text(record.wp_source_version)) return false;
+  return arr(RP.work_packages).some(function(item){
+    var binding = item.subsystem;
+    return item.id === record.wp_id && item.source === record.wp_source &&
+      item.source_version === record.wp_source_version && sf2Object(binding) &&
+      binding.id === record.subsystem_id && binding.source === record.subsystem_source &&
+      binding.source_version === record.subsystem_source_version;
+  });
+}
 function sf2Valid(S){
   if (!sf2Object(S) || S.schema !== "frontier-software-factory-view/1.0") return false;
   if (S.notes !== undefined && !sf2Text(S.notes)) return false;
@@ -4961,7 +4979,8 @@ function sf2Valid(S){
   var current = E.records.every(function(r){
     return sf2Object(r) && sf2Text(r.rp_id) &&
       String(r.rp_id).trim().toLowerCase() === RP.rp_id.trim().toLowerCase() &&
-      r.rp_revision === RP.revision && SF2_ENVIRONMENTS.indexOf(r.environment) >= 0 &&
+      r.rp_revision === RP.revision && sf2ScopeValid(RP,r) &&
+      SF2_ENVIRONMENTS.indexOf(r.environment) >= 0 &&
       typeof r.phase === "string" && !!seen[r.phase] && sf2Text(r.source) &&
       sf2Text(r.source_version) && sf2Text(r.as_of) &&
       ["not-started","in-progress","blocked","completed","not-applicable"].indexOf(r.status) >= 0 &&
@@ -4979,11 +4998,12 @@ function sf2Valid(S){
       !sf2Text(c.delivery.date) || !sf2Text(c.delivery.receiving_role) ||
       !sf2Text(c.delivery.destination) || !sf2Text(c.delivery.evidence) ||
       !sf2Text(c.delivery.source) || !sf2Text(c.delivery.source_version))) return false;
-  var history = arr(S.package_set).reduce(function(out, p){ if (sf2Object(p) && typeof p.rp_id === "string") out[String(p.rp_id).toLowerCase() + "|" + p.revision] = true; return out; }, {});
+  var history = arr(S.package_set).reduce(function(out, p){ if (sf2Object(p) && typeof p.rp_id === "string") out[String(p.rp_id).toLowerCase() + "|" + p.revision] = p; return out; }, {});
   return B.historical_reports.every(function(report){
     return sf2Object(report) && Array.isArray(report.records) && report.records.every(function(r){
       var key = String(r && r.rp_id || "").toLowerCase() + "|" + (r && r.rp_revision);
-      return sf2Object(r) && history[key] && SF2_ENVIRONMENTS.indexOf(r.environment) >= 0 && typeof r.phase === "string" &&
+      return sf2Object(r) && history[key] && sf2ScopeValid(history[key],r) &&
+        SF2_ENVIRONMENTS.indexOf(r.environment) >= 0 && typeof r.phase === "string" &&
         !!seen[r.phase] && sf2Text(r.source) && sf2Text(r.source_version) && sf2Text(r.as_of) &&
         ["not-started","in-progress","blocked","completed","not-applicable"].indexOf(r.status) >= 0 &&
         Array.isArray(r.evidence) && r.evidence.every(sf2EvidenceValid);
@@ -5006,13 +5026,18 @@ function sf2Record(record, historical){
       h("b",null,sf2Label(record.status)), h("span",{class:"pill"},record.environment || TBC),
       historical ? h("span",{class:"pill open"},"Historical") : null),
     h("p",null,h("b",null,"Exact scope \u00b7 "), String(record.rp_id || "").toUpperCase(), " · Revision ", String(record.rp_revision || TBC)),
+    h("p",null,h("b",null,"Subsystem \u00b7 "), record.subsystem_id, " · ",
+      record.subsystem_source, " · ", record.subsystem_source_version),
+    record.wp_id ? h("p",null,h("b",null,"Work Package \u00b7 "), record.wp_id, " · ",
+      record.wp_source, " · ", record.wp_source_version) : h("p",{class:"note"},"Work Package · not bound"),
     h("p",null,h("b",null,"Phase \u00b7 "), record.phase),
     h("p",null,h("b",null,"Source \u00b7 "), record.source, " · ", record.source_version),
     h("p",null,h("b",null,"As of \u00b7 "), record.as_of),
     evidence.length ? h("ul",{class:"clean"},
       evidence.map(function(e){
         return h("li",null, h("b",null,e.id || "Evidence"), " · ", e.type || "evidence", " · ",
-          String(e.source || ""), " · ", String(e.observed_at || ""));
+          String(e.source || ""), " · ", String(e.observed_at || ""), " · value ",
+          JSON.stringify(e.value));
       })) : h("p",{class:"note"},"No evidence records are supplied with this report."));
 }
 function sf2History(B){
@@ -5040,10 +5065,12 @@ function renderSoftwareFactory(){
   if (C.delivery) humanItems.push(h("p",null,h("b",null,"Recorded receiver"), " · ", C.delivery.receiving_role, " · ", C.delivery.destination));
   arr(E.records).forEach(function(record){
     arr(record.evidence).filter(function(e){ return e.type === "human-decision"; }).forEach(function(e){
-      humanItems.push(h("p",null,h("b",null,e.id || "Human decision"), " · ", e.source, " · ", e.observed_at));
+      humanItems.push(h("p",null,h("b",null,e.id || "Human decision"), " · ", e.source, " · ",
+        e.observed_at, " · value ", JSON.stringify(e.value)));
     });
     arr(record.evidence).filter(function(e){ return /checker/i.test(String(e.type) + " " + String(e.source)); }).forEach(function(e){
-      checkerItems.push(h("p",null,h("b",null,e.id || "Checker finding"), " · ", e.source, " · ", e.observed_at));
+      checkerItems.push(h("p",null,h("b",null,e.id || "Checker finding"), " · ", e.source, " · ",
+        e.observed_at, " · value ", JSON.stringify(e.value)));
     });
   });
   if (!humanItems.length) humanItems = [h("p",{class:"note"},"No human gate evidence is projected. This view cannot approve a gate.")];
