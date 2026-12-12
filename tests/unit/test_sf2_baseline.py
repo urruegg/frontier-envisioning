@@ -186,6 +186,49 @@ class CapabilityBaselineTests(unittest.TestCase):
             ):
                 baseline.validate_baseline(report, package=package)
 
+    def test_environment_is_exact_canonical_profile_vocabulary(self):
+        schema = json.loads(
+            (F / "references/capability-baseline.schema.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        package = self.package()
+        for environment in ("Production", "PROD ", "production", "QA", " dev"):
+            report = self.report(package, environment=environment)
+            with self.subTest(environment=environment):
+                self.assertFalse(common.conforms(schema, report))
+                with self.assertRaisesRegex(
+                    common.FactoryError, r"^SF2_BASELINE_INVALID$"
+                ):
+                    baseline.validate_baseline(report, package=package)
+
+        for environment in ("DEV", "SIT", "TEST", "PROD"):
+            report = self.report(
+                package, environment=environment, status="in-progress"
+            )
+            with self.subTest(valid=environment):
+                self.assertTrue(common.conforms(schema, report))
+                baseline.validate_baseline(report, package=package)
+
+    def test_prod_alone_requires_environment_observation_and_human_decision(self):
+        package = self.package()
+        report = self.report(
+            package, environment="PROD", phase="operate-learn", status="completed"
+        )
+        report["records"][0]["evidence"][0]["type"] = "environment-observation"
+
+        baseline.validate_baseline(report, package=package)
+
+        report["records"][0]["evidence"] = [
+            item
+            for item in report["records"][0]["evidence"]
+            if item["type"] != "human-decision"
+        ]
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_BASELINE_INVALID$"
+        ):
+            baseline.validate_baseline(report, package=package)
+
     def test_conflicting_same_scope_key_is_not_selected_optimistically(self):
         package = self.package()
         report = self.report(package)
@@ -329,7 +372,6 @@ class CapabilityBaselineTests(unittest.TestCase):
 
         record["rp_revision"] = package["revision"]
         for field, value in (
-            ("environment", " \t "),
             ("source", "\n"),
             ("source_version", "   "),
         ):
@@ -351,10 +393,10 @@ class CapabilityBaselineTests(unittest.TestCase):
             baseline.validate_baseline(changed, package=package)
 
         long_value = "x" * 4001
-        report["records"][0]["environment"] = long_value
+        report["records"][0]["source"] = long_value
         self.assertTrue(common.conforms(schema, report))
         checked = baseline.validate_baseline(report, package=package)
-        self.assertEqual(checked["records"][0]["environment"], long_value)
+        self.assertEqual(checked["records"][0]["source"], long_value)
 
     def test_schema_and_runtime_reject_non_finite_evidence_numbers(self):
         schema = json.loads(

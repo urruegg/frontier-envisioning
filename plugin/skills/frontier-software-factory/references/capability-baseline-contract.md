@@ -51,6 +51,10 @@ The N1 phase slugs are fixed: `triage`, `specification`, `gate-spec`, `planning`
 `test-design`, `implementation`, `review`, `integration`, `sit`, `acceptance`,
 `gate-go-live`, `release` and `operate-learn`.
 
+Environment uses the exact canonical vocabulary `DEV`, `SIT`, `TEST` and
+`PROD`. Case, whitespace and arbitrary aliases are invalid. Custom profile
+environments require a later schema/profile extension and are not inferred.
+
 Statuses are `not-started`, `in-progress`, `blocked`, `completed` and
 `not-applicable`. Missing baseline input projects `not-yet-reported`; malformed
 input never does. Completed reports require evidence. Completed build phases

@@ -73,7 +73,12 @@
             ]
           },
           "environment": {
-            "$ref": "#/$defs/text"
+            "enum": [
+              "DEV",
+              "SIT",
+              "TEST",
+              "PROD"
+            ]
           },
           "phase": {
             "enum": [

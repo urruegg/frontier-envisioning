@@ -56,6 +56,7 @@ EVIDENCE_TYPES = (
     "environment-observation",
     "human-decision",
 )
+ENVIRONMENTS = ("DEV", "SIT", "TEST", "PROD")
 BUILD_PHASES = ("implementation", "integration", "sit")
 TOKEN = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 
@@ -112,7 +113,7 @@ def _record(item):
         _shape(_token(result[field]))
     _shape(result["wp_id"] is None or _token(result["wp_id"]))
     _shape(type(result["rp_revision"]) is int and result["rp_revision"] > 0)
-    _shape(_text(result["environment"]))
+    _invalid(result["environment"] in ENVIRONMENTS)
     _invalid(result["phase"] in PHASES)
     _invalid(result["status"] in STATUSES)
     _shape(isinstance(result["evidence"], list))
