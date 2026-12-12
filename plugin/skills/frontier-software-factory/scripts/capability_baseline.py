@@ -147,15 +147,18 @@ def _record(item):
 
 
 def _package_index(package, package_set):
-    _invalid(isinstance(package, dict))
+    if not isinstance(package, dict):
+        raise FactoryError("SF2_PACKAGE_INVALID")
     _invalid(isinstance(package_set, (list, tuple)))
     result = {}
     for candidate in (*package_set, package):
         if not isinstance(candidate, dict):
-            raise FactoryError("SF2_BASELINE_INVALID")
+            raise FactoryError("SF2_PACKAGE_INVALID")
+        if "rp_revision" in candidate:
+            raise FactoryError("SF2_PACKAGE_INVALID")
         key = (
             candidate.get("rp_id"),
-            candidate.get("rp_revision", candidate.get("revision")),
+            candidate.get("revision"),
         )
         _invalid(isinstance(key[0], str) and bool(key[0].strip()))
         _invalid(type(key[1]) is int and key[1] > 0)
@@ -337,7 +340,7 @@ def project_board(package, data=None, *, package_set=()):
     _package_index(package, package_set)
     current_key = (
         package.get("rp_id", "").casefold(),
-        package.get("rp_revision", package.get("revision")),
+        package.get("revision"),
     )
     view = {
         "rp_id": current_key[0],

@@ -119,9 +119,36 @@ class CapabilityBaselineTests(unittest.TestCase):
         ):
             with self.subTest(package=type(package).__name__, package_set=package_set):
                 with self.assertRaisesRegex(
-                    common.FactoryError, r"^SF2_BASELINE_INVALID$"
+                    common.FactoryError, r"^SF2_(?:PACKAGE|BASELINE)_INVALID$"
                 ):
                     baseline.project_board(package, package_set=package_set)
+
+    def test_package_revision_alias_cannot_override_package_identity(self):
+        package = self.package()
+        report = self.report(package)
+        for rp_revision in (package["revision"], package["revision"] + 1):
+            package_with_override = copy.deepcopy(package)
+            package_with_override["rp_revision"] = rp_revision
+            with self.subTest(rp_revision=rp_revision):
+                with self.assertRaisesRegex(
+                    common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+                ):
+                    baseline.validate_baseline(
+                        report, package=package_with_override
+                    )
+                with self.assertRaisesRegex(
+                    common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+                ):
+                    baseline.project_board(package_with_override)
+
+        historical = self.package(revision=1)
+        historical["rp_revision"] = 2
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+        ):
+            baseline.project_board(
+                package, package_set=[historical]
+            )
 
     def test_exact_current_record_is_detached_ordered_and_bound_to_package(self):
         package = self.package()
