@@ -439,6 +439,54 @@ class Publish(ArchiveCase):
             self.m.publish(self.out, b"new")
         self.assertEqual(events, ["fsync", "replace"])
 
+    def test_publish_new_hardlinks_without_replacing_existing_file(self):
+        real_link = self.m.os.link
+        events = []
+
+        def link(source, destination):
+            self.assertEqual(Path(source).parent, self.root)
+            self.assertEqual(Path(destination), self.out)
+            self.assertEqual(Path(source).read_bytes(), b"new")
+            events.append("link")
+            return real_link(source, destination)
+
+        with patch.object(self.m.os, "link", side_effect=link):
+            identity = self.m.publish_new(self.out, b"new")
+
+        self.assertEqual(self.out.read_bytes(), b"new")
+        self.assertEqual(identity, self.m.file_identity(self.out))
+        self.assertEqual(events, ["link"])
+        self.out.write_bytes(b"caller-owned")
+        with patch.object(self.m.os, "link") as replace:
+            self.refused("FACTORY_OUTPUT", self.m.publish_new, self.out, b"other")
+            replace.assert_not_called()
+        self.assertEqual(self.out.read_bytes(), b"caller-owned")
+
+    def test_publish_new_racing_target_survives_and_temp_is_cleaned(self):
+        real_link = self.m.os.link
+
+        def race(source, destination):
+            real_link(source, destination)
+            Path(destination).unlink()
+            Path(destination).write_bytes(b"racing caller")
+
+        with patch.object(self.m.os, "link", side_effect=race):
+            self.refused("FACTORY_IO", self.m.publish_new, self.out, b"new")
+
+        self.assertEqual(self.out.read_bytes(), b"racing caller")
+        self.assertFalse(list(self.root.glob(".factory-rp-*.tmp")))
+
+    def test_publish_new_link_file_exists_race_preserves_caller_file(self):
+        def race(_source, destination):
+            Path(destination).write_bytes(b"racing caller")
+            raise FileExistsError("target appeared")
+
+        with patch.object(self.m.os, "link", side_effect=race):
+            self.refused("FACTORY_OUTPUT", self.m.publish_new, self.out, b"new")
+
+        self.assertEqual(self.out.read_bytes(), b"racing caller")
+        self.assertFalse(list(self.root.glob(".factory-rp-*.tmp")))
+
     def test_invalid_raw_and_unsafe_destinations_never_start_write(self):
         self.out.write_bytes(b"old-good")
         with patch.object(self.m.tempfile, "NamedTemporaryFile") as create:

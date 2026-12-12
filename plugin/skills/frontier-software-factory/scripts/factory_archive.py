@@ -212,9 +212,24 @@ def publish_directory(temporary, output):
     need(not output.exists(), "FACTORY_OUTPUT")
     temporary = plain_path(temporary)
     try:
+        expected = file_identity(temporary)
         os.rename(temporary, output)
+        actual = file_identity(output)
+        need(expected == actual, "FACTORY_IO")
+        return actual
     except OSError:
         raise FactoryError("FACTORY_IO") from None
+
+
+def file_identity(path):
+    """Return one regular-file-or-directory identity without following links."""
+    path = plain_path(path)
+    info = path.lstat()
+    need(
+        stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode),
+        "FACTORY_OUTPUT",
+    )
+    return info.st_dev, info.st_ino
 
 
 def discard_directory(temporary):
@@ -223,37 +238,52 @@ def discard_directory(temporary):
         shutil.rmtree(temporary, ignore_errors=True)
 
 
+def rollback_directory(output, identity):
+    """Delete only a still-owned RP directory after its paired receipt fails."""
+    need(
+        isinstance(identity, tuple)
+        and len(identity) == 2
+        and all(type(value) is int for value in identity),
+        "FACTORY_OUTPUT",
+    )
+    try:
+        info = output.lstat()
+    except FileNotFoundError:
+        return
+    if (
+        stat.S_ISDIR(info.st_mode)
+        and not stat.S_ISLNK(info.st_mode)
+        and (info.st_dev, info.st_ino) == identity
+    ):
+        shutil.rmtree(output)
+
+
 def publish_new(output, raw):
     """Atomically create one external receipt and never overwrite an existing file."""
     need(isinstance(raw, bytes), "FACTORY_MODE")
     output = plain_path(output, missing=True)
     need(not output.exists() and output.parent.is_dir(), "FACTORY_OUTPUT")
     temporary = None
-    reserved = False
-    committed = False
     try:
-        descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
-        os.close(descriptor)
-        reserved = True
         with tempfile.NamedTemporaryFile(prefix=".factory-rp-", suffix=".tmp",
                                         dir=output.parent, delete=False) as stream:
             temporary = Path(stream.name)
             need(stream.write(raw) == len(raw), "FACTORY_IO")
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(temporary, output)
-        temporary = None
-        committed = True
+        expected = file_identity(temporary)
+        os.link(temporary, output)
+        actual = file_identity(output)
+        if expected != actual:
+            raise OSError("published file identity changed")
+        return actual
     except FileExistsError:
         raise FactoryError("FACTORY_OUTPUT") from None
     except OSError:
         raise FactoryError("FACTORY_IO") from None
     finally:
-        if not committed and (reserved or temporary is not None):
+        if temporary is not None:
             try:
-                if reserved:
-                    output.unlink(missing_ok=True)
-                if temporary is not None:
-                    temporary.unlink(missing_ok=True)
+                temporary.unlink(missing_ok=True)
             except OSError:
                 raise FactoryError("FACTORY_IO") from None

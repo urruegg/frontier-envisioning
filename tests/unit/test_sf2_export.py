@@ -4,12 +4,16 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
+import io
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from unittest import mock
 
 from tests.sf2_fixture import Fixture
 from tests.unit._util import ROOT
@@ -17,6 +21,8 @@ from tests.unit._util import ROOT
 
 F = ROOT / "plugin/skills/frontier-software-factory"
 CLI = F / "scripts/export_requirements.py"
+sys.path.insert(0, str(F / "scripts"))
+exporter = importlib.import_module("export_requirements")
 
 
 class RequirementsExport(unittest.TestCase):
@@ -55,6 +61,19 @@ class RequirementsExport(unittest.TestCase):
             encoding="utf-8",
             check=False,
         )
+
+    def call_export(self, patch=None):
+        argv = [
+            "--request", str(self.case["request_file"]),
+            "--source-root", str(self.case["source"]),
+            "--baseline-root", str(self.case["baseline"]),
+            "--out-dir", str(self.case["out"]),
+            "--receipt", str(self.case["receipt"]),
+        ]
+        stdout = io.StringIO()
+        with redirect_stdout(stdout), patch if patch is not None else mock.patch.dict({}):
+            result = exporter.main(argv)
+        return result, stdout.getvalue()
 
     def replace_attachment(self, path, raw):
         old = self.case["request"]["attachments"][0]
@@ -102,7 +121,10 @@ class RequirementsExport(unittest.TestCase):
         self.assertEqual(receipt["export_validation"], "passed")
         self.assertEqual(receipt["receiver_validation"], "not-performed")
         self.assertEqual(receipt["delivery"], "not-recorded")
-        self.assertEqual(persisted["status"], "passed")
+        self.assertEqual(persisted["status"], "export-only")
+        self.assertEqual(persisted["export_validation"], "passed")
+        self.assertEqual(persisted["receiver_validation"], "not-performed")
+        self.assertEqual(persisted["delivery"], "not-recorded")
         self.assertFalse(
             any(path.name == "AGENTS.md" for path in self.case["out"].rglob("*"))
         )
@@ -166,6 +188,54 @@ class RequirementsExport(unittest.TestCase):
                 b'{"internal": true, "value": "private-fixture-token"}\n'
         })
         self.assertNotIn("private-fixture-token", result.stdout)
+
+    def test_recursive_private_fields_ancestry_and_tokens_are_rejected(self):
+        cases = (
+            {"value": {"nested": {"internal_notes": "private-fixture-token"}}},
+            {"value": {"nested": {"visibility": "restricted", "text": "private-fixture-token"}}},
+            {"value": {"nested": {"internal": True, "text": "private-fixture-token"}}},
+            {"meta": {"internal_terms": ["private-fixture-token"]},
+             "value": "private-fixture-token"},
+            {"value": {"content_origins": [
+                {"classification": "private", "text": "private-fixture-token"}
+            ]}},
+        )
+        for index, document in enumerate(cases):
+            with self.subTest(index=index):
+                self.replace_attachment(
+                    f"attachments/private-{index}.json",
+                    (json.dumps(document) + "\n").encode(),
+                )
+                result = self.run_export()
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertEqual(
+                    json.loads(result.stdout)["error"],
+                    "SF2_EXPORT_INVALID",
+                )
+                self.assertFalse(self.case["out"].exists())
+                self.assertFalse(self.case["receipt"].exists())
+                self.assertNotIn("private-fixture-token", result.stdout)
+
+    def test_nested_financial_payloads_are_explicitly_unsupported(self):
+        cases = (
+            {"value": {"schema": "frontier-finops/1.0"}},
+            {"other": {"agent_finops": {"currency": "CHF"}}},
+            {"value": {"payload": {"schema": "frontier-finops-baseline/1.0"}}},
+        )
+        for index, document in enumerate(cases):
+            with self.subTest(index=index):
+                self.replace_attachment(
+                    f"attachments/financial-{index}.json",
+                    (json.dumps(document) + "\n").encode(),
+                )
+                result = self.run_export()
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertEqual(
+                    json.loads(result.stdout)["error"],
+                    "SF2_FINANCIAL_UNSUPPORTED",
+                )
+                self.assertFalse(self.case["out"].exists())
+                self.assertFalse(self.case["receipt"].exists())
 
     def test_template_argument_is_a_usage_error(self):
         result = subprocess.run(
@@ -241,6 +311,41 @@ class RequirementsExport(unittest.TestCase):
         self.assertEqual(json.loads(result.stdout)["error"], "SF2_EXPORT_INVALID")
         self.assertFalse(self.case["out"].exists())
         self.assertFalse(self.case["receipt"].exists())
+
+    def test_receipt_race_failure_rolls_back_only_owned_output(self):
+        def fail_receipt(_output, _raw):
+            self.case["receipt"].write_bytes(b"racing caller receipt\n")
+            raise exporter.FactoryError("FACTORY_OUTPUT")
+
+        result, stdout = self.call_export(
+            mock.patch.object(exporter.archive, "publish_new", side_effect=fail_receipt)
+        )
+
+        self.assertEqual(result, 1, stdout)
+        self.assertFalse(self.case["out"].exists())
+        self.assertEqual(
+            self.case["receipt"].read_bytes(),
+            b"racing caller receipt\n",
+        )
+
+    def test_receipt_failure_does_not_delete_replaced_output(self):
+        def replace_output_and_fail(_output, _raw):
+            displaced = self.case["out"].parent / "owned-output"
+            self.case["out"].rename(displaced)
+            self.case["out"].mkdir()
+            (self.case["out"] / "caller-owned.txt").write_bytes(b"caller\n")
+            raise exporter.FactoryError("FACTORY_OUTPUT")
+
+        result, stdout = self.call_export(
+            mock.patch.object(exporter.archive, "publish_new", side_effect=replace_output_and_fail)
+        )
+
+        self.assertEqual(result, 1, stdout)
+        self.assertTrue(self.case["out"].is_dir())
+        self.assertEqual(
+            (self.case["out"] / "caller-owned.txt").read_bytes(),
+            b"caller\n",
+        )
 
 
 if __name__ == "__main__":

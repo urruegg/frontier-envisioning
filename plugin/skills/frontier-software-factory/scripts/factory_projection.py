@@ -117,16 +117,49 @@ def check_requirements_sharing(request, package, originals, reviewed, profile):
             check_ordinary(name, raw)
         else:
             document = decode(raw, 16 * MIB)
-            _flag_shapes(document)
-            for node in _nodes(document):
-                need(node.get("internal") is not True, "SF2_EXPORT_INVALID")
-                for field in ("visibility", "sharingClassification"):
-                    value = node.get(field)
+            _check_requirements_json(document)
+
+
+def _check_requirements_json(document):
+    """Refuse private ancestry/tokens and financial authority in RP JSON."""
+    _flag_shapes(document)
+    financial_keys = {
+        "agent_finops", "finops", "financial", "financial_permission",
+    }
+    private_keys = {
+        "internal_notes", "internal_terms", "instructions_default",
+    }
+    restricted = {"internal", "private", "restricted"}
+    pending = [document]
+    while pending:
+        value = pending.pop()
+        if isinstance(value, dict):
+            for key, child in value.items():
+                folded = key.casefold()
+                need(folded not in financial_keys, "SF2_FINANCIAL_UNSUPPORTED")
+                if (
+                    folded == "schema"
+                    and isinstance(child, str)
+                    and child.casefold().startswith("frontier-finops")
+                ):
+                    raise FactoryError("SF2_FINANCIAL_UNSUPPORTED")
+                need(folded not in private_keys, "SF2_EXPORT_INVALID")
+                if folded in {
+                    "visibility", "sharingclassification", "classification",
+                    "ancestry_status",
+                }:
                     need(
-                        value is None
-                        or value.casefold() not in {"internal", "private", "restricted"},
+                        not (
+                            isinstance(child, str)
+                            and child.casefold() in restricted
+                        ),
                         "SF2_EXPORT_INVALID",
                     )
+                if folded == "internal":
+                    need(child is not True, "SF2_EXPORT_INVALID")
+                pending.append(child)
+        elif isinstance(value, list):
+            pending.extend(value)
 
 
 class _PassiveHtml(HTMLParser):

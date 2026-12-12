@@ -277,23 +277,26 @@ def _export(args):
         "material_inventory": material_inventory,
         "output_inventory": output_rows,
         "output_manifest_sha256": digest(output_manifest),
-        "status": "passed",
-    }
-    receipt_raw = _ordered_bytes(receipt_value)
-    staged = archive.stage_directory(output, entries)
-    try:
-        archive.publish_directory(staged, output)
-        staged = None
-        archive.publish_new(receipt, receipt_raw)
-    finally:
-        if staged is not None:
-            archive.discard_directory(staged)
-    return {
-        **receipt_value,
+        "status": "export-only",
         "export_validation": "passed",
         "receiver_validation": "not-performed",
         "delivery": "not-recorded",
     }
+    receipt_raw = _ordered_bytes(receipt_value)
+    staged = archive.stage_directory(output, entries)
+    published_identity = None
+    try:
+        published_identity = archive.publish_directory(staged, output)
+        staged = None
+        archive.publish_new(receipt, receipt_raw)
+    except (FactoryError, OSError):
+        if published_identity is not None:
+            archive.rollback_directory(output, published_identity)
+        raise
+    finally:
+        if staged is not None:
+            archive.discard_directory(staged)
+    return receipt_value
 
 
 def main(argv=None) -> int:
