@@ -159,7 +159,7 @@
     "references/handover-contract.md": "c273798760d1c8f1f5d7f62f0ef79beadd2f908384426c1e572ca5344c1407b8",
     "references/intake.schema.json": "04d8e85767c03e7cc101b85e67bcd9377fa5f069842c0e01ce92f9acf12c923f",
     "references/requirements-export.schema.json": "9b66d3726557ab62813f0fd4b5fe0d9d3e266a302b0112d5dfd9c0a42aeb8ecc",
-    "references/requirements-package-contract.md": "6ffa1dca5c77eb7b5092cdfc1f24e49c6c1de0d164cf725a30926bd72662dacb",
+    "references/requirements-package-contract.md": "a60a194ca55c326563a9df2128d3f214c04b5ccb95ae19aad67d02d9cae6a66d",
     "references/requirements-package.schema.json": "6b85e29639efeabb0440fc8478fd8e86e1f5061bcf6ec5dff20a4d5889af023e",
     "references/template-profile.json": "c699b53e4e7863000517282af69f92a50b9be6700eea6d5b60eb4a7eae77387d",
     "scripts/export_factory.py": "2f6d6e68c3f22e0eb38ec14bcf3a08173a49b0cf94d3372235b0d3688b55255e",

@@ -49,7 +49,7 @@ The strict top-level order is:
 
 ```text
 schema,rp_id,revision,supersedes,domain,handover_scope,naming_profile,
-features,acceptance,subsystems,work_packages,split_links,material_inventory
+features,acceptance,initiatives,subsystems,work_packages,split_links,material_inventory
 ```
 
 `business_signoff` is optional and, when present, is the final field.
