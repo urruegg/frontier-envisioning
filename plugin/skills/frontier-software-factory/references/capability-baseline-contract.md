@@ -36,6 +36,9 @@ optional Work Package remain exact scope bindings.
 
 Canonical files are UTF-8/LF JSON, indented by two spaces, with no trailing
 whitespace and one final LF. Arrays preserve their authored semantic order.
+All text fields must contain a non-whitespace character. They have no separate
+4,000-character ceiling: the bounded baseline input budget, not an additional
+field limit, governs accepted text.
 
 ## Scope and status
 

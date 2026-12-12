@@ -218,7 +218,8 @@ def read(root, relative, limit, *, single_link=False):
 _KEYWORDS = {
     "$schema", "$id", "title", "description", "$defs", "$ref", "type", "additionalProperties",
     "required", "properties", "const", "enum", "oneOf", "allOf", "if", "then", "else",
-    "minItems", "maxItems", "uniqueItems", "items", "minLength", "maxLength", "pattern", "format",
+    "minItems", "maxItems", "uniqueItems", "items", "minLength", "maxLength", "minimum",
+    "pattern", "format",
 }
 
 
@@ -318,4 +319,6 @@ def conforms(rule, value, root=None, depth=0):
                     dt.date.fromisoformat(value)
             except (FactoryError, ValueError):
                 return False
+    if type(value) in (int, float) and "minimum" in rule and value < rule["minimum"]:
+        return False
     return True

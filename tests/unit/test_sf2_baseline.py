@@ -282,6 +282,52 @@ class CapabilityBaselineTests(unittest.TestCase):
             json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         )
 
+    def test_schema_and_runtime_share_revision_and_text_boundaries(self):
+        schema = json.loads(
+            (F / "references/capability-baseline.schema.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        package = self.package()
+        report = self.report(package)
+        record = report["records"][0]
+
+        record["rp_revision"] = 0
+        self.assertFalse(common.conforms(schema, report))
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_BASELINE_SHAPE$"
+        ):
+            baseline.validate_baseline(report, package=package)
+
+        record["rp_revision"] = package["revision"]
+        for field, value in (
+            ("environment", " \t "),
+            ("source", "\n"),
+            ("source_version", "   "),
+        ):
+            changed = copy.deepcopy(report)
+            changed["records"][0][field] = value
+            with self.subTest(field=field):
+                self.assertFalse(common.conforms(schema, changed))
+                with self.assertRaisesRegex(
+                    common.FactoryError, r"^SF2_BASELINE_SHAPE$"
+                ):
+                    baseline.validate_baseline(changed, package=package)
+
+        changed = copy.deepcopy(report)
+        changed["records"][0]["evidence"][0]["source"] = " \t "
+        self.assertFalse(common.conforms(schema, changed))
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_BASELINE_SHAPE$"
+        ):
+            baseline.validate_baseline(changed, package=package)
+
+        long_value = "x" * 4001
+        report["records"][0]["environment"] = long_value
+        self.assertTrue(common.conforms(schema, report))
+        checked = baseline.validate_baseline(report, package=package)
+        self.assertEqual(checked["records"][0]["environment"], long_value)
+
 
 if __name__ == "__main__":
     unittest.main()

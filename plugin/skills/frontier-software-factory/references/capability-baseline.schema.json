@@ -56,7 +56,8 @@
             "$ref": "#/$defs/identity"
           },
           "rp_revision": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 1
           },
           "subsystem_id": {
             "$ref": "#/$defs/identity"
@@ -172,8 +173,7 @@
     },
     "text": {
       "type": "string",
-      "minLength": 1,
-      "maxLength": 4000
+      "pattern": "^(?=[\\s\\S]*\\S)[\\s\\S]*$"
     }
   }
 }
