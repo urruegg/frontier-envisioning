@@ -287,20 +287,36 @@ workshop-owned (`derived: false`). Rejected closes it as `resolution: "not a ris
 Unknown IDs are reported. `content_src` preserves the content's evidence
 independently of a later workshop verdict; a verdict does not declassify it.
 
-## factory (Agent Factory journey and DevSecOps)
+## factory (Software Factory reference lane and DevSecOps)
 
-The canon adds one domain with `kind: "factory"` (id `D<n>`, lead and five specialists, short name "Factory") and this block:
+The canon adds one method/reference domain with `kind: "factory"` (id `D<n>`,
+short name "Software Factory"). This lane is not a customer's Requirements
+Package Domain and creates no lead, specialist, Coding Agent or business-agent
+authority. Default seeding preserves the detailed historical reference stages.
+When an explicit, validated C0 naming profile is supplied, the lane projects its
+thirteen phase labels as reference stages and stores the profile binding:
 
 | Field | Meaning |
 |---|---|
 | lifecycle | `[{id, name, what, gate, icons[]}]`: hypothesis, validated, designed, ready for build, build, release, operate |
 | handover | Definition of Ready: `[[check id, meaning]]` (validated, canvas, declarations, identity, value, cost, readiness, owner) |
-| steps | `[{id, name, loop: plan/build/verify/release/operate, what, agent, tools[[icon key, text]], gate, evidence, superpowers, cat[], customer}]` |
+| steps | `[{id, name, loop: plan/build/verify/release/operate, what, tools[[icon key, text]], gate, evidence, superpowers, cat[], customer}]`; `agent` may exist in historical input, but is not required or generated |
 | pyramid | Evaluation levels `[[L0…L5, name, what, when, threshold]]` |
-| controls, roles, phases | Branch protection and approvals; `[{id: agent id, decides}]`; `[[phase, when, what]]` |
+| naming_profile | Optional `{profile_id, revision}` binding for an explicitly selected, validated N1/C0 profile |
+| method | Optional `{phases[{id, label}], roles[{id, label, kind}]}` generated from that selected profile; phase/persona records confer no assignment or permission |
+| controls, roles, phases | Branch protection and approvals; historical role/phase fields remain accepted, but N3 does not require agent-bearing roles or assign a Coding Agent from them |
 | superpowers_note, resources, sources | Notes and https links |
 
-An agent's factory stage is computed in the HTML from `lifecycle` text and the eight handover checks; nothing to store.
+The reference block describes a method, not phase-agent authority. A proposed
+Coding Agent is assigned explicitly per Work Package by later workflows.
+Read-only Checker evidence, deterministic tests and human decisions remain
+distinct. Original source IDs and historical links remain preserved rather than
+being reinterpreted as current assignments. Absence of the optional SF2 profile
+does not disable core Blueprint behaviour.
+
+An existing agent's factory stage is computed in the HTML from `lifecycle`
+text and the eight handover checks; seeding the reference lane stores no new
+business-agent assignment.
 For agents actually in build-handover scope, the `cost` criterion requires the
 [retained strict financial boundary](../../frontier-envisioning/references/method.md#finops-not-included-in-1110),
 not legacy F1/F2 or an approved status. Keep it within the existing handover

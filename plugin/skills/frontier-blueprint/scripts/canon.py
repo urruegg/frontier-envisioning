@@ -75,14 +75,11 @@ def _reference_factory(dfl, profile):
         journey.pop("orchestrator", None)
         journey.pop("personas", None)
         journey["agents"] = []
-        journey["stages"] = (
-            [
+        if profile is not None:
+            journey["stages"] = [
                 {"id": phase["id"], "name": phase["label"]}
                 for phase in profile["phases"]
             ]
-            if profile is not None
-            else []
-        )
     for step in canon.get("steps") or []:
         if isinstance(step, dict):
             step.pop("agent", None)

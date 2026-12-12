@@ -204,6 +204,27 @@ class Sf2Canon(unittest.TestCase):
             ),
         )
 
+    def test_default_seed_preserves_detailed_historical_reference_stages(self):
+        bp = self.core_blueprint()
+
+        self.canon.add_canon(
+            bp,
+            self.defaults,
+            parts=("factory",),
+        )
+
+        reference = next(
+            domain for domain in bp["domains"] if domain.get("kind") == "factory"
+        )
+        self.assertGreater(len(reference["stages"]), 0)
+        self.assertEqual(
+            reference["stages"],
+            self.defaults["factory"]["journey"]["stages"],
+        )
+        self.assertNotIn("method", bp["factory"])
+        self.assertEqual(bp["factory"].get("roles"), [])
+        self.assertEqual(bp["factory"].get("phases"), [])
+
     def test_absent_optional_profile_keeps_non_factory_canon_functional(self):
         bp = self.core_blueprint()
 
