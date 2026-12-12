@@ -54,6 +54,11 @@ class Wiki108(unittest.TestCase):
         self.assertIn("| Date | 2026-12-12 |", catalogue)
         self.assertIn("Published 1.13.0 historical inventory", catalogue)
         self.assertIn("Current 2.0.0 source inventory", catalogue)
+        self.assertIn("`frontier-agent-factory`", catalogue)
+        self.assertIn("`frontier-software-factory`", catalogue)
+        readme = (wiki / "README.md").read_text(encoding="utf-8")
+        self.assertIn("20 Markdown pages", readme)
+        self.assertIn("eleven skill pages", readme)
         for name in NAMES:
             self.assertIn(f"({name}.md)", catalogue)
         self.assertNotIn("(frontier-finops.md)", catalogue)

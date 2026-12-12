@@ -304,7 +304,7 @@ def main(argv=None) -> int:
         "error": "FACTORY_BOOTSTRAP_UNAVAILABLE",
         "guidance": (
             "Legacy repository bootstrap is unavailable in Software Factory 2.0. "
-            "Requirements Package export and explicit migration are active; legacy "
+            "P1 Requirements Package export and P3 explicit legacy migration are active; legacy "
             "repository bootstrap remains unavailable pending an actual renamed "
             "receiver and T2 validation."
         ),

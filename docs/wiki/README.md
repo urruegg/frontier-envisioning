@@ -45,7 +45,8 @@ maturity and optionality. Direct procedures:
 - [User Experience](skills/frontier-user-experience.md): model and simulate selected role/scenario experiences.
 - [Workspace](skills/frontier-workspace.md): check explicit offline listings and propose internal layouts with a separate private record.
 
-Exactly **19 Markdown pages**: ten skill pages, seven guides and two catalogues.
+Exactly **20 Markdown pages**: eleven skill pages (ten current plus one
+historical compatibility pointer), seven guides and two catalogues.
 
 The separate [skill reference brandkit](../brandkit/README.md) links the
 licensed neutral documentation illustrations and their source/hash evidence.

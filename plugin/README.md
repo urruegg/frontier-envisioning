@@ -20,7 +20,8 @@ Identity branding is not Entra identity provisioning.
 Workspace plan/check. Explicit identity/dates/raw hashes and complete listing
 permissions/pages precede six internal review files and a whole separate
 private record. No remote creation or financial operation is performed.
-The repository wiki now has 19 pages and ten licensed reference icon pairs.
+The repository wiki now has 20 pages, including one historical Factory
+pointer, and ten licensed reference icon pairs.
 See [the approved work and actual evidence](https://github.com/urruegg/frontier-envisioning/blob/feat/110-control-plane-workspace-1130/docs/sprints/SPRINT-017-control-plane-workspace.md).
 Reference assets are outside the plugin ZIP, not corporate branding,
 customer-kit replacements or native custom-icon payloads.

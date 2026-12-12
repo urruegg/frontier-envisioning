@@ -22,6 +22,19 @@ The immutable 1.13.0 package is not relabelled by the unreleased 2.0.0 source.
 Published 1.13.0 does not contain the 2.0 RP export, migration or Capability
 Baseline routes.
 
+| Published 1.13.0 skill | Current 2.0.0 source skill |
+|---|---|
+| `frontier-envisioning` | `frontier-envisioning` |
+| `frontier-context-discovery` | `frontier-context-discovery` |
+| `frontier-blueprint` | `frontier-blueprint` |
+| `frontier-solution-design` | `frontier-solution-design` |
+| `frontier-agent-identity` | `frontier-agent-identity` |
+| `frontier-value-case` | `frontier-value-case` |
+| `frontier-process` | `frontier-process` |
+| `frontier-agent-factory` | `frontier-software-factory` |
+| `frontier-user-experience` | `frontier-user-experience` |
+| `frontier-workspace` | `frontier-workspace` |
+
 ## Current 2.0.0 source inventory
 
 The current source also has ten registered skills, eight GA. It replaces the

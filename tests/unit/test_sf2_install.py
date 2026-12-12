@@ -59,13 +59,21 @@ class SoftwareFactoryInstall(unittest.TestCase):
         ).read_text(encoding="utf-8")
         for text in (manifest, installer, refusal):
             text = " ".join(text.replace('"', " ").split())
-            self.assertIn("Requirements Package export and explicit migration", text)
-            self.assertIn("are active", text)
+            self.assertIn("P1 Requirements Package export and P3 explicit legacy migration are active", text)
             self.assertIn("legacy repository bootstrap remains unavailable", text)
             self.assertNotIn(
                 "Requirements Package export and bootstrap require later contracts",
                 text,
             )
+        install = json.loads(
+            (ROOT / "plugin/install/plugin-install.json").read_text(encoding="utf-8")
+        )
+        factory = next(
+            row for row in install["skills"]
+            if row["name"] == "frontier-software-factory"
+        )
+        self.assertIn("scripts/export_requirements.py", factory["files"])
+        self.assertIn("scripts/migrate_requirements.py", factory["files"])
 
     def test_software_factory_skill_starts_with_refusal_before_historical_steps(self):
         skill = (ROOT / "plugin/skills/frontier-software-factory/SKILL.md").read_text(
@@ -294,7 +302,7 @@ class SoftwareFactoryInstall(unittest.TestCase):
             "error": "FACTORY_BOOTSTRAP_UNAVAILABLE",
             "guidance": (
                 "Legacy repository bootstrap is unavailable in Software Factory 2.0. "
-                "Requirements Package export and explicit migration are active; legacy "
+                "P1 Requirements Package export and P3 explicit legacy migration are active; legacy "
                 "repository bootstrap remains unavailable pending an actual renamed "
                 "receiver and T2 validation."
             ),
