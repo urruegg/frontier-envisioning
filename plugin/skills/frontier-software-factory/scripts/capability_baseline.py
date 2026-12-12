@@ -119,6 +119,9 @@ def _record(item):
     result["evidence"] = [_evidence(value) for value in result["evidence"]]
     _shape(_text(result["source"]) and _text(result["source_version"]))
     _date(result["as_of"])
+    as_of = timestamp(result["as_of"])
+    for evidence in result["evidence"]:
+        _invalid(timestamp(evidence["observed_at"]) <= as_of)
     if result["status"] == "completed":
         _invalid(bool(result["evidence"]))
     types = {item["type"] for item in result["evidence"]}
@@ -144,6 +147,8 @@ def _package_index(package, package_set):
         )
         _invalid(isinstance(key[0], str) and bool(key[0].strip()))
         _invalid(type(key[1]) is int and key[1] > 0)
+        _invalid(isinstance(candidate.get("subsystems"), list))
+        _invalid(isinstance(candidate.get("work_packages"), list))
         key = (key[0].casefold(), key[1])
         _invalid(key not in result)
         result[key] = candidate
@@ -229,6 +234,7 @@ def validate_baseline(data, *, package, package_set=()):
 
 def project_board(package, data=None, *, package_set=()):
     """Project one exact-package engineering view and retain valid history."""
+    _package_index(package, package_set)
     current_key = (
         package.get("rp_id", "").casefold(),
         package.get("rp_revision", package.get("revision")),

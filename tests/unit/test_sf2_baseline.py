@@ -94,6 +94,20 @@ class CapabilityBaselineTests(unittest.TestCase):
         self.assertEqual(view["engineering"]["status"], "not-yet-reported")
         self.assertTrue(view["historical_reports"])
 
+    def test_project_board_validates_package_index_even_without_baseline(self):
+        for package, package_set in (
+            (None, ()),
+            (7, ()),
+            ({}, ()),
+            (self.package(), [None]),
+            (self.package(), [self.package()]),
+        ):
+            with self.subTest(package=type(package).__name__, package_set=package_set):
+                with self.assertRaisesRegex(
+                    common.FactoryError, r"^SF2_BASELINE_INVALID$"
+                ):
+                    baseline.project_board(package, package_set=package_set)
+
     def test_exact_current_record_is_detached_ordered_and_bound_to_package(self):
         package = self.package()
         report = self.report(
@@ -251,13 +265,27 @@ class CapabilityBaselineTests(unittest.TestCase):
         package = self.package()
         report = self.report(package, status="in-progress")
         report["records"][0]["as_of"] = "2020-01-01T00:00:00Z"
-        report["records"][0]["evidence"][0]["observed_at"] = "2019-12-31T23:00:00Z"
+        for evidence in report["records"][0]["evidence"]:
+            evidence["observed_at"] = "2019-12-31T23:00:00Z"
 
         view = baseline.project_board(package, report)
 
         self.assertEqual(view["engineering"]["freshness"], "not assessed")
         self.assertEqual(view["engineering"]["as_of"], "2020-01-01T00:00:00Z")
         self.assertEqual(view["engineering"]["status"], "in-progress")
+
+    def test_evidence_observed_at_cannot_be_after_record_as_of(self):
+        package = self.package()
+        report = self.report(package, status="in-progress")
+        report["records"][0]["as_of"] = "2026-12-11T11:00:00Z"
+        report["records"][0]["evidence"][0]["observed_at"] = (
+            "2026-12-11T12:00:00+00:00"
+        )
+
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_BASELINE_INVALID$"
+        ):
+            baseline.validate_baseline(report, package=package)
 
     def test_reference_schema_contract_and_caldova_example_are_installed(self):
         references = F / "references"
