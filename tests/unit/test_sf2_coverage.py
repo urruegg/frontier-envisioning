@@ -299,6 +299,21 @@ class RequirementsCoverage(unittest.TestCase):
         ):
             model.validate_package(package, profile=self.fixture.profile())
 
+    def test_shipped_caldova_requirements_package_is_publicly_valid(self):
+        path = (
+            F
+            / "examples"
+            / "caldova-requirements-package.json"
+        )
+        package = common.decode(path.read_bytes())
+
+        checked = model.validate_package(
+            package, profile=self.fixture.profile()
+        )
+
+        self.assertEqual(checked["rp_id"], "RP-2026-001")
+        self.assertEqual(checked["subsystems"][0]["id"], "subsystem-service-portal")
+
     def test_wbs_reference_arrays_are_canonical_permutation_equivalent(self):
         package = self.fixture.package()
         package["work_packages"][0]["coverage"] = [

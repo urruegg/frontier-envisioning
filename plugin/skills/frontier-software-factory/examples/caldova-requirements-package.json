@@ -33,8 +33,17 @@
       "feature": {
         "id": "FEAT-CAL-1",
         "source": "caldova-prd",
-        "source_version": "synthetic-1"
+        "source_version": "synthetic-1",
+        "rp_id": "RP-2026-001",
+        "rp_revision": 1
       }
+    }
+  ],
+  "subsystems": [
+    {
+      "id": "subsystem-service-portal",
+      "source": "caldova-solution-design",
+      "source_version": "synthetic-1"
     }
   ],
   "work_packages": [
@@ -45,14 +54,18 @@
       "subsystem": {
         "id": "subsystem-service-portal",
         "source": "caldova-solution-design",
-        "source_version": "synthetic-1"
+        "source_version": "synthetic-1",
+        "rp_id": "RP-2026-001",
+        "rp_revision": 1
       },
       "coverage": [
         {
           "acceptance": {
             "id": "AC-CAL-17",
             "source": "caldova-prd",
-            "source_version": "synthetic-1"
+            "source_version": "synthetic-1",
+            "rp_id": "RP-2026-001",
+            "rp_revision": 1
           },
           "role": "PRIMARY"
         }
@@ -65,7 +78,9 @@
       "subsystem": {
         "id": "subsystem-service-portal",
         "source": "caldova-solution-design",
-        "source_version": "synthetic-1"
+        "source_version": "synthetic-1",
+        "rp_id": "RP-2026-001",
+        "rp_revision": 1
       },
       "coverage": []
     }
