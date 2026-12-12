@@ -730,6 +730,8 @@ function icon(k){ var sp = document.createElement("span"); sp.className = "ic-wr
 /* ---------------- views and state ---------------- */
 var SF2_ENGINEERING = ["not-yet-reported","not-started","in-progress","blocked","completed","not-applicable","reported"];
 var SF2_ENVIRONMENTS = ["DEV","SIT","TEST","PROD"];
+var SF2_BUILD_PHASES = ["implementation","integration","sit"];
+var SF2_EVIDENCE_TYPES = ["source-file","check-result","release-record","environment-observation","human-decision"];
 var VIEWS = [
   {id:"overview", label:"Overview", part:"Vision"},
   {id:"org", label:"Org model", part:"Vision"},
@@ -3705,10 +3707,46 @@ function sf2Scalar(value){
   return value === null || typeof value === "string" || typeof value === "boolean" ||
     (typeof value === "number" && Number.isFinite(value));
 }
+function sf2TimestampKey(value){
+  if (typeof value !== "string") return null;
+  var match = value.match(/^(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(?:([Zz])|([+-])(\d{2}):(\d{2}))$/);
+  if (!match) return null;
+  var year = Number(match[1]), month = Number(match[2]), day = Number(match[3]),
+      hour = Number(match[4]), minute = Number(match[5]), second = Number(match[6]),
+      offHour = match[10] ? Number(match[10]) : 0, offMinute = match[11] ? Number(match[11]) : 0;
+  if (year < 1 || month < 1 || month > 12 || day < 1 || hour > 23 || minute > 59 ||
+      second > 59 || offHour > 23 || offMinute > 59) return null;
+  var date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  date.setUTCHours(hour, minute, second, 0);
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 ||
+      date.getUTCDate() !== day || date.getUTCHours() !== hour ||
+      date.getUTCMinutes() !== minute || date.getUTCSeconds() !== second) return null;
+  var offset = (offHour * 60 + offMinute) * 60 * (match[9] === "-" ? -1 : 1);
+  return [date.getTime() / 1000 - offset, String(match[7] || "").replace(/0+$/,"")];
+}
+function sf2TimestampAfter(left, right){
+  var a = sf2TimestampKey(left), b = sf2TimestampKey(right);
+  if (!a || !b) return true;
+  return a[0] > b[0] || (a[0] === b[0] && a[1] > b[1]);
+}
 function sf2EvidenceValid(e){
-  return sf2Object(e) && sf2Text(e.type) && sf2Text(e.source) &&
-    sf2Text(e.id) && sf2Text(e.observed_at) &&
+  return sf2Object(e) && SF2_EVIDENCE_TYPES.indexOf(e.type) >= 0 && sf2Text(e.source) &&
+    sf2Text(e.id) && sf2TimestampKey(e.observed_at) !== null &&
     Object.prototype.hasOwnProperty.call(e,"value") && sf2Scalar(e.value);
+}
+function sf2RecordEvidenceValid(record){
+  if (!Array.isArray(record.evidence) || !record.evidence.every(sf2EvidenceValid)) return false;
+  var asOf = sf2TimestampKey(record.as_of);
+  if (!asOf || record.evidence.some(function(e){ return sf2TimestampAfter(e.observed_at, record.as_of); })) return false;
+  if (record.status !== "completed") return true;
+  if (!record.evidence.length) return false;
+  var types = {};
+  record.evidence.forEach(function(e){ types[e.type] = true; });
+  if (SF2_BUILD_PHASES.indexOf(record.phase) >= 0 && !types["check-result"]) return false;
+  if (record.phase === "release" && (!types["release-record"] || !types["human-decision"])) return false;
+  if (record.environment === "PROD" && (!types["environment-observation"] || !types["human-decision"])) return false;
+  return true;
 }
 function sf2ScopeValid(RP, record){
   if (!sf2Text(record.subsystem_id) || !sf2Text(record.subsystem_source) ||
@@ -3772,9 +3810,9 @@ function sf2Valid(S){
       r.rp_revision === RP.revision && sf2ScopeValid(RP,r) &&
       SF2_ENVIRONMENTS.indexOf(r.environment) >= 0 &&
       typeof r.phase === "string" && !!seen[r.phase] && sf2Text(r.source) &&
-      sf2Text(r.source_version) && sf2Text(r.as_of) &&
+      sf2Text(r.source_version) && sf2TimestampKey(r.as_of) !== null &&
       ["not-started","in-progress","blocked","completed","not-applicable"].indexOf(r.status) >= 0 &&
-      Array.isArray(r.evidence) && r.evidence.every(sf2EvidenceValid);
+      sf2RecordEvidenceValid(r);
   });
   if (!current) return false;
   if (E.records.length === 0 && (E.status !== "not-yet-reported" || E.as_of !== null)) return false;
@@ -3794,9 +3832,9 @@ function sf2Valid(S){
       var key = String(r && r.rp_id || "").toLowerCase() + "|" + (r && r.rp_revision);
       return sf2Object(r) && history[key] && sf2ScopeValid(history[key],r) &&
         SF2_ENVIRONMENTS.indexOf(r.environment) >= 0 && typeof r.phase === "string" &&
-        !!seen[r.phase] && sf2Text(r.source) && sf2Text(r.source_version) && sf2Text(r.as_of) &&
+        !!seen[r.phase] && sf2Text(r.source) && sf2Text(r.source_version) && sf2TimestampKey(r.as_of) !== null &&
         ["not-started","in-progress","blocked","completed","not-applicable"].indexOf(r.status) >= 0 &&
-        Array.isArray(r.evidence) && r.evidence.every(sf2EvidenceValid);
+        sf2RecordEvidenceValid(r);
     });
   });
 }

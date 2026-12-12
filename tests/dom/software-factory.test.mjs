@@ -209,6 +209,8 @@ test("SF2-R1 rejects malformed projected identities and evidence structures", as
       ["evidence type", (value) => { value.board.cards[0].engineering.records[0].evidence[0].type = ""; }],
       ["evidence source", (value) => { value.board.cards[0].engineering.records[0].evidence[0].source = " "; }],
       ["evidence observed-at", (value) => { value.board.cards[0].engineering.records[0].evidence[0].observed_at = 1; }],
+      ["evidence observed timestamp", (value) => { value.board.cards[0].engineering.records[0].evidence[0].observed_at = "2026-02-30T10:00:00Z"; }],
+      ["evidence after as-of", (value) => { value.board.cards[0].engineering.records[0].evidence[0].observed_at = "2026-12-11T11:00:00.0000001Z"; }],
       ["evidence value missing", (value) => { delete value.board.cards[0].engineering.records[0].evidence[0].value; }],
       ["evidence value object", (value) => { value.board.cards[0].engineering.records[0].evidence[0].value = {}; }],
       ["evidence value array", (value) => { value.board.cards[0].engineering.records[0].evidence[0].value = []; }],
@@ -250,6 +252,39 @@ test("SF2-R1 rejects malformed projected identities and evidence structures", as
 });
     }
   });
+
+test("SF2-R1 enforces B1 completed evidence requirements", async (t) => {
+  const mutations = [
+    ["completed empty evidence", (record) => { record.evidence = []; }],
+    ["completed build without check", (record) => { record.evidence[0].type = "source-file"; }],
+    ["completed release without release and human", (record) => {
+      record.phase = "release";
+      record.evidence = [{
+        id: "release-source", type: "source-file", value: null,
+        source: "synthetic-release/source", observed_at: "2026-12-11T10:00:00Z"
+      }];
+    }],
+    ["completed PROD without environment and human", (record) => {
+      record.environment = "PROD";
+      record.phase = "operate-learn";
+    }]
+  ];
+  for (const [name, mutate] of mutations) {
+    await t.test(name, async () => {
+      const malformed = clone(currentReport);
+      mutate(malformed.factory.board.cards[0].engineering.records[0]);
+      const bp = await openFactory(malformed);
+      try {
+        await bp.go("#/plan");
+        const board = bp.view().querySelector("[data-sf2-board]");
+        assert.match(txt(board), /could not be drawn safely/i);
+        assert.deepEqual(bp.errors, []);
+      } finally {
+        await bp.close();
+      }
+    });
+  }
+});
 
 test("SF2-R1 accepts nullable resolved readiness gaps and finite evidence scalar values", async (t) => {
   for (const [label, applicability, gap] of [
