@@ -3,7 +3,8 @@
 """Innovation Hub canon blocks for a Frontier Company Blueprint (shared by seed_blueprint.py and build_blueprint.py).
 
 add_canon(bp, defaults) adds what is missing and never overwrites what the blueprint already has:
-  * the Agent Factory journey (a domain with kind "factory") and the factory block (lifecycle, steps, pyramid, controls, roles)
+  * the Software Factory reference lane (a domain with kind "factory") and method block (lifecycle, steps, pyramid and controls)
+  * optional profile phases and roles without generated agents or Coding Agent assignments
   * architecture.landing_zone (CAF design areas, WAF, CAF and Responsible AI principles) with one zone per business journey
   * canon architecture decisions (ADR-F01 ...) that are not in the blueprint yet
   * it_readiness (preparation items, readiness checks, workstation checks, questions, decisions)
@@ -18,8 +19,10 @@ outcomes and use cases it does not have yet from those journeys (used by build_b
 from __future__ import annotations
 
 import copy
-import re
+import importlib.util
 import json
+import re
+from pathlib import Path
 
 
 def _business(domains):
@@ -37,11 +40,82 @@ def _norm(t) -> str:
     return re.sub(r"[^a-z0-9]+", " ", str(t or "").lower()).strip()
 
 
-def add_canon(bp: dict, dfl: dict, parts=("factory", "landing_zone", "adrs", "it_readiness", "feedback_loop", "risks")) -> list:
+def _validated_naming_profile(profile):
+    """Validate a supplied optional SF2 profile with N1's canonical consumer."""
+    if profile is None:
+        return None
+    if isinstance(profile, (str, Path)):
+        profile = json.loads(Path(profile).read_text(encoding="utf-8"))
+    module_path = (
+        Path(__file__).resolve().parents[2]
+        / "frontier-agent-identity"
+        / "kit"
+        / "scripts"
+        / "naming_profile.py"
+    )
+    try:
+        spec = importlib.util.spec_from_file_location(
+            "blueprint_sf2_naming_profile",
+            module_path,
+        )
+        if spec is None or spec.loader is None:
+            raise ValueError("naming profile validator is unavailable")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+    except (OSError, ImportError) as exc:
+        raise ValueError(f"naming profile validator is unavailable: {exc}") from exc
+    return module.validate_profile(profile)
+
+
+def _reference_factory(dfl, profile):
+    """Return the method lane without generated agent or phase assignments."""
+    canon = copy.deepcopy(dfl)
+    journey = canon.get("journey")
+    if isinstance(journey, dict):
+        journey.pop("orchestrator", None)
+        journey.pop("personas", None)
+        journey["agents"] = []
+        journey["stages"] = (
+            [
+                {"id": phase["id"], "name": phase["label"]}
+                for phase in profile["phases"]
+            ]
+            if profile is not None
+            else []
+        )
+    for step in canon.get("steps") or []:
+        if isinstance(step, dict):
+            step.pop("agent", None)
+    canon["phases"] = []
+    canon["roles"] = []
+    if profile is not None:
+        canon["naming_profile"] = {
+            "profile_id": profile["profile_id"],
+            "revision": profile["revision"],
+        }
+        canon["method"] = {
+            "phases": copy.deepcopy(profile["phases"]),
+            "roles": copy.deepcopy(profile["roles"]),
+        }
+    else:
+        canon.pop("naming_profile", None)
+        canon.pop("method", None)
+    return canon
+
+
+def add_canon(
+    bp: dict,
+    dfl: dict,
+    parts=("factory", "landing_zone", "adrs", "it_readiness", "feedback_loop", "risks"),
+    naming_profile=None,
+) -> list:
     added = []
     domains = bp.setdefault("domains", [])
+    profile = None
+    if "factory" in parts and naming_profile is not None:
+        profile = _validated_naming_profile(naming_profile)
     if "factory" in parts and dfl.get("factory") and not factory_domain(bp):
-        canon = copy.deepcopy(dfl["factory"])
+        canon = _reference_factory(dfl["factory"], profile)
         jd = canon.pop("journey")
         used = {d.get("id") for d in domains if isinstance(d, dict)}
         n = len(domains) + 1
@@ -49,15 +123,9 @@ def add_canon(bp: dict, dfl: dict, parts=("factory", "landing_zone", "adrs", "it
             n += 1
         fid = f"D{n}"
         jd["id"] = fid
-        jd["orchestrator"]["id"] = f"{fid}-LEAD"
-        for i, a in enumerate(jd.get("agents", [])):
-            a["id"] = f"{fid}-A{i + 1:02d}"
-            a.setdefault("lifecycle", "Planned")
-            a.setdefault("status", "hypothesis")
         jd.setdefault("use_cases", [])
         domains.append(jd)
         canon["journey"] = fid
-        canon["roles"] = [{"id": f"{fid}-{r[0]}", "decides": r[1]} for r in canon.get("roles", [])]
         if not isinstance(bp.get("factory"), dict):
             bp["factory"] = canon
         added.append(f"factory journey {fid}")

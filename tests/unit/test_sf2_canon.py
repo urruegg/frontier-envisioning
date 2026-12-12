@@ -1,0 +1,245 @@
+# Copyright (c) 2026 Urs Rüegg
+# SPDX-License-Identifier: MIT
+"""N3 keeps the current Software Factory method separate from business agents."""
+from __future__ import annotations
+
+import copy
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from tests.unit._util import ROOT, load
+
+BLUEPRINT = ROOT / "plugin/skills/frontier-blueprint"
+IDENTITY = ROOT / "plugin/skills/frontier-agent-identity"
+PROFILE = IDENTITY / "kit/config/naming-profile.json"
+
+
+class Sf2Canon(unittest.TestCase):
+    def setUp(self):
+        self.canon = load(
+            "plugin/skills/frontier-blueprint/scripts/canon.py",
+            "sf2_canon_review",
+        )
+        self.naming = load(
+            "plugin/skills/frontier-agent-identity/kit/scripts/naming_profile.py",
+            "sf2_canon_naming_review",
+        )
+        self.defaults = json.loads(
+            (BLUEPRINT / "templates/blueprint-defaults.json").read_text(
+                encoding="utf-8",
+            ),
+        )
+        self.profile = self.naming.validate_profile(
+            json.loads(PROFILE.read_text(encoding="utf-8")),
+        )
+
+    @staticmethod
+    def core_blueprint():
+        return {
+            "schema": "frontier-blueprint/1.0",
+            "domains": [{
+                "id": "D1",
+                "name": "Service",
+                "kind": "business",
+                "orchestrator": {"id": "D1-LEAD", "name": "Service Lead"},
+                "agents": [{
+                    "id": "D1-A01",
+                    "name": "Service Report Agent",
+                }],
+                "use_cases": [],
+            }],
+            "architecture": {},
+        }
+
+    @staticmethod
+    def business_agent_ids(bp):
+        ids = []
+        for domain in bp.get("domains") or []:
+            if not isinstance(domain, dict) or domain.get("kind") == "factory":
+                continue
+            orchestrator = domain.get("orchestrator")
+            if isinstance(orchestrator, dict) and orchestrator.get("id"):
+                ids.append(orchestrator["id"])
+            ids.extend(
+                agent["id"]
+                for agent in domain.get("agents") or []
+                if isinstance(agent, dict) and agent.get("id")
+            )
+        return ids
+
+    @staticmethod
+    def method_phases(bp):
+        factory = bp.get("factory") or {}
+        return factory.get("method", {}).get("phases") or []
+
+    @staticmethod
+    def generated_coding_assignments(bp):
+        factory = bp.get("factory") or {}
+        assignments = []
+        journey = next(
+            (
+                domain
+                for domain in bp.get("domains") or []
+                if isinstance(domain, dict) and domain.get("kind") == "factory"
+            ),
+            {},
+        )
+        for row in journey.get("stages") or []:
+            if isinstance(row, dict) and row.get("agent"):
+                assignments.append(("stage", row["agent"]))
+        for row in factory.get("steps") or []:
+            if isinstance(row, dict) and row.get("agent"):
+                assignments.append(("step", row["agent"]))
+        if journey.get("orchestrator") or journey.get("agents"):
+            assignments.append(("journey-team", True))
+        for role in factory.get("method", {}).get("roles") or []:
+            if isinstance(role, dict) and role.get("kind") == "coding-agent":
+                assignment = role.get("assignment") or role.get("agent_id")
+                if assignment:
+                    assignments.append(("role", assignment))
+        return assignments
+
+    def seed_current_method(self, bp):
+        seeded = copy.deepcopy(bp)
+        self.canon.add_canon(
+            seeded,
+            self.defaults,
+            naming_profile=self.profile,
+        )
+        return seeded
+
+    def test_method_phases_do_not_create_coding_agents_or_business_domains(self):
+        bp = self.core_blueprint()
+        before = self.business_agent_ids(bp)
+
+        seeded = self.seed_current_method(bp)
+
+        self.assertEqual(self.business_agent_ids(seeded), before)
+        labels = [phase["label"] for phase in self.method_phases(seeded)]
+        self.assertEqual(labels, [phase["label"] for phase in self.profile["phases"]])
+        self.assertEqual(len(labels), 13)
+        self.assertEqual(self.generated_coding_assignments(seeded), [])
+
+        reference = next(
+            domain for domain in seeded["domains"] if domain.get("kind") == "factory"
+        )
+        self.assertEqual(reference["id"], seeded["factory"]["journey"])
+        self.assertNotIn("orchestrator", reference)
+        self.assertEqual(reference.get("agents"), [])
+        self.assertEqual(
+            [stage["name"] for stage in reference["stages"]],
+            labels,
+        )
+
+    def test_profile_project_preserves_historical_source_ids_and_no_assignments(self):
+        self.defaults["factory"]["historical_source_id"] = "SF-LEGACY-1"
+        bp = self.core_blueprint()
+
+        seeded = self.seed_current_method(bp)
+
+        self.assertEqual(
+            seeded["factory"]["historical_source_id"],
+            "SF-LEGACY-1",
+        )
+        self.assertEqual(
+            seeded["factory"]["naming_profile"],
+            {
+                "profile_id": self.profile["profile_id"],
+                "revision": self.profile["revision"],
+            },
+        )
+        self.assertEqual(
+            seeded["factory"]["method"]["roles"],
+            self.profile["roles"],
+        )
+        self.assertEqual(self.generated_coding_assignments(seeded), [])
+        self.assertNotIn("Agent Factory", json.dumps(seeded["factory"]))
+
+    def test_seed_cli_projects_the_explicit_current_profile(self):
+        context = (
+            ROOT
+            / "plugin/skills/frontier-context-discovery/examples/caldova-context.json"
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "blueprint.json"
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    str(BLUEPRINT / "scripts/seed_blueprint.py"),
+                    "--context",
+                    str(context),
+                    "--out",
+                    str(output),
+                    "--naming-profile",
+                    str(PROFILE),
+                ],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=120,
+            )
+
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            seeded = json.loads(output.read_text(encoding="utf-8"))
+
+        self.assertEqual(
+            [
+                phase["label"]
+                for phase in seeded["factory"]["method"]["phases"]
+            ],
+            [phase["label"] for phase in self.profile["phases"]],
+        )
+        self.assertEqual(self.generated_coding_assignments(seeded), [])
+        self.assertFalse(
+            any(
+                domain.get("id", "").startswith("D")
+                and domain.get("kind") != "factory"
+                and domain.get("id") == seeded["factory"]["journey"]
+                for domain in seeded["domains"]
+            ),
+        )
+
+    def test_absent_optional_profile_keeps_non_factory_canon_functional(self):
+        bp = self.core_blueprint()
+
+        added = self.canon.add_canon(
+            bp,
+            self.defaults,
+            parts=("risks",),
+        )
+
+        self.assertTrue(added)
+        self.assertNotIn("factory", bp)
+        self.assertEqual(
+            self.business_agent_ids(bp),
+            ["D1-LEAD", "D1-A01"],
+        )
+
+    def test_malformed_optional_profile_fails_only_requested_factory_method(self):
+        malformed = copy.deepcopy(self.profile)
+        malformed["phases"] = malformed["phases"][:-1]
+        with self.assertRaisesRegex(ValueError, "thirteen C0 phases"):
+            self.canon.add_canon(
+                self.core_blueprint(),
+                self.defaults,
+                parts=("factory",),
+                naming_profile=malformed,
+            )
+
+        bp = self.core_blueprint()
+        self.canon.add_canon(
+            bp,
+            self.defaults,
+            parts=("risks",),
+            naming_profile=malformed,
+        )
+        self.assertTrue(bp["risks"]["items"])
+
+
+if __name__ == "__main__":
+    unittest.main()
