@@ -89,8 +89,9 @@ new draft, authored role/scenario/action contracts, relevant surface
 recommendations and actual user selection. General Blueprint HTML remains
 here. Context gathering belongs to Context Discovery, PRD/design to Solution
 Design, names/icons to Identity and ordinary value to Value Case. Software
-Factory is explicit later work; C2 returns `FACTORY_BOOTSTRAP_UNAVAILABLE`
-before I/O, not an app, repository or RP export.
+Factory is explicit later work: the optional `software_factory` block renders
+validated RP/baseline evidence, while repository bootstrap returns
+`FACTORY_BOOTSTRAP_UNAVAILABLE` before I/O. It is not an app generator.
 
 Offer UX only when requested, not automatically for an engagement or demo.
 After selection, build using the **original canonical Blueprint without
@@ -222,7 +223,8 @@ readiness. Do not start a cost operation merely because a handover gap exists.
 - Reviewing, rebranding or approving agent names, or stamping them into solutions: use **frontier-agent-identity**
 - Business value/ROI: **frontier-value-case**; FinOps cost modelling/financial guardrails are unavailable in this release, not routed to an installed skill
 - Explicit later Software Factory work: **frontier-software-factory**;
-  C2 provides registration/static refusal only, not an application generator or automatic next step
+  RP export/migration and validated baseline/board routes are active; bootstrap
+  still refuses and is not an automatic next step
 - A generic slide or one-pager: use the pptx or document skills
 - A plain HTML page without the blueprint method: use the html skill
 

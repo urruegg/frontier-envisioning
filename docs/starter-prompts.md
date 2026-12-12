@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.5 |
-| Date | 2026-12-05 |
+| Version | 0.6 |
+| Date | 2026-12-12 |
 | Author | Copilot; AI-assisted adaptation of a user-supplied prompt |
 | Status | Maintained internal examples; outputs require human review |
 | Scope | Core preparation, explicit 1.13.0 UX/Workspace requests and retained source-only history; document revision, not product version |
@@ -73,9 +73,12 @@ automatically to close a handover gap or claim financial/build readiness.
 Independent ordinary value does not become Preview because an unconsumed
 baseline is present; legacy-derived Preview value keeps its provenance and
 must not be reused as clean ordinary value.
-Software Factory is optional Preview. C2 only registers
-`frontier-software-factory` and returns `FACTORY_BOOTSTRAP_UNAVAILABLE` before
-I/O; later handover/export scope is not an automatic step after a PRD.
+Software Factory is optional Preview. An explicit `frontier-software-factory`
+request may export a reviewed RP, migrate supported legacy input to a new
+unsigned draft, report exact Capability Baseline evidence or build the
+read-only Blueprint board. Repository bootstrap still returns
+`FACTORY_BOOTSTRAP_UNAVAILABLE` before I/O; it is never an automatic step
+after a PRD.
 UX and Workspace are also explicit requests, never automatic engagement steps.
 ```
 
@@ -108,6 +111,15 @@ instructions to copy source-only skills. Core preparation does not require them.
 > classification/README/topology, unknown provenance and existing links.
 > Keep the private engine reference separate from project internal twins.
 > Do not create/share/member/label, infer owner/consent or run finance/network.
+
+**Software Factory — unreleased 2.0.0 candidate only:**
+
+> Export this reviewed Requirements Package using the supplied exact RP
+> revision, naming profile, original/baseline roots and sharing approvals.
+> Write canonical JSON, Markdown and an external receipt to fresh destinations.
+> Keep package delivery separate from Capability Baseline evidence. If I ask
+> for a repository bootstrap instead, refuse before I/O; the actual renamed
+> receiver has not been validated.
 
 Use the [Workspace walkthrough](wiki/skills/frontier-workspace.md) for every
 actual flag and the [UX guide](demo/user-experience.md) for actual captures and

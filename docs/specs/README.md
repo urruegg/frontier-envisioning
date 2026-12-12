@@ -13,10 +13,11 @@ The new [Software Factory 2.0.0 specification](2026-12-11-software-factory-2-des
 and [intake](../ideas/2026-12-11-software-factory-2.md) are tracked in
 [epic #119](https://github.com/urruegg/frontier-envisioning/issues/119).
 The 11 December commit/push request approved the presented anonymised design.
-Human-merged PR #128 at `a7fa56e` and the current proceed request approve
-historical exact plan 0.3 only. Spec/Task0 draft 0.4 is explicitly unapproved;
-G0/G1 remain open for human approval of the exact spec and plan full-file SHA256
-pair, with no code implementation or protected label.
+Human-merged PR #128 at `a7fa56e` and PR #129 approved the exact plan and C0
+fingerprint. The frozen records remain approval evidence rather than mutable
+status. Use [SPRINT-018](../sprints/SPRINT-018-software-factory-2.md) for
+current local implementation/review and the blocked T/D3 boundaries; no
+protected label or release is inferred.
 
 Current #110 written specs/exact-plan/readiness are approved at PR113 `aeb4098`.
 [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md) records reviewed
@@ -48,7 +49,7 @@ wiki/brandkit acceptance; exact plan approval remains pending.
 
 | Spec | Design state | Execution state |
 |---|---|---|
-| [Software Factory 2.0.0](2026-12-11-software-factory-2-design.md) | Current C0 appendix 0.4 draft explicitly unapproved | [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [intake](../ideas/2026-12-11-software-factory-2.md), [merged PR #128](https://github.com/urruegg/frontier-envisioning/pull/128); target 2.0.0; historical plan 0.3 approved, current C0/G0/G1 open; approval comment must record both spec+plan SHA256 values after computation; no implementation or protected label |
+| [Software Factory 2.0.0](2026-12-11-software-factory-2-design.md) | C0 approved; C/N/A/P/B/R/D1-D2 locally implemented/reviewed | [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [intake](../ideas/2026-12-11-software-factory-2.md), [PR #128](https://github.com/urruegg/frontier-envisioning/pull/128), [PR #129](https://github.com/urruegg/frontier-envisioning/pull/129), [SPRINT-018](../sprints/SPRINT-018-software-factory-2.md); target 2.0.0; actual renamed receiver T1/T2 and D3 remain blocked/pending; no merge/release |
 | [CP13 control-plane UX](2026-12-05-control-plane-ux-design.md) | Approved offline desktop/phone/tablet design; renderer `8037dbb` reviewed, whole integration pending | [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [M UX #111](https://github.com/urruegg/frontier-envisioning/issues/111), [idea](../ideas/2026-12-05-control-plane-workspace-1130.md), [Workspace spec](2026-12-05-frontier-workspace-design.md), [unchanged plan 0.3](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md), [actual written-spec/plan/readiness receipt](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7438638393); `@urruegg`, CP13-01–08; PR113 `aeb4098`, `f1a0f36b…`; focused 22 DOM/28 browser, not final L1/L2 |
 | [WS13 offline Workspace](2026-12-05-frontier-workspace-design.md) | Approved optional Preview stdlib plan/check/kit and exact ten-skill 1.13.0; Workspace `fe9609b` reviewed, reference R1/R2 cleared | [Parent #110](https://github.com/urruegg/frontier-envisioning/issues/110), [M Workspace #112](https://github.com/urruegg/frontier-envisioning/issues/112), [idea](../ideas/2026-12-05-control-plane-workspace-1130.md), [UX spec](2026-12-05-control-plane-ux-design.md), [unchanged plan 0.3](../plans/2026-12-05-control-plane-workspace-1130-plan.md), [SPRINT-017](../sprints/SPRINT-017-control-plane-workspace.md), [actual written-spec/plan/readiness receipt](https://github.com/urruegg/frontier-envisioning/issues/110#issuecomment-7438638393); `@urruegg`, WS13-01–08; actual 205/223 byte proof and 72 finite reference tests, not whole gates or host acceptance |
 | [Solution wiki and skill identity reference](2026-12-05-wiki-skill-brandkit-design.md) | Faithful formalisation of the proposal at `4d9ae3e`, actually approved on 5 December; no new material scope | [#108](https://github.com/urruegg/frontier-envisioning/issues/108), [idea](../ideas/2026-12-05-wiki-skill-brandkit.md), [draft exact plan](../plans/2026-12-05-wiki-skill-brandkit-plan.md), [SPRINT-016](../sprints/SPRINT-016-wiki-skill-brandkit.md), [actual approval](https://github.com/urruegg/frontier-envisioning/issues/108#issuecomment-7433777629), [Draft #109](https://github.com/urruegg/frontier-envisioning/pull/109); confirmed 1.12.2; detailed plan approval/readiness pending |

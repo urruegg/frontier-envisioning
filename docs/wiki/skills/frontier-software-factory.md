@@ -2,17 +2,19 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1 |
-| Date | 2026-12-11 |
+| Version | 0.2 |
+| Date | 2026-12-12 |
 | Author | AI assistant; AI-assisted documentation |
-| Status | C2 registration/compatibility guide; no RP or bootstrap implementation |
-| Scope | Canonical 2.0 skill name, finite registration and static legacy-entry refusal |
+| Status | Current unreleased 2.0 guide; RP/migration/baseline/board are implemented; bootstrap remains blocked |
+| Scope | Package-first handover, independent engineering evidence and explicit receiver boundary |
 | References | [Catalogue](README.md), [Wiki](../README.md), [Current skill](../../../plugin/skills/frontier-software-factory/SKILL.md), [Skill reference brandkit](../../brandkit/README.md) |
 
 The 2.0 candidate registers `frontier-software-factory` as optional Preview.
-C2 renames and registers the skill only. The retained legacy bootstrap command
-returns a static compatibility refusal before reading or writing. Requirements
-Package export and compatible bootstrap remain later, separately reviewed work.
+It exports reviewed Requirements Packages, explicitly migrates supported 1.x
+intake to a new draft and reports independent Capability Baseline evidence in
+the Blueprint. The legacy repository-bootstrap command still returns a static
+compatibility refusal before reading or writing because the actual renamed
+receiver is not validated.
 
 ![Neutral add-bot reference tile illustrating the reviewed starter handover of Frontier Agent Factory](../../brandkit/assets/frontier-agent-factory.png)
 
@@ -22,7 +24,8 @@ Optional Preview, `requires_preview_ack=false`; documentation illustration only.
 
 ## Purpose and routing
 
-Use the name `frontier-software-factory` for explicit later Factory work.
+Use the name `frontier-software-factory` for explicit RP, migration, baseline
+or board work.
 Do not invoke it automatically after a PRD or assume that registration grants
 an export capability.
 PRD/design/ADRs go to [Solution Design](frontier-solution-design.md), HTML to
@@ -34,35 +37,40 @@ not this skill.
 
 ## Inputs
 
-- C2 does not define a new request surface.
-- Historical `frontier-agent-factory-request/1.0` files remain compatibility
-  data, not a claim that the 2.0 Requirements Package producer exists.
+- A strict `frontier-requirements-package/1.0` plus exact package-set/profile
+  bindings and reviewed source/baseline roots.
+- An optional independent `frontier-capability-baseline/1.0`.
+- Explicit attachment sharing approvals and fresh output destinations for
+  export.
+- Supported legacy intake plus a complete explicit mapping for migration.
 - Installed-copy inspection may identify an old `frontier-agent-factory`
   directory for human removal; the installer performs no deletion.
 
-Read the [handover contract](../../../plugin/skills/frontier-software-factory/references/handover-contract.md),
-[fixed template profile](../../../plugin/skills/frontier-software-factory/references/template-profile.json)
-and [synthetic Caldova request](../../../plugin/skills/frontier-software-factory/examples/caldova-handover.json)
-before authoring. The latter's receipts/approvals and tiny fixture checksum
-are not real approval, acquisition or authentic upstream bytes.
-Declare all eight receiver roles per solution; PRD/design cannot be N/A.
-The retained `finops` role is compatibility metadata, not an installed cost
-engine or a reason to invent zero budgets/false N/A.
+Read the
+[RP contract](../../../plugin/skills/frontier-software-factory/references/requirements-package-contract.md),
+[export contract](../../../plugin/skills/frontier-software-factory/references/requirements-export.schema.json)
+and
+[baseline contract](../../../plugin/skills/frontier-software-factory/references/capability-baseline-contract.md).
+Historical 1.x intake/profile files remain source-compatibility records, not
+current RP authority.
 
 ## Steps and commands
 
-1. Route an explicit Factory request to the installed
-   `frontier-software-factory` skill without renaming historical source/schema
-   IDs or the old receiving pin.
-2. Run the retained entry point only to observe the bounded compatibility
-   response:
+1. Export a reviewed RP:
 
    ```powershell
-   python plugin/skills/frontier-software-factory/scripts/export_factory.py
+   python plugin/skills/frontier-software-factory/scripts/export_requirements.py `
+     --request request.json --source-root originals --baseline-root reviewed `
+     --out-dir Caldova-RP-r1 --receipt Caldova-RP-r1.receipt.json
    ```
 
-3. Expect `FACTORY_BOOTSTRAP_UNAVAILABLE` before argument parsing, input reads
-   or writes. Treat this as a compatibility refusal, not an export result.
+2. For a supported legacy intake, invoke `migrate_requirements.py` with the
+   exact mapping. It writes a new unsigned draft and inherits no authority.
+3. Supply a strict Capability Baseline to the optional Blueprint
+   `software_factory` block. `frontier-blueprint` validates and renders the
+   read-only board.
+4. For repository bootstrap, run only the retained refusal entry. Expect
+   `FACTORY_BOOTSTRAP_UNAVAILABLE` before input reads or writes.
 
 There is no execute/network/force/skip-profile/drop option. Ordinary
 non-financial export has no finance-acknowledgement requirement; a flag cannot
@@ -70,17 +78,16 @@ supply missing financial owner validation.
 
 ## Outputs
 
-C2 produces no Requirements Package or repository archive. Its output is a
-structured static refusal. Package installation metadata includes ten current
-skills with `frontier-software-factory`, excludes FinOps and separately reports
-an old installed Factory copy for human removal.
+Export produces canonical RP JSON, deterministic Markdown and an external
+receipt. Migration produces a new draft RP, Markdown and lineage receipt.
+The Blueprint build contains only a derived read-only board. No route
+authenticates live engineering state or creates a repository.
 
 ## Caldova example
 
-For Caldova, a request remains at the compatibility boundary: confirm the new
-registered name, observe the static refusal and wait for the later Requirements
-Package contract. The retained handover example is historical fixture data and
-must not be presented as C2 output.
+The bundled Caldova RP, baseline and view show one synthetic selected package,
+its ownership/readiness gaps and independent engineering evidence. They are
+offline examples, not delivery, receiver, approval or release evidence.
 
 ## Review and failures
 
@@ -100,11 +107,11 @@ Unknown/incomplete discovery is not evidence of no release.
 
 ## Limits
 
-Preview remains distinct from provider/host maturity. C2 registration grants no
-repository, tenant, transfer, IP, budget or deployment permission and starts
-no governed work units. Receiver prerequisites are Python 3.12+ and Node 24
-LTS; this producer does not install them. First receiver host profile is
-GitHub.com/GitHub Enterprise Cloud, not native Azure DevOps or GHES certification.
+Preview remains distinct from provider/host maturity. Registration and
+successful local export grant no repository, tenant, transfer, IP, budget or
+deployment permission and start no governed work units. The required actual
+renamed receiver is blocked; the retained 1.x fixture and old source pin are
+not compatibility proof.
 Public visibility and M365 read access are not transfer clearance.
 
 **Back:** [Catalogue](README.md). **Next:** receiving-team review under the

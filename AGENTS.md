@@ -15,13 +15,13 @@ This file is for every coding agent working in this repository (GitHub Copilot i
 | `frontier-agent-identity` | Agent identity kit: names, colours, icons, cards, validators, pipelines |
 | `frontier-value-case` | Business value case in CHF: value tree, assumption register, NPV, ROI |
 | `frontier-process` | Optional process/ontology design when requested: proposed CDM mappings, data products and local Fabric handover files |
-| `frontier-agent-factory` | Registered optional Preview candidate: Envisioning Agent Factory, an explicitly requested offline full starter-repository ZIP handover |
+| `frontier-software-factory` | Current optional Preview candidate: reviewed RP export/migration, independent Capability Baseline and read-only board; bootstrap remains blocked |
 | `frontier-user-experience` | Optional GA UX1 candidate: evidence-linked role/scenario model and offline blueprint showcase; no MCP, React or SwiftUI source generator |
 | `frontier-workspace` | Registered optional Preview: explicit offline listing check, internal layout proposal and separate private engagement record; no remote creation |
 
 Core engagement/value/identity/blueprint/design/process work requires neither
 Factory, Workspace, User Experience nor FinOps. Factory and Workspace are not automatic after a PRD and start no cost
-operation. Its reviewed offline producer is not a new business runtime, SDK,
+operation. Its offline RP producer is not a new business runtime, SDK,
 application or tenant loader. Exact 1.11.1 Cowork installation/routing acceptance is
 [human-reported in PR #96](https://github.com/urruegg/frontier-envisioning/pull/96#issuecomment-7287250776);
 Factory template acquisition/export and newer-version tenant acceptance remain
@@ -47,6 +47,9 @@ with private engine references unverified and remote actions not performed.
 6 December 2026; human-only control rules remain unchanged.*
 
 The plugin runs inside Copilot Cowork. This repository adds the engineering around it: source control, tests, builds, releases, a hosted showcase and AI-assisted engineering with guardrails.
+The unreleased 2.0.0 branch keeps repository bootstrap unavailable pending an
+actual renamed receiver, while the RP, migration, baseline and board routes are
+implemented and locally reviewed. Published 1.13.0 remains immutable.
 
 The approved private source, issue and PR host is `urruegg/frontier-envisioning`. Identity-kit branding is not Entra identity provisioning; HubWorks is controlled source integration, not an assumed runtime loader. A document, status or harness selection does not prove implemented, approved, published or deployed capability.
 

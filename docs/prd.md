@@ -2,12 +2,47 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.22 |
-| Date | 2026-12-06 |
+| Version | 1.23 |
+| Date | 2026-12-12 |
 | Author | Urs Rüegg (original product document); Copilot (AI-assisted split, accessibility maintenance, selective intake, 1.9.1 prose and 1.9.2 candidate notes); AI assistant (1.10.0 candidate prose preparation); Copilot SDK (verification evidence); Copilot (AI-assisted #61 process correction prose); AI assistant (AI-assisted #70 release evidence guidance); Copilot (AI-assisted #78 Factory candidate prose); Copilot (AI-assisted #81 distribution/routing prose); AI assistant (AI-assisted #95 compatibility checkpoint) |
-| Status | Published 1.13.0 at source 7a534ddb; no formal GitHub approval implied; version-qualified host acceptance remains separate |
-| Scope | Offline control-plane UX, optional Workspace, nineteen-page wiki and ten-skill reference; historical requirements and evidence preserved |
+| Status | Published 1.13.0 remains immutable; unreleased 2.0.0 Software Factory candidate is locally reviewed with receiver and D3 blockers |
+| Scope | Package-first Software Factory 2.0.0 plus historical UX/Workspace, wiki and release requirements |
 | References | [Solution design](solution-design.md), [Docs](README.md), [D2 plan](plans/2026-11-09-documentation-foundation-plan.md), [Layout amendment](specs/2026-11-10-documentation-layout-design.md), [1.7 intake plan](plans/2026-11-10-handover-1.7-intake-plan.md), [SPRINT-004](sprints/SPRINT-004-handover-1.9-preview-finops.md), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [SPRINT-006](sprints/SPRINT-006-version-1.9.2.md), [Baseline spec](specs/2026-11-12-agent-finops-baseline-design.md), [SPRINT-007](sprints/SPRINT-007-agent-finops-baseline.md), [Correction spec](specs/2026-11-17-process-governance-sap-grounding-design.md), [Correction plan](plans/2026-11-17-process-governance-sap-grounding-plan.md), [SPRINT-011](sprints/SPRINT-011-process-grounding-and-optional-systems.md), [Prose #61](https://github.com/urruegg/frontier-envisioning/issues/61), [Release evidence spec](specs/2026-11-24-release-evidence-simplification-design.md), [Human adoption handover](engineering/release-evidence-adoption.md) |
+
+## 2.0.0 Software Factory package-first candidate
+
+The 11 December design and plan govern
+[#119](https://github.com/urruegg/frontier-envisioning/issues/119) and child
+issues #120-#127. Target **2.0.0** is an unreleased development candidate.
+PRs #128 and #129 record human approval of exact plan 0.3 and the C0
+fingerprint. The old 1.x `frontier-agent-factory` product contract remains
+historical; current source registers `frontier-software-factory`.
+
+Current local reviewed implementation satisfies P1-P11 except the receiver
+parts of P1/P4 and the final G5/D3 integration. T1/T2 require an actual
+renamed receiver and executable validation; no old fixture, mock, main pin or
+older template can substitute. Published 1.13.0 remains unchanged.
+
+| Requirement | Accepted 2.0.0 outcome |
+|---|---|
+| P1 | Optional Preview `frontier-software-factory`; 1.x names/pins remain history; bootstrap is unavailable until actual renamed-receiver proof |
+| P2 | Thirteen method phases are profile records, not agent allocations or permissions |
+| P3 | Domain, initiative, subsystem, work package, split/reference and exact RP revision remain orthogonal |
+| P4 | Package-first RP JSON/Markdown/receipt is the default; a new revision needs a new review; migration inherits no sign-off |
+| P5 | Capability Baseline is independent engineering evidence; Envisioning decisions and workshop notes cannot establish engineering state |
+| P6 | Every selected in-scope acceptance criterion has exactly one PRIMARY Work Package |
+| P7 | Stable authored IDs and qualified split/mockup links resolve exactly; dangling or ambiguous references fail |
+| P8 | One profile governs identity and scoped generated terminology in RP, baseline and Blueprint projections |
+| P9 | Applicable readiness gaps block a signed-off handover; unknowns remain named gaps |
+| P10 | HTML is optional; exact reviewed attachments/lineage/projections are checked and the external receipt is authoritative |
+| P11 | Business readiness, Gate Spec, Go-Live, release and repository permission remain distinct human authorities |
+
+Active routes export a reviewed RP, explicitly migrate supported legacy intake,
+report an exact Capability Baseline and show that evidence in the offline
+Caldova Blueprint board. Normal repository bootstrap returns
+`FACTORY_BOOTSTRAP_UNAVAILABLE` before I/O. D1/D2 are locally complete and
+reviewed; D3 is pending integrated validation/merge. This candidate is not
+release, host, tenant, transfer or deployment approval.
 
 ## 1.12.0 User Experience foundation
 
@@ -1249,6 +1284,15 @@ Priority: **M** must, **S** should, **C** could. Verified by: **T** automated te
 
 ## A.12 Release plan
 
+**Software Factory 2.0.0 checkpoint, 12 December 2026.** This unreleased
+candidate supersedes only the old prospective 2.0 roadmap below. Human-merged
+PRs #128/#129 approve the exact plan and C0 fingerprint. C0-C3/N1-N3/A1-A2/
+P1-P3/B1-B2/R1-R2/D1-D2 are complete locally and reviewed. T1/T2 are blocked
+on the actual renamed compatible receiver; D3 is pending integrated
+validation/merge. A 2.0.0 release or full-request recommendation is therefore
+not available. The 1.13.0 publication and all historical releases remain
+immutable.
+
 **Current qualification, 24 November 2026.** The table below is the original
 release roadmap, including its historical “this release” label, not a current
 delivery claim. Published 1.10.0 remains the baseline. The
@@ -1340,6 +1384,15 @@ Published 1.12.0 and its original UX Preview remain immutable.
 | 2.0 | Work IQ APIs for richer context retrieval; Agent 365 registry export of validated agents; usage telemetry for the success measures |
 
 ## A.13 Open decisions
+
+**Software Factory 2.0 decision qualification, 12 December 2026.** The
+selected target is 2.0.0, not 1.14.0. Package-first RP export, explicit legacy
+migration, one naming profile, independent Capability Baseline evidence and a
+read-only Blueprint board are implemented in the local reviewed branch.
+Bootstrap is not accepted: the actual renamed receiver/pin and T2 execution
+remain an open delivery prerequisite. The proposed ADR-0033 rationale is not
+accepted by that implementation. No protected label, transfer approval,
+release, tenant or deployment permission follows.
 
 **Current qualification, 24 November 2026.** `@urruegg` approved the actual
 #59 written spec and exact plan/readiness at `35ad763`, as linked in the

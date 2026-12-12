@@ -24,8 +24,9 @@ reads the downloaded local file. Keep the published assets immutable.
 The release contains ten skills/eight GA including optional UX, with optional
 Preview Factory/Workspace. Historical 1.12.0 keeps its nine-skill inventory
 and original Preview UX metadata.
-Current 2.0.0 source instead registers `frontier-software-factory`; the C2
-entry point returns `FACTORY_BOOTSTRAP_UNAVAILABLE` before I/O.
+Current 2.0.0 source instead registers `frontier-software-factory` with RP
+export/migration, baseline and board routes. Its bootstrap entry alone returns
+`FACTORY_BOOTSTRAP_UNAVAILABLE` before I/O.
 
 **1.13.0 is published**, 886,447 bytes/SHA256
 `eed1aa6c4d43b1d92975bd619f37b860d05b69dfd5d227d6d480156acc887687`.
@@ -117,8 +118,8 @@ silently filter caches to make a package pass.
    Blueprint demo, an identity demo, scoped envisioning, PRD-only and
    explicitly requested UX and Workspace check/plan. “Set up a repo” should
    trigger clarification; PRD-only must invoke neither Factory nor Workspace.
-   The current Software Factory route is C2-only and returns
-   `FACTORY_BOOTSTRAP_UNAVAILABLE` before I/O.
+   The current Software Factory routes export/migrate/report/show, while
+   repository bootstrap returns `FACTORY_BOOTSTRAP_UNAVAILABLE` before I/O.
 
 Record package, staged drafts, saves, installed equality, sync and fresh-chat
 health as separate results. Missing tools or read access leave the affected

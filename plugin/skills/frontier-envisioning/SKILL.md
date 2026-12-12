@@ -91,8 +91,9 @@ User: "Prepare the Frontier envisioning for Caldova, workshop on 12 November"
 - Only the PRD, solution design or ADRs: use frontier-solution-design instead
 - Only agent names/icons or branding review: use frontier-agent-identity instead
 - Explicit later Software Factory work: use optional Preview
-  [frontier-software-factory](../frontier-software-factory/SKILL.md); C2 currently
-  provides registration and a static compatibility refusal, never auto-run after a PRD
+  [frontier-software-factory](../frontier-software-factory/SKILL.md) for reviewed
+  RP export, explicit migration, Capability Baseline or the board; bootstrap
+  alone refuses before I/O and is never auto-run after a PRD
 - Explicit engagement workspace plan/check: use optional Preview [frontier-workspace](../frontier-workspace/SKILL.md); never invoke automatically or treat proposals as remote creation
 - A general question about Microsoft's agent architecture with no customer: answer directly
 - Scheduling the workshop or sending invitations: calendar skills
@@ -245,9 +246,9 @@ readiness and WIP limits display planning state; they do not approve execution.
 Plan CSV is a mapped handover format, not a live connector or native import certification.
 
 After final reviewed design, offer the optional Preview
-[Software Factory handover](../frontier-software-factory/SKILL.md) only for an explicit
-later Factory request. At C2 it returns `FACTORY_BOOTSTRAP_UNAVAILABLE` before
-I/O; it does not preserve, export, re-scaffold or trigger remote creation,
+[Software Factory handover](../frontier-software-factory/SKILL.md) only for an
+explicit RP/baseline/board request. Repository bootstrap returns
+`FACTORY_BOOTSTRAP_UNAVAILABLE` before I/O; no route triggers remote creation,
 tenant work or deployment.
 Core work does not require Factory or User Experience, and neither starts
 FinOps cost operations.

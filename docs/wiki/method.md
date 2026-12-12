@@ -119,7 +119,7 @@ Recorded readiness and Plan CSV still require receiving-team review.
 |---|---|
 | Process ontology/data products | [Process](skills/frontier-process.md): confirm objects, keys, source routes and mappings; local files do not create Fabric items |
 | Role/scenario UX | [User Experience](skills/frontier-user-experience.md): recommend relevant surfaces, obtain actual selection, inspect a fresh offline simulation and reports |
-| Software Factory compatibility boundary | [Factory](skills/frontier-software-factory.md): C2 registration and static refusal; later contracts govern any export |
+| Software Factory handover/evidence | [Factory](skills/frontier-software-factory.md): reviewed RP export/migration, independent baseline and board; bootstrap remains refused |
 | Engagement workspace plan/check | [Workspace](skills/frontier-workspace.md): obtain explicit listing/identity/dates/hashes and complete permissions/pages; review six internal files and the whole separate private record |
 
 Workspace may propose one shared engagement identifier across project folders,

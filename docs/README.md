@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.7 |
-| Date | 2026-12-06 |
+| Version | 1.8 |
+| Date | 2026-12-12 |
 | Author | Original author not recorded; Copilot AI-assisted maintenance; AI assistant (AI-assisted #70 release evidence guidance) |
 | Status | Maintained catalogue; approval not inferred |
 | Scope | Using the plugin, engineering guidance and historical records; document revision, not product version |
@@ -24,6 +24,11 @@ optional Process/UX, optional Preview Factory/Workspace. Eleven source
 folders include FinOps, not registered/copied/installed. Workspace adds
 explicit offline plan/check, not remote creation or a financial gate.
 The immutable 1.12.0 ZIP retains its original UX Preview metadata.
+Current unreleased 2.0.0 source adds package-first Software Factory behaviour:
+reviewed RP export/migration, independent Capability Baseline evidence and a
+read-only Blueprint board. C/N/A/P/B/R/D1-D2 are locally reviewed. Actual
+renamed-receiver T1/T2 and final D3 validation/merge remain pending, so
+repository bootstrap still refuses before I/O.
 Use [SPRINT-017](sprints/SPRINT-017-control-plane-workspace.md) for actual
 approval and source-qualified progress, not release/deployment certification.
 The sole human maintainer is [@urruegg](https://github.com/urruegg).
@@ -58,7 +63,7 @@ against the full-PNG native L2 run, not actual host or device certification.
 | [Caldova gallery](demo/README.md) | Offline core HTML and ten captures, including architecture/workshop views and requested ontology, no FinOps; actual capture version/hashes belong to the manifest |
 | [User Experience illustrated guide](demo/user-experience.md) | Five dedicated surfaces plus three actual compact/actions/role captures; adaptive HTML, dated proof and manual gaps |
 | [Starter prompts](starter-prompts.md) | Scoped core preparation and synthetic Caldova variant; retained financial exercises do not enable an absent skill |
-| [Packaged plugin guide](../plugin/README.md) | Immutable ten-skill 1.13.0 archive procedure, optional GA UX and Preview Factory/Workspace; historical 1.12.0 is unchanged |
+| [Packaged plugin guide](../plugin/README.md) | Immutable ten-skill 1.13.0 archive procedure and current 2.0 RP/migration/baseline/board candidate; historical releases are unchanged |
 | [Workspace walkthrough](wiki/skills/frontier-workspace.md) | Complete explicit flag/raw-hash replay, six internal proposals and separate private record; conditional human host hand-off |
 | [Versioned FinOps procedure](../plugin/skills/frontier-finops/SKILL.md#quick-start--requested-versioned-baseline) | Retained source-only protocol, unavailable in the 1.13.0 ZIP: twelve-month scenarios, frozen-target external review and projected JSON/Markdown |
 | [Complete baseline contract](../plugin/skills/frontier-finops/references/agent-finops-baseline.md) | Retained source-only CLI, decimal/currency, review and projection contract; not an installed 1.12.0 procedure |
@@ -78,8 +83,8 @@ The separate synthetic Caldova baseline is not current pricing or real approval.
 
 | Document | Authority or purpose |
 |---|---|
-| [Product requirements](prd.md) | Paired CP13/WS13 acceptance in the existing UX development block; original UX1 requirements and historical Part A retained |
-| [Solution design](solution-design.md) | Matching CP13/WS13 flow/verification and qualified evidence; historical Part B retained |
+| [Product requirements](prd.md) | Current Software Factory 2.0 P1-P11 and paired CP13/WS13/historical requirements |
+| [Solution design](solution-design.md) | Current package/baseline/board flow and B.9 evidence plus historical architecture |
 | [Architecture decisions](adr/README.md) | Repository/engineering rationale; Proposed status is not acceptance |
 | [Engineering handbook](engineering/handbook.md) | Build, test, version, release and deployment practice |
 | [Workstation setup](engineering/workstation-setup.md) | Existing dependency, dev-container and local setup instructions |

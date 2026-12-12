@@ -11,7 +11,8 @@
 
 This page is a historical compatibility pointer. The active 2.0 name is
 `frontier-software-factory`; its [current guide](frontier-software-factory.md)
-describes C2 registration and the static compatibility refusal.
+describes RP export, migration, Capability Baseline and the read-only board.
+Repository bootstrap remains refused pending the actual renamed receiver.
 
 The old skill name, request schema, source repository and release/source pins
 remain valid only in historical records and compatibility fixtures. They do

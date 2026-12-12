@@ -76,16 +76,18 @@ User: "Write the PRD and solution design for the Caldova MVP"
 - Building the agent itself in Copilot Studio: this skill stops at design
 - An explicitly requested later Software Factory handover after reviewed design:
   route to optional Preview [frontier-software-factory](../frontier-software-factory/SKILL.md);
-  C2 returns only a static compatibility refusal
+  RP export/migration and baseline/board are active; repository bootstrap only
+  returns a static pre-I/O refusal
 
 ## Workflow
 
 ### Step 1: Inputs
 For vague "set up a repo" requests, clarify Markdown design documents versus
 later Software Factory handover before any scaffold command. Route an explicit
-request to optional Preview `frontier-software-factory`; C2 does not export and
-returns a static compatibility refusal. Neither option performs live repository
-setup or generates application code.
+request to optional Preview `frontier-software-factory`; RP export is an
+offline reviewed-package route, while repository bootstrap returns a static
+compatibility refusal. Neither is live repository setup or application
+generation.
 
 1. The normalized blueprint (`blueprint.normalized.json`) of the latest version, ideally `meta.status = validated`; the workshop transcript and feedback; the context pack.
 2. The MVP scope: agents flagged `mvp`, or the agent ids the user names. Confirm only if two blueprints or versions compete.
@@ -136,10 +138,10 @@ record used in the workshop, retaining risk source bindings and retired IDs.
 3. Offer to keep the design folder with the engagement in OneDrive (`frontier-envisioning/<slug>/design`).
 4. A plain design repository is not a full Factory foundation handover. An
    explicit later request may route to optional Preview
-   [frontier-software-factory](../frontier-software-factory/SKILL.md), where C2
-   only reports `FACTORY_BOOTSTRAP_UNAVAILABLE`. Never invoke it automatically
-   after a PRD or add export flags to this scaffold. Ordinary design requires
-   neither Factory nor FinOps.
+   [frontier-software-factory](../frontier-software-factory/SKILL.md) for
+   reviewed RP export, migration or baseline/board evidence. Bootstrap alone
+   reports `FACTORY_BOOTSTRAP_UNAVAILABLE`. Never invoke it automatically
+   after a PRD. Ordinary design requires neither Factory nor FinOps.
 
 ## Output format (reply)
 

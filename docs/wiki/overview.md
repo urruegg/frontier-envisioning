@@ -41,9 +41,10 @@ executes a business action. Agent branding does not provision Entra identities.
 
 Use ordinary Value Case when assessing MVP benefits. Add optional Process
 only for requested business-object/data-product work and optional UX only for
-requested role/scenario design. Route explicit later Factory work to
-`frontier-software-factory`; C2 returns `FACTORY_BOOTSTRAP_UNAVAILABLE` before
-I/O. [Workspace](skills/frontier-workspace.md) is only
+requested role/scenario design. Route explicit reviewed-RP, migration,
+baseline or board work to `frontier-software-factory`. Repository bootstrap
+returns `FACTORY_BOOTSTRAP_UNAVAILABLE` before I/O pending the actual renamed
+receiver. [Workspace](skills/frontier-workspace.md) is only
 for an explicit offline planning/check request. None is an automatic next step.
 
 ## Exact current-source inventory
@@ -57,7 +58,7 @@ for an explicit offline planning/check request. None is an automatic next step.
 | `frontier-agent-identity` | GA | Proposed customer names, colours and identity kit |
 | `frontier-value-case` | GA | Owned ordinary value ranges and cost availability |
 | `frontier-process` | Optional GA | Local ontology/CDM/data-product proposals |
-| `frontier-software-factory` | Optional Preview | C2 registration and static compatibility refusal |
+| `frontier-software-factory` | Optional Preview | RP export/migration, independent baseline/board; bootstrap refusal |
 | `frontier-user-experience` | Optional GA | Evidence-linked model and selected HTML simulations |
 | `frontier-workspace` | Optional Preview | Offline check/internal proposal and separate private record |
 

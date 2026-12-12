@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.5 |
-| Date | 2026-12-11 |
+| Version | 0.6 |
+| Date | 2026-12-12 |
 | Author | AI assistant; AI-assisted planning and actual decision/evidence recording |
-| Status | Exact plan 0.3 and C0 fingerprint approved; G0/G1 closed for bounded work; local implementation reviewed slice by slice; not merged, released or deployed |
+| Status | C0-C3/N1-N3/A1-A2/P1-P3/B1-B2/R1-R2/D1-D2 complete locally and reviewed; T1/T2 blocked on an actual renamed receiver; D3 pending merge/validation; no release or deployment |
 | Scope | Eight proposed bounded M work packages for product 2.0.0; no milestone or release-date commitment |
 | References | [Catalogue](README.md), [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [Issue #121](https://github.com/urruegg/frontier-envisioning/issues/121), [Idea](../ideas/2026-12-11-software-factory-2.md), [Design](../specs/2026-12-11-software-factory-2-design.md), [Plan](../plans/2026-12-11-software-factory-2-plan.md), [Decision receipt](https://github.com/urruegg/frontier-envisioning/issues/119#issuecomment-7617648191), [PR #128](https://github.com/urruegg/frontier-envisioning/pull/128), [PRD](../prd.md), [Architecture/B.9](../solution-design.md), [Working agreement](../../AGENTS.md) |
 
@@ -64,9 +64,9 @@ not an invented business/transfer approver.
 | [SF2-A #120](https://github.com/urruegg/frontier-envisioning/issues/120) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-C, SF2-N | A1/A2 implemented locally and reviewed: global qualified WBS accountability, split links, readiness and immutable sign-off. Not merged; plugin still proposes files, never issues. | A1/A2 commits, cross-slice focused tests and package evidence |
 | [SF2-P #125](https://github.com/urruegg/frontier-envisioning/issues/125) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-C, SF2-N, SF2-A | P1–P3 implemented locally and reviewed: offline RP export, exact published-tree/privacy/financial safety and explicit legacy migration without inherited authority. Bootstrap remains SF2-T. Not merged. | Export/migration focused suites, race/privacy/FinOps evidence and package passes |
 | [SF2-B #122](https://github.com/urruegg/frontier-envisioning/issues/122) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-C, SF2-A | B1/B2 implemented locally and reviewed: qualified baseline JSON/Markdown and independent Blueprint state projection; notes/export cannot establish engineering state. Not merged. | B1/B2 commits, 68+ B2 focused/shared PRD tests, package and type-safe cache evidence |
-| [SF2-R #123](https://github.com/urruegg/frontier-envisioning/issues/123) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-N, SF2-A, SF2-P, SF2-B interfaces | Pending renderer slice. B2 model data is ready; actual DOM/browser integration remains a separate implementation and review. | No R1/R2 renderer implementation claimed; N3/B2 model evidence is not rendered UI acceptance |
-| [SF2-T #127](https://github.com/urruegg/frontier-envisioning/issues/127) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-C, SF2-P; human renamed compatible receiving template/pin | Blocked. Explicit bootstrap embeds the same packages; no stale/main/old-template fallback; real receiving-validator evidence is required for full requested 2.0 delivery, not mocks. | Human repository operations do not block independently approved template-independent coding, but full completion remains gated |
-| [SF2-D #126](https://github.com/urruegg/frontier-envisioning/issues/126) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | All reviewed product slices; qualify optional bootstrap separately | Draft. Paired authority/current-guide updates, installed ZIP isolation, generated outputs, measured raster evidence and exact-source L1/L2/round-trip results. | No product completion, host acceptance, merge or release inferred |
+| [SF2-R #123](https://github.com/urruegg/frontier-envisioning/issues/123) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-N, SF2-A, SF2-P, SF2-B | R1/R2 implemented locally and reviewed: read-only evidence board, exact environment/source/revision projection, Caldova demo, DOM and browser cases. Not merged. | Renderer commits from `8de7910` through `4937019`, focused DOM/browser evidence and generated-template updates |
+| [SF2-T #127](https://github.com/urruegg/frontier-envisioning/issues/127) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | Actual renamed compatible receiving template and pin | **Blocked.** T1 needs a human-renamed receiver and reviewed compatible pin; T2 needs that actual receiver's execution, not the retained 1.x fixture or a mock. Bootstrap therefore remains an explicit pre-I/O refusal. | No stale/main/old-template fallback; full 2.0.0 delivery cannot be recommended |
+| [SF2-D #126](https://github.com/urruegg/frontier-envisioning/issues/126) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | Reviewed product slices; T tracked as a separate blocker | D1/D2 implemented locally and reviewed: current guidance, ADR, package isolation and finite measured 2.0 demo/raster profile. D3 remains pending integrated validation, draft PR handover and merge. | D2 commits through `0928af8`; strict docs/package/diff evidence belongs to D1 and does not close T or D3 |
 
 ## Execution and stop conditions
 
@@ -84,8 +84,8 @@ not an invented business/transfer approver.
   release manifests or immutable evidence. Protected session-start instructions
   still name legacy routing; human #8 history is not proof of every harness.
 - No tag, release, merge, deployment, protected approval label or new
-  application is authorised. Plan 0.3 approval does not close C0/G1 or weaken
-  bootstrap/receiver checks or later evidence gates.
+  application is authorised. C0/G1 closure does not weaken the blocked
+  bootstrap/receiver checks or later D3 evidence gates.
 
 ## Validation checkpoints
 
@@ -122,15 +122,10 @@ merged planning evidence, not current execution evidence.
 The plan's pending-baseline wording records its drafting checkpoint; this sprint
 and the PR own subsequent execution evidence.
 
-Task0/C0 ran no commands in this documentation-only workspace. The parent
-returned `python tools/dev.py docs --strict`: **0 errors** for local metadata,
-links, catalogues and sprint traceability. C0 remains blocked until the parent
-computes full-file SHA256 values for the spec and plan in that path order. The
-human approval comment must record **both values after computation**; no such
-C0 approval comment exists yet. A byte change to either reopens G0/G1. Sprint
-and catalogue content are not C0 contract authority. No
-product test, full gate, receiver check, release or deployment result is
-claimed by C0.
+The approved Task0/C0 fingerprint was merged in PR #129 and authorises the
+bounded implementation lane. It is not implementation review, host acceptance
+or permission to release. Sprint and catalogue content are not substitutes
+for the frozen contract.
 
 The 23 Python skips were eight native Windows symlink-privilege cases, seven
 Linux-only cases, five unrequested retained receiver integrations, two superseded
@@ -141,12 +136,19 @@ template/Cowork acceptance.
 
 ## Current evidence chronology
 
-SPRINT-018 revision 0.4 is the current source for Software Factory 2.0 readiness,
-status, validation evidence and the C0 blocker. Earlier draft-time gate
-paragraphs in the 0.3 spec or plan are historical snapshots and are superseded
-here for current readiness claims. They do not remove the explicit C0/G0/G1
-stop. The latest parent-returned exact-head evidence for an earlier C0 draft is
-the strict local documentation check: 0 errors. The subsequently amended
-current 0.4 head must be validated again by the parent. Historical exact-plan
-approval remains plan 0.3 merged at `a7fa56e`; it is not current C0 approval.
-The current 0.4 appendix/Task0 pair has no computed/approved hash pair yet.
+SPRINT-018 revision 0.6 is the current status record. Earlier draft-time
+blocked-C0 paragraphs are historical snapshots, superseded for readiness by
+the human-merged planning and C0 fingerprint PRs #128/#129.
+
+C0-C3, N1-N3, A1-A2, P1-P3, B1-B2 and R1-R2 are complete in the local branch
+with focused TDD, specification and quality review evidence. D2 completed the
+installed-package/raster integration at the 2.0.0 candidate profile. D1 is the
+current documentation and generated-install update. T1/T2 remain blocked:
+there is no actual renamed receiving template, compatible pin and executed
+receiver evidence. D3 is pending final integrated validation, a draft PR
+handoff and merge; it cannot be claimed complete while T remains blocked.
+
+The 12 December local D1 validation is limited to strict documentation,
+package generation and `git diff --check`, as requested for this documentation
+slice. No full gate, receiver, host, release, deployment or protected-label
+claim is made here.

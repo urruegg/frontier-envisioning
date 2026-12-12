@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.0 |
-| Date | 2026-12-06 |
+| Version | 1.1 |
+| Date | 2026-12-12 |
 | Author | Copilot; AI-assisted documentation |
 | Status | Maintained internal guide; not release or sharing approval |
 | Scope | Core-first published 1.13.0 use, optional UX/Workspace guidance and source-only history; document revision, not product version |
@@ -31,6 +31,12 @@ prepared in 1.12.1 and adds adaptive offline control planes and explicit
 Workspace plan/check, not live app/host provisioning or a financial gate.
 Historical 1.12.0 retains original UX Preview. Installation below targets
 published 1.13.0 and its actual ten-skill inventory. Metadata/status is not approval.
+
+The unreleased 2.0.0 candidate is not an installation target yet. Its
+`frontier-software-factory` route supports reviewed RP export, explicit
+legacy-to-draft migration, independently supplied Capability Baseline evidence
+and the optional read-only Blueprint board. Repository bootstrap remains a
+pre-I/O refusal until an actual renamed receiver passes T1/T2.
 
 ## Try the example without installing
 
@@ -195,12 +201,13 @@ Fabric ontology, data-agent and operations capabilities remain Preview;
 unchecked mappings need verification. Identity names, colours and icons are
 branding proposals, not Entra identity provisioning.
 
-**Factory Preview:** C2 routes an explicit Software Factory request through
+**Factory Preview:** The current 2.0 route handles an explicit Software Factory request through
 [the offline Factory procedure](../plugin/README.md#optional-software-factory-preview--offline-candidate).
-Current 2.0 behavior is only the canonical
-`frontier-software-factory` registration and a static
-`FACTORY_BOOTSTRAP_UNAVAILABLE` refusal before I/O. RP export and bootstrap
-require later reviewed contracts.
+It can export reviewed RP JSON/Markdown/receipt, migrate supported legacy
+input to an unsigned draft and project an exact Capability Baseline into the
+Blueprint board. Repository bootstrap alone retains the static
+`FACTORY_BOOTSTRAP_UNAVAILABLE` refusal before I/O; actual renamed-receiver
+validation is still blocked.
 
 **User Experience:** GA designation is retained in current 1.13.0 source;
 published 1.12.0 retains Preview metadata. Requested-only offline simulations of selected

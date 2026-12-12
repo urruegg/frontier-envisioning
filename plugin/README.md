@@ -51,8 +51,9 @@ it generates no MCP, React or SwiftUI app sources. See the
 Require full L1/L2 and exact-package evidence for the reviewed candidate;
 actual host acceptance is a separate check.
 The offline Software Factory procedure and maturity/installer metadata are
-registered; its full repository compatibility entry is statically retired
-until the separately approved receiver profile is available. At the recorded 1.11.1 checkpoint, focused code and reference-receiver checks
+registered. Current RP export, migration, baseline and board routes are
+implemented; only repository bootstrap remains statically retired until the
+actual renamed receiver is available and validated. At the recorded 1.11.1 checkpoint, focused code and reference-receiver checks
 passed; full L1/L2, current-head CI, the final rebuilt ZIP and fresh real-host
 acceptance remain outstanding. Reviewed `7ad10f1` CI is historical 1.11.0
 evidence, not 1.11.1 validation; see the
@@ -74,7 +75,7 @@ manifest `devPreview` is a separate, unchanged development packaging protocol.
 | `frontier-agent-identity` | GA — proposed branding and identity kit |
 | `frontier-value-case` | GA — ordinary value evidence |
 | `frontier-process` | GA — optional process/ontology proposals |
-| `frontier-software-factory` | Registered optional Preview — C2 rename/registration and static compatibility refusal; later contracts required |
+| `frontier-software-factory` | Registered optional Preview — RP export/migration, independent baseline/board; bootstrap refusal pending actual receiver |
 | `frontier-user-experience` | Optional GA UX1 — role/scenario model and selected offline UX page; no app source generator or live host integration |
 | `frontier-workspace` | Optional Preview — explicit offline check/internal plan and separate private record; no remote creation |
 
@@ -226,7 +227,7 @@ full gate validation or real-host health acceptance.
 | "Update the blueprint with the workshop feedback" (attach the exported feedback file) | The next blueprint version with the workshop's verdicts and answers |
 | "Make the customer-ready version" | Privately certified customer Blueprint and requested identity set, excluding restricted content and unreviewed questions; review and sharing clearance are still required |
 | "Write the PRD and solution design for the *customer* MVP" | PRD, solution design and architecture decision records for validated MVP scope, or clearly labelled drafts |
-| "Prepare a full Agent Factory starter-repository ZIP for Caldova Industrial AG" | Registered optional offline Factory Preview candidate: preserve reviewed documents in a pinned full foundation with valid intake and explicit gaps; host validation remains pending |
+| "Export the reviewed Software Factory Requirements Package for Caldova" | Canonical RP JSON, deterministic Markdown and external receipt in fresh destinations; bootstrap is not included |
 | "Create the agent identity kit for *customer*" | `<Customer> - agent identity package v1.0.zip`: naming convention with DEV/TEST names, one colour per journey from the customer's brand, icons per agent and environment, identity cards, catalogue, and the scripts and pipeline templates for the customer's repository |
 | "Build the identity kit demo for Caldova" | The demo identity kit for Caldova's 33 agents, the Agent Factory included (fictitious brand) |
 | "Build the value case for *customer*" | Ordinary benefit ranges before costs, owned assumptions and explicit cost gaps; NPV/ROI only with complete supported costs, otherwise unavailable |
@@ -414,27 +415,46 @@ Proposals bypass neither existing saves nor customer projection/share review.
 
 **Software Factory**, registered name `frontier-software-factory`, is
 an optional Preview shipped skill alongside Workspace, not the existing Blueprint's Agent Factory journey.
-This C2 slice registers the name and retains a static compatibility refusal.
-It does not implement Requirements Package export or repository bootstrap.
-Both require later reviewed contracts and receiver work. PRD, architecture and ADR work goes
-to Solution Design. A vague repository request needs clarification, not live
+It supports reviewed Requirements Package export, explicit supported-legacy
+migration, exact Capability Baseline reporting and the read-only Blueprint
+board. Repository bootstrap remains unavailable until actual renamed-receiver
+work is complete. PRD, architecture and ADR work goes to Solution Design.
+A vague repository request needs clarification, not live
 creation. Frontier engagement Work IQ goes to Context Discovery; a generic
 organisation-wide request is not captured by a keyword or customer name.
 It is not the next automatic step after a PRD and does not invoke FinOps.
 It adds no business-agent runtime, SDK, application or tenant loader.
-C2 implements registration and the static compatibility refusal only. Historical
-1.x focused extracted-package and reference-receiver evidence is retained, but
-does not prove the current 2.0 export contract. Require current whole-gate
-evidence separately; fresh real-host health remains pending. Factory's
+
+Historical 1.x extracted-package and receiver evidence is retained, but it is
+not proof of the renamed 2.0 receiver. Local C/N/A/P/B/R/D1-D2 slices are
+reviewed; T1/T2 and D3 remain blockers to full completion. Factory's
 consolidated [exclusions and guardrails](skills/frontier-software-factory/SKILL.md#guardrails)
 retain the existing controls. See the
 [retained request and intake contract](skills/frontier-software-factory/references/handover-contract.md).
 
-Current 2.0.0 C2 behavior is only registration of the
-`frontier-software-factory` name and a static `FACTORY_BOOTSTRAP_UNAVAILABLE`
-response before argument processing, input reads or output writes. The material
-below is historical 1.x producer/receiver compatibility guidance, not a C2
-export implementation or a claim of Requirements Package production.
+### Current 2.0 package and evidence routes
+
+Use the canonical
+[Requirements Package contract](skills/frontier-software-factory/references/requirements-package-contract.md)
+for export, and the
+[Capability Baseline contract](skills/frontier-software-factory/references/capability-baseline-contract.md)
+for independent engineering evidence:
+
+```powershell
+python <installed-skill>\scripts\export_requirements.py `
+  --request request.json --source-root originals --baseline-root reviewed `
+  --out-dir Caldova-RP-r1 --receipt Caldova-RP-r1.receipt.json
+```
+
+Explicit supported-legacy migration uses `migrate_requirements.py` with a
+complete mapping and produces a new unsigned draft without inherited review,
+operate, baseline or delivery authority. The Blueprint's optional
+`software_factory` block accepts the exact validated package set plus optional
+baseline and renders a read-only evidence board.
+
+Repository bootstrap alone still returns `FACTORY_BOOTSTRAP_UNAVAILABLE`
+before argument processing, input reads or output writes. The material below is
+historical 1.x producer/receiver guidance, not current renamed-receiver proof.
 
 ### Historical 1.x: acquire once, then freeze
 
@@ -557,7 +577,7 @@ build, deployment or tenant permission.
 python <installed-skill>\scripts\export_factory.py
 ```
 
-The C2 command above returns `FACTORY_BOOTSTRAP_UNAVAILABLE` before reading
+`export_factory.py` returns `FACTORY_BOOTSTRAP_UNAVAILABLE` before reading
 arguments or paths. The retained optional flag `--acknowledge-finops-preview`
 and historical five-input command belong to 1.x source-compatibility tests;
 they are reference data, not a way to enable unavailable 1.11.0/1.11.1
@@ -773,7 +793,7 @@ frontier-envisioning-plugin-2.0.0.zip
     ├── frontier-agent-identity/      agent names, colours and icons: identity kit, renderer, validate and stamp scripts
     ├── frontier-value-case/          business value in CHF: value tree, assumption register, NPV, ROI, workshop merge
     ├── frontier-process/             optional process ontology, proposed CDM mappings and local data-product/agent kit
-    ├── frontier-software-factory/    optional Preview C2 registration; static compatibility refusal
+    ├── frontier-software-factory/    optional Preview RP export/migration/baseline/board; bootstrap refusal
     ├── frontier-user-experience/     optional GA UX model and offline page; no app source generator
     └── frontier-workspace/           optional Preview offline plan/check; separate private record, no remote creation
 ```

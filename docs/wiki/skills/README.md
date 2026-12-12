@@ -29,7 +29,7 @@ gate. This does not waive review, transfer or permission boundaries.
 | [frontier-agent-identity](frontier-agent-identity.md) | Customer agent naming/colour/icon review; not a corporate logo | GA / false | `PaintBrush` | `contact-card` |
 | [frontier-value-case](frontier-value-case.md) | Ordinary sourced benefits and assumptions; not FinOps operations | GA / false | `DataTrending` | `data-trending` |
 | [frontier-process](frontier-process.md) | Requested ontology/CDM/data products; not ROI or tenant creation | GA / true | `DataUsage` | `task-list-ltr` |
-| [frontier-software-factory](frontier-software-factory.md) | Registered C2 rename/compatibility refusal; later contracts required before export | Preview / true | `Box` | `bot-add` |
+| [frontier-software-factory](frontier-software-factory.md) | Reviewed RP export/migration, independent baseline and read-only board; bootstrap refusal pending actual receiver | Preview / true | `Box` | `bot-add` |
 | [frontier-user-experience](frontier-user-experience.md) | Requested role/scenario model and offline UX showcase; not live app sources | GA / true | `DesignIdeas` | `person-chat` |
 | [frontier-workspace](frontier-workspace.md) | Explicit offline engagement plan/check; not remote provisioning or an automatic next step | Preview / true | `FolderOpen` | `folder-open` |
 
@@ -70,8 +70,8 @@ preserves explicit unavailable-operation refusals. Ordinary value and sourced
 cost assumptions remain supported; missing costs are not zero or verified ROI.
 An old installed FinOps copy is not automatically removed.
 
-“Set up a repo” needs clarification: Markdown design documents or an offline
-full starter ZIP? Neither means live repository creation. Core work requires
+“Set up a repo” needs clarification: Markdown design documents, a reviewed RP,
+or future bootstrap? Neither means live repository creation. Core work requires
 neither optional UX, Process, Workspace nor Factory. Use only authorised evidence;
 public visibility is not clearance.
 

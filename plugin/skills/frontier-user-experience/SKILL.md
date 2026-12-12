@@ -47,8 +47,9 @@ General Blueprint HTML stays with **frontier-blueprint**; context gathering
 with **frontier-context-discovery**; PRD/design with **frontier-solution-design**;
 names/icons with **frontier-agent-identity**; ordinary value with
 **frontier-value-case**. **frontier-software-factory** remains an explicit
-later route; C2 returns `FACTORY_BOOTSTRAP_UNAVAILABLE` before I/O and is not
-an app or repository generator. FinOps cost operations are unavailable.
+route for reviewed RP export, migration, Capability Baseline and the board;
+repository bootstrap returns `FACTORY_BOOTSTRAP_UNAVAILABLE` before I/O.
+FinOps cost operations are unavailable.
 Explicit workspace plan/check belongs to optional Preview **frontier-workspace**;
 UX does not provision any of its proposed host places.
 

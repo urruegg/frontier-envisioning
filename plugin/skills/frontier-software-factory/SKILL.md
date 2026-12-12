@@ -1,11 +1,12 @@
 ---
 name: frontier-software-factory
 description: |
-  Registers the optional Preview 2.0 Software Factory name and compatibility
-  boundary. Explicitly migrates validated legacy intake into new draft RP files;
-  normal live/bootstrap requests still refuse before reads or writes. Use for
-  "route Software Factory work", "migrate legacy requirements" or "check the
-  Software Factory compatibility boundary".
+  Exports reviewed Requirements Packages, reports independent capability
+  baseline evidence and renders the offline Software Factory demo. Explicitly
+  migrates validated legacy intake into new draft RP files. Repository bootstrap
+  remains unavailable. Use for "export requirements", "migrate legacy
+  requirements", "report Software Factory baseline" or "build the Software
+  Factory demo".
   Do NOT use for PRDs or ADRs (frontier-solution-design), HTML (frontier-blueprint),
   application code, live repository or tenant operations, deployment, or FinOps.
 license: MIT
@@ -26,17 +27,71 @@ metadata:
 *1.11.1 scoped routing/guardrail maintenance: Copilot AI-assisted, 28 November 2026; no new host results; original authorship retained.*
 
 Optional Preview. The canonical `frontier-software-factory` registration
-supports explicit, offline legacy-to-draft Requirements Package migration.
-The normal retained producer path remains a static compatibility refusal; this
-skill performs no live repository bootstrap.
+supports explicit, offline Requirements Package export, legacy-to-draft
+migration, independent Capability Baseline reporting and read-only Blueprint
+demo projection. The retained repository bootstrap path remains a static
+pre-I/O refusal; this skill performs no live repository bootstrap.
 This skill is not a business runtime, SDK, application generator or tenant loader. Ordinary
 core, value, identity, Blueprint, design and process work needs neither Factory
 nor FinOps. Never auto-invoke Factory after a PRD.
 
-## C2 procedure: refuse immediately
+## Route the explicit request
 
-For requests that are not explicit legacy migration, do not locate, acquire,
-read, inspect, stage or transform Factory inputs.
+| Request | Active route |
+|---|---|
+| Export reviewed package scope | `export_requirements.py` using canonical RP, profile, source/baseline roots, explicit sharing review and exclusive outputs |
+| Convert supported 1.x intake | `migrate_requirements.py` using an exact mapping; writes new unsigned draft RP files only |
+| Report engineering capability | Supply `frontier-capability-baseline/1.0` with exact RP revision, source bindings and observed evidence |
+| Show the Caldova board | Add the validated optional `software_factory` view to a Blueprint and build it with `frontier-blueprint` |
+| Bootstrap a repository | Refuse with `FACTORY_BOOTSTRAP_UNAVAILABLE`; receiver/template validation is not available |
+
+## Package export
+
+Use this route for an explicit, offline handover request after the RP is
+reviewed and its readiness/sign-off fields are valid. Read
+[the package contract](references/requirements-package-contract.md) before
+accessing inputs.
+
+Run:
+
+```text
+python <installed-skill>/scripts/export_requirements.py \
+  --request request.json \
+  --source-root originals \
+  --baseline-root reviewed \
+  --out-dir Caldova-RP-r1 \
+  --receipt Caldova-RP-r1.receipt.json
+```
+
+The command validates one strict RP, its package set, naming profile,
+attachments, customer-scope sharing approvals and exact output tree. It writes
+canonical JSON, deterministic Markdown and an external receipt to fresh
+destinations. It does not create a repository, issue, release or live
+environment.
+
+## Capability baseline and demo
+
+Capability Baseline is reported engineering evidence, independent of
+Envisioning state. Read
+[the baseline contract](references/capability-baseline-contract.md). Bind every
+record to an exact RP revision and canonical Subsystem/Work Package source.
+Completed implementation, release and production claims need the specified
+evidence types; absence is `not-yet-reported`, not a failed check or approval.
+
+For the optional Blueprint view, supply a detached
+`frontier-software-factory-view/1.0` block with the validated package set,
+one selected package and an optional Capability Baseline. Build through the
+`frontier-blueprint` procedure. The board is read-only evidence: workshop notes
+and exports cannot establish engineering, release or environment state.
+
+The bundled Caldova files are synthetic examples. They demonstrate package,
+baseline and read-only board contracts; they are not actual delivery, receiver
+or release evidence.
+
+## Bootstrap refusal
+
+For an explicit repository-bootstrap request, do not locate, acquire, read,
+inspect, stage or transform the requested receiver/template inputs.
 
 1. Do not interpret request, template, source-root, baseline-root or output
    arguments as permission or as a C2 capability.
