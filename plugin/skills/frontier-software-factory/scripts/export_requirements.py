@@ -284,14 +284,14 @@ def _export(args):
     }
     receipt_raw = _ordered_bytes(receipt_value)
     staged = archive.stage_directory(output, entries)
-    published_identity = None
+    publication = None
     try:
-        published_identity = archive.publish_directory(staged, output)
+        publication = archive.publish_directory(staged, output)
         staged = None
         archive.publish_new(receipt, receipt_raw)
     except (FactoryError, OSError):
-        if published_identity is not None:
-            archive.rollback_directory(output, published_identity)
+        if publication is not None:
+            archive.rollback_directory(output, publication)
         raise
     finally:
         if staged is not None:

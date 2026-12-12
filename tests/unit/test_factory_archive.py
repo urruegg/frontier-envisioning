@@ -487,6 +487,63 @@ class Publish(ArchiveCase):
         self.assertEqual(self.out.read_bytes(), b"racing caller")
         self.assertFalse(list(self.root.glob(".factory-rp-*.tmp")))
 
+    def test_publish_new_temp_cleanup_failure_does_not_undo_commit(self):
+        with patch.object(Path, "unlink", side_effect=OSError("cleanup failed")):
+            identity = self.m.publish_new(self.out, b"new")
+
+        self.assertEqual(self.out.read_bytes(), b"new")
+        self.assertEqual(identity, self.m.file_identity(self.out))
+
+    def test_publish_directory_reserves_output_before_populating(self):
+        staged = self.root / "staged"
+        (staged / "nested").mkdir(parents=True)
+        (staged / "nested" / "file.txt").write_bytes(b"new")
+        output = self.root / "output"
+
+        publication = self.m.publish_directory(staged, output)
+
+        self.assertFalse(staged.exists())
+        self.assertEqual((output / "nested" / "file.txt").read_bytes(), b"new")
+        self.assertEqual(publication[0], self.m.file_identity(output))
+
+    def test_publish_directory_racing_empty_target_is_preserved(self):
+        staged = self.root / "staged"
+        staged.mkdir()
+        (staged / "file.txt").write_bytes(b"new")
+        output = self.root / "output"
+        real_mkdir = Path.mkdir
+        raced = None
+
+        def mkdir(*args, **kwargs):
+            nonlocal raced
+            if raced is None:
+                real_mkdir(output)
+                raced = output.lstat()
+            return real_mkdir(output, *args, **kwargs)
+
+        with patch.object(Path, "mkdir", side_effect=mkdir):
+            self.refused("FACTORY_OUTPUT", self.m.publish_directory, staged, output)
+
+        self.assertIsNotNone(raced)
+        self.assertEqual(self.m.file_identity(output), (raced.st_dev, raced.st_ino))
+        self.assertEqual(list(output.iterdir()), [])
+        self.assertTrue((staged / "file.txt").exists())
+
+    def test_publish_directory_failure_removes_only_reserved_output(self):
+        staged = self.root / "staged"
+        (staged / "nested").mkdir(parents=True)
+        (staged / "nested" / "file.txt").write_bytes(b"new")
+        output = self.root / "output"
+
+        def fail_link(_source, _destination):
+            raise OSError("synthetic link failure")
+
+        with patch.object(self.m.os, "link", side_effect=fail_link):
+            self.refused("FACTORY_IO", self.m.publish_directory, staged, output)
+
+        self.assertFalse(output.exists())
+        self.assertTrue((staged / "nested" / "file.txt").exists())
+
     def test_invalid_raw_and_unsafe_destinations_never_start_write(self):
         self.out.write_bytes(b"old-good")
         with patch.object(self.m.tempfile, "NamedTemporaryFile") as create:

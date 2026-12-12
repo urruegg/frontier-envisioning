@@ -347,6 +347,21 @@ class RequirementsExport(unittest.TestCase):
             b"caller\n",
         )
 
+    def test_receipt_temp_cleanup_failure_keeps_committed_pair(self):
+        result, stdout = self.call_export(
+            mock.patch.object(Path, "unlink", side_effect=OSError("cleanup failed"))
+        )
+
+        self.assertEqual(result, 0, stdout)
+        self.assertTrue(self.case["out"].is_dir())
+        self.assertTrue(self.case["receipt"].is_file())
+        self.assertEqual(
+            json.loads(self.case["receipt"].read_text(encoding="utf-8"))[
+                "export_validation"
+            ],
+            "passed",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
