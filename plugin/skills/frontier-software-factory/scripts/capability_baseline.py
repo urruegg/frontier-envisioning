@@ -8,7 +8,7 @@ import json
 import math
 import re
 
-from factory_common import FactoryError, timestamp, timestamp_key
+from factory_common import MIB, FactoryError, encoded, timestamp, timestamp_key
 
 
 SCHEMA = "frontier-capability-baseline/1.0"
@@ -275,6 +275,12 @@ def _conflict_key(record):
 
 
 def _validate_document(data):
+    try:
+        raw = encoded(data)
+    except FactoryError:
+        raise FactoryError("SF2_BASELINE_SHAPE") from None
+    if len(raw) > MIB:
+        raise FactoryError("SF2_BASELINE_INVALID")
     result = _ordered(data, TOP_ORDER)
     _shape(result["schema"] == SCHEMA)
     _shape(_token(result["baseline_id"]))

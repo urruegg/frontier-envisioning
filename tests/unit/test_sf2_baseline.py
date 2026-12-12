@@ -217,6 +217,20 @@ class CapabilityBaselineTests(unittest.TestCase):
             ):
                 baseline.validate_baseline(value, package=package)
 
+    def test_canonical_baseline_json_is_bounded_to_one_mib(self):
+        package = self.package()
+        report = self.report(package)
+        report["records"][0]["source"] = "x" * (2 * 1024 * 1024)
+
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_BASELINE_INVALID$"
+        ):
+            baseline.validate_baseline(report, package=package)
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_BASELINE_INVALID$"
+        ):
+            baseline.markdown(report)
+
     def test_unknown_enums_and_unsupported_versions_are_hard_errors(self):
         package = self.package()
         for field, value, code in (
