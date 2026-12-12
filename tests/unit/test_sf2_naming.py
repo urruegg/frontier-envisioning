@@ -3,6 +3,7 @@
 """N1 naming profile consumers retain one identity authority."""
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 import subprocess
@@ -17,6 +18,40 @@ IDENTITY = ROOT / "plugin/skills/frontier-agent-identity"
 BLUEPRINT = ROOT / "plugin/skills/frontier-blueprint/examples/caldova-blueprint.json"
 BRAND = ROOT / "tests/fixtures/caldova-brand.json"
 PROFILE = IDENTITY / "kit/config/naming-profile.json"
+IDENTITY_ORIGINALS = ROOT / "tests/fixtures/cowork-identity-originals.json"
+
+
+def historical_unbound_script(relative: str) -> bytes:
+    source = (IDENTITY / relative).read_bytes()
+    if relative == "kit/scripts/identity_lib.py":
+        import_line = b"import naming_profile as NP\n"
+        profile_validator = (
+            b"\n"
+            b"def validate_config_profile(cfg: dict, root: Path = ROOT) -> dict:\n"
+            b'    """Validate a selected profile binding; unbound legacy identity inputs remain historical."""\n'
+            b'    if "naming_profile" not in cfg:\n'
+            b"        return cfg\n"
+            b'    path = root / "config" / "naming-profile.json"\n'
+            b"    if not path.is_file():\n"
+            b'        raise ValueError("naming profile binding selected but bundled profile is missing")\n'
+            b"    profile = NP.load_profile(path)\n"
+            b"    return NP.validate_identity_config(cfg, profile)\n"
+            b"\n"
+        )
+        if source.count(import_line) != 1 or source.count(profile_validator) != 1:
+            raise AssertionError("identity profile delta no longer has the approved shape")
+        return source.replace(import_line, b"", 1).replace(profile_validator, b"", 1)
+    if relative == "kit/scripts/validate_identity.py":
+        profile_check = (
+            b"    try:\n"
+            b"        L.validate_config_profile(cfg, root)\n"
+            b"    except ValueError as exc:\n"
+            b'        errors.append(f"N0 {exc}")\n'
+        )
+        if source.count(profile_check) != 1:
+            raise AssertionError("identity validator profile delta no longer has the approved shape")
+        return source.replace(profile_check, b"", 1)
+    raise AssertionError(f"unexpected historical identity script: {relative}")
 
 
 class Sf2Naming(unittest.TestCase):
@@ -243,13 +278,10 @@ class Sf2Naming(unittest.TestCase):
             (kit / "config/naming-profile.json").unlink()
             (kit / "config/naming-profile.schema.json").unlink()
             (kit / "scripts/naming_profile.py").unlink()
+            expected_hashes = json.loads(IDENTITY_ORIGINALS.read_bytes())["unchanged"]
             for relative in ("kit/scripts/identity_lib.py", "kit/scripts/validate_identity.py"):
-                historical = subprocess.run(
-                    ["git", "show", "5938af2:plugin/skills/frontier-agent-identity/" + relative],
-                    cwd=ROOT,
-                    capture_output=True,
-                    check=True,
-                ).stdout
+                historical = historical_unbound_script(relative)
+                self.assertEqual(hashlib.sha256(historical).hexdigest(), expected_hashes[relative])
                 (kit / relative.removeprefix("kit/")).write_bytes(historical)
             (kit / "config/agent-identity.json").write_bytes(
                 (IDENTITY / "examples/caldova-agent-identity.json").read_bytes(),
