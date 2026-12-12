@@ -207,7 +207,7 @@ class Sf2Canon(unittest.TestCase):
     def test_default_seed_preserves_detailed_historical_reference_stages(self):
         bp = self.core_blueprint()
 
-        self.canon.add_canon(
+        added = self.canon.add_canon(
             bp,
             self.defaults,
             parts=("factory",),
@@ -216,6 +216,7 @@ class Sf2Canon(unittest.TestCase):
         reference = next(
             domain for domain in bp["domains"] if domain.get("kind") == "factory"
         )
+        self.assertIn(f"factory journey {reference['id']}", added)
         self.assertGreater(len(reference["stages"]), 0)
         self.assertEqual(
             reference["stages"],
@@ -224,6 +225,133 @@ class Sf2Canon(unittest.TestCase):
         self.assertNotIn("method", bp["factory"])
         self.assertEqual(bp["factory"].get("roles"), [])
         self.assertEqual(bp["factory"].get("phases"), [])
+
+    def test_existing_factory_block_creates_its_missing_referenced_domain(self):
+        bp = self.core_blueprint()
+        bp["factory"] = {
+            "journey": "D-HIST",
+            "title": "Authored factory method",
+            "controls": ["Authored control"],
+        }
+
+        added = self.canon.add_canon(
+            bp,
+            self.defaults,
+            parts=("factory",),
+            naming_profile=self.profile,
+        )
+
+        self.assertIn("factory domain D-HIST", added)
+        reference = self.canon.factory_domain(bp)
+        self.assertEqual(reference["id"], "D-HIST")
+        self.assertEqual(bp["factory"]["journey"], reference["id"])
+        self.assertEqual(bp["factory"]["title"], "Authored factory method")
+        self.assertEqual(bp["factory"]["controls"], ["Authored control"])
+        self.assertTrue(bp["factory"]["lifecycle"])
+        self.assertEqual(
+            bp["factory"]["naming_profile"],
+            {
+                "profile_id": self.profile["profile_id"],
+                "revision": self.profile["revision"],
+            },
+        )
+        self.assertEqual(
+            [row["label"] for row in bp["factory"]["method"]["phases"]],
+            [row["label"] for row in self.profile["phases"]],
+        )
+
+    def test_existing_factory_domain_creates_block_and_preserves_authored_lane(self):
+        bp = self.core_blueprint()
+        bp["domains"].append({
+            "id": "D-REFERENCE",
+            "kind": "factory",
+            "name": "Authored reference lane",
+            "stages": [{"name": "Historical step", "happens": "Retained"}],
+            "agents": [{"id": "H-A01", "name": "Historical actor"}],
+        })
+        authored = copy.deepcopy(bp["domains"][-1])
+
+        added = self.canon.add_canon(
+            bp,
+            self.defaults,
+            parts=("factory",),
+            naming_profile=self.profile,
+        )
+
+        self.assertIn("factory block D-REFERENCE", added)
+        self.assertEqual(bp["factory"]["journey"], "D-REFERENCE")
+        self.assertEqual(bp["domains"][-1], authored)
+        self.assertEqual(
+            [row["label"] for row in bp["factory"]["method"]["phases"]],
+            [row["label"] for row in self.profile["phases"]],
+        )
+        self.assertEqual(
+            bp["domains"][-1]["agents"],
+            [{"id": "H-A01", "name": "Historical actor"}],
+        )
+
+    def test_existing_pair_fills_only_missing_profile_fields_and_rebinds_domain(self):
+        bp = self.core_blueprint()
+        domain = {
+            "id": "D7",
+            "kind": "factory",
+            "name": "Retained lane",
+            "stages": [{"name": "Authored stage"}],
+            "agents": [],
+        }
+        bp["domains"].append(domain)
+        bp["factory"] = {
+            "journey": "D-MISSING",
+            "title": "Retained title",
+            "method": {
+                "roles": [{"id": "reviewer", "label": "Authored", "kind": "checker"}],
+            },
+        }
+
+        added = self.canon.add_canon(
+            bp,
+            self.defaults,
+            parts=("factory",),
+            naming_profile=self.profile,
+        )
+
+        self.assertIn("factory reference D7", added)
+        self.assertEqual(bp["factory"]["journey"], "D7")
+        self.assertEqual(bp["factory"]["title"], "Retained title")
+        self.assertEqual(bp["domains"][-1], domain)
+        self.assertEqual(
+            bp["factory"]["method"]["roles"],
+            [{"id": "reviewer", "label": "Authored", "kind": "checker"}],
+        )
+        self.assertEqual(
+            bp["factory"]["method"]["phases"],
+            self.profile["phases"],
+        )
+
+    def test_conflicting_existing_profile_binding_is_rejected_atomically(self):
+        bp = self.core_blueprint()
+        bp["domains"].append({
+            "id": "D7",
+            "kind": "factory",
+            "name": "Factory reference",
+            "stages": [],
+            "agents": [],
+        })
+        bp["factory"] = {
+            "journey": "D7",
+            "naming_profile": {"profile_id": "other-profile", "revision": 9},
+        }
+        before = copy.deepcopy(bp)
+
+        with self.assertRaisesRegex(ValueError, "binding conflict"):
+            self.canon.add_canon(
+                bp,
+                self.defaults,
+                parts=("factory",),
+                naming_profile=self.profile,
+            )
+
+        self.assertEqual(bp, before)
 
     def test_absent_optional_profile_keeps_non_factory_canon_functional(self):
         bp = self.core_blueprint()

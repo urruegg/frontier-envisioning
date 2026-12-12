@@ -50,7 +50,7 @@
     "references/blueprint-schema.md": "a1da59c73c21fc32e3147a8ba8fa11fdd5134e4247d2dd4c2db95990b4cf9a32",
     "scripts/build_blueprint.py": "b31df374132b0bb585b3567e11cba97400e8673be8dfba6cc21ae9fd078da687",
     "scripts/build_with_identity.py": "90fa0ad068777412004bfe2a2830b2f8c77176f3dff2daaab3357db1379acd64",
-    "scripts/canon.py": "2ac72239deb34d40f815bd4c38d0e067b1531ccfeea61f0834005b8508784756",
+    "scripts/canon.py": "1ea28c51d3e9a47558677192866df97fd9f8fa67a5c76d23bc92f0663176c646",
     "scripts/merge_feedback.py": "af300a6434e4ae2d5909c1e585aa9b0bcb33502a8aa8d8fcce970b0a61446b18",
     "scripts/prd_model.py": "a8105006d4a9ffd7698537716d98539cc9d9dc05a08c6b8256e07ab98abd5d97",
     "scripts/risks.py": "d80b9ca0ec39b776616282666f6fa7942a92d2ce9334ec9166bd3c9e2be9ac48",

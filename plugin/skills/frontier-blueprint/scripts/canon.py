@@ -100,6 +100,101 @@ def _reference_factory(dfl, profile):
     return canon
 
 
+def _fill_missing(target, source):
+    """Copy only absent mapping fields, preserving authored values."""
+    if not isinstance(target, dict) or not isinstance(source, dict):
+        return 0
+    changed = 0
+    for key, value in source.items():
+        if key not in target:
+            target[key] = copy.deepcopy(value)
+            changed += 1
+        elif isinstance(target[key], dict) and isinstance(value, dict):
+            changed += _fill_missing(target[key], value)
+    return changed
+
+
+def _next_factory_id(domains):
+    used = {d.get("id") for d in domains if isinstance(d, dict)}
+    n = len(domains) + 1
+    while f"D{n}" in used:
+        n += 1
+    return f"D{n}"
+
+
+def _merge_factory_pair(bp, dfl, profile):
+    """Restore the factory domain/block pair without overwriting authored values."""
+    domains = bp.setdefault("domains", [])
+    existing_domain = factory_domain(bp)
+    raw_block = bp.get("factory")
+    existing_block = raw_block if isinstance(raw_block, dict) else None
+    canonical = _reference_factory(dfl, profile)
+    canonical_journey = canonical.pop("journey")
+    binding = canonical.get("naming_profile")
+    if profile is not None and existing_block is not None:
+        authored_binding = existing_block.get("naming_profile")
+        if authored_binding is not None and authored_binding != binding:
+            raise ValueError("naming profile binding conflict")
+        authored_method = existing_block.get("method")
+        if authored_method is not None and not isinstance(authored_method, dict):
+            raise ValueError("naming profile method must be an object")
+
+    if existing_domain is not None:
+        domain = existing_domain
+        domain_id = domain.get("id")
+        if not domain_id:
+            domain_id = (
+                existing_block.get("journey")
+                if existing_block and existing_block.get("journey")
+                else _next_factory_id(domains)
+            )
+            domain["id"] = domain_id
+    else:
+        requested_id = (
+            existing_block.get("journey")
+            if existing_block and existing_block.get("journey")
+            else _next_factory_id(domains)
+        )
+        if any(
+            isinstance(row, dict)
+            and row.get("id") == requested_id
+            and row.get("kind") != "factory"
+            for row in domains
+        ):
+            raise ValueError(
+                f"factory journey {requested_id} conflicts with a business domain",
+            )
+        domain = copy.deepcopy(canonical_journey)
+        domain["id"] = requested_id
+        domain.setdefault("use_cases", [])
+        domains.append(domain)
+        domain_id = requested_id
+
+    if existing_block is None:
+        block = canonical
+        bp["factory"] = block
+        block_changed = True
+    else:
+        block = existing_block
+        before = copy.deepcopy(block)
+        _fill_missing(block, canonical)
+        block_changed = block != before
+
+    if block.get("journey") != domain_id:
+        block["journey"] = domain_id
+        block_changed = True
+
+    if existing_domain is None and existing_block is not None:
+        return [f"factory domain {domain_id}"]
+    if existing_domain is not None and existing_block is None:
+        return [f"factory block {domain_id}"]
+    if existing_domain is None and existing_block is None:
+        return [f"factory journey {domain_id}"]
+    if existing_domain is not None and existing_block is not None and block_changed:
+        return [f"factory reference {domain_id}"]
+    return []
+
+
 def add_canon(
     bp: dict,
     dfl: dict,
@@ -111,21 +206,8 @@ def add_canon(
     profile = None
     if "factory" in parts and naming_profile is not None:
         profile = _validated_naming_profile(naming_profile)
-    if "factory" in parts and dfl.get("factory") and not factory_domain(bp):
-        canon = _reference_factory(dfl["factory"], profile)
-        jd = canon.pop("journey")
-        used = {d.get("id") for d in domains if isinstance(d, dict)}
-        n = len(domains) + 1
-        while f"D{n}" in used:
-            n += 1
-        fid = f"D{n}"
-        jd["id"] = fid
-        jd.setdefault("use_cases", [])
-        domains.append(jd)
-        canon["journey"] = fid
-        if not isinstance(bp.get("factory"), dict):
-            bp["factory"] = canon
-        added.append(f"factory journey {fid}")
+    if "factory" in parts and dfl.get("factory"):
+        added.extend(_merge_factory_pair(bp, dfl["factory"], profile))
     arch = bp.setdefault("architecture", {})
     if "landing_zone" in parts and dfl.get("landing_zone") and not isinstance(arch.get("landing_zone"), dict):
         lz = copy.deepcopy(dfl["landing_zone"])
