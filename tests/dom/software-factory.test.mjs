@@ -199,9 +199,35 @@ test("SF2-R1 rejects malformed projected identities and evidence structures", as
       ["feature object", (value) => { value.package.features = [true]; }],
       ["readiness collection", (value) => { value.package.readiness = {}; }],
       ["readiness object", (value) => { value.package.readiness = [true]; }],
+      ["readiness role", (value) => { value.package.readiness = [{ id: "integration-truth", applicability: "to-confirm", role: {}, gap: "Gap", evidence: "evidence" }]; }],
+      ["readiness applicability", (value) => { value.package.readiness = [{ id: "integration-truth", applicability: false, role: "Owner", gap: "Gap", evidence: "evidence" }]; }],
+      ["readiness gap", (value) => { value.package.readiness = [{ id: "integration-truth", applicability: "to-confirm", role: "Owner", gap: 1, evidence: "evidence" }]; }],
+      ["readiness evidence", (value) => { value.package.readiness = [{ id: "integration-truth", applicability: "to-confirm", role: "Owner", gap: "Gap", evidence: [] }]; }],
+      ["notes primitive", (value) => { value.notes = { note: "not text" }; }],
       ["evidence object", (value) => { value.board.cards[0].engineering.records[0].evidence = [true]; }],
       ["evidence type", (value) => { value.board.cards[0].engineering.records[0].evidence[0].type = ""; }],
-      ["evidence source", (value) => { value.board.cards[0].engineering.records[0].evidence[0].source = " "; }]
+      ["evidence source", (value) => { value.board.cards[0].engineering.records[0].evidence[0].source = " "; }],
+      ["evidence observed-at", (value) => { value.board.cards[0].engineering.records[0].evidence[0].observed_at = 1; }],
+      ["zero records optimistic status", (value) => { value.board.cards[0].engineering = { status: "completed", freshness: "not assessed", as_of: null, records: [] }; }],
+      ["zero records stale as-of", (value) => { value.board.cards[0].engineering = { status: "not-yet-reported", freshness: "not assessed", as_of: "2026-12-11T11:00:00Z", records: [] }; }],
+      ["single record aggregate status", (value) => { value.board.cards[0].engineering.status = "reported"; }],
+      ["single record aggregate as-of", (value) => { value.board.cards[0].engineering.as_of = null; }],
+      ["aggregate freshness", (value) => { value.board.cards[0].engineering.freshness = "fresh"; }],
+      ["multiple records status", (value) => {
+        const record = clone(value.board.cards[0].engineering.records[0]);
+        record.id = "second-record";
+        record.phase = "review";
+        record.as_of = "2026-12-11T12:00:00Z";
+        value.board.cards[0].engineering.records.push(record);
+      }],
+      ["multiple records as-of", (value) => {
+        const record = clone(value.board.cards[0].engineering.records[0]);
+        record.id = "second-record";
+        record.phase = "review";
+        value.board.cards[0].engineering.records.push(record);
+        value.board.cards[0].engineering.status = "reported";
+        value.board.cards[0].engineering.as_of = "2026-12-11T11:00:00Z";
+      }]
     ];
     for (const [name, mutate] of mutations) {
       await t.test(name, async () => {
