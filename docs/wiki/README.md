@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Version | 0.3 |
-| Date | 2026-12-06 |
+| Date | 2026-12-12 |
 | Author | AI assistant; AI-assisted documentation |
 | Status | Maintained catalogue; no release or sharing approval |
 | Scope | Repository-owned technical reader journeys; document revision, not product version |
@@ -11,7 +11,10 @@
 
 Turn authorised business evidence into a workshop hypothesis, reviewed MVP
 scope and a design handover. Start with the core method; add process,
-user experience, Workspace planning or a full starter ZIP only on explicit request.
+user experience, Workspace planning or reviewed Requirements Package work
+only on explicit request. A full starter-repository bootstrap is historical
+1.x behaviour and is blocked in 2.0.0 until the actual renamed receiver
+passes T1/T2.
 This wiki is guidance, not another installed skill or a runtime application.
 
 ## Choose a reader journey
@@ -74,10 +77,11 @@ actual customer artefacts before permitted sharing. Product GA, provider
 availability, host acceptance, publication and deployment are separate.
 
 The [native GitHub Wiki](https://github.com/urruegg/frontier-envisioning/wiki)
-is a separately published mirror of these canonical source pages. It is pinned
-to an exact reviewed source commit; repository edits do not automatically
-update its pages, sidebar, footer or image links. Parent validation and actual
-maintainer publication are recorded separately.
+is a separate mirror of these canonical source pages. This D1 source revision
+is commit `0944ef4`; it has **not yet been published** to the native Wiki.
+Repository edits do not automatically update its pages, sidebar, footer or
+image links. Any later maintainer publication must identify its exact source
+commit separately.
 
 **Next:** [understand the outcomes](overview.md), or go straight to
 [installation](installation.md) if you already know the method.

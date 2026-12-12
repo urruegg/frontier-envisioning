@@ -26,8 +26,9 @@ application or tenant loader. Exact 1.11.1 Cowork installation/routing acceptanc
 [human-reported in PR #96](https://github.com/urruegg/frontier-envisioning/pull/96#issuecomment-7287250776);
 Factory template acquisition/export and newer-version tenant acceptance remain
 separate, not proved by that receipt; offline Preview development was explicitly
-approved, not a runtime cutover. See the [candidate guide](plugin/README.md#optional-agent-factory-preview--offline-candidate)
-and [current architecture](docs/solution-design.md#1110-agent-factory-offline-preview).
+approved, not a runtime cutover. See the current
+[Software Factory procedure](plugin/skills/frontier-software-factory/SKILL.md)
+and [2.0 package-first architecture](docs/solution-design.md#200-software-factory-package-first-flow).
 GA is the maintainer's product designation, not result confidence,
 provider GA, release/deployment or external/IP clearance. Fabric ontology/agent/
 operations Preview, unverified mappings and MOS3 manifest `devPreview` remain

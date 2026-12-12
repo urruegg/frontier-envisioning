@@ -57,7 +57,7 @@ against the full-PNG native L2 run, not actual host or device certification.
 
 | Guide | For |
 |---|---|
-| [Solution wiki source](wiki/README.md) | Exactly 19 canonical Markdown pages; the [native GitHub Wiki](https://github.com/urruegg/frontier-envisioning/wiki) is a separately published pinned mirror |
+| [Solution wiki source](wiki/README.md) | Exactly 19 canonical Markdown pages; commit `0944ef4` is the D1 source and is not yet published to the [native GitHub Wiki](https://github.com/urruegg/frontier-envisioning/wiki) |
 | [Skill identity reference](brandkit/README.md) | Ten licensed SVG/PNG documentation illustrations, native/reference mappings, complete licence and actual source/asset hashes |
 | [Getting started](getting-started.md) | Core-first example, published 1.13.0 installation, requested UX/Workspace and evidence-led workshop; retained source-only baseline history |
 | [Caldova gallery](demo/README.md) | Offline core HTML and ten captures, including architecture/workshop views and requested ontology, no FinOps; actual capture version/hashes belong to the manifest |

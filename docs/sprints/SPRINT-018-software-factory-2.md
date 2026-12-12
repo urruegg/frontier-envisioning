@@ -150,5 +150,12 @@ handoff and merge; it cannot be claimed complete while T remains blocked.
 
 The 12 December local D1 validation is limited to strict documentation,
 package generation and `git diff --check`, as requested for this documentation
-slice. No full gate, receiver, host, release, deployment or protected-label
-claim is made here.
+slice. Parent validation returned:
+
+- `python tools/dev.py docs --strict`: **0 errors**, `ALL GATES PASSED`.
+- `python tools/dev.py package`: **ALL GATES PASSED** for `2.0.0`; SHA256
+  `cee5aa3f9b51198cd04d6a536d040afa98f8ce242c518b9f22b7be2b0cbac6b8`.
+- `git diff --check`: **clean** before the D1 commit.
+
+No full gate, receiver, host, release, deployment or protected-label claim is
+made here.
