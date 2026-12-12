@@ -340,7 +340,8 @@
             "feature",
             "acceptance",
             "work-package",
-            "subsystem"
+            "subsystem",
+            "initiative"
           ]
         },
         "reference": {

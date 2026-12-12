@@ -194,6 +194,119 @@ class RequirementsCoverage(unittest.TestCase):
 
         self.assertEqual(checked["split_links"], package["split_links"])
 
+    def test_split_link_accepts_qualified_initiative_endpoint(self):
+        package = self.fixture.package()
+        initiative = {
+            "id": "INIT-CAL-1",
+            "source": "caldova-portfolio",
+            "source_version": "synthetic-1",
+        }
+        package["initiatives"] = [initiative]
+        package["split_links"] = [
+            {
+                "source": {
+                    "kind": "initiative",
+                    "reference": {
+                        **initiative,
+                        "rp_id": package["rp_id"],
+                        "rp_revision": package["revision"],
+                    },
+                },
+                "target": {
+                    "kind": "feature",
+                    "reference": {
+                        **self.reference(package["features"][0]),
+                        "rp_id": package["rp_id"],
+                        "rp_revision": package["revision"],
+                    },
+                },
+                "direction": "source-to-target",
+                "reason": "Initiative split into the feature.",
+            }
+        ]
+
+        self.assertEqual(
+            model.validate_package(
+                package, profile=self.fixture.profile()
+            )["split_links"][0]["source"]["kind"],
+            "initiative",
+        )
+
+    def test_initiatives_use_declared_canonical_top_level_position(self):
+        package = self.fixture.package()
+        package["initiatives"] = [
+            {
+                "id": "INIT-CAL-2",
+                "source": "caldova-portfolio",
+                "source_version": "synthetic-2",
+            },
+            {
+                "id": "INIT-CAL-1",
+                "source": "caldova-portfolio",
+                "source_version": "synthetic-1",
+            },
+        ]
+        checked = model.validate_package(
+            package, profile=self.fixture.profile()
+        )
+        permuted = copy.deepcopy(package)
+        permuted["initiatives"].reverse()
+
+        self.assertLess(
+            list(checked).index("initiatives"),
+            list(checked).index("subsystems"),
+        )
+        self.assertEqual(
+            model.canonical_bytes(checked),
+            model.canonical_bytes(
+                model.validate_package(
+                    permuted, profile=self.fixture.profile()
+                )
+            ),
+        )
+
+    def test_long_dependency_chain_is_acyclic_without_recursion(self):
+        package = self.fixture.package()
+        chain = []
+        for index in range(1100):
+            chain.append(
+                {
+                    **copy.deepcopy(package["work_packages"][1]),
+                    "id": f"WP-LONG-{index:04d}",
+                    "dependencies": (
+                        [
+                            {
+                                **self.reference(
+                                    package["work_packages"][1]
+                                ),
+                                "id": f"WP-LONG-{index + 1:04d}",
+                                "rp_id": package["rp_id"],
+                                "rp_revision": package["revision"],
+                            }
+                        ]
+                        if index < 1099
+                        else []
+                    ),
+                }
+            )
+        package["work_packages"] = [package["work_packages"][0], *chain]
+
+        checked = model.validate_wbs(package)
+        self.assertEqual(len(checked["work_packages"]), 1101)
+
+        chain[-1]["dependencies"] = [
+            {
+                **self.reference(chain[-1]),
+                "id": "WP-LONG-0000",
+                "rp_id": package["rp_id"],
+                "rp_revision": package["revision"],
+            }
+        ]
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+        ):
+            model.validate_wbs(package)
+
     def test_split_links_reject_dangling_and_malformed_references(self):
         package = self.fixture.package()
         package["split_links"] = [

@@ -33,6 +33,7 @@ _TOP_ORDER = (
     "naming_profile",
     "features",
     "acceptance",
+    "initiatives",
     "subsystems",
     "work_packages",
     "split_links",
@@ -453,20 +454,22 @@ def _wbs_entity_key(value):
 
 
 def _wbs_cycle(edges, code="SF2_PACKAGE_INVALID"):
-    state = {}
-
-    def visit(node):
-        current = state.get(node, 0)
-        need(current != 1, code)
-        if current == 2:
-            return
-        state[node] = 1
+    nodes = sorted(set(edges) | {target for targets in edges.values() for target in targets})
+    indegree = {node: 0 for node in nodes}
+    for targets in edges.values():
+        for target in targets:
+            indegree[target] += 1
+    ready = [node for node in nodes if indegree[node] == 0]
+    visited = 0
+    while ready:
+        node = ready.pop(0)
+        visited += 1
         for target in sorted(edges.get(node, ())):
-            visit(target)
-        state[node] = 2
-
-    for node in sorted(edges):
-        visit(node)
+            indegree[target] -= 1
+            if indegree[target] == 0:
+                ready.append(target)
+        ready.sort()
+    need(visited == len(nodes), code)
 
 
 def _wbs_resolve(reference, kind, local, packages, indexes):
