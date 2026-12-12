@@ -64,8 +64,14 @@ class Sf2Terminology(unittest.TestCase):
         for feature in package["features"]:
             feature["domain"]["id"] = package["domain"]["id"]
         package["features"][0]["source_version"] = self.avoid
+        package["acceptance"][0]["feature"]["source_version"] = self.avoid
         package["acceptance"][0]["source"] = self.avoid
-        package["work_packages"][0]["subsystem"]["id"] = self.avoid
+        for work_package in package["work_packages"]:
+            for coverage in work_package["coverage"]:
+                coverage["acceptance"]["source"] = self.avoid
+        for work_package in package["work_packages"]:
+            work_package["subsystem"]["id"] = self.avoid
+        package["subsystems"][0]["id"] = self.avoid
         package["material_inventory"][0]["path"] = f"attachments/{self.avoid}.json"
         package["business_signoff"] = Fixture().signoff_for(
             package,
