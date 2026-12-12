@@ -118,7 +118,6 @@ class Sf2Terminology(unittest.TestCase):
             "facts": [{
                 "evidence": [{
                     "source": "E01",
-                    "speaker": "Caldova process owner",
                     "quote": self.avoid,
                 }]
             }],
@@ -129,7 +128,7 @@ class Sf2Terminology(unittest.TestCase):
         )
 
         unattributed = copy.deepcopy(attributed)
-        unattributed["facts"][0]["evidence"][0].pop("speaker")
+        unattributed["facts"][0]["evidence"][0].pop("source")
         self.assertEqual(
             [
                 row["path"]
@@ -140,6 +139,28 @@ class Sf2Terminology(unittest.TestCase):
             ],
             ["$.facts[0].evidence[0].quote"],
         )
+
+    def test_factory_wrapper_maps_profile_errors_to_static_factory_error(self):
+        with self.assertRaisesRegex(
+            self.common.FactoryError,
+            r"^SF2_PROFILE_REQUIRED$",
+        ):
+            self.projection.check_generated_terminology(
+                self.package(),
+                {"schema": "invalid"},
+                customer=True,
+            )
+
+    def test_factory_wrapper_preserves_naming_violation(self):
+        with self.assertRaisesRegex(
+            self.common.FactoryError,
+            r"^SF2_NAMING_INVALID$",
+        ):
+            self.projection.check_generated_terminology(
+                self.package(self.avoid),
+                self.package_profile,
+                customer=True,
+            )
 
     def test_internal_finding_path_never_echoes_arbitrary_dict_keys(self):
         private_key = f"private-{self.avoid}"

@@ -315,8 +315,6 @@ def _exact_exemption(schema, tokens, parent):
             return (
                 isinstance(parent.get("source"), str)
                 and bool(parent["source"].strip())
-                and isinstance(parent.get("speaker"), str)
-                and bool(parent["speaker"].strip())
             )
         if len(tokens) == 3 and tokens[0] == "sources" and tokens[2] == "quote":
             return (

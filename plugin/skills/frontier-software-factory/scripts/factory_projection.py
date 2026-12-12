@@ -36,7 +36,7 @@ def check_generated_terminology(document, profile, customer=False):
     except ValueError as exc:
         if str(exc) == "SF2_NAMING_INVALID":
             raise FactoryError("SF2_NAMING_INVALID") from None
-        raise
+        raise FactoryError("SF2_PROFILE_REQUIRED") from None
     except OSError as exc:
         raise FactoryError("SF2_PROFILE_REQUIRED") from exc
 

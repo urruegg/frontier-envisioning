@@ -96,7 +96,7 @@
     "kit/scripts/identity_lib.py": "3e024517e037619dcd37f75ef4e7b17d745c891e375f8119acdd018739c3b2bf",
     "kit/scripts/identity_visuals.py": "f3af61977051401c51d1c839545cc590877ed5534698f9911eaa386462641337",
     "kit/scripts/import_fluent_glyphs.py": "61545789a612deda3ff682c3ce3f047de1068a6132a715c7e889088b6c4e2b7f",
-    "kit/scripts/naming_profile.py": "d2c12ec66eaed517415a447e633bb4d8dd77a4b68b6994579f42237ad4349918",
+    "kit/scripts/naming_profile.py": "f3984520cf8998c4c55c28705e6291bc7d0376f33b22aeee7aa8ac2350f5e272",
     "kit/scripts/raster.py": "6bc11136fba2a6743ac66654e33fdf3f66a84c28450f74e61789bbca353a6830",
     "kit/scripts/stamp_identity.py": "6d233e42b4ebe520e8a04df1ad04d80ee8333616d1c8be099033eb66edd9d307",
     "kit/scripts/tests/test_identity.py": "5de736c500a2d23d503b6b99be6a37e409835a170e8c3486b9c6eed50f3e5054",
@@ -166,7 +166,7 @@
     "scripts/factory_archive.py": "053d9a6054a9baab9a0b544f8482039ab3aa426dda6be56af265bc30b57df8ae",
     "scripts/factory_common.py": "171ef57f5aa731089b1c398627140f3d8cfe8c1f706404fbf5ac359171b2c5d8",
     "scripts/factory_contract.py": "1c2432769ad77720d68d8565d7ed7807b1389aa033b1d961c056be6087e82cc0",
-    "scripts/factory_projection.py": "c0eea50b753d5fb11b7b082783d4484fa8b90859fc2f28756a7ac9042ca4da99",
+    "scripts/factory_projection.py": "60e8b67d14c11a1e98fa4a303ff8bd5475adce553f6f91f4a7be76172015054c",
     "scripts/requirements_model.py": "9cd77e6aed542ef4d1bb81af995f4f0742aa148cc9ef1bc768cd1d824bfb2c97",
     "scripts/requirements_projection.py": "973d6c171ca9383b16c7d248a80dc1f6cf330660a43f06b42019143a25821364",
     "scripts/zip_stream.py": "c683860fd8a7e0d5ad9c14432fc2ced3d60831e0acf4e0809edb9588a051ca2c"
