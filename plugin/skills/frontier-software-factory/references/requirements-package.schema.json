@@ -490,6 +490,18 @@
         "scope",
         "material_inventory_sha256"
       ],
+      "if": {
+        "properties": {
+          "disposition": {
+            "const": "approved"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "readiness_sha256"
+        ]
+      },
       "properties": {
         "role": {
           "$ref": "#/$defs/text"
@@ -518,6 +530,10 @@
           "$ref": "#/$defs/text"
         },
         "material_inventory_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "readiness_sha256": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
         }

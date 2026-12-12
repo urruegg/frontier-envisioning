@@ -61,6 +61,7 @@ _SIGNOFF_ORDER = (
     "rp_revision",
     "scope",
     "material_inventory_sha256",
+    "readiness_sha256",
 )
 
 
@@ -835,6 +836,12 @@ def _semantic_failure(package, package_set):
             signoff["material_inventory_sha256"] == inventory_digest,
             "SF2_SIGNOFF_INVALID",
         )
+        if "readiness_sha256" in signoff:
+            need(
+                signoff["readiness_sha256"]
+                == digest(canonical_readiness(package.get("readiness", ()))),
+                "SF2_SIGNOFF_INVALID",
+            )
 
 
 def _package_index_fields(item):
@@ -875,6 +882,17 @@ def canonical_inventory(inventory):
         (_ordered(item, _INVENTORY_ORDER) for item in copy.deepcopy(inventory)),
         key=lambda item: item["path"].encode("utf-8"),
     )
+    return _bytes(ordered)
+
+
+def canonical_readiness(readiness):
+    """Return canonical readiness-array JSON bytes."""
+    by_id = {item["id"]: item for item in copy.deepcopy(readiness)}
+    ordered = [
+        _ordered(by_id[item_id], _READINESS_ORDER)
+        for item_id in _READINESS_IDS
+        if item_id in by_id
+    ]
     return _bytes(ordered)
 
 

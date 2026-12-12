@@ -123,7 +123,7 @@ class Fixture:
             json.dumps(inventory, ensure_ascii=False, indent=2, allow_nan=False)
             + "\n"
         ).encode("utf-8")
-        return {
+        result = {
             "role": "Synthetic business reviewer",
             "date": "2026-12-11T12:00:00Z",
             "disposition": disposition,
@@ -133,3 +133,33 @@ class Fixture:
             "scope": package["handover_scope"],
             "material_inventory_sha256": hashlib.sha256(raw).hexdigest(),
         }
+        readiness_order = (
+            "integration-truth",
+            "dev-per-tech-stack",
+            "service-doubles",
+            "synthetic-data",
+            "ci-duration",
+            "preview-affordability",
+        )
+        by_id = {
+            item["id"]: {
+                field: item[field]
+                for field in ("id", "applicability", "role", "gap", "evidence")
+            }
+            for item in package.get("readiness", ())
+        }
+        canonical_readiness = [
+            by_id[item_id] for item_id in readiness_order if item_id in by_id
+        ]
+        readiness_raw = (
+            json.dumps(
+                canonical_readiness,
+                ensure_ascii=False,
+                indent=2,
+                allow_nan=False,
+            )
+            + "\n"
+        ).encode("utf-8")
+        if disposition == "approved":
+            result["readiness_sha256"] = hashlib.sha256(readiness_raw).hexdigest()
+        return result

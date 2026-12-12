@@ -108,6 +108,43 @@ class RequirementsReadiness(unittest.TestCase):
         self.assertEqual(package, before)
         self.assertIn("- Status: approved\n", projection.markdown(checked))
 
+    def test_approved_signoff_requires_exact_readiness_snapshot(self):
+        package = self.fixture.package()
+        package["readiness"] = self.resolved_readiness()
+        package["business_signoff"] = self.fixture.signoff_for(
+            package, disposition="approved"
+        )
+
+        self.assertIn("readiness_sha256", package["business_signoff"])
+        del package["business_signoff"]["readiness_sha256"]
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_SIGNOFF_INVALID$"
+        ):
+            model.validate_package(package, profile=self.fixture.profile())
+
+    def test_readiness_change_after_approval_invalidates_signoff(self):
+        package = self.fixture.package()
+        package["readiness"] = self.resolved_readiness()
+        package["business_signoff"] = self.fixture.signoff_for(
+            package, disposition="approved"
+        )
+        package["readiness"][0]["evidence"] = "synthetic-only-updated"
+
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_SIGNOFF_INVALID$"
+        ):
+            model.validate_package(package, profile=self.fixture.profile())
+
+    def test_readiness_order_does_not_change_approved_snapshot_hash(self):
+        package = self.fixture.package()
+        package["readiness"] = self.resolved_readiness()
+        package["business_signoff"] = self.fixture.signoff_for(
+            package, disposition="approved"
+        )
+        package["readiness"].reverse()
+
+        model.validate_package(package, profile=self.fixture.profile())
+
     def test_to_confirm_and_missing_items_are_explicit_draft_gaps(self):
         package = self.fixture.package()
         package["readiness"] = self.resolved_readiness()[:2]
@@ -145,7 +182,7 @@ class RequirementsReadiness(unittest.TestCase):
 
         package["readiness"][5]["gap"] = "Budget remains unknown."
         with self.assertRaisesRegex(
-            common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+            common.FactoryError, r"^SF2_SIGNOFF_INVALID$"
         ):
             model.validate_package(package, profile=self.fixture.profile())
 
@@ -182,6 +219,13 @@ class RequirementsReadiness(unittest.TestCase):
 
         self.assertIn("- Status: rejected\n", projection.markdown(checked))
 
+    def test_rejected_signoff_may_omit_readiness_snapshot(self):
+        package = self.fixture.package()
+        package["business_signoff"] = self.fixture.signoff_for(package)
+
+        self.assertNotIn("readiness_sha256", package["business_signoff"])
+        model.validate_package(package, profile=self.fixture.profile())
+
     def test_new_identity_scope_or_inventory_cannot_reuse_signoff(self):
         package = self.fixture.package()
         package["readiness"] = self.resolved_readiness()
@@ -213,6 +257,7 @@ class RequirementsReadiness(unittest.TestCase):
             ("rp_revision", True),
             ("scope", " \t "),
             ("material_inventory_sha256", "A" * 64),
+            ("readiness_sha256", "A" * 64),
             ("extra", "not-allowed"),
         )
         for field, value in mutations:
