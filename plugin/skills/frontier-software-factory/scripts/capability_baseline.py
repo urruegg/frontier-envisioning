@@ -188,8 +188,20 @@ def _package_index(package, package_set):
                 for value in key
             )
         )
-        _invalid(len(set(subsystem_keys)) == len(subsystem_keys))
-        _invalid(len(set(work_package_keys)) == len(work_package_keys))
+        _invalid(
+            len({
+                (item_id.casefold(), source, source_version)
+                for item_id, source, source_version in subsystem_keys
+            })
+            == len(subsystem_keys)
+        )
+        _invalid(
+            len({
+                (item_id.casefold(), source, source_version)
+                for item_id, source, source_version in work_package_keys
+            })
+            == len(work_package_keys)
+        )
         key = (key[0].casefold(), key[1])
         _invalid(key not in result)
         result[key] = candidate

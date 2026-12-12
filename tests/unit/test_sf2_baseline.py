@@ -317,6 +317,31 @@ class CapabilityBaselineTests(unittest.TestCase):
         with self.assertRaisesRegex(common.FactoryError, r"^SF2_BASELINE_SHAPE$"):
                 baseline.validate_baseline(detached, package=package)
 
+    def test_casefold_qualified_wbs_ids_are_rejected_as_ambiguous(self):
+        package = self.package()
+        work_package = package["work_packages"][0]
+        report = self.report(package, wp_id=work_package["id"].lower())
+        duplicate = copy.deepcopy(work_package)
+        duplicate["id"] = duplicate["id"].lower()
+        package["work_packages"].append(duplicate)
+
+        with self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_BASELINE_INVALID$"
+        ):
+                baseline.validate_baseline(report, package=package)
+
+        package = self.package()
+        subsystem = package["subsystems"][0]
+        report = self.report(package)
+        duplicate = copy.deepcopy(subsystem)
+        duplicate["id"] = duplicate["id"].upper()
+        package["subsystems"].append(duplicate)
+
+        with self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_BASELINE_INVALID$"
+        ):
+                baseline.validate_baseline(report, package=package)
+
     def test_optional_work_package_binds_to_actual_authored_package_id(self):
         package = self.package()
         report = self.report(
