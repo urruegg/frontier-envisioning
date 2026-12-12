@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import os
 import re
+import stat
 import sys
 
 import factory_archive as archive
@@ -233,9 +234,71 @@ def _check_output_collisions(package):
         raise FactoryError("SF2_EXPORT_INVALID") from None
 
 
+def _mode_matches(actual, expected):
+    actual = stat.S_IMODE(actual)
+    expected = int(expected, 8)
+    if os.name == "nt" and expected == 0o644:
+        return actual == 0o666
+    return actual == expected
+
+
 def _verify_published_output(output, receipt):
+    expected_files = {row["path"] for row in receipt["output_inventory"]}
+    expected_directories = {
+        "/".join(parts)
+        for name in expected_files
+        for parts in (
+            tuple(name.split("/")[:index])
+            for index in range(1, len(name.split("/")))
+        )
+    }
+    budget = len(expected_files) + len(expected_directories) + 1
+    actual_files, actual_directories = set(), set()
+    pending = [(output, "")]
+    try:
+        while pending:
+            directory, prefix = pending.pop()
+            with os.scandir(directory) as entries:
+                for entry in entries:
+                    budget -= 1
+                    need(budget >= 0, "SF2_EXPORT_INVALID")
+                    name = f"{prefix}/{entry.name}" if prefix else entry.name
+                    path = Path(entry.path)
+                    info = path.lstat()
+                    need(
+                        not stat.S_ISLNK(info.st_mode)
+                        and not (
+                            (getattr(info, "st_file_attributes", 0) or 0)
+                            & 0x400
+                        ),
+                        "SF2_EXPORT_INVALID",
+                    )
+                    if stat.S_ISDIR(info.st_mode):
+                        actual_directories.add(name)
+                        pending.append((path, name))
+                    else:
+                        need(
+                            stat.S_ISREG(info.st_mode) and name in expected_files,
+                            "SF2_EXPORT_INVALID",
+                        )
+                        actual_files.add(name)
+        need(
+            actual_files == expected_files
+            and actual_directories == expected_directories,
+            "SF2_EXPORT_INVALID",
+        )
+    except OSError:
+        raise FactoryError("SF2_EXPORT_INVALID") from None
+
     actual_rows = []
     for expected in receipt["output_inventory"]:
+        path = output.joinpath(*parts(expected["path"]))
+        info = path.lstat()
+        need(
+            stat.S_ISREG(info.st_mode)
+            and _mode_matches(info.st_mode, expected["mode"]),
+            "SF2_EXPORT_INVALID",
+        )
         raw = _read(output, expected["path"], expected["bytes"])
         actual_rows.append(_inventory_entry(
             expected["path"],

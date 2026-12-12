@@ -10,6 +10,7 @@ import io
 import json
 import os
 from pathlib import Path
+import stat
 from types import SimpleNamespace
 import sys
 import tempfile
@@ -363,6 +364,126 @@ class ExportSafety(unittest.TestCase):
         self.assertFalse(case["receipt"].exists())
         self.assertEqual(prior.read_bytes(), b"previous good\n")
         self.assertNotIn('"export_validation": "passed"', stdout)
+
+    def _published_mutation_refused(self, mutate, preserve_replacement=False):
+        case = self.case()
+        original_publish = exporter.archive.publish_directory
+
+        def mutate_after_publish(temporary, output):
+            publication = original_publish(temporary, output)
+            mutate(output)
+            return publication
+
+        result, stdout = self.call_export(
+            case,
+            mock.patch.object(
+                exporter.archive,
+                "publish_directory",
+                side_effect=mutate_after_publish,
+            ),
+        )
+        self.assertEqual(result, 1, stdout)
+        self.assertEqual(json.loads(stdout)["error"], "SF2_EXPORT_INVALID")
+        self.assertFalse(case["receipt"].exists())
+        if not preserve_replacement:
+            for name in ("requirements-package.json", "requirements-package.md"):
+                self.assertFalse((case["out"] / name).exists())
+
+    def test_extra_published_file_is_rejected_before_receipt(self):
+        self._published_mutation_refused(
+            lambda output: (output / "unexpected.txt").write_bytes(b"racing\n")
+        )
+
+    def test_published_symlink_is_rejected_before_receipt(self):
+        patcher = None
+
+        def replace_with_symlink(output):
+            target = output / "requirements-package.md"
+            real_lstat = Path.lstat
+
+            def injected_lstat(path):
+                info = real_lstat(path)
+                if path == target:
+                    values = list(info)
+                    values[0] = stat.S_IFLNK | 0o777
+                    return os.stat_result(values)
+                return info
+
+            nonlocal patcher
+            patcher = mock.patch.object(Path, "lstat", new=injected_lstat)
+            patcher.start()
+
+        self.addCleanup(lambda: patcher.stop() if patcher else None)
+        self._published_mutation_refused(
+            replace_with_symlink,
+            preserve_replacement=True,
+        )
+
+    def test_published_nonregular_file_is_rejected_before_receipt(self):
+        patcher = None
+
+        def replace_with_fifo(output):
+            target = output / "requirements-package.md"
+            real_lstat = Path.lstat
+
+            def injected_lstat(path):
+                info = real_lstat(path)
+                if path == target:
+                    values = list(info)
+                    values[0] = stat.S_IFIFO | 0o644
+                    return os.stat_result(values)
+                return info
+
+            nonlocal patcher
+            patcher = mock.patch.object(Path, "lstat", new=injected_lstat)
+            patcher.start()
+
+        self.addCleanup(lambda: patcher.stop() if patcher else None)
+        self._published_mutation_refused(
+            replace_with_fifo,
+            preserve_replacement=True,
+        )
+
+    def test_missing_published_file_is_rejected_before_receipt(self):
+        self._published_mutation_refused(
+            lambda output: (output / "requirements-package.md").unlink()
+        )
+
+    def test_published_directory_at_file_path_is_rejected_before_receipt(self):
+        def replace_with_directory(output):
+            target = output / "requirements-package.md"
+            target.unlink()
+            target.mkdir()
+
+        self._published_mutation_refused(
+            replace_with_directory,
+            preserve_replacement=True,
+        )
+
+    def test_published_mode_mutation_is_rejected_before_receipt(self):
+        patcher = None
+
+        def mutate_mode(output):
+            target = output / "requirements-package.md"
+            real_lstat = Path.lstat
+
+            def injected_lstat(path):
+                info = real_lstat(path)
+                if path == target:
+                    values = list(info)
+                    values[0] = stat.S_IFREG | 0o755
+                    return os.stat_result(values)
+                return info
+
+            nonlocal patcher
+            patcher = mock.patch.object(Path, "lstat", new=injected_lstat)
+            patcher.start()
+
+        self.addCleanup(lambda: patcher.stop() if patcher else None)
+        self._published_mutation_refused(
+            mutate_mode,
+            preserve_replacement=True,
+        )
 
 
 if __name__ == "__main__":
