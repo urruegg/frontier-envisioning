@@ -76,6 +76,7 @@ class RequirementsCoverage(unittest.TestCase):
             "source": "caldova-portfolio",
             "source_version": "synthetic-1",
         }
+        package["initiatives"] = [initiative]
         package["features"][0]["initiative"] = initiative
         package["acceptance"][0]["applicability"] = "selected"
         package["work_packages"][1]["dependencies"] = [
@@ -92,6 +93,47 @@ class RequirementsCoverage(unittest.TestCase):
             checked["work_packages"][1]["dependencies"],
             [self.reference(package["work_packages"][0])],
         )
+
+    def test_initiative_reference_resolves_globally_without_ambiguity(self):
+        package = self.fixture.package()
+        package["initiatives"] = [
+            {
+                "id": "INIT-CAL-1",
+                "source": "caldova-portfolio",
+                "source_version": "synthetic-1",
+            }
+        ]
+        package["features"][0]["initiative"] = copy.deepcopy(
+            package["initiatives"][0]
+        )
+        other = self.external_package()
+        other["initiatives"] = copy.deepcopy(package["initiatives"])
+
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_REFERENCE_INVALID$"
+        ):
+            model.validate_wbs(package, package_set=(other,))
+
+        qualified = copy.deepcopy(package)
+        qualified["features"][0]["initiative"].update(
+            rp_id=package["rp_id"], rp_revision=package["revision"]
+        )
+        other["initiatives"] = [
+            {**item, "id": item["id"] + "-EXT"} for item in other["initiatives"]
+        ]
+        model.validate_wbs(qualified, package_set=(other,))
+
+        for field, value in (
+            ("rp_id", "RP-2026-999"),
+            ("rp_revision", 9),
+            ("id", "INIT-MISSING"),
+        ):
+            malformed = copy.deepcopy(qualified)
+            malformed["features"][0]["initiative"][field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(
+                common.FactoryError, r"^SF2_REFERENCE_INVALID$"
+            ):
+                model.validate_wbs(malformed, package_set=(other,))
 
     def test_subsystem_registry_is_required_and_resolved_exactly(self):
         package = self.fixture.package()
@@ -204,6 +246,7 @@ class RequirementsCoverage(unittest.TestCase):
             "source": "caldova-portfolio",
             "source_version": "synthetic-1",
         }
+        package["initiatives"] = [initiative]
         package["features"][0]["initiative"] = initiative
 
         self.assertEqual(
@@ -255,6 +298,77 @@ class RequirementsCoverage(unittest.TestCase):
             common.FactoryError, r"^SF2_PRIMARY_COVERAGE$"
         ):
             model.validate_package(package, profile=self.fixture.profile())
+
+    def test_wbs_reference_arrays_are_canonical_permutation_equivalent(self):
+        package = self.fixture.package()
+        package["work_packages"][0]["coverage"] = [
+            {
+                "acceptance": copy.deepcopy(
+                    package["work_packages"][0]["coverage"][0]["acceptance"]
+                ),
+                "role": "PRIMARY",
+            },
+            {
+                "acceptance": {
+                    **copy.deepcopy(
+                        package["work_packages"][0]["coverage"][0]["acceptance"]
+                    ),
+                    "id": "AC-CAL-18",
+                },
+                "role": "REFERENCE",
+            },
+        ]
+        package["acceptance"].append(
+            {
+                **copy.deepcopy(package["acceptance"][0]),
+                "id": "AC-CAL-18",
+                "applicability": "excluded",
+            }
+        )
+        package["work_packages"][0]["dependencies"] = [
+            {
+                **self.reference(package["work_packages"][1]),
+                "rp_id": package["rp_id"],
+                "rp_revision": package["revision"],
+            }
+        ]
+        package["split_links"] = []
+        for target in package["work_packages"]:
+            package["split_links"].append(
+                {
+                    "source": {
+                        "kind": "feature",
+                        "reference": {
+                            **self.reference(package["features"][0]),
+                            "rp_id": package["rp_id"],
+                            "rp_revision": package["revision"],
+                        },
+                    },
+                    "target": {
+                        "kind": "work-package",
+                        "reference": {
+                            **self.reference(target),
+                            "rp_id": package["rp_id"],
+                            "rp_revision": package["revision"],
+                        },
+                    },
+                    "direction": "source-to-target",
+                    "reason": target["id"],
+                }
+            )
+
+        baseline = model.canonical_bytes(
+            model.validate_package(package, profile=self.fixture.profile())
+        )
+        permuted = copy.deepcopy(package)
+        permuted["work_packages"][0]["coverage"].reverse()
+        permuted["work_packages"][0]["dependencies"].reverse()
+        permuted["split_links"].reverse()
+        checked = model.validate_package(
+            permuted, profile=self.fixture.profile()
+        )
+
+        self.assertEqual(model.canonical_bytes(checked), baseline)
 
     def test_rejects_dangling_acceptance_feature_and_wp_references(self):
         cases = []

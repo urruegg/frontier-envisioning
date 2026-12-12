@@ -80,6 +80,39 @@ def _reference_key(namespace, value):
     )
 
 
+def _qualified_reference_key(value):
+    return (
+        value.get("rp_id", "").encode("utf-8"),
+        value.get("rp_revision", 0),
+        value["source"].encode("utf-8"),
+        value["source_version"].encode("utf-8"),
+        value["id"].encode("utf-8"),
+    )
+
+
+def _coverage_key(edge):
+    return (
+        *_qualified_reference_key(edge["acceptance"]),
+        edge["role"].encode("utf-8"),
+    )
+
+
+def _typed_reference_key(value):
+    return (
+        value["kind"].encode("utf-8"),
+        *_qualified_reference_key(value["reference"]),
+    )
+
+
+def _split_link_key(link):
+    return (
+        _typed_reference_key(link["source"]),
+        _typed_reference_key(link["target"]),
+        link["direction"].encode("utf-8"),
+        link["reason"].encode("utf-8"),
+    )
+
+
 def _canonical_shape(package):
     result = _ordered(package, _TOP_ORDER)
     result["supersedes"] = (
@@ -130,12 +163,15 @@ def _canonical_shape(package):
                     "acceptance": _reference(edge["acceptance"]),
                     "role": edge["role"],
                 }
-                for edge in item["coverage"]
+                for edge in sorted(item["coverage"], key=_coverage_key)
             ],
             **(
                 {
                     "dependencies": [
-                        _reference(reference) for reference in item["dependencies"]
+                        _reference(reference)
+                        for reference in sorted(
+                            item["dependencies"], key=_qualified_reference_key
+                        )
                     ]
                 }
                 if "dependencies" in item
@@ -172,7 +208,7 @@ def _canonical_shape(package):
                 "direction": item["direction"],
                 "reason": item["reason"],
             }
-            for item in package["split_links"]
+            for item in sorted(package["split_links"], key=_split_link_key)
         ]
     result["material_inventory"] = sorted(
         (_ordered(item, _INVENTORY_ORDER) for item in package["material_inventory"]),
@@ -367,6 +403,7 @@ _WBS_COLLECTIONS = {
     "acceptance": "acceptance",
     "work-package": "work_packages",
     "subsystem": "subsystems",
+    "initiative": "initiatives",
 }
 
 
@@ -464,7 +501,7 @@ def _validate_wbs_semantics(package, package_set):
         packages[identity] = candidate
         index = {kind: {} for kind in _WBS_COLLECTIONS}
         for kind, collection in _WBS_COLLECTIONS.items():
-            rows = candidate.get(collection)
+            rows = candidate.get(collection, [])
             need(isinstance(rows, list), "SF2_PACKAGE_INVALID")
             for row in rows:
                 need(isinstance(row, dict), "SF2_PACKAGE_INVALID")
@@ -503,18 +540,6 @@ def _validate_wbs_semantics(package, package_set):
             "SF2_PACKAGE_INVALID",
         )
 
-        declared = candidate.get("initiatives")
-        if declared is not None:
-            need(isinstance(declared, list), "SF2_PACKAGE_INVALID")
-            initiatives = {_wbs_reference_key(item) for item in declared}
-            need(len(initiatives) == len(declared), "SF2_PACKAGE_INVALID")
-            for feature in candidate["features"]:
-                if "initiative" in feature:
-                    need(
-                        _wbs_reference_key(feature["initiative"]) in initiatives,
-                        "SF2_REFERENCE_INVALID",
-                    )
-
     dependency_edges = {}
     supersession_edges = {}
     for identity, candidate in packages.items():
@@ -525,7 +550,13 @@ def _validate_wbs_semantics(package, package_set):
                 "SF2_PACKAGE_INVALID",
             )
             if "initiative" in feature:
-                _wbs_reference_key(feature["initiative"])
+                _wbs_resolve(
+                    feature["initiative"],
+                    "initiative",
+                    identity,
+                    packages,
+                    indexes,
+                )
 
         for acceptance in candidate["acceptance"]:
             applicability = acceptance.get("applicability", "selected")
