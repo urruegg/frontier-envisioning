@@ -3730,6 +3730,13 @@ function sf2TimestampAfter(left, right){
   if (!a || !b) return true;
   return a[0] > b[0] || (a[0] === b[0] && a[1] > b[1]);
 }
+function sf2Exact(a,b){
+  if (!sf2Object(a) || !sf2Object(b)) return a === b;
+  var ak = Object.keys(a), bk = Object.keys(b);
+  return ak.length === bk.length && ak.every(function(k){
+    return Object.prototype.hasOwnProperty.call(b,k) && b[k] === a[k];
+  });
+}
 function sf2EvidenceValid(e){
   return sf2Object(e) && SF2_EVIDENCE_TYPES.indexOf(e.type) >= 0 && sf2Text(e.source) &&
     sf2Text(e.id) && sf2TimestampKey(e.observed_at) !== null &&
@@ -3798,10 +3805,29 @@ function sf2Valid(S){
     if (gap.applicability === "applicable") return gap.gap === null || sf2Text(gap.gap);
     return gap.applicability === "not-applicable" && gap.gap === null;
   }))) return false;
+  var canonical = S.envisioning, delivery = S.delivery, derived = "hypothesis";
+  if (canonical !== undefined) {
+    if (!sf2Object(canonical) || ["validated","designed"].indexOf(canonical.status) < 0 ||
+        canonical.rp_id !== RP.rp_id || canonical.rp_revision !== RP.revision ||
+        canonical.scope !== RP.handover_scope || sf2TimestampKey(canonical.date) === null ||
+        !sf2Text(canonical.evidence) || !sf2Text(canonical.source) ||
+        !sf2Text(canonical.source_version)) return false;
+    derived = canonical.status;
+  }
+  if (delivery !== undefined) {
+    if (!sf2Object(canonical) || canonical.status !== "designed" || !sf2Object(delivery) ||
+        delivery.rp_id !== RP.rp_id || delivery.rp_revision !== RP.revision ||
+        delivery.scope !== RP.handover_scope || sf2TimestampKey(delivery.date) === null ||
+        !sf2Text(delivery.receiving_role) || !sf2Text(delivery.destination) ||
+        !sf2Text(delivery.evidence) || !sf2Text(delivery.source) ||
+        !sf2Text(delivery.source_version) || sf2TimestampAfter(canonical.date, delivery.date)) return false;
+    derived = "handed-over";
+  }
   var c = cards[0], E = c && c.engineering;
   if (!sf2Object(c) || String(c.rp_id || "").trim().toLowerCase() !== RP.rp_id.trim().toLowerCase() ||
       c.rp_revision !== RP.revision || c.handover_scope !== RP.handover_scope) return false;
-  if (["hypothesis","validated","designed","handed-over"].indexOf(c.envisioning) < 0) return false;
+  if (c.envisioning !== derived) return false;
+  if (delivery === undefined ? c.delivery !== null : !sf2Exact(c.delivery,delivery)) return false;
   if (!sf2Object(E) || SF2_ENGINEERING.indexOf(E.status) < 0 || !Array.isArray(E.records) ||
       E.freshness !== "not assessed") return false;
   var current = E.records.every(function(r){
@@ -3818,14 +3844,6 @@ function sf2Valid(S){
   if (E.records.length === 0 && (E.status !== "not-yet-reported" || E.as_of !== null)) return false;
   if (E.records.length === 1 && (E.status !== E.records[0].status || E.as_of !== E.records[0].as_of)) return false;
   if (E.records.length > 1 && (E.status !== "reported" || E.as_of !== null)) return false;
-  if (c.envisioning === "handed-over" && !sf2Object(c.delivery)) return false;
-  if (c.envisioning !== "handed-over" && c.delivery !== null && c.delivery !== undefined) return false;
-  if (c.delivery !== null && c.delivery !== undefined && (!sf2Object(c.delivery) ||
-      String(c.delivery.rp_id || "").trim().toLowerCase() !== RP.rp_id.trim().toLowerCase() ||
-      c.delivery.rp_revision !== RP.revision || c.delivery.scope !== RP.handover_scope ||
-      !sf2Text(c.delivery.date) || !sf2Text(c.delivery.receiving_role) ||
-      !sf2Text(c.delivery.destination) || !sf2Text(c.delivery.evidence) ||
-      !sf2Text(c.delivery.source) || !sf2Text(c.delivery.source_version))) return false;
   var history = arr(S.package_set).reduce(function(out, p){ if (sf2Object(p) && typeof p.rp_id === "string") out[String(p.rp_id).toLowerCase() + "|" + p.revision] = p; return out; }, {});
   return B.historical_reports.every(function(report){
     return sf2Object(report) && Array.isArray(report.records) && report.records.every(function(r){

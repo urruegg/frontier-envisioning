@@ -424,6 +424,19 @@ test("SF2-R1 handed-over requires an exact projected delivery", async (t) => {
     source: "caldova-delivery-record",
     source_version: "synthetic-1"
   };
+  const canonical = Object.assign({}, exact);
+  delivered.factory.envisioning = {
+    status: "designed",
+    rp_id: canonical.rp_id,
+    rp_revision: canonical.rp_revision,
+    scope: canonical.scope,
+    date: "2026-12-11T11:30:00Z",
+    evidence: "synthetic-design/review-2",
+    source: "caldova-design-review",
+    source_version: "synthetic-2"
+  };
+  delivered.factory.delivery = canonical;
+  delivered.factory.board.cards[0].delivery = clone(canonical);
   for (const [name, delivery] of [
     ["missing", null],
     ["wrong revision", Object.assign({}, exact, { rp_revision: 2 })],
@@ -443,6 +456,31 @@ test("SF2-R1 handed-over requires an exact projected delivery", async (t) => {
       }
     });
   }
+  await t.test("forged derivative delivery without canonical delivery", async () => {
+    const malformed = clone(delivered);
+    delete malformed.factory.delivery;
+    const bp = await openFactory(malformed);
+    try {
+      await bp.go("#/plan");
+      assert.match(txt(bp.view().querySelector("[data-sf2-board]")), /could not be drawn safely/i);
+      assert.deepEqual(bp.errors, []);
+    } finally {
+      await bp.close();
+    }
+  });
+  await t.test("canonical delivery invalid timestamp", async () => {
+    const malformed = clone(delivered);
+    malformed.factory.delivery.date = "2026-02-30T12:00:00Z";
+    malformed.factory.board.cards[0].delivery.date = "2026-02-30T12:00:00Z";
+    const bp = await openFactory(malformed);
+    try {
+      await bp.go("#/plan");
+      assert.match(txt(bp.view().querySelector("[data-sf2-board]")), /could not be drawn safely/i);
+      assert.deepEqual(bp.errors, []);
+    } finally {
+      await bp.close();
+    }
+  });
 });
 
 test("SF2-R1 note export and persistence leave projected states unchanged", async () => {
