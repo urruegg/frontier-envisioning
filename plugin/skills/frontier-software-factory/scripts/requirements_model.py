@@ -490,9 +490,8 @@ def _wbs_resolve(reference, kind, local, packages, indexes):
     else:
         candidates = [
             index[kind][key]
-            for candidate, index in indexes.items()
+            for index in indexes.values()
             if key in index[kind]
-            and (candidate == local or candidate[0] != local[0])
         ]
         need(len(candidates) == 1, "SF2_REFERENCE_INVALID")
         return candidates[0]

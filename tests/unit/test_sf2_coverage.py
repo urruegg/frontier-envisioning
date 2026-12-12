@@ -679,6 +679,34 @@ class RequirementsCoverage(unittest.TestCase):
         ):
             model.validate_wbs(package, package_set=(other,))
 
+    def test_unqualified_reference_rejects_older_same_rp_revision(self):
+        prior = self.fixture.package()
+        current = copy.deepcopy(prior)
+        current["revision"] = 2
+        current["supersedes"] = {
+            "rp_id": prior["rp_id"],
+            "revision": prior["revision"],
+        }
+        for acceptance in current["acceptance"]:
+            acceptance["feature"]["rp_revision"] = current["revision"]
+        for work_package in current["work_packages"]:
+            work_package["subsystem"]["rp_revision"] = current["revision"]
+            for edge in work_package["coverage"]:
+                edge["acceptance"]["rp_revision"] = current["revision"]
+        current["acceptance"][0]["feature"].pop("rp_id")
+        current["acceptance"][0]["feature"].pop("rp_revision")
+
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_REFERENCE_INVALID$"
+        ):
+            model.validate_wbs(current, package_set=(prior,))
+
+        qualified = copy.deepcopy(current)
+        qualified["acceptance"][0]["feature"].update(
+            rp_id=current["rp_id"], rp_revision=current["revision"]
+        )
+        model.validate_wbs(qualified, package_set=(prior,))
+
     def test_primary_coverage_is_aggregated_for_cross_package_acceptance(self):
         package = self.fixture.package()
         other = self.external_package()
