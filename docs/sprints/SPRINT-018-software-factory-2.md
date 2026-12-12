@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.4 |
+| Version | 0.5 |
 | Date | 2026-12-11 |
 | Author | AI assistant; AI-assisted planning and actual decision/evidence recording |
-| Status | Current C0 0.4 draft explicitly unapproved; historical plan 0.3 approved; G0/G1 open; Task1 stopped; no implementation |
+| Status | Exact plan 0.3 and C0 fingerprint approved; G0/G1 closed for bounded work; local implementation reviewed slice by slice; not merged, released or deployed |
 | Scope | Eight proposed bounded M work packages for product 2.0.0; no milestone or release-date commitment |
 | References | [Catalogue](README.md), [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [Issue #121](https://github.com/urruegg/frontier-envisioning/issues/121), [Idea](../ideas/2026-12-11-software-factory-2.md), [Design](../specs/2026-12-11-software-factory-2-design.md), [Plan](../plans/2026-12-11-software-factory-2-plan.md), [Decision receipt](https://github.com/urruegg/frontier-envisioning/issues/119#issuecomment-7617648191), [PR #128](https://github.com/urruegg/frontier-envisioning/pull/128), [PRD](../prd.md), [Architecture/B.9](../solution-design.md), [Working agreement](../../AGENTS.md) |
 
@@ -30,8 +30,10 @@ product/planning records for commit/push. It could not approve a plan that had
 not yet been written. Later, the human merged planning
 [PR #128](https://github.com/urruegg/frontier-envisioning/pull/128) from
 `a7fa56e` and said “okay pr approved and you can proceed”, approving exact plan
-0.3. It does not approve the later C0 0.4 amendment. G0 and G1 remain open
-without applying a protected label. The issues are not described as having
+0.3. The maintainer then human-merged
+[PR #129](https://github.com/urruegg/frontier-envisioning/pull/129) for the exact
+C0 fingerprint and confirmed the instruction to proceed. This closes G0/G1 for
+the bounded work without applying a protected label. The issues are not described as having
 `status:ready` or `approved:*` unless separately verified; those labels are not
 changed here.
 
@@ -42,9 +44,9 @@ bootstrap is optional for plugin users, but its implementation and actual
 receiver validation remain part of the requested full 2.0.0 delivery.
 Template-independent work may proceed only after its own approval/readiness;
 that lane alone cannot satisfy all P1-P11 or justify a full-release recommendation.
-The 0.3 plan was subsequently human-authorised. Later draft 0.4 proposes C0
-selections and preserves the approval history but is explicitly unapproved. It
-does not constitute formal GitHub approval,
+The 0.3 plan was subsequently human-authorised, and C0 revision 0.4 was
+approved by the exact C0 fingerprint record. This does not constitute formal
+GitHub review of implementation commits,
 because PR authors cannot self-approve, and does not prove receiver
 availability, release or deployment.
 
@@ -57,12 +59,12 @@ not an invented business/transfer approver.
 
 | Issue | Idea | Spec | Plan | Owner | Dependencies | State | PR/evidence |
 |---|---|---|---|---|---|---|---|
-| [SF2-C #121](https://github.com/urruegg/frontier-envisioning/issues/121) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | G0/G1 open pending approval of exact spec+plan SHA256 pair; then G2 | Blocked pre-code. C0 0.4 is an unapproved draft of proposed wire contracts; Task1 and C1–C3 are stopped. First plugin bump and canonical rename require G0/G1 closure and focused RED/GREEN evidence. | [Design receipt](https://github.com/urruegg/frontier-envisioning/issues/119#issuecomment-7617648191), [merged PR #128](https://github.com/urruegg/frontier-envisioning/pull/128) at `a7fa56e`; historical plan 0.3 approval only, no production code |
-| [SF2-N #124](https://github.com/urruegg/frontier-envisioning/issues/124) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-C | Draft. One profile owns identity/SDLC/environment naming; test conflicts and narrow quote/history exemptions; customer violations block. | No implementation or approval label |
-| [SF2-A #120](https://github.com/urruegg/frontier-envisioning/issues/120) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-C, SF2-N | Draft. Exactly one PRIMARY WP per in-scope AC; contributors allowed; reject cycles/dangling links; readiness retains unknowns and blocks signed-off hand-over only where applicable. | No implementation; plugin proposes files, not issues |
-| [SF2-P #125](https://github.com/urruegg/frontier-envisioning/issues/125) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-C, SF2-N, SF2-A | Draft. Template-independent RP JSON/Markdown/inventory, external final digest, deterministic safe output and explicit non-destructive legacy migration without inherited authority. | No implementation; bootstrap is separate |
-| [SF2-B #122](https://github.com/urruegg/frontier-envisioning/issues/122) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-C, SF2-A | Draft. Exact-revision/source/as-of/environment baseline projection; absent differs from invalid; notes/export do not establish delivery or engineering status. | No implementation or live-sync claim |
-| [SF2-R #123](https://github.com/urruegg/frontier-envisioning/issues/123) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-N, SF2-A, SF2-P, SF2-B interfaces | Draft. Source-edited/regenerated offline board; thirteen phases not agents, read-only reported columns, qualified gaps; Caldova DOM/browser regressions and accessibility/CSP preserved. | No renderer changes |
+| [SF2-C #121](https://github.com/urruegg/frontier-envisioning/issues/121) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | Approved C0 fingerprint and bounded C1–C3 order | Implemented locally with TDD/reviews: 2.0 version, `frontier-software-factory` registration and strict RP contract/projection. Not merged or released. | [Merged PR #128](https://github.com/urruegg/frontier-envisioning/pull/128), [merged C0 PR #129](https://github.com/urruegg/frontier-envisioning/pull/129), focused/package/precommit evidence |
+| [SF2-N #124](https://github.com/urruegg/frontier-envisioning/issues/124) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-C | Implemented locally: one profile, identity consumer, scoped terminology check and profile-backed Blueprint method phases; spec/quality review completed. Not merged. | N1–N3 commits and focused/profile/privacy/package evidence |
+| [SF2-A #120](https://github.com/urruegg/frontier-envisioning/issues/120) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-C, SF2-N | A1/A2 implemented locally and reviewed: global qualified WBS accountability, split links, readiness and immutable sign-off. Not merged; plugin still proposes files, never issues. | A1/A2 commits, cross-slice focused tests and package evidence |
+| [SF2-P #125](https://github.com/urruegg/frontier-envisioning/issues/125) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-C, SF2-N, SF2-A | P1–P3 implemented locally and reviewed: offline RP export, exact published-tree/privacy/financial safety and explicit legacy migration without inherited authority. Bootstrap remains SF2-T. Not merged. | Export/migration focused suites, race/privacy/FinOps evidence and package passes |
+| [SF2-B #122](https://github.com/urruegg/frontier-envisioning/issues/122) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-C, SF2-A | B1/B2 implemented locally and reviewed: qualified baseline JSON/Markdown and independent Blueprint state projection; notes/export cannot establish engineering state. Not merged. | B1/B2 commits, 68+ B2 focused/shared PRD tests, package and type-safe cache evidence |
+| [SF2-R #123](https://github.com/urruegg/frontier-envisioning/issues/123) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-N, SF2-A, SF2-P, SF2-B interfaces | Pending renderer slice. B2 model data is ready; actual DOM/browser integration remains a separate implementation and review. | No R1/R2 renderer implementation claimed; N3/B2 model evidence is not rendered UI acceptance |
 | [SF2-T #127](https://github.com/urruegg/frontier-envisioning/issues/127) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-C, SF2-P; human renamed compatible receiving template/pin | Blocked. Explicit bootstrap embeds the same packages; no stale/main/old-template fallback; real receiving-validator evidence is required for full requested 2.0 delivery, not mocks. | Human repository operations do not block independently approved template-independent coding, but full completion remains gated |
 | [SF2-D #126](https://github.com/urruegg/frontier-envisioning/issues/126) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | All reviewed product slices; qualify optional bootstrap separately | Draft. Paired authority/current-guide updates, installed ZIP isolation, generated outputs, measured raster evidence and exact-source L1/L2/round-trip results. | No product completion, host acceptance, merge or release inferred |
 
@@ -76,7 +78,7 @@ not an invented business/transfer approver.
   `docs-agent` eligible prose. Reviewer output is advisory and never human
   sign-off or permission.
 - Keep design/plan/readiness decisions and actual label fields separate.
-  Plan 0.3 human authorisation is evidenced above; C0 0.4 is not approved. No `status:ready` or `approved:*`
+  Plan 0.3 and C0 fingerprint approval are evidenced above. No `status:ready` or `approved:*`
   label is applied or inferred by this documentation change.
 - Do not change hooks, review settings, repository visibility, licences,
   release manifests or immutable evidence. Protected session-start instructions
