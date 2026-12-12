@@ -114,6 +114,11 @@ class RequirementsExport(unittest.TestCase):
 
         output_paths = [row["path"] for row in persisted["output_inventory"]]
         self.assertNotIn(self.case["receipt"].name, output_paths)
+        self.assertEqual(len(output_paths), len(set(output_paths)))
+        self.assertEqual(
+            len(output_paths),
+            len({path.casefold() for path in output_paths}),
+        )
         for row in persisted["output_inventory"]:
             raw = (self.case["out"] / row["path"]).read_bytes()
             self.assertEqual(row["sha256"], hashlib.sha256(raw).hexdigest())
@@ -195,6 +200,39 @@ class RequirementsExport(unittest.TestCase):
         self.case["request_file"].write_text(
             json.dumps(self.case["request"], ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
+        )
+
+        result = self.run_export()
+
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertEqual(json.loads(result.stdout)["error"], "SF2_EXPORT_INVALID")
+        self.assertFalse(self.case["out"].exists())
+        self.assertFalse(self.case["receipt"].exists())
+
+    def test_exact_generated_output_collision_is_rejected(self):
+        self.replace_attachment("requirements-package.json", b"{}\n")
+
+        result = self.run_export()
+
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertEqual(json.loads(result.stdout)["error"], "SF2_EXPORT_INVALID")
+        self.assertFalse(self.case["out"].exists())
+        self.assertFalse(self.case["receipt"].exists())
+
+    def test_case_only_generated_output_collision_is_rejected(self):
+        self.replace_attachment("Requirements-Package.MD", b"# attachment\n")
+
+        result = self.run_export()
+
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertEqual(json.loads(result.stdout)["error"], "SF2_EXPORT_INVALID")
+        self.assertFalse(self.case["out"].exists())
+        self.assertFalse(self.case["receipt"].exists())
+
+    def test_generated_output_parent_child_collision_is_rejected(self):
+        self.replace_attachment(
+            "requirements-package.json/child.txt",
+            b"attachment\n",
         )
 
         result = self.run_export()

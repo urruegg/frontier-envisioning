@@ -16,6 +16,7 @@ import factory_projection as projection
 from factory_common import (
     FactoryError,
     MIB,
+    claim_path,
     conforms,
     decode,
     digest,
@@ -198,6 +199,17 @@ def _inventory_entry(path, role, classification, raw):
     }
 
 
+def _check_output_collisions(package):
+    spellings = {}
+    try:
+        for name in (PACKAGE_OUTPUT, MARKDOWN_OUTPUT):
+            claim_path(spellings, name)
+        for row in package["material_inventory"]:
+            claim_path(spellings, row["path"])
+    except FactoryError:
+        raise FactoryError("SF2_EXPORT_INVALID") from None
+
+
 def _export(args):
     request_path = plain_path(args.request)
     request = decode(read(request_path.parent, request_path.name, MIB))
@@ -210,6 +222,7 @@ def _export(args):
     checked = model.validate_package(
         package, package_set=(), profile=checked_profile
     )
+    _check_output_collisions(checked)
     originals, reviewed = {}, {}
     remaining = 64 * MIB - len(package_raw)
     need(remaining >= 0, "SF2_EXPORT_INVALID")
