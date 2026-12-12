@@ -3700,9 +3700,14 @@ function sf2Label(value, fallback){
 }
 function sf2Object(value){ return value && typeof value === "object" && !Array.isArray(value); }
 function sf2Text(value){ return typeof value === "string" && value.trim().length > 0; }
+function sf2Scalar(value){
+  return value === null || typeof value === "string" || typeof value === "boolean" ||
+    (typeof value === "number" && Number.isFinite(value));
+}
 function sf2EvidenceValid(e){
   return sf2Object(e) && sf2Text(e.type) && sf2Text(e.source) &&
-    sf2Text(e.id) && sf2Text(e.observed_at);
+    sf2Text(e.id) && sf2Text(e.observed_at) &&
+    Object.prototype.hasOwnProperty.call(e,"value") && sf2Scalar(e.value);
 }
 function sf2Valid(S){
   if (!sf2Object(S) || S.schema !== "frontier-software-factory-view/1.0") return false;
@@ -3730,8 +3735,10 @@ function sf2Valid(S){
     return sf2Object(workPackage) && sf2Text(workPackage.id);
   })) return false;
   if (RP.readiness !== undefined && (!Array.isArray(RP.readiness) || !RP.readiness.every(function(gap){
-    return sf2Object(gap) && sf2Text(gap.id) && sf2Text(gap.applicability) &&
-      sf2Text(gap.role) && sf2Text(gap.gap) && sf2Text(gap.evidence);
+    if (!sf2Object(gap) || !sf2Text(gap.id) || !sf2Text(gap.role) || !sf2Text(gap.evidence)) return false;
+    if (gap.applicability === "to-confirm") return sf2Text(gap.gap);
+    if (gap.applicability === "applicable") return gap.gap === null || sf2Text(gap.gap);
+    return gap.applicability === "not-applicable" && gap.gap === null;
   }))) return false;
   var c = cards[0], E = c && c.engineering;
   if (!sf2Object(c) || String(c.rp_id || "").trim().toLowerCase() !== RP.rp_id.trim().toLowerCase() ||

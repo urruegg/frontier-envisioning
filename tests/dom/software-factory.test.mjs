@@ -202,12 +202,16 @@ test("SF2-R1 rejects malformed projected identities and evidence structures", as
       ["readiness role", (value) => { value.package.readiness = [{ id: "integration-truth", applicability: "to-confirm", role: {}, gap: "Gap", evidence: "evidence" }]; }],
       ["readiness applicability", (value) => { value.package.readiness = [{ id: "integration-truth", applicability: false, role: "Owner", gap: "Gap", evidence: "evidence" }]; }],
       ["readiness gap", (value) => { value.package.readiness = [{ id: "integration-truth", applicability: "to-confirm", role: "Owner", gap: 1, evidence: "evidence" }]; }],
+      ["to-confirm readiness needs gap", (value) => { value.package.readiness = [{ id: "integration-truth", applicability: "to-confirm", role: "Owner", gap: null, evidence: "evidence" }]; }],
       ["readiness evidence", (value) => { value.package.readiness = [{ id: "integration-truth", applicability: "to-confirm", role: "Owner", gap: "Gap", evidence: [] }]; }],
       ["notes primitive", (value) => { value.notes = { note: "not text" }; }],
       ["evidence object", (value) => { value.board.cards[0].engineering.records[0].evidence = [true]; }],
       ["evidence type", (value) => { value.board.cards[0].engineering.records[0].evidence[0].type = ""; }],
       ["evidence source", (value) => { value.board.cards[0].engineering.records[0].evidence[0].source = " "; }],
       ["evidence observed-at", (value) => { value.board.cards[0].engineering.records[0].evidence[0].observed_at = 1; }],
+      ["evidence value missing", (value) => { delete value.board.cards[0].engineering.records[0].evidence[0].value; }],
+      ["evidence value object", (value) => { value.board.cards[0].engineering.records[0].evidence[0].value = {}; }],
+      ["evidence value array", (value) => { value.board.cards[0].engineering.records[0].evidence[0].value = []; }],
       ["zero records optimistic status", (value) => { value.board.cards[0].engineering = { status: "completed", freshness: "not assessed", as_of: null, records: [] }; }],
       ["zero records stale as-of", (value) => { value.board.cards[0].engineering = { status: "not-yet-reported", freshness: "not assessed", as_of: "2026-12-11T11:00:00Z", records: [] }; }],
       ["single record aggregate status", (value) => { value.board.cards[0].engineering.status = "reported"; }],
@@ -246,6 +250,46 @@ test("SF2-R1 rejects malformed projected identities and evidence structures", as
 });
     }
   });
+
+test("SF2-R1 accepts nullable resolved readiness gaps and finite evidence scalar values", async (t) => {
+  for (const [label, applicability, gap] of [
+    ["applicable resolved", "applicable", null],
+    ["not applicable", "not-applicable", null]
+  ]) {
+    await t.test("readiness " + label, async () => {
+      const valid = clone(currentReport);
+      valid.factory.package.readiness = [{
+        id: "integration-truth",
+        applicability,
+        role: "Caldova synthetic integration owner",
+        gap,
+        evidence: "synthetic-readiness/integration"
+      }];
+      const bp = await openFactory(valid);
+      try {
+        await bp.go("#/plan");
+        assert.ok(bp.view().querySelector('[data-sf2-axis="engineering"]'));
+        assert.deepEqual(bp.errors, []);
+      } finally {
+        await bp.close();
+      }
+    });
+  }
+  for (const value of [null, "passed", true, false, 0, 1.25]) {
+    await t.test("evidence value " + String(value), async () => {
+      const valid = clone(currentReport);
+      valid.factory.board.cards[0].engineering.records[0].evidence[0].value = value;
+      const bp = await openFactory(valid);
+      try {
+        await bp.go("#/plan");
+        assert.ok(bp.view().querySelector('[data-sf2-axis="engineering"]'));
+        assert.deepEqual(bp.errors, []);
+      } finally {
+        await bp.close();
+      }
+    });
+  }
+});
 
 test("SF2-R1 handed-over requires an exact projected delivery", async (t) => {
   const delivered = clone(noReport);
