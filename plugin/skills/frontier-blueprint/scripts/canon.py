@@ -142,22 +142,25 @@ def _merge_factory_pair(bp, dfl, profile):
     if existing_domain is not None:
         domain = existing_domain
         domain_id = domain.get("id")
+        occupied = {
+            row.get("id")
+            for row in domains
+            if isinstance(row, dict) and row is not domain
+        }
         if not domain_id:
             requested_id = (
                 existing_block.get("journey")
                 if existing_block and existing_block.get("journey")
                 else None
             )
-            occupied = {
-                row.get("id")
-                for row in domains
-                if isinstance(row, dict) and row is not domain
-            }
             domain_id = (
                 requested_id
                 if requested_id and requested_id not in occupied
                 else _next_factory_id(domains)
             )
+            domain["id"] = domain_id
+        elif domain_id in occupied:
+            domain_id = _next_factory_id(domains)
             domain["id"] = domain_id
     else:
         requested_id = (

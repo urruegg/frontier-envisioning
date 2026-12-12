@@ -358,6 +358,37 @@ class Sf2Canon(unittest.TestCase):
         self.assertEqual(reference["name"], "Retained reference lane")
         self.assertEqual(reference["stages"], [{"name": "Retained stage"}])
 
+    def test_existing_factory_id_collision_rebinds_without_overwriting_business(self):
+        bp = self.core_blueprint()
+        business = copy.deepcopy(bp["domains"][0])
+        reference = {
+            "id": "D1",
+            "kind": "factory",
+            "name": "Retained factory identity",
+            "stages": [{"name": "Retained stage"}],
+            "agents": [],
+        }
+        bp["domains"].append(reference)
+        bp["factory"] = {
+            "journey": "D1",
+            "title": "Retained method block",
+        }
+
+        added = self.canon.add_canon(
+            bp,
+            self.defaults,
+            parts=("factory",),
+            naming_profile=self.profile,
+        )
+
+        self.assertEqual(bp["domains"][0], business)
+        reference = self.canon.factory_domain(bp)
+        self.assertNotEqual(reference["id"], "D1")
+        self.assertEqual(bp["factory"]["journey"], reference["id"])
+        self.assertIn(f"factory reference {reference['id']}", added)
+        self.assertEqual(reference["name"], "Retained factory identity")
+        self.assertEqual(reference["stages"], [{"name": "Retained stage"}])
+
     def test_conflicting_existing_profile_binding_is_rejected_atomically(self):
         bp = self.core_blueprint()
         bp["domains"].append({
