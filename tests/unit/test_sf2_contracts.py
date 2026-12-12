@@ -110,6 +110,7 @@ class RequirementsPackageContracts(unittest.TestCase):
                 "naming_profile",
                 "features",
                 "acceptance",
+                "subsystems",
                 "work_packages",
                 "material_inventory",
             ],
@@ -392,6 +393,12 @@ class RequirementsPackageContracts(unittest.TestCase):
         prior = self.fixture.package()
         current["revision"] = 2
         current["supersedes"] = {"rp_id": prior["rp_id"], "revision": 1}
+        for acceptance in current["acceptance"]:
+            acceptance["feature"]["rp_revision"] = 2
+        for work_package in current["work_packages"]:
+            work_package["subsystem"]["rp_revision"] = 2
+            for edge in work_package["coverage"]:
+                edge["acceptance"]["rp_revision"] = 2
 
         for container in ([prior], (prior,)):
             checked = model.validate_package(
@@ -511,6 +518,8 @@ class RequirementsPackageContracts(unittest.TestCase):
         for key in ("rp_id", "rp_revision"):
             package = self.fixture.package()
             reference = package["work_packages"][0]["coverage"][0]["acceptance"]
+            reference.pop("rp_id")
+            reference.pop("rp_revision")
             reference[key] = "RP-2026-000" if key == "rp_id" else 1
 
             with self.subTest(key=key), self.assertRaisesRegex(

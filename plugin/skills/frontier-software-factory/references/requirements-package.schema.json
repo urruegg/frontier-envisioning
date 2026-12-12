@@ -15,6 +15,7 @@
     "naming_profile",
     "features",
     "acceptance",
+    "subsystems",
     "work_packages",
     "material_inventory"
   ],
@@ -161,7 +162,7 @@
             "$ref": "#/$defs/text"
           },
           "subsystem": {
-            "$ref": "#/$defs/reference"
+            "$ref": "#/$defs/qualifiedReference"
           },
           "coverage": {
             "type": "array",
@@ -215,6 +216,36 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/reference"
+      }
+    },
+    "split_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "target",
+          "direction",
+          "reason"
+        ],
+        "properties": {
+          "source": {
+            "$ref": "#/$defs/typedQualifiedReference"
+          },
+          "target": {
+            "$ref": "#/$defs/typedQualifiedReference"
+          },
+          "direction": {
+            "enum": [
+              "source-to-target",
+              "target-to-source"
+            ]
+          },
+          "reason": {
+            "$ref": "#/$defs/text"
+          }
+        }
       }
     },
     "material_inventory": {
@@ -295,6 +326,53 @@
           }
         }
       ]
+    },
+    "typedQualifiedReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "reference"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "feature",
+            "acceptance",
+            "work-package",
+            "subsystem"
+          ]
+        },
+        "reference": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "source",
+            "source_version",
+            "rp_id",
+            "rp_revision"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/authoredId"
+            },
+            "source": {
+              "$ref": "#/$defs/text"
+            },
+            "source_version": {
+              "$ref": "#/$defs/text"
+            },
+            "rp_id": {
+              "type": "string",
+              "pattern": "^RP-[0-9]{4}-[0-9]{3}$"
+            },
+            "rp_revision": {
+              "type": "integer"
+            }
+          }
+        }
+      }
     },
     "inventory": {
       "type": "object",

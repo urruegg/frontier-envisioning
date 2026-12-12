@@ -61,18 +61,31 @@ class Fixture:
                     "id": acceptance["id"],
                     "source": acceptance["source"],
                     "source_version": acceptance["source_version"],
-                    "feature": copy.deepcopy(feature),
+                    "feature": {
+                        **copy.deepcopy(feature),
+                        "rp_id": "RP-2026-001",
+                        "rp_revision": 1,
+                    },
                 }
             ],
+            "subsystems": [copy.deepcopy(subsystem)],
             "work_packages": [
                 {
                     "id": "WP-CAL-1",
                     "source": "caldova-planning",
                     "source_version": "synthetic-1",
-                    "subsystem": copy.deepcopy(subsystem),
+                    "subsystem": {
+                        **copy.deepcopy(subsystem),
+                        "rp_id": "RP-2026-001",
+                        "rp_revision": 1,
+                    },
                     "coverage": [
                         {
-                            "acceptance": copy.deepcopy(acceptance),
+                            "acceptance": {
+                                **copy.deepcopy(acceptance),
+                                "rp_id": "RP-2026-001",
+                                "rp_revision": 1,
+                            },
                             "role": "PRIMARY",
                         }
                     ],
@@ -81,7 +94,11 @@ class Fixture:
                     "id": "WP-CAL-2",
                     "source": "caldova-planning",
                     "source_version": "synthetic-1",
-                    "subsystem": copy.deepcopy(subsystem),
+                    "subsystem": {
+                        **copy.deepcopy(subsystem),
+                        "rp_id": "RP-2026-001",
+                        "rp_revision": 1,
+                    },
                     "coverage": [],
                 },
             ],

@@ -33,7 +33,9 @@ _TOP_ORDER = (
     "naming_profile",
     "features",
     "acceptance",
+    "subsystems",
     "work_packages",
+    "split_links",
     "material_inventory",
 )
 _REFERENCE_ORDER = ("id", "source", "source_version")
@@ -156,6 +158,22 @@ def _canonical_shape(package):
             key=lambda item: _reference_key("work-package", item),
         )
     ]
+    if "split_links" in package:
+        result["split_links"] = [
+            {
+                "source": {
+                    "kind": item["source"]["kind"],
+                    "reference": _reference(item["source"]["reference"], qualified=True),
+                },
+                "target": {
+                    "kind": item["target"]["kind"],
+                    "reference": _reference(item["target"]["reference"], qualified=True),
+                },
+                "direction": item["direction"],
+                "reason": item["reason"],
+            }
+            for item in package["split_links"]
+        ]
     result["material_inventory"] = sorted(
         (_ordered(item, _INVENTORY_ORDER) for item in package["material_inventory"]),
         key=lambda item: item["path"].encode("utf-8"),
@@ -348,6 +366,7 @@ _WBS_COLLECTIONS = {
     "feature": "features",
     "acceptance": "acceptance",
     "work-package": "work_packages",
+    "subsystem": "subsystems",
 }
 
 
@@ -476,18 +495,13 @@ def _validate_wbs_semantics(package, package_set):
             package_edges[identity] = {target}
     _wbs_cycle(package_edges)
 
-    subsystem_by_package = {}
     for identity, candidate in packages.items():
         declared = candidate.get("subsystems")
-        if declared is not None:
-            need(isinstance(declared, list), "SF2_PACKAGE_INVALID")
-            subsystem_by_package[identity] = {
-                _wbs_reference_key(item) for item in declared
-            }
-            need(
-                len(subsystem_by_package[identity]) == len(declared),
-                "SF2_PACKAGE_INVALID",
-            )
+        need(isinstance(declared, list) and bool(declared), "SF2_PACKAGE_INVALID")
+        need(
+            len({_wbs_reference_key(item) for item in declared}) == len(declared),
+            "SF2_PACKAGE_INVALID",
+        )
 
         declared = candidate.get("initiatives")
         if declared is not None:
@@ -526,12 +540,9 @@ def _validate_wbs_semantics(package, package_set):
         for work_package in candidate["work_packages"]:
             subsystem = work_package.get("subsystem")
             need(isinstance(subsystem, dict), "SF2_PACKAGE_INVALID")
-            subsystem_key = _wbs_reference_key(subsystem)
-            if identity in subsystem_by_package:
-                need(
-                    subsystem_key in subsystem_by_package[identity],
-                    "SF2_REFERENCE_INVALID",
-                )
+            _wbs_resolve(
+                subsystem, "subsystem", identity, packages, indexes
+            )
             coverage = work_package.get("coverage")
             need(isinstance(coverage, list), "SF2_PACKAGE_INVALID")
             for edge in coverage:
@@ -569,6 +580,40 @@ def _validate_wbs_semantics(package, package_set):
 
     _wbs_cycle(dependency_edges)
     _wbs_cycle(supersession_edges)
+
+    for identity, candidate in packages.items():
+        split_links = candidate.get("split_links", [])
+        need(isinstance(split_links, list), "SF2_PACKAGE_INVALID")
+        for link in split_links:
+            need(
+                isinstance(link, dict)
+                and set(link) == {"source", "target", "direction", "reason"}
+                and link.get("direction") in (
+                    "source-to-target",
+                    "target-to-source",
+                )
+                and isinstance(link.get("reason"), str)
+                and bool(link["reason"].strip()),
+                "SF2_PACKAGE_INVALID",
+            )
+            for endpoint in ("source", "target"):
+                typed = link[endpoint]
+                need(
+                    isinstance(typed, dict)
+                    and set(typed) == {"kind", "reference"}
+                    and typed.get("kind") in _WBS_COLLECTIONS,
+                    "SF2_PACKAGE_INVALID",
+                )
+                reference = typed["reference"]
+                need(
+                    isinstance(reference, dict)
+                    and "rp_id" in reference
+                    and "rp_revision" in reference,
+                    "SF2_REFERENCE_INVALID",
+                )
+                _wbs_resolve(
+                    reference, typed["kind"], identity, packages, indexes
+                )
 
     primary = {}
     for identity, candidate in packages.items():

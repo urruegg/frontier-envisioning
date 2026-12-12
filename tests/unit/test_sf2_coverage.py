@@ -45,8 +45,12 @@ class RequirementsCoverage(unittest.TestCase):
             acceptance["feature"]["id"] += "-EXT"
         for work_package in package["work_packages"]:
             work_package["id"] += "-EXT"
+            work_package["subsystem"]["rp_id"] = rp_id
             for edge in work_package["coverage"]:
                 edge["acceptance"]["id"] += "-EXT"
+                edge["acceptance"]["rp_id"] = rp_id
+        for acceptance in package["acceptance"]:
+            acceptance["feature"]["rp_id"] = rp_id
         return package
 
     def test_valid_c3_fixture_allows_one_primary_contributors_and_references(self):
@@ -88,6 +92,110 @@ class RequirementsCoverage(unittest.TestCase):
             checked["work_packages"][1]["dependencies"],
             [self.reference(package["work_packages"][0])],
         )
+
+    def test_subsystem_registry_is_required_and_resolved_exactly(self):
+        package = self.fixture.package()
+        del package["subsystems"]
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+        ):
+            model.validate_package(package, profile=self.fixture.profile())
+
+        package = self.fixture.package()
+        package["work_packages"][0]["subsystem"]["id"] = "subsystem-missing"
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_REFERENCE_INVALID$"
+        ):
+            model.validate_wbs(package)
+
+        package = self.fixture.package()
+        other = self.external_package()
+        package["work_packages"][1]["subsystem"] = {
+            **self.reference(other["subsystems"][0]),
+            "rp_id": other["rp_id"],
+            "rp_revision": other["revision"],
+        }
+        checked = model.validate_wbs(package, package_set=(other,))
+        self.assertEqual(
+            checked["work_packages"][1]["subsystem"]["rp_id"],
+            "RP-2026-002",
+        )
+
+    def test_split_link_preserves_typed_qualified_endpoints_and_reason(self):
+        package = self.fixture.package()
+        package["split_links"] = [
+            {
+                "source": {
+                    "kind": "feature",
+                    "reference": {
+                        **self.reference(package["features"][0]),
+                        "rp_id": package["rp_id"],
+                        "rp_revision": package["revision"],
+                    },
+                },
+                "target": {
+                    "kind": "work-package",
+                    "reference": {
+                        **self.reference(package["work_packages"][1]),
+                        "rp_id": package["rp_id"],
+                        "rp_revision": package["revision"],
+                    },
+                },
+                "direction": "source-to-target",
+                "reason": "Split review from fulfilment work.",
+            }
+        ]
+
+        checked = model.validate_package(
+            package, profile=self.fixture.profile()
+        )
+
+        self.assertEqual(checked["split_links"], package["split_links"])
+
+    def test_split_links_reject_dangling_and_malformed_references(self):
+        package = self.fixture.package()
+        package["split_links"] = [
+            {
+                "source": {
+                    "kind": "feature",
+                    "reference": {
+                        **self.reference(package["features"][0]),
+                        "rp_id": package["rp_id"],
+                        "rp_revision": package["revision"],
+                    },
+                },
+                "target": {
+                    "kind": "work-package",
+                    "reference": {
+                        **self.reference(package["work_packages"][0]),
+                        "rp_id": package["rp_id"],
+                        "rp_revision": package["revision"],
+                    },
+                },
+                "direction": "source-to-target",
+                "reason": "Synthetic split.",
+            }
+        ]
+        package["split_links"][0]["target"]["reference"]["id"] = "WP-MISSING"
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_REFERENCE_INVALID$"
+        ):
+            model.validate_wbs(package)
+
+        package = self.fixture.package()
+        package["split_links"] = [
+            {
+                "source": self.reference(package["features"][0]),
+                "target": self.reference(package["work_packages"][0]),
+                "direction": "sideways",
+                "reason": "",
+                "extra": True,
+            }
+        ]
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_PACKAGE_INVALID$"
+        ):
+            model.validate_package(package, profile=self.fixture.profile())
 
     def test_optional_initiative_and_scalar_feature_and_wp_dimensions(self):
         package = self.fixture.package()
