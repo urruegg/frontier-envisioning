@@ -548,6 +548,51 @@ class Sf2Canon(unittest.TestCase):
         ]
         self.assertEqual(len(ids), len(set(ids)))
 
+    def test_duplicate_factory_agent_ids_are_distinct_and_refs_use_first(self):
+        bp = self.core_blueprint()
+        reference = {
+            "id": "D1",
+            "kind": "factory",
+            "name": "Duplicate legacy lane",
+            "agents": [
+                {"id": "D1-A01", "name": "First legacy agent"},
+                {
+                    "id": "D1-A01",
+                    "name": "Second legacy agent",
+                    "refs": ["D1-A01"],
+                },
+            ],
+            "stages": [],
+        }
+        bp["domains"].append(reference)
+        bp["factory"] = {
+            "journey": "D1",
+            "roles": [{"id": "D1-A01", "decides": "D1-A01"}],
+        }
+
+        self.canon.add_canon(
+            bp,
+            self.defaults,
+            parts=("factory",),
+            naming_profile=self.profile,
+        )
+
+        factory = self.canon.factory_domain(bp)
+        self.assertNotEqual(factory["id"], "D1")
+        ids = [agent["id"] for agent in factory["agents"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(factory["agents"][1]["refs"], [ids[0]])
+        self.assertEqual(bp["factory"]["roles"][0]["id"], ids[0])
+        self.assertEqual(bp["factory"]["roles"][0]["decides"], ids[0])
+        self.assertEqual(bp["factory"]["id_map"]["D1-A01"], ids[0])
+        all_ids = [
+            row.get("id")
+            for domain in bp["domains"]
+            for row in [domain.get("orchestrator")] + list(domain.get("agents") or [])
+            if isinstance(row, dict) and row.get("id")
+        ]
+        self.assertEqual(len(all_ids), len(set(all_ids)))
+
     def test_conflicting_existing_profile_binding_is_rejected_atomically(self):
         bp = self.core_blueprint()
         bp["domains"].append({
