@@ -419,20 +419,18 @@ def _wbs_resolve(reference, kind, local, packages, indexes):
     if qualified:
         package_key = (reference["rp_id"], reference["rp_revision"])
         need(package_key in packages, "SF2_REFERENCE_INVALID")
+        match = indexes[package_key][kind].get(key)
+        need(match is not None, "SF2_REFERENCE_INVALID")
+        return match
     else:
-        package_key = local
-        local_match = indexes[local][kind].get(key)
-        if local_match is not None:
-            return local_match
         candidates = [
-            (candidate, index[kind][key])
+            index[kind][key]
             for candidate, index in indexes.items()
-            if candidate != local and key in index[kind]
+            if key in index[kind]
+            and (candidate == local or candidate[0] != local[0])
         ]
-        need(not candidates, "SF2_REFERENCE_INVALID")
-    match = indexes[package_key][kind].get(key)
-    need(match is not None, "SF2_REFERENCE_INVALID")
-    return match
+        need(len(candidates) == 1, "SF2_REFERENCE_INVALID")
+        return candidates[0]
 
 
 def _validate_wbs_semantics(package, package_set):
@@ -573,22 +571,21 @@ def _validate_wbs_semantics(package, package_set):
     _wbs_cycle(supersession_edges)
 
     primary = {}
-    for work_package in package["work_packages"]:
-        for edge in work_package["coverage"]:
-            if edge["role"] != "PRIMARY":
+    for identity, candidate in packages.items():
+        for work_package in candidate["work_packages"]:
+            for edge in work_package["coverage"]:
+                if edge["role"] != "PRIMARY":
+                    continue
+                target = _wbs_resolve(
+                    edge["acceptance"], "acceptance", identity, packages, indexes
+                )
+                primary.setdefault(target, 0)
+                primary[target] += 1
+    for identity, candidate in packages.items():
+        for acceptance in candidate["acceptance"]:
+            if acceptance.get("applicability", "selected") != "selected":
                 continue
-            target = _wbs_resolve(
-                edge["acceptance"], "acceptance", current, packages, indexes
-            )
-            primary.setdefault(target, 0)
-            primary[target] += 1
-    for key, target in indexes[current]["acceptance"].items():
-        row = next(
-            item
-            for item in package["acceptance"]
-            if _wbs_entity_key(item) == key
-        )
-        if row.get("applicability", "selected") == "selected":
+            target = indexes[identity]["acceptance"][_wbs_entity_key(acceptance)]
             need(primary.get(target) == 1, "SF2_PRIMARY_COVERAGE")
 
     return copy.deepcopy(package)
@@ -743,6 +740,7 @@ def validate_package(package, *, package_set=(), profile):
     schema = _installed_schema()
     _shape_failure(package, schema, profile)
     _semantic_failure(package, package_set)
+    validate_wbs(package, package_set=package_set)
     checked = _canonical_shape(copy.deepcopy(package))
     need(len(encoded(checked)) <= MIB, "SF2_PACKAGE_INVALID")
     return checked

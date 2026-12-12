@@ -35,6 +35,20 @@ class RequirementsCoverage(unittest.TestCase):
             "source_version": value["source_version"],
         }
 
+    def external_package(self, rp_id="RP-2026-002"):
+        package = self.fixture.package()
+        package["rp_id"] = rp_id
+        for feature in package["features"]:
+            feature["id"] += "-EXT"
+        for acceptance in package["acceptance"]:
+            acceptance["id"] += "-EXT"
+            acceptance["feature"]["id"] += "-EXT"
+        for work_package in package["work_packages"]:
+            work_package["id"] += "-EXT"
+            for edge in work_package["coverage"]:
+                edge["acceptance"]["id"] += "-EXT"
+        return package
+
     def test_valid_c3_fixture_allows_one_primary_contributors_and_references(self):
         package = self.fixture.package()
         primary = package["work_packages"][0]["coverage"][0]
@@ -125,6 +139,15 @@ class RequirementsCoverage(unittest.TestCase):
         excluded["work_packages"][0]["coverage"] = []
         self.assertEqual(model.validate_wbs(excluded)["acceptance"][0]["id"], "AC-CAL-17")
 
+    def test_validate_package_invokes_accountability_validation_after_shape(self):
+        package = self.fixture.package()
+        package["work_packages"][0]["coverage"] = []
+
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_PRIMARY_COVERAGE$"
+        ):
+            model.validate_package(package, profile=self.fixture.profile())
+
     def test_rejects_dangling_acceptance_feature_and_wp_references(self):
         cases = []
         package = self.fixture.package()
@@ -195,9 +218,8 @@ class RequirementsCoverage(unittest.TestCase):
 
     def test_qualified_cross_package_reference_resolves_exact_revision(self):
         package = self.fixture.package()
-        other = copy.deepcopy(package)
-        other["rp_id"] = "RP-2026-002"
-        reference = copy.deepcopy(package["acceptance"][0])
+        other = self.external_package()
+        reference = copy.deepcopy(other["acceptance"][0])
         reference = {
             **self.reference(reference),
             "rp_id": other["rp_id"],
@@ -238,6 +260,56 @@ class RequirementsCoverage(unittest.TestCase):
             common.FactoryError, r"^SF2_REFERENCE_INVALID$"
         ):
             model.validate_wbs(qualified, package_set=(other,))
+
+    def test_unqualified_reference_rejects_local_and_external_duplicate(self):
+        package = self.fixture.package()
+        other = copy.deepcopy(package)
+        other["rp_id"] = "RP-2026-002"
+        reference = copy.deepcopy(package["acceptance"][0])
+        package["work_packages"][1]["coverage"] = [
+            {"acceptance": reference, "role": "REFERENCE"}
+        ]
+
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_REFERENCE_INVALID$"
+        ):
+            model.validate_wbs(package, package_set=(other,))
+
+    def test_primary_coverage_is_aggregated_for_cross_package_acceptance(self):
+        package = self.fixture.package()
+        other = self.external_package()
+        other["work_packages"][0]["coverage"] = []
+        external = {
+            **self.reference(other["acceptance"][0]),
+            "rp_id": other["rp_id"],
+            "rp_revision": other["revision"],
+        }
+        package["work_packages"][1]["coverage"] = [
+            {"acceptance": external, "role": "PRIMARY"}
+        ]
+
+        checked = model.validate_wbs(package, package_set=(other,))
+
+        self.assertEqual(
+            checked["work_packages"][1]["coverage"][0]["role"], "PRIMARY"
+        )
+
+    def test_cross_package_acceptance_rejects_two_primary_owners(self):
+        package = self.fixture.package()
+        other = self.external_package()
+        external = {
+            **self.reference(other["acceptance"][0]),
+            "rp_id": other["rp_id"],
+            "rp_revision": other["revision"],
+        }
+        package["work_packages"][1]["coverage"] = [
+            {"acceptance": external, "role": "PRIMARY"}
+        ]
+
+        with self.assertRaisesRegex(
+            common.FactoryError, r"^SF2_PRIMARY_COVERAGE$"
+        ):
+            model.validate_wbs(package, package_set=(other,))
 
 
 if __name__ == "__main__":

@@ -242,12 +242,30 @@ class RequirementsPackageContracts(unittest.TestCase):
                     "id": "WP-CAL-3",
                     "source": "aardvark-planning",
                     "source_version": "synthetic-2",
+                    "coverage": [
+                        {
+                            "acceptance": {
+                                field: first["acceptance"][1][field]
+                                for field in ("id", "source", "source_version")
+                            },
+                            "role": "PRIMARY",
+                        }
+                    ],
                 },
                 {
                     **copy.deepcopy(package["work_packages"][0]),
                     "id": "WP-CAL-0",
                     "source": "caldova-planning",
                     "source_version": "synthetic-0",
+                    "coverage": [
+                        {
+                            "acceptance": {
+                                field: first["acceptance"][2][field]
+                                for field in ("id", "source", "source_version")
+                            },
+                            "role": "PRIMARY",
+                        }
+                    ],
                 },
             ]
         )
@@ -399,6 +417,24 @@ class RequirementsPackageContracts(unittest.TestCase):
         current["rp_id"] = "RP-2026-002"
         current["handover_scope"] = "service-request-review-and-fulfilment"
         current["supersedes"] = {"rp_id": prior["rp_id"], "revision": prior["revision"]}
+        for acceptance in prior["acceptance"]:
+            acceptance["feature"].update(
+                rp_id=prior["rp_id"], rp_revision=prior["revision"]
+            )
+        for work_package in prior["work_packages"]:
+            for edge in work_package["coverage"]:
+                edge["acceptance"].update(
+                    rp_id=prior["rp_id"], rp_revision=prior["revision"]
+                )
+        for acceptance in current["acceptance"]:
+            acceptance["feature"].update(
+                rp_id=current["rp_id"], rp_revision=current["revision"]
+            )
+        for work_package in current["work_packages"]:
+            for edge in work_package["coverage"]:
+                edge["acceptance"].update(
+                    rp_id=current["rp_id"], rp_revision=current["revision"]
+                )
 
         checked = model.validate_package(
             current,
