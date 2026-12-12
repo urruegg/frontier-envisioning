@@ -9,15 +9,15 @@ import copy
 import json
 import os
 from pathlib import Path
-import re
 
 import factory_archive as archive
+import factory_contract as legacy_contract
+import export_requirements
 import factory_projection as projection
 from factory_common import (
     FactoryError,
     MIB,
     claim_path,
-    conforms,
     decode,
     digest,
     need,
@@ -37,16 +37,6 @@ MARKDOWN_OUTPUT = "requirements-package.md"
 READ_BUDGET = 64 * MIB
 MAPPING_SCHEMA = "frontier-requirements-migration/1.0"
 LEGACY_SCHEMA_VERSION = "1.0"
-ROLE_FIELDS = (
-    "prd",
-    "solution-design",
-    "decisions",
-    "it-readiness",
-    "identity",
-    "blueprint",
-    "value",
-    "finops",
-)
 READINESS_GAPS = (
     ("integration-truth", "Integration truth is not established by legacy intake."),
     (
@@ -185,99 +175,26 @@ def _legacy_schema():
 
 def _validate_legacy(legacy, source_root, remaining):
     schema = _legacy_schema()
-    need(
-        isinstance(legacy, dict)
-        and legacy.get("schema_version") == LEGACY_SCHEMA_VERSION
-        and conforms(schema, legacy),
-        "SF2_EXPORT_INVALID",
-    )
+    need(isinstance(legacy, dict), "SF2_EXPORT_INVALID")
     # The historical contract remains a validator input, not an output producer.
     need(
         schema.get("$id") == "urn:frontier-agent-factory:intake:1.0",
         "SF2_EXPORT_INVALID",
     )
-    selected_rows = legacy["selected_solutions"]
-    selected = {row["solution_id"] for row in selected_rows}
-    need(len(selected) == len(selected_rows), "SF2_EXPORT_INVALID")
-    all_ids = [row["solution_id"] for row in selected_rows]
-    for field in ("artifacts", "requirements", "gaps", "decisions"):
-        all_ids.extend(row["id"] for row in legacy[field])
-    need(len(all_ids) == len(set(all_ids)), "SF2_EXPORT_INVALID")
-    for field in ("requirements", "gaps", "decisions"):
-        for row in legacy[field]:
-            need(row["solution_id"] in selected, "SF2_EXPORT_INVALID")
-    for row in legacy["requirements"]:
-        need(bool(row["acceptance_criteria"]), "SF2_EXPORT_INVALID")
-
-    expected_method = (
-        "exported-files"
-        if legacy["source"]["kind"] == "exported-package"
-        else "exact-file-download"
-    )
-    need(
-        legacy["acquisition"]["method"] == expected_method,
-        "SF2_EXPORT_INVALID",
-    )
-    accepted = legacy["review"]["status"] == "accepted"
-    if accepted:
-        need(legacy["review"]["approval"] is not None, "SF2_EXPORT_INVALID")
-        need(legacy["transfer"]["permission"] == "approved", "SF2_EXPORT_INVALID")
-        for requirement in legacy["requirements"]:
-            need(requirement["solution_id"] in selected, "SF2_EXPORT_INVALID")
-        for field in ("gaps", "decisions"):
-            need(
-                all(
-                    not row["blocking"] or row["status"] == "resolved"
-                    for row in legacy[field]
-                ),
-                "SF2_EXPORT_INVALID",
-            )
-    if legacy["transfer"]["permission"] == "approved":
-        need(legacy["transfer"]["approval"] is not None, "SF2_EXPORT_INVALID")
-
-    roles = set()
+    legacy_contract.validate_legacy_semantics(legacy, schema)
+    need(legacy["schema_version"] == LEGACY_SCHEMA_VERSION, "SF2_EXPORT_INVALID")
     originals = []
     seen_source_paths = {}
     for row in legacy["artifacts"]:
-        need(
-            all(solution in selected for solution in row["solution_ids"]),
-            "SF2_EXPORT_INVALID",
-        )
         if row["status"] == "not-applicable":
-            roles.add((row["solution_ids"][0], row["role"]))
-            need(
-                row["source"] is None
-                and row["baseline"] is None
-                and row["transformation"] is None,
-                "SF2_EXPORT_INVALID",
-            )
             continue
-        need(row["status"] == "provided", "SF2_EXPORT_INVALID")
-        roles.add((row["solution_ids"][0], row["role"]))
         name = _portable(row["source"]["path"])
         canonical = claim_path(seen_source_paths, name, repeat=True)
-        need(
-            re.fullmatch(r"[0-9a-f]{64}", row["source"]["sha256"]) is not None
-            and re.fullmatch(r"[0-9a-f]{64}", row["baseline"]["sha256"])
-            is not None,
-            "SF2_EXPORT_INVALID",
-        )
         raw = _read(source_root, canonical, min(16 * MIB, remaining))
         remaining -= len(raw)
         need(remaining >= 0 and raw, "SF2_EXPORT_INVALID")
         need(digest(raw) == row["source"]["sha256"], "SF2_EXPORT_INVALID")
         transformation = row["transformation"]["kind"]
-        if transformation == "none":
-            need(
-                row["source"]["sha256"] == row["baseline"]["sha256"],
-                "SF2_EXPORT_INVALID",
-            )
-        else:
-            need(
-                row["source"]["sha256"] != row["baseline"]["sha256"]
-                and row["transformation"]["approval"] is not None,
-                "SF2_EXPORT_INVALID",
-            )
         originals.append(
             {
                 "id": row["id"],
@@ -294,11 +211,6 @@ def _validate_legacy(legacy, source_root, remaining):
                 "source_version": row["source"]["version"],
                 "transformation": transformation,
             }
-        )
-    for solution in selected:
-        need(
-            all((solution, role) in roles for role in ROLE_FIELDS),
-            "SF2_EXPORT_INVALID",
         )
     originals.sort(key=lambda row: (row["id"].encode("utf-8"), row["path"].encode("utf-8")))
     return originals, remaining
@@ -529,6 +441,8 @@ def _receipt(legacy_raw, mapping_raw, legacy, package, originals, entries):
     output_rows = [
         {
             "path": name,
+            "role": "other",
+            "classification": "generated",
             "sha256": digest(raw),
             "bytes": len(raw),
             "mode": "0644",
@@ -605,9 +519,9 @@ def _migrate(args):
     try:
         publication = archive.publish_directory(staged, output)
         staged = None
-        for name, (expected, _mode) in entries.items():
-            actual = _read(output, name, len(expected))
-            need(actual == expected, "SF2_EXPORT_INVALID")
+        export_requirements._verify_published_output(
+            output, receipt_value, publication[0]
+        )
         archive.publish_new(receipt, receipt_raw)
     except (FactoryError, OSError):
         if publication is not None:

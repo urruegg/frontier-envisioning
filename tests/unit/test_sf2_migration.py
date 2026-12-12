@@ -234,7 +234,7 @@ class Migration(unittest.TestCase):
         legacy = copy.deepcopy(self.legacy)
         legacy["schema_version"] = "9.9"
         self.legacy_path.write_bytes(common.encoded(legacy))
-        self.assert_refused()
+        self.assert_refused("FACTORY_INTAKE_SCHEMA")
 
         self.legacy_path.write_bytes(common.encoded(self.legacy))
         self.mapping = original_mapping
@@ -352,6 +352,81 @@ class Migration(unittest.TestCase):
 
         self.assertEqual(original.read_bytes(), before)
         self.assertEqual(alias.read_bytes(), before)
+
+    def test_legacy_semantics_reject_missing_roles_requirements_and_approval(self):
+        mutations = (
+            (
+                "missing-role",
+                lambda value: value["artifacts"].pop(),
+                "FACTORY_APPLICABILITY",
+            ),
+            (
+                "uncovered-solution",
+                lambda value: value["requirements"].clear(),
+                "FACTORY_ACCEPTANCE",
+            ),
+            (
+                "new-solution-without-requirement",
+                lambda value: (
+                    value["selected_solutions"].append(
+                        {
+                            **copy.deepcopy(value["selected_solutions"][0]),
+                            "solution_id": "caldova-reporting",
+                            "agent_ids": ["reporting-agent"],
+                        }
+                    ),
+                    [
+                        row["solution_ids"].append("caldova-reporting")
+                        for row in value["artifacts"]
+                    ],
+                ),
+                "FACTORY_ACCEPTANCE",
+            ),
+            (
+                "missing-transformation-approval",
+                lambda value: value["artifacts"]
+                [next(
+                    index
+                    for index, row in enumerate(value["artifacts"])
+                    if row["role"] == "blueprint"
+                )]["transformation"]
+                .update(approval=None),
+                "FACTORY_TRANSFORMATION",
+            ),
+        )
+        for name, mutate, expected in mutations:
+            with self.subTest(name=name):
+                value = copy.deepcopy(self.legacy)
+                mutate(value)
+                self.legacy_path.write_bytes(common.encoded(value))
+                self.out = self.root / ("semantics-" + name)
+                self.receipt = self.root / (
+                    "semantics-" + name + ".receipt.json"
+                )
+                self.assert_refused(expected)
+
+    def test_published_tree_is_reverified_before_receipt(self):
+        publish_directory = migration.archive.publish_directory
+
+        def mutate_after_publish(temporary, output):
+            result = publish_directory(temporary, output)
+            (output / "unexpected.txt").write_text(
+                "not in the migration inventory", encoding="utf-8"
+            )
+            return result
+
+        with mock.patch.object(
+            migration.archive,
+            "publish_directory",
+            side_effect=mutate_after_publish,
+        ):
+            status, stdout = self.call()
+        self.assertEqual(status, 1, stdout)
+        self.assertEqual(json.loads(stdout)["error"], "SF2_EXPORT_INVALID")
+        self.assertFalse(self.receipt.exists())
+        self.assertFalse((self.out / "requirements-package.json").exists())
+        self.assertFalse((self.out / "requirements-package.md").exists())
+        self.assertTrue((self.out / "unexpected.txt").exists())
 
 
 if __name__ == "__main__":
