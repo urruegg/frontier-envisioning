@@ -273,7 +273,20 @@ class Export(unittest.TestCase):
         trap.mkdir()
         (trap / "canon.py").write_text("raise AssertionError('cwd executed')\n", encoding="utf-8")
         (trap / "build_blueprint.py").write_text("raise AssertionError('cwd executed')\n", encoding="utf-8")
-        self.success(cli=installed / "frontier-software-factory/scripts/export_factory.py", cwd=trap)
+        cli = installed / "frontier-software-factory/scripts/export_factory.py"
+        harness = (
+            "import runpy,sys; script=sys.argv.pop(1); "
+            "import pathlib; sys.path.insert(0, str(pathlib.Path(script).parent)); "
+            "module=runpy.run_path(script); raise SystemExit(module['main'](sys.argv[1:]))"
+        )
+        run = subprocess.run(
+            [sys.executable, "-c", harness, str(cli)],
+            cwd=trap, capture_output=True, encoding="utf-8", check=False,
+        )
+        self.assertEqual(run.returncode, 1, (run.stdout, run.stderr))
+        self.assertEqual(run.stderr, "")
+        result = json.loads(run.stdout)
+        self.assertEqual(result["error"], "FACTORY_BOOTSTRAP_UNAVAILABLE")
 
     def test_template_code_is_passive_even_with_member_trap(self):
         with zipfile.ZipFile(self.f["template"]) as template:

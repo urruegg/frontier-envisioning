@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.6 |
+| Version | 0.7 |
 | Date | 2026-12-12 |
 | Author | AI assistant; AI-assisted planning and actual decision/evidence recording |
-| Status | C0-C3/N1-N3/A1-A2/P1-P3/B1-B2/R1-R2/D1-D2 complete locally and reviewed; T1/T2 blocked on an actual renamed receiver; D3 pending merge/validation; no release or deployment |
+| Status | C0-C3/N1-N3/A1-A2/P1-P3/B1-B2/R1-R2/D1-D2 and final local D3 validation complete; T1/T2 blocked on an actual renamed receiver; PR handover pending; no merge, release or deployment |
 | Scope | Eight proposed bounded M work packages for product 2.0.0; no milestone or release-date commitment |
 | References | [Catalogue](README.md), [Epic #119](https://github.com/urruegg/frontier-envisioning/issues/119), [Issue #121](https://github.com/urruegg/frontier-envisioning/issues/121), [Idea](../ideas/2026-12-11-software-factory-2.md), [Design](../specs/2026-12-11-software-factory-2-design.md), [Plan](../plans/2026-12-11-software-factory-2-plan.md), [Decision receipt](https://github.com/urruegg/frontier-envisioning/issues/119#issuecomment-7617648191), [PR #128](https://github.com/urruegg/frontier-envisioning/pull/128), [PRD](../prd.md), [Architecture/B.9](../solution-design.md), [Working agreement](../../AGENTS.md) |
 
@@ -66,7 +66,7 @@ not an invented business/transfer approver.
 | [SF2-B #122](https://github.com/urruegg/frontier-envisioning/issues/122) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-C, SF2-A | B1/B2 implemented locally and reviewed: qualified baseline JSON/Markdown and independent Blueprint state projection; notes/export cannot establish engineering state. Not merged. | B1/B2 commits, 68+ B2 focused/shared PRD tests, package and type-safe cache evidence |
 | [SF2-R #123](https://github.com/urruegg/frontier-envisioning/issues/123) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | SF2-N, SF2-A, SF2-P, SF2-B | R1/R2 implemented locally and reviewed: read-only evidence board, exact environment/source/revision projection, Caldova demo, DOM and browser cases. Not merged. | Renderer commits from `8de7910` through `4937019`, focused DOM/browser evidence and generated-template updates |
 | [SF2-T #127](https://github.com/urruegg/frontier-envisioning/issues/127) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | Actual renamed compatible receiving template and pin | **Blocked.** T1 needs a human-renamed receiver and reviewed compatible pin; T2 needs that actual receiver's execution, not the retained 1.x fixture or a mock. Bootstrap therefore remains an explicit pre-I/O refusal. | No stale/main/old-template fallback; full 2.0.0 delivery cannot be recommended |
-| [SF2-D #126](https://github.com/urruegg/frontier-envisioning/issues/126) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | Reviewed product slices; T tracked as a separate blocker | D1/D2 implemented locally and reviewed: current guidance, ADR, package isolation and finite measured 2.0 demo/raster profile. D3 remains pending integrated validation, draft PR handover and merge. | D2 commits through `0928af8`; strict docs/package/diff evidence belongs to D1 and does not close T or D3 |
+| [SF2-D #126](https://github.com/urruegg/frontier-envisioning/issues/126) | [Idea](../ideas/2026-12-11-software-factory-2.md) | [Design](../specs/2026-12-11-software-factory-2-design.md) | [Plan](../plans/2026-12-11-software-factory-2-plan.md) | `@urruegg` | Reviewed product slices; T tracked as a separate blocker | D1/D2 implemented locally and reviewed: current guidance, ADR, package isolation and finite measured 2.0 demo/raster profile. Final D3 local L1/L2 validation passed; draft PR handover remains. | D2 commits through `0928af8`; final local L1/L2 evidence below; receiver execution remains SF2-T |
 
 ## Execution and stop conditions
 
@@ -136,7 +136,7 @@ template/Cowork acceptance.
 
 ## Current evidence chronology
 
-SPRINT-018 revision 0.6 is the current status record. Earlier draft-time
+SPRINT-018 revision 0.7 is the current status record. Earlier draft-time
 blocked-C0 paragraphs are historical snapshots, superseded for readiness by
 the human-merged planning and C0 fingerprint PRs #128/#129.
 
@@ -145,8 +145,8 @@ with focused TDD, specification and quality review evidence. D2 completed the
 installed-package/raster integration at the 2.0.0 candidate profile. D1 is the
 current documentation and generated-install update. T1/T2 remain blocked:
 there is no actual renamed receiving template, compatible pin and executed
-receiver evidence. D3 is pending final integrated validation, a draft PR
-handoff and merge; it cannot be claimed complete while T remains blocked.
+receiver evidence. D3 final local integrated validation is complete; a draft PR
+handoff and human merge remain. This does not close T1/T2.
 
 The 12 December local D1 validation is limited to strict documentation,
 package generation and `git diff --check`, as requested for this documentation
@@ -159,3 +159,19 @@ slice. Parent validation returned:
 
 No full gate, receiver, host, release, deployment or protected-label claim is
 made here.
+
+Final local D3 validation on `feat/121-software-factory-contracts` passed:
+
+- `python tools/dev.py check`: all local L1 gates completed; 1,537 Python
+  tests passed with 23 qualified skips and 5,045 subtests passed; plugin
+  self-test, package, Caldova demo, documentation-demo verification, DOM and
+  neutrality passed. Published-release comparison was correctly not performed
+  because no retained offline 2.0.0 release evidence exists.
+- `python tools/dev.py site e2e`: the showcase build and all 105 Chromium
+  Playwright tests passed; the command ended `ALL GATES PASSED`.
+- The current 2.0.0 package SHA256 is
+  `2d21da6a245a74daa2593f0a7faa627f4858e7211f8306f2ad2958097ffcc4eb`.
+
+This is final local implementation evidence only. It is not a human merge,
+formal GitHub review of implementation commits, receiver execution, release,
+host, tenant or deployment approval.

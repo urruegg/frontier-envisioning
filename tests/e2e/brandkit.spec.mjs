@@ -12,7 +12,7 @@ test("ten actual skill references decode with distinct pixels and matching silho
   const manifest = JSON.parse(await readFile(path.join(ROOT, "docs/brandkit/manifest.json"), "utf8"));
   expect(manifest.schema).toBe("frontier-skill-brandkit/1.0");
   expect(manifest.skills).toHaveLength(10);
-  expect(manifest.version).toBe("1.13.0");
+  expect(manifest.version).toBe("2.0.0");
   expect(manifest.skills.find(skill => skill.name === "frontier-workspace")).toMatchObject({
     native_icon: "FolderOpen", glyph: "folder-open", maturity: "preview", optional: true
   });

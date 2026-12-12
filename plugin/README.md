@@ -428,7 +428,8 @@ It adds no business-agent runtime, SDK, application or tenant loader.
 
 Historical 1.x extracted-package and receiver evidence is retained, but it is
 not proof of the renamed 2.0 receiver. Local C/N/A/P/B/R/D1-D2 slices are
-reviewed; T1/T2 and D3 remain blockers to full completion. Factory's
+reviewed and D3 local L1/L2 validation passed; T1/T2, draft PR handover and
+human merge remain blockers to full completion. Factory's
 consolidated [exclusions and guardrails](skills/frontier-software-factory/SKILL.md#guardrails)
 retain the existing controls. See the
 [retained request and intake contract](skills/frontier-software-factory/references/handover-contract.md).

@@ -29,10 +29,10 @@ documented below; it does not generate runnable MCP/React/SwiftUI applications.
 reviewed Requirements Package, explicitly migrates supported 1.x intake,
 reports independent Capability Baseline evidence and projects the optional
 read-only Software Factory board in the Blueprint. Local C/N/A/P/B/R/D1-D2
-slices are reviewed. Repository bootstrap still refuses before I/O because
-T1/T2 require an actual renamed compatible receiver; D3 validation/merge is
-pending. This does not change the published 1.13.0 bytes or grant release,
-host, tenant or transfer approval.
+slices are reviewed and final D3 L1/L2 validation passed. Repository bootstrap
+still refuses before I/O because T1/T2 require an actual renamed compatible
+receiver; draft PR handover and human merge remain pending. This does not change
+the published 1.13.0 bytes or grant release, host, tenant or transfer approval.
 
 **Historical [1.12.0 publication, 4 December 2026](https://github.com/urruegg/frontier-envisioning/releases/tag/v1.12.0).**
 It retains the offline

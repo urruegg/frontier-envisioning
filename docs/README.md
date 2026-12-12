@@ -26,9 +26,9 @@ explicit offline plan/check, not remote creation or a financial gate.
 The immutable 1.12.0 ZIP retains its original UX Preview metadata.
 Current unreleased 2.0.0 source adds package-first Software Factory behaviour:
 reviewed RP export/migration, independent Capability Baseline evidence and a
-read-only Blueprint board. C/N/A/P/B/R/D1-D2 are locally reviewed. Actual
-renamed-receiver T1/T2 and final D3 validation/merge remain pending, so
-repository bootstrap still refuses before I/O.
+read-only Blueprint board. C/N/A/P/B/R/D1-D2 are locally reviewed and final D3
+L1/L2 validation passed. Actual renamed-receiver T1/T2, draft PR handover and
+human merge remain pending, so repository bootstrap still refuses before I/O.
 Use [SPRINT-017](sprints/SPRINT-017-control-plane-workspace.md) for actual
 approval and source-qualified progress, not release/deployment certification.
 The sole human maintainer is [@urruegg](https://github.com/urruegg).

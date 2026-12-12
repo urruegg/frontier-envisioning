@@ -5,7 +5,7 @@
 | Version | 1.23 |
 | Date | 2026-12-12 |
 | Author | Urs Rüegg (original product document); Copilot (AI-assisted split, accessibility maintenance, selective intake, 1.9.1 prose and 1.9.2 candidate notes); AI assistant (1.10.0 candidate prose preparation); Copilot SDK (verification evidence); Copilot (AI-assisted #61 process correction prose); AI assistant (AI-assisted #70 release evidence guidance); Copilot (AI-assisted #78 Factory candidate prose); Copilot (AI-assisted #81 distribution/routing prose); AI assistant (AI-assisted #95 compatibility checkpoint) |
-| Status | Published 1.13.0 remains immutable; unreleased 2.0.0 Software Factory architecture is locally implemented/reviewed with T/D3 blockers |
+| Status | Published 1.13.0 remains immutable; unreleased 2.0.0 Software Factory architecture is locally implemented/reviewed and D3 L1/L2 passed, with receiver/handover blockers; no release or formal approval implied |
 | Scope | Package-first Software Factory flow and verification plus historical UX/Workspace, wiki and release architecture |
 | References | [Product requirements](prd.md), [Product context](prd.md#product-context-and-provenance), [Docs](README.md), [D2 plan](plans/2026-11-09-documentation-foundation-plan.md), [Layout amendment](specs/2026-11-10-documentation-layout-design.md), [1.7 intake plan](plans/2026-11-10-handover-1.7-intake-plan.md), [SPRINT-004](sprints/SPRINT-004-handover-1.9-preview-finops.md), [Issue #33](https://github.com/urruegg/frontier-envisioning/issues/33), [SPRINT-006](sprints/SPRINT-006-version-1.9.2.md), [Baseline spec](specs/2026-11-12-agent-finops-baseline-design.md), [SPRINT-007](sprints/SPRINT-007-agent-finops-baseline.md), [Correction spec](specs/2026-11-17-process-governance-sap-grounding-design.md), [Correction plan](plans/2026-11-17-process-governance-sap-grounding-plan.md), [SPRINT-011](sprints/SPRINT-011-process-grounding-and-optional-systems.md), [Prose #61](https://github.com/urruegg/frontier-envisioning/issues/61), [Release evidence spec](specs/2026-11-24-release-evidence-simplification-design.md), [Human adoption handover](engineering/release-evidence-adoption.md) |
 
@@ -45,7 +45,9 @@ by identity, RP export and Blueprint-generated text.
 C0-C3/N1-N3/A1-A2/P1-P3/B1-B2/R1-R2/D1-D2 are complete in the local
 reviewed branch. T1/T2 still require the actual renamed receiving repository,
 compatible pin and executed validator. Bootstrap therefore remains an explicit
-pre-I/O refusal. D3 awaits integrated validation and merge handoff.
+pre-I/O refusal. Final local D3 L1/L2 validation passed; draft PR handover and
+human merge remain. This candidate is not a release, host, tenant, transfer or
+deployment approval.
 
 ## 1.12.0 User Experience flow
 
@@ -1731,30 +1733,6 @@ Availability snapshot (22 October 2026, per sources): Microsoft 365 E7 and Agent
 Versioning follows semantic versioning; `manifest.json` and `plugin.json` must carry the same version (checked by the package builder). Builder metadata (`packageMetadata.json` with builder name, environment id, creator id and owners) is environment-specific and added by the publisher when the target catalogue requires it (TD-04).
 
 ## B.9 Quality and testing
-
-### Software Factory 2.0 local reviewed checkpoint (12 December 2026)
-
-Local implementation evidence on `feat/121-software-factory-contracts` covers
-the reviewed C/N/A/P/B/R/D1-D2 slices:
-
-| Area | Current local evidence | Remaining boundary |
-|---|---|---|
-| C0-C3 | Approved exact plan/C0 fingerprint, 2.0.0 rename, finite registration and strict RP contract/projection | Not merged/released |
-| N1-N3 | One profile, identity consumer, scoped terminology and profile-backed Blueprint method phases | Product routing remains explicit |
-| A1-A2 | Global WBS accountability, split links, readiness and immutable sign-off | Review does not grant implementation permission |
-| P1-P3 | RP export, exact published tree/privacy/financial checks and explicit unsigned legacy migration | No repository bootstrap |
-| B1-B2 | Exact evidence-bound Capability Baseline and independent Blueprint board input | Reported evidence is not authenticated live state |
-| R1-R2 | Generated evidence board, Caldova demo and focused DOM/browser regressions | Final D3 integration remains pending |
-| D1-D2 | Current authority/reader docs, installed-package isolation and finite measured 2.0 raster profile | Final strict package evidence is recorded with D1 |
-
-T1/T2 are **blocked**: the actual renamed compatible receiving template, pin
-and executable receiver evidence do not exist in this branch's evidence.
-Retained 1.x receiver fixtures are not a renamed-receiver pass. D3 therefore
-remains pending final integrated validation, draft PR handoff and merge.
-
-The D1 documentation-only validation requested here is `docs --strict`,
-`package` and `git diff --check`. It does not claim full L1/L2, actual receiver,
-Cowork acceptance, release or deployment.
 
 ### Cowork 1.11.1 verification checkpoint (28 November 2026)
 

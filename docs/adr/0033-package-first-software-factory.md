@@ -56,8 +56,8 @@ Use reviewed RP files as the default offline handover unit:
   blocked rather than being simulated.
 - The one naming profile prevents route-specific terminology drift across
   identity, RP output and Blueprint projection.
-- A 2.0.0 release recommendation still depends on D3 integration and the blocked
-  T/G4b receiver evidence.
+- Local D3 L1/L2 validation is complete; a 2.0.0 release recommendation still
+  depends on the blocked T/G4b receiver evidence and human handover decisions.
 
 ## Alternatives considered
 
@@ -73,6 +73,6 @@ Use reviewed RP files as the default offline handover unit:
 ## Status
 
 **Proposed.** C0-C3/N1-N3/A1-A2/P1-P3/B1-B2/R1-R2/D1-D2 are complete in the
-local reviewed branch. T1/T2 and D3 remain blockers to full 2.0.0 completion.
-No merge, independent ADR acceptance, release or deployment follows from this
-record.
+local reviewed branch, and local D3 L1/L2 validation passed. T1/T2, draft PR
+handover and human merge remain before full 2.0.0 completion. No merge,
+independent ADR acceptance, release or deployment follows from this record.

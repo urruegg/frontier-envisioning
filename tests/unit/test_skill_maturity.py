@@ -38,6 +38,13 @@ class SkillMaturity(unittest.TestCase):
         old_factory = plugin / "skills/frontier-agent-factory"
         if current_factory.exists():
             current_factory.rename(old_factory)
+        record = json.loads(
+            (ROOT / "tests/fixtures/cowork-identity-originals.json").read_bytes()
+        )
+        historical_paths = set(record["shipped_paths"]["frontier-agent-factory"])
+        for file_path in sorted(old_factory.rglob("*")):
+            if file_path.is_file() and file_path.relative_to(old_factory).as_posix() not in historical_paths:
+                file_path.unlink()
         (old_factory / "SKILL.md").write_text(
             (old_factory / "SKILL.md").read_text(encoding="utf-8").replace(
                 "name: frontier-software-factory", "name: frontier-agent-factory"

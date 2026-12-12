@@ -49,7 +49,7 @@
     "references/authoring-guide.md": "dee2fab505334af2dd75e911b6b10e09fb1ab973bc3b020baa9091a625a5a317",
     "references/blueprint-schema.md": "6530eef0699d04812c7c3fa6d324f75e75ae14e996b6e279d770a2258609db94",
     "scripts/build_blueprint.py": "0b2582675e3dd4cc07445df4a9d7b36fd3771bdd192c1fa57ee242ae3aa4443b",
-    "scripts/build_with_identity.py": "9c189584c848d733831a5b243e7873f9009fffb48f9829e3e108c8c5964799d5",
+    "scripts/build_with_identity.py": "15850011109e2e51230fb5a65cf974fbd7f65079e9dfcc70805b74e226f5f2d0",
     "scripts/canon.py": "36d205adf78af707d9567f89287b3c7f95e873ac4154eb5c92384209c22c285c",
     "scripts/merge_feedback.py": "02f770ad57a20ce7fa18e3f2eb733c37b0981416e0d9b108718ea663a3b80c3b",
     "scripts/prd_model.py": "b66923ca9abc4d90cd7bda3ca4ac5976c510583167184f0ecbaff5c65619298e",

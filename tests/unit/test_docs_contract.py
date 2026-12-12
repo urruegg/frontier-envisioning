@@ -125,11 +125,20 @@ class ProductDocumentSplit(unittest.TestCase):
             (ROOT / "tests" / "fixtures" / "prd-design-identifiers.json")
             .read_text(encoding="utf-8")
         )
+        self.current_documents = {}
         self.documents = {}
+        development_starts = {
+            "prd.md": "## 1.12.0 User Experience foundation",
+            "solution-design.md": "## 1.12.0 User Experience flow",
+        }
         for name in ("prd.md", "solution-design.md"):
             path = ROOT / "docs" / name
             self.assertTrue(path.is_file(), f"missing {name}")
-            self.documents[name] = path.read_text(encoding="utf-8")
+            current = path.read_text(encoding="utf-8")
+            self.current_documents[name] = current
+            self.documents[name] = current[: current.index("\n## 2.0.0 ")] + current[
+                current.index(development_starts[name]) :
+            ]
 
     @staticmethod
     def headings(text: str) -> list[str]:
@@ -147,6 +156,33 @@ class ProductDocumentSplit(unittest.TestCase):
             elif not fence and re.match(r"^#{1,6} ", line):
                 lines.append(line)
         return lines
+
+    def test_software_factory_20_is_a_paired_bounded_development_block(self) -> None:
+        markers = {
+            "prd.md": (
+                "## 2.0.0 Software Factory package-first candidate",
+                "## 1.12.0 User Experience foundation",
+            ),
+            "solution-design.md": (
+                "## 2.0.0 Software Factory package-first flow",
+                "## 1.12.0 User Experience flow",
+            ),
+        }
+        for name, (start, end) in markers.items():
+            text = self.current_documents[name]
+            with self.subTest(document=name):
+                self.assertEqual(text.count(start), 1)
+                self.assertEqual(text.count(end), 1)
+                self.assertEqual(self.headings(text)[1], start)
+                block = text.split(start, 1)[1].split(end, 1)[0]
+                self.assertRegex(block, r"(?i)unreleased .{0,40}candidate")
+                self.assertRegex(block, r"(?i)not.*release")
+                self.assertIn("T1/T2", block)
+                self.assertIn("D3", block)
+                self.assertFalse(
+                    set(re.findall(r"\b(?:FR|NFR|AC|D|TD|ADR)-\d+\b", block)),
+                    "2.0 prose must not claim historical/new requirement identities",
+                )
 
     @staticmethod
     def slug(heading: str) -> str:
@@ -556,7 +592,7 @@ class PreviewMaturityDocumentation(unittest.TestCase):
         names = set(re.findall(r"(?m)^\| `?(frontier-[a-z-]+)`? \|", text))
         manifest = json.loads((ROOT / "plugin/package/manifest.json").read_text(encoding="utf-8"))
         expected = {Path(row["folder"]).name for row in manifest["agentSkills"]}
-        current_counts = {"1.12.2": 9, "1.13.0": 10}
+        current_counts = {"1.12.2": 9, "1.13.0": 10, "2.0.0": 10}
         self.assertIn(manifest["version"], current_counts)
         self.assertEqual(len(expected), current_counts[manifest["version"]])
         source_names = {path.parent.name for path in (ROOT / "plugin/skills").glob("*/SKILL.md")}

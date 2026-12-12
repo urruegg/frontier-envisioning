@@ -228,10 +228,17 @@ class CoworkIdentity(unittest.TestCase):
                 expected = (expected - REMOVED) | N1_NEW_PATHS
             elif skill_name == "frontier-software-factory":
                 expected |= {
+                    "examples/caldova-capability-baseline.json",
                     "examples/caldova-requirements-package.json",
+                    "references/capability-baseline-contract.md",
+                    "references/capability-baseline.schema.json",
                     "references/requirements-export.schema.json",
                     "references/requirements-package-contract.md",
                     "references/requirements-package.schema.json",
+                    "references/migration.md",
+                    "scripts/capability_baseline.py",
+                    "scripts/export_requirements.py",
+                    "scripts/migrate_requirements.py",
                     "scripts/requirements_model.py",
                     "scripts/requirements_projection.py",
                 }

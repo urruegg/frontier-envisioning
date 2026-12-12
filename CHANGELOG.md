@@ -33,8 +33,8 @@ Releases of the Frontier Envisioning plugin. Engineering changes to the reposito
 - **Finite 2.0 package/demo integration (#126).** The installed ZIP has bounded
   Software Factory assets, explicit demo inputs and a measured 2.0 raster
   profile. Local C/N/A/P/B/R/D1-D2 slices are reviewed; C0 approval and
-  immutable 1.13.0 evidence are preserved. T1/T2 still require the actual
-  renamed receiver, and D3 validation/merge remains pending.
+  immutable 1.13.0 evidence are preserved. Final local D3 L1/L2 validation
+  passed; T1/T2, draft PR handover and human merge remain pending.
 
 ## 1.13.0 — 2026-12-06
 

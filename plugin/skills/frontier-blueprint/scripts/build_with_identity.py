@@ -172,7 +172,7 @@ def agent_finops_preflight(a, data, *, acknowledge_finops_preview=False):
     bp = lib.software_factory_preflight(
         bp,
         allow_cached_board=True,
-        audience=a.audience
+        audience=getattr(a, "audience", None)
         or str((bp.get("meta") or {}).get("audience", "internal")).lower(),
     )
     lib.validate_ontology_routes(bp)
