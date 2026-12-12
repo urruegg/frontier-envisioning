@@ -36,6 +36,8 @@ HERE = Path(__file__).resolve().parent.parent
 PACKAGE_OUTPUT = "requirements-package.json"
 MARKDOWN_OUTPUT = "requirements-package.md"
 INVENTORY_FIELDS = ("path", "role", "classification", "sha256", "bytes", "mode")
+READ_BUDGET = 64 * MIB
+MAX_ATTACHMENTS = 4094
 REQUEST_FIELDS = (
     "schema",
     "export_id",
@@ -76,12 +78,19 @@ def _ordered_bytes(value, limit=16 * MIB):
 
 
 def _portable(value):
-    need(isinstance(value, str) and "\\" not in value, "SF2_EXPORT_INVALID")
-    need(portable(value) == value, "SF2_EXPORT_INVALID")
-    need(len(value.encode("utf-8")) <= 4096 and all(
-        len(part.encode("utf-8")) <= 255 for part in value.split("/")
-    ), "SF2_EXPORT_INVALID")
+    try:
+        need(isinstance(value, str) and "\\" not in value, "SF2_EXPORT_INVALID")
+        need(portable(value) == value, "SF2_EXPORT_INVALID")
+    except FactoryError:
+        raise FactoryError("SF2_EXPORT_INVALID") from None
     return value
+
+
+def _read(root, relative, limit):
+    try:
+        return read(root, relative, limit, single_link=True)
+    except FactoryError:
+        raise FactoryError("SF2_EXPORT_INVALID") from None
 
 
 def _validate_approval(value):
@@ -107,6 +116,7 @@ def _validate_request(request):
     _portable(request["package"])
     _portable(request["profile"])
     need(isinstance(request["attachments"], list), "SF2_EXPORT_INVALID")
+    need(len(request["attachments"]) <= MAX_ATTACHMENTS, "SF2_EXPORT_INVALID")
     for value in request["attachments"]:
         _portable(value)
     need(len(set(request["attachments"])) == len(request["attachments"]), "SF2_EXPORT_INVALID")
@@ -132,7 +142,29 @@ def _validate_request(request):
 
 
 def _absolute_key(path):
-    return os.path.normcase(os.path.abspath(os.fspath(path))).rstrip("\\/")
+    return (
+        os.path.normcase(os.path.abspath(os.fspath(path)))
+        .replace("\\", "/")
+        .rstrip("/")
+        .casefold()
+    )
+
+
+def _overlaps(first, second):
+    return (
+        first == second
+        or first.startswith(second + "/")
+        or second.startswith(first + "/")
+    )
+
+
+def _check_input_aliases(request):
+    spellings = {}
+    try:
+        for name in (request["package"], request["profile"], *request["attachments"]):
+            claim_path(spellings, name)
+    except FactoryError:
+        raise FactoryError("SF2_EXPORT_INVALID") from None
 
 
 def _targets(args, request):
@@ -143,6 +175,7 @@ def _targets(args, request):
     receipt = plain_path(args.receipt, missing=True)
     need(source_root.is_dir() and baseline_root.is_dir(), "SF2_EXPORT_INVALID")
     need(request_path.is_file(), "SF2_EXPORT_INVALID")
+    _check_input_aliases(request)
     try:
         requested_source = plain_path(Path(request["source_root"]))
         requested_baseline = plain_path(Path(request["baseline_root"]))
@@ -172,19 +205,9 @@ def _targets(args, request):
     for target in targets:
         for item in inputs:
             key = _absolute_key(item)
-            need(
-                target != key
-                and not target.startswith(key + os.sep)
-                and not key.startswith(target + os.sep),
-                "SF2_EXPORT_INVALID",
-            )
+            need(not _overlaps(target, key), "SF2_EXPORT_INVALID")
     output_key, receipt_key = targets
-    need(
-        output_key != receipt_key
-        and not output_key.startswith(receipt_key + os.sep)
-        and not receipt_key.startswith(output_key + os.sep),
-        "SF2_EXPORT_INVALID",
-    )
+    need(not _overlaps(output_key, receipt_key), "SF2_EXPORT_INVALID")
     return request_path, source_root, baseline_root, output, receipt
 
 
@@ -212,26 +235,40 @@ def _check_output_collisions(package):
 
 def _export(args):
     request_path = plain_path(args.request)
-    request = decode(read(request_path.parent, request_path.name, MIB))
+    request = decode(_read(request_path.parent, request_path.name, MIB), MIB)
     _validate_request(request)
     request_path, source_root, baseline_root, output, receipt = _targets(args, request)
-    package_raw = read(baseline_root, request["package"], MIB)
+    remaining = READ_BUDGET
+
+    def consume(root, name, limit):
+        nonlocal remaining
+        need(
+            remaining >= 0 and type(limit) is int and limit >= 0,
+            "SF2_EXPORT_INVALID",
+        )
+        raw = _read(root, name, min(limit, remaining))
+        remaining -= len(raw)
+        need(remaining >= 0, "SF2_EXPORT_INVALID")
+        return raw
+
+    package_raw = consume(baseline_root, request["package"], MIB)
     package = decode(package_raw, MIB)
-    profile = decode(read(baseline_root, request["profile"], MIB))
+    profile = decode(consume(baseline_root, request["profile"], MIB), MIB)
     checked_profile = projection.validate_requirements_profile(profile)
     checked = model.validate_package(
         package, package_set=(), profile=checked_profile
     )
     _check_output_collisions(checked)
     originals, reviewed = {}, {}
-    remaining = 64 * MIB - len(package_raw)
-    need(remaining >= 0, "SF2_EXPORT_INVALID")
     for row in checked["material_inventory"]:
         name = _portable(row["path"])
-        original = read(source_root, name, min(16 * MIB, remaining))
-        remaining -= len(original)
-        approved = read(baseline_root, name, min(16 * MIB, remaining))
-        remaining -= len(approved)
+        file_limit = (
+            MIB
+            if Path(name).suffix.lower() in {".html", ".json"}
+            else 16 * MIB
+        )
+        original = consume(source_root, name, file_limit)
+        approved = consume(baseline_root, name, file_limit)
         originals[name] = original
         reviewed[name] = approved
     projection.check_requirements_sharing(

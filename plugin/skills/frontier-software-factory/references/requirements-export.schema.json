@@ -52,6 +52,7 @@
     },
     "attachments": {
       "type": "array",
+      "maxItems": 4094,
       "items": {
         "$ref": "#/$defs/path"
       }

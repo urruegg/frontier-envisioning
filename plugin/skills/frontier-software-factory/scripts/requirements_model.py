@@ -40,7 +40,8 @@ _TOP_ORDER = (
     "readiness",
     "material_inventory",
 )
-_READINESS_ORDER = ("id", "applicability", "role", "gap", "evidence")
+_READINESS_REQUIRED = ("id", "applicability", "role", "gap", "evidence")
+_READINESS_ORDER = (*_READINESS_REQUIRED, "mockup")
 _READINESS_IDS = (
     "integration-truth",
     "dev-per-tech-stack",
@@ -73,6 +74,18 @@ def _installed_schema():
 
 def _ordered(value, fields):
     return {field: value[field] for field in fields if field in value}
+
+
+def _readiness_item(value):
+    result = _ordered(value, _READINESS_ORDER)
+    if "mockup" in result:
+        mapping = result["mockup"]
+        result["mockup"] = {
+            "path": mapping["path"],
+            "element_id": mapping["element_id"],
+            "acceptance": _ordered(mapping["acceptance"], _QUALIFIED_ORDER),
+        }
+    return result
 
 
 def _reference(value, qualified=False):
@@ -225,7 +238,7 @@ def _canonical_shape(package):
     if "readiness" in package:
         by_id = {item["id"]: item for item in package["readiness"]}
         result["readiness"] = [
-            _ordered(by_id[item_id], _READINESS_ORDER)
+            _readiness_item(by_id[item_id])
             for item_id in _READINESS_IDS
             if item_id in by_id
         ]
@@ -889,7 +902,7 @@ def canonical_readiness(readiness):
     """Return canonical readiness-array JSON bytes."""
     by_id = {item["id"]: item for item in copy.deepcopy(readiness)}
     ordered = [
-        _ordered(by_id[item_id], _READINESS_ORDER)
+        _readiness_item(by_id[item_id])
         for item_id in _READINESS_IDS
         if item_id in by_id
     ]
@@ -903,7 +916,10 @@ def _readiness_failure(package):
     for item in readiness:
         need(
             isinstance(item, dict)
-            and set(item) == set(_READINESS_ORDER)
+            and (
+                set(item) == set(_READINESS_REQUIRED)
+                or set(item) == set(_READINESS_ORDER)
+            )
             and item.get("id") in _READINESS_IDS
             and item["id"] not in seen,
             "SF2_PACKAGE_INVALID",
@@ -933,6 +949,25 @@ def _readiness_failure(package):
             ),
             "SF2_PACKAGE_INVALID",
         )
+        if "mockup" in item:
+            mapping = item["mockup"]
+            need(
+                isinstance(mapping, dict)
+                and set(mapping) == {"path", "element_id", "acceptance"},
+                "SF2_PACKAGE_INVALID",
+            )
+            validate_export_path(mapping["path"])
+            _single_line(mapping["element_id"])
+            acceptance = mapping["acceptance"]
+            need(
+                isinstance(acceptance, dict)
+                and set(acceptance) == set(_QUALIFIED_ORDER),
+                "SF2_PACKAGE_INVALID",
+            )
+            for field in _REFERENCE_ORDER:
+                _single_line(acceptance[field])
+            need(type(acceptance["rp_revision"]) is int
+                 and acceptance["rp_revision"] > 0, "SF2_PACKAGE_INVALID")
 
 
 def readiness_gaps(package):
@@ -957,7 +992,7 @@ def readiness_gaps(package):
             continue
         item = supplied[item_id]
         if item["applicability"] == "to-confirm" or item["gap"] is not None:
-            gaps.append(_ordered(item, _READINESS_ORDER))
+            gaps.append(_readiness_item(item))
     return gaps
 
 

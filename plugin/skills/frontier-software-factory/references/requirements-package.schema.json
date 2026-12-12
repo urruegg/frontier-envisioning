@@ -256,6 +256,7 @@
     },
     "material_inventory": {
       "type": "array",
+      "maxItems": 4094,
       "items": {
         "$ref": "#/$defs/inventory"
       }
@@ -474,6 +475,55 @@
         },
         "evidence": {
           "$ref": "#/$defs/text"
+        },
+        "mockup": {
+          "$ref": "#/$defs/mockupMapping"
+        }
+      }
+    },
+    "mockupMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "element_id",
+        "acceptance"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/text"
+        },
+        "element_id": {
+          "$ref": "#/$defs/text"
+        },
+        "acceptance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "source",
+            "source_version",
+            "rp_id",
+            "rp_revision"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/authoredId"
+            },
+            "source": {
+              "$ref": "#/$defs/text"
+            },
+            "source_version": {
+              "$ref": "#/$defs/text"
+            },
+            "rp_id": {
+              "type": "string",
+              "pattern": "^RP-[0-9]{4}-[0-9]{3}$"
+            },
+            "rp_revision": {
+              "type": "integer"
+            }
+          }
         }
       }
     },

@@ -313,6 +313,7 @@ def publish_new(output, raw):
     need(not output.exists() and output.parent.is_dir(), "FACTORY_OUTPUT")
     temporary = None
     committed = False
+    published_identity = None
     try:
         with tempfile.NamedTemporaryFile(prefix=".factory-rp-", suffix=".tmp",
                                         dir=output.parent, delete=False) as stream:
@@ -322,6 +323,7 @@ def publish_new(output, raw):
             os.fsync(stream.fileno())
         expected = file_identity(temporary)
         os.link(temporary, output)
+        published_identity = expected
         actual = file_identity(output)
         if expected != actual:
             raise OSError("published file identity changed")
@@ -332,6 +334,20 @@ def publish_new(output, raw):
     except OSError:
         raise FactoryError("FACTORY_IO") from None
     finally:
+        if not committed and published_identity is not None:
+            try:
+                info = output.lstat()
+                if (
+                    stat.S_ISREG(info.st_mode)
+                    and not stat.S_ISLNK(info.st_mode)
+                    and (info.st_dev, info.st_ino) == published_identity
+                ):
+                    output.unlink()
+            except FileNotFoundError:
+                pass
+            except OSError as error:
+                if not committed:
+                    raise FactoryError("FACTORY_IO") from error
         if temporary is not None:
             try:
                 temporary.unlink(missing_ok=True)

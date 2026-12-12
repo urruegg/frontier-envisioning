@@ -95,6 +95,7 @@ def check_requirements_sharing(request, package, originals, reviewed, profile):
     for value in approvals.values():
         _approval(value)
     check_generated_terminology(package, profile, customer=True)
+    html_ids = {}
     for row in inventory:
         name = portable(row["path"])
         need(
@@ -112,12 +113,14 @@ def check_requirements_sharing(request, package, originals, reviewed, profile):
         )
         extension = Path(name).suffix.lower()
         if extension == ".html":
-            _check_html(raw)
+            need(row["role"] == "mockup", "SF2_HTML_INVALID")
+            html_ids[name] = _check_html(raw)
         elif extension != ".json":
             check_ordinary(name, raw)
         else:
             document = decode(raw, 16 * MIB)
             _check_requirements_json(document)
+    _check_mockup_mappings(package, html_ids)
 
 
 def _check_requirements_json(document):
@@ -244,6 +247,46 @@ def _check_html(raw):
     except (ValueError, AssertionError):
         raise FactoryError("SF2_HTML_INVALID") from None
     need(not parser.stack, "SF2_HTML_INVALID")
+    return frozenset(parser.ids)
+
+
+def _check_mockup_mappings(package, html_ids):
+    acceptance = {
+        (
+            package["rp_id"],
+            package["revision"],
+            row["id"],
+            row["source"],
+            row["source_version"],
+        )
+        for row in package["acceptance"]
+    }
+    mapped = set()
+    for item in package.get("readiness", ()):
+        mapping = item.get("mockup")
+        if mapping is None:
+            continue
+        path = mapping["path"]
+        element_id = mapping["element_id"]
+        reference = mapping["acceptance"]
+        key = (path, element_id)
+        need(
+            path in html_ids
+            and element_id in html_ids[path]
+            and key not in mapped,
+            "SF2_HTML_INVALID",
+        )
+        mapped.add(key)
+        need(
+            (
+                reference["rp_id"],
+                reference["rp_revision"],
+                reference["id"],
+                reference["source"],
+                reference["source_version"],
+            ) in acceptance,
+            "SF2_HTML_INVALID",
+        )
 
 SKILLS = Path(__file__).resolve().parents[2]
 EXCLUSION_POLICY = (

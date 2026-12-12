@@ -128,8 +128,13 @@ def approval(value):
 
 
 def parts(value):
-    need(isinstance(value, str) and 0 < len(value) <= 260, "FACTORY_PATH")
+    need(isinstance(value, str) and bool(value), "FACTORY_PATH")
     result = tuple(value.replace("\\", "/").split("/"))
+    try:
+        need(len(value.encode("utf-8")) <= 4096, "FACTORY_PATH")
+        need(all(len(part.encode("utf-8")) <= 255 for part in result), "FACTORY_PATH")
+    except UnicodeError:
+        raise FactoryError("FACTORY_PATH") from None
     for part in result:
         need(part not in ("", ".", "..") and not part.endswith((" ", "."))
              and re.search(r'[<>:"|?*\x00-\x1f\x7f-\x9f\ud800-\udfff]', part) is None
@@ -187,7 +192,7 @@ def plain_path(path, *, missing=False):
         raise FactoryError("FACTORY_FILE") from None
 
 
-def read(root, relative, limit):
+def read(root, relative, limit, *, single_link=False):
     need(type(limit) is int and limit >= 0, "FACTORY_LIMIT")
     root = plain_path(root)
     path = plain_path(root.joinpath(*parts(relative)))
@@ -196,10 +201,12 @@ def read(root, relative, limit):
         before = path.lstat()
         _ordinary(before)
         need(stat.S_ISREG(before.st_mode), "FACTORY_FILE")
+        need(not single_link or before.st_nlink == 1, "FACTORY_LINK")
         with path.open("rb") as stream:
             opened = os.fstat(stream.fileno())
             need(stat.S_ISREG(opened.st_mode)
                  and (before.st_dev, before.st_ino) == (opened.st_dev, opened.st_ino), "FACTORY_FILE")
+            need(not single_link or opened.st_nlink == 1, "FACTORY_LINK")
             need(opened.st_size <= limit, "FACTORY_LIMIT")
             raw = stream.read(limit + 1)
             need(len(raw) <= limit, "FACTORY_LIMIT")
