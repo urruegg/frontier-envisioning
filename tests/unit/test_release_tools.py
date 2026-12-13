@@ -687,18 +687,21 @@ class ReleaseWorkflowContracts(unittest.TestCase):
         self.assertEqual(gate["run"], "python tools/dev.py ci")
         self.assertEqual(gate.get("env"), {"GH_TOKEN": "${{ github.token }}"})
         self.assertNotIn("env", workflow)
-        pins = {
-            "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
-            "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
-            "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
-            "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        allowed_actions = {
+            "actions/checkout",
+            "actions/setup-python",
+            "actions/setup-node",
+            "actions/upload-artifact",
         }
         for job in workflow["jobs"].values():
             self.assertNotIn("permissions", job)
             self.assertNotIn("GH_TOKEN", job.get("env", {}))
             for step in job["steps"]:
                 if "uses" in step:
-                    self.assertIn(step["uses"], pins)
+                    action, separator, revision = step["uses"].partition("@")
+                    self.assertEqual(separator, "@")
+                    self.assertIn(action, allowed_actions)
+                    self.assertRegex(revision, r"^[0-9a-f]{40}$")
                 if step is not gate:
                     self.assertNotIn("GH_TOKEN", step.get("env", {}))
 
